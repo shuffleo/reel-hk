@@ -705,7 +705,11 @@ def command_validate(args: argparse.Namespace) -> None:
 
 
 def _request(url: str, headers: dict[str, str] | None = None) -> tuple[int, Any]:
-    request = urllib.request.Request(url, headers=headers or {})
+    request_headers = {
+        "User-Agent": "reel-yau-ma-tei-smoke/1.0",
+        **(headers or {}),
+    }
+    request = urllib.request.Request(url, headers=request_headers)
     with urllib.request.urlopen(request, timeout=30) as response:
         return response.status, response.headers
 

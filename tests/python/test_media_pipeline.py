@@ -2,9 +2,11 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 from scripts.media_pipeline import (
     BEAMS_BY_LABEL,
+    _request,
     build_ai_migration,
     build_participant_migration,
     classify_tag,
@@ -104,6 +106,19 @@ class MigrationTests(unittest.TestCase):
                 [item["assetId"] for item in first],
                 [item["assetId"] for item in second],
             )
+
+
+class SmokeRequestTests(unittest.TestCase):
+    def test_smoke_requests_identify_their_user_agent(self):
+        response = MagicMock(status=200)
+        response.headers = MagicMock()
+        context = MagicMock()
+        context.__enter__.return_value = response
+        with patch("scripts.media_pipeline.urllib.request.urlopen", return_value=context) as urlopen:
+            _request("https://example.test/asset")
+
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.get_header("User-agent"), "reel-yau-ma-tei-smoke/1.0")
 
 
 if __name__ == "__main__":
