@@ -7,13 +7,19 @@ from unittest.mock import MagicMock, patch
 from scripts.media_pipeline import (
     BEAMS_BY_LABEL,
     CONVERSION_SETTINGS,
+    FIRST_FRAME_SETTINGS,
     _request,
     _smoke_ssl_context,
     build_ai_migration,
     build_participant_migration,
     classify_tag,
     conversion_manifest_entry,
+    extract_first_frame,
+    first_frame_command,
+    first_frame_manifest_entry,
+    first_frame_output_path,
     parse_participant_filename,
+    publish_first_frame,
     validate_manifest,
 )
 
@@ -159,6 +165,101 @@ class ConversionManifestTests(unittest.TestCase):
         self.assertEqual(result["duration"], 1.25)
         self.assertEqual(result["settings"], CONVERSION_SETTINGS)
         self.assertEqual(result["probe"], probe)
+
+
+class FirstFrameTests(unittest.TestCase):
+    record = {
+        "id": "pev0001",
+        "participantSlug": "eva",
+        "localSource": "media/participant-videos/eva/source/pev0001.mp4",
+        "original": {"sha256": "a" * 64},
+    }
+
+    def test_first_frame_path_uses_participant_slug_and_immutable_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = first_frame_output_path(Path(tmp), self.record)
+
+        self.assertEqual(
+            output.as_posix(),
+            f"{tmp}/media/participant-videos/eva/first-frame/pev0001.jpg",
+        )
+
+    def test_first_frame_command_selects_first_video_frame_and_thumbnail_profile(self):
+        command = first_frame_command(Path("source.mov"), Path("frame.jpg"))
+
+        self.assertEqual(command[:2], ["ffmpeg", "-hide_banner"])
+        self.assertIn("-map", command)
+        self.assertEqual(command[command.index("-map") + 1], "0:v:0")
+        self.assertEqual(command[command.index("-frames:v") + 1], "1")
+        self.assertIn(FIRST_FRAME_SETTINGS["filter"], command)
+        self.assertEqual(command[-1], "frame.jpg")
+
+    def test_extract_first_frame_fails_before_running_ffmpeg_for_missing_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "missing.mov"
+            output = Path(tmp) / "frame.jpg"
+            with patch("scripts.media_pipeline.subprocess.run") as run:
+                with self.assertRaises(FileNotFoundError):
+                    extract_first_frame(source, output)
+            run.assert_not_called()
+
+    def test_extract_first_frame_replaces_output_atomically_and_returns_image_info(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source.mov"
+            output = Path(tmp) / "frame.jpg"
+            source.write_bytes(b"source")
+
+            def fake_ffmpeg(command, **_kwargs):
+                Path(command[-1]).write_bytes(b"jpeg")
+
+            with (
+                patch("scripts.media_pipeline.subprocess.run", side_effect=fake_ffmpeg),
+                patch(
+                    "scripts.media_pipeline.validate_first_frame_image",
+                    return_value={
+                        "width": 256,
+                        "height": 455,
+                        "format": "JPEG",
+                        "meanLuma": 12.5,
+                        "contrastRange": 180,
+                        "isLikelyBlank": False,
+                    },
+                ),
+            ):
+                info = extract_first_frame(source, output)
+
+            self.assertEqual(info["width"], 256)
+            self.assertTrue(output.exists())
+            self.assertEqual(output.read_bytes(), b"jpeg")
+            self.assertFalse(list(Path(tmp).glob("*.partial.jpg")))
+
+    def test_first_frame_manifest_preserves_source_and_public_paths(self):
+        entry = first_frame_manifest_entry(
+            self.record,
+            status="generated",
+            source_hash="a" * 64,
+            output_path="media/participant-videos/eva/first-frame/pev0001.jpg",
+            public_path="site/assets/images/thumbnails/participants/pev0001.jpg",
+            image_info={"width": 256, "height": 455, "format": "JPEG"},
+            image_hash="b" * 64,
+        )
+
+        self.assertEqual(entry["assetId"], "pev0001")
+        self.assertEqual(entry["frameIndex"], 0)
+        self.assertEqual(entry["timestampSeconds"], 0)
+        self.assertEqual(entry["sourceHash"], "a" * 64)
+        self.assertEqual(entry["imageHash"], "b" * 64)
+        self.assertEqual(entry["publicThumbnailPath"], "site/assets/images/thumbnails/participants/pev0001.jpg")
+
+    def test_publish_first_frame_copies_to_tracked_pages_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "frame.jpg"
+            public = Path(tmp) / "site/assets/images/thumbnails/participants/pev0001.jpg"
+            source.write_bytes(b"jpeg")
+
+            publish_first_frame(source, public)
+
+            self.assertEqual(public.read_bytes(), b"jpeg")
 
 
 if __name__ == "__main__":

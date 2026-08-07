@@ -15,6 +15,12 @@ SAFE_R2_KEY = re.compile(
 SAFE_THUMBNAIL = re.compile(
     r"^assets/images/thumbnails(?:/[a-z0-9-]+)?/[a-z0-9]+\.jpg$"
 )
+SAFE_FIRST_FRAME_OUTPUT = re.compile(
+    r"^media/participant-videos/[a-z0-9-]+/first-frame/[a-z0-9]+\.jpg$"
+)
+SAFE_PUBLIC_FIRST_FRAME = re.compile(
+    r"^site/assets/images/thumbnails/participants/[a-z0-9]+\.jpg$"
+)
 BEAMS_CODES = {"A", "B", "E", "M", "S"}
 PUBLIC_SOURCES = {"AI", "Participant"}
 CONVERSION_SETTINGS = {
@@ -180,6 +186,83 @@ def validate_label_records(
     return errors
 
 
+def validate_first_frame_manifest(
+    manifest: dict[str, Any],
+    participants: list[dict[str, Any]],
+    root: Path = ROOT,
+    require_local: bool = False,
+) -> list[str]:
+    errors: list[str] = []
+    records = manifest.get("records")
+    if not isinstance(records, list):
+        return ["first-frame manifest records must be a list"]
+
+    participant_by_id = {record.get("id"): record for record in participants}
+    seen: set[str] = set()
+    for index, item in enumerate(records):
+        prefix = f"first-frame record {index}"
+        asset_id = item.get("assetId")
+        if not isinstance(asset_id, str) or not SAFE_ID.fullmatch(asset_id):
+            errors.append(f"{prefix}: unsafe assetId")
+            continue
+        if asset_id in seen:
+            errors.append(f"{prefix}: duplicate assetId {asset_id}")
+        seen.add(asset_id)
+        participant = participant_by_id.get(asset_id)
+        if participant is None:
+            errors.append(f"{prefix}: unknown participant asset {asset_id}")
+            continue
+
+        participant_slug = participant.get("participantSlug")
+        if item.get("participantSlug") != participant_slug:
+            errors.append(f"{prefix}: participant slug mismatch")
+        if item.get("sourceHash") != participant.get("original", {}).get("sha256"):
+            errors.append(f"{prefix}: source hash mismatch")
+        if item.get("sourcePath") != participant.get("localSource"):
+            errors.append(f"{prefix}: source path mismatch")
+
+        expected_output = (
+            f"media/participant-videos/{participant_slug}/first-frame/{asset_id}.jpg"
+        )
+        if item.get("outputPath") != expected_output or not SAFE_FIRST_FRAME_OUTPUT.fullmatch(
+            item.get("outputPath", "")
+        ):
+            errors.append(f"{prefix}: unsafe output path")
+        expected_public = (
+            f"site/assets/images/thumbnails/participants/{asset_id}.jpg"
+        )
+        public_path = item.get("publicThumbnailPath", "")
+        if public_path != expected_public or not SAFE_PUBLIC_FIRST_FRAME.fullmatch(
+            public_path
+        ):
+            errors.append(f"{prefix}: unsafe public thumbnail path")
+        elif not (root / public_path).is_file():
+            errors.append(f"{prefix}: missing public thumbnail")
+
+        if item.get("status") not in {"generated", "existing"}:
+            errors.append(f"{prefix}: invalid status")
+        if item.get("frameIndex") != 0:
+            errors.append(f"{prefix}: frameIndex must be zero")
+        if item.get("timestampSeconds") != 0:
+            errors.append(f"{prefix}: timestampSeconds must be zero")
+        if item.get("width") != 256 or item.get("height") != 455:
+            errors.append(f"{prefix}: first-frame dimensions must be 256x455")
+        if item.get("format") != "JPEG":
+            errors.append(f"{prefix}: first-frame format must be JPEG")
+        if not isinstance(item.get("imageHash"), str) or not re.fullmatch(
+            r"[a-f0-9]{64}", item["imageHash"]
+        ):
+            errors.append(f"{prefix}: invalid image hash")
+        if require_local and not (root / item.get("outputPath", "")).is_file():
+            errors.append(f"{prefix}: missing authoritative first frame")
+
+    missing = set(participant_by_id) - seen
+    errors.extend(
+        f"missing first-frame record: {asset_id}" for asset_id in sorted(missing)
+    )
+    return errors
+
+
 def validate_participant_records(
     records: list[dict[str, Any]], taxonomy: dict[str, Any]
 ) -> list[str]:
@@ -318,7 +401,17 @@ def collect_errors(root: Path = ROOT) -> list[str]:
     participants = load("data/participant-media.json", root)
     taxonomy = load("data/beams-taxonomy.json", root)
     conversion = load("data/manifests/conversion.json", root)
-    return validate_data(ai, participants, taxonomy, conversion, root)
+    errors = validate_data(ai, participants, taxonomy, conversion, root)
+    first_frame_manifest = root / "data/manifests/participant-first-frames.json"
+    if first_frame_manifest.exists():
+        errors.extend(
+            validate_first_frame_manifest(
+                load("data/manifests/participant-first-frames.json", root),
+                participants,
+                root,
+            )
+        )
+    return errors
 
 
 def main() -> None:

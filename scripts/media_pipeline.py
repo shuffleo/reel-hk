@@ -39,6 +39,18 @@ CONVERSION_SETTINGS = {
     "fps": 30,
     "pixelFormat": "yuv420p",
 }
+FIRST_FRAME_SETTINGS = {
+    "frameIndex": 0,
+    "timestampSeconds": 0,
+    "width": 256,
+    "height": 455,
+    "filter": (
+        "scale=256:455:force_original_aspect_ratio=decrease,"
+        "pad=256:455:(ow-iw)/2:(oh-ih)/2,format=rgb24"
+    ),
+    "jpegQuality": 2,
+}
+SAFE_PARTICIPANT_SLUG = re.compile(r"^[a-z0-9-]+$")
 
 BEAMS_TAXONOMY = {
     "B": {
@@ -233,6 +245,187 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def first_frame_output_path(root: Path, record: dict[str, Any]) -> Path:
+    participant_slug = record.get("participantSlug", "")
+    asset_id = record.get("id", "")
+    if not SAFE_PARTICIPANT_SLUG.fullmatch(participant_slug):
+        raise ValueError(f"unsafe participant slug: {participant_slug}")
+    if not SAFE_ASSET_NAME.fullmatch(asset_id):
+        raise ValueError(f"unsafe participant asset ID: {asset_id}")
+    return (
+        root
+        / f"media/participant-videos/{participant_slug}/first-frame/{asset_id}.jpg"
+    )
+
+
+def first_frame_public_path(root: Path, record: dict[str, Any]) -> Path:
+    asset_id = record.get("id", "")
+    if not SAFE_ASSET_NAME.fullmatch(asset_id):
+        raise ValueError(f"unsafe participant asset ID: {asset_id}")
+    return root / f"site/assets/images/thumbnails/participants/{asset_id}.jpg"
+
+
+def first_frame_command(source: Path, output: Path) -> list[str]:
+    return [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-i",
+        str(source),
+        "-map",
+        "0:v:0",
+        "-frames:v",
+        "1",
+        "-vf",
+        FIRST_FRAME_SETTINGS["filter"],
+        "-q:v",
+        str(FIRST_FRAME_SETTINGS["jpegQuality"]),
+        "-f",
+        "image2",
+        "-y",
+        str(output),
+    ]
+
+
+def validate_first_frame_image(path: Path) -> dict[str, Any]:
+    try:
+        from PIL import Image, ImageStat  # type: ignore
+    except ImportError as error:
+        raise RuntimeError("Pillow is required to validate first-frame JPGs") from error
+
+    with Image.open(path) as image:
+        image.load()
+        if image.format != "JPEG":
+            raise RuntimeError(f"first frame is not a JPEG: {path}")
+        rgb = image.convert("RGB")
+        grayscale = rgb.convert("L")
+        extrema = grayscale.getextrema()
+        mean_luma = round(ImageStat.Stat(grayscale).mean[0], 3)
+        contrast_range = extrema[1] - extrema[0]
+        return {
+            "width": image.width,
+            "height": image.height,
+            "format": image.format,
+            "meanLuma": mean_luma,
+            "contrastRange": contrast_range,
+            "isLikelyBlank": mean_luma <= 5 or contrast_range <= 2,
+        }
+
+
+def extract_first_frame(source: Path, output: Path) -> dict[str, Any]:
+    if not source.is_file():
+        raise FileNotFoundError(source)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            prefix=f".{output.stem}.",
+            suffix=".partial.jpg",
+            dir=output.parent,
+            delete=False,
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+        subprocess.run(
+            first_frame_command(source, temporary_path),
+            check=True,
+            capture_output=True,
+        )
+        if not temporary_path.is_file() or temporary_path.stat().st_size == 0:
+            raise RuntimeError(f"ffmpeg produced no first frame: {source}")
+        image_info = validate_first_frame_image(temporary_path)
+        if (
+            image_info["width"] != FIRST_FRAME_SETTINGS["width"]
+            or image_info["height"] != FIRST_FRAME_SETTINGS["height"]
+        ):
+            raise RuntimeError(f"unexpected first-frame dimensions: {source}")
+        temporary_path.replace(output)
+        return image_info
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+
+
+def publish_first_frame(source: Path, public_path: Path) -> None:
+    if not source.is_file():
+        raise FileNotFoundError(source)
+    public_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            prefix=f".{public_path.stem}.",
+            suffix=".partial.jpg",
+            dir=public_path.parent,
+            delete=False,
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+        shutil.copyfile(source, temporary_path)
+        temporary_path.replace(public_path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+
+
+def first_frame_manifest_entry(
+    record: dict[str, Any],
+    status: str,
+    source_hash: str,
+    output_path: str,
+    public_path: str,
+    image_info: dict[str, Any],
+    image_hash: str,
+) -> dict[str, Any]:
+    return {
+        "schemaVersion": 1,
+        "assetId": record["id"],
+        "participantSlug": record["participantSlug"],
+        "status": status,
+        "sourceHash": source_hash,
+        "sourcePath": record["localSource"],
+        "outputPath": output_path,
+        "publicThumbnailPath": public_path,
+        "frameIndex": FIRST_FRAME_SETTINGS["frameIndex"],
+        "timestampSeconds": FIRST_FRAME_SETTINGS["timestampSeconds"],
+        "settings": dict(FIRST_FRAME_SETTINGS),
+        "imageHash": image_hash,
+        **image_info,
+    }
+
+
+def build_first_frame_records(
+    root: Path, records: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    results: list[dict[str, Any]] = []
+    for record in sorted(records, key=lambda item: item["id"]):
+        source = root / record["localSource"]
+        output = first_frame_output_path(root, record)
+        public_path = first_frame_public_path(root, record)
+        if not source.is_file():
+            raise FileNotFoundError(source)
+        source_hash = sha256_file(source)
+        if source_hash != record["original"]["sha256"]:
+            raise RuntimeError(f"{record['id']}: source hash changed")
+        if output.exists():
+            image_info = validate_first_frame_image(output)
+            status = "existing"
+        else:
+            image_info = extract_first_frame(source, output)
+            status = "generated"
+        publish_first_frame(output, public_path)
+        results.append(
+            first_frame_manifest_entry(
+                record,
+                status=status,
+                source_hash=source_hash,
+                output_path=_relative(output, root),
+                public_path=_relative(public_path, root),
+                image_info=image_info,
+                image_hash=sha256_file(output),
+            )
+        )
+    return results
 
 
 def _relative(path: Path, root: Path) -> str:
@@ -553,6 +746,20 @@ def command_migrate(args: argparse.Namespace) -> None:
     print("Migration applied and JSON indexes written.")
 
 
+def command_first_frames(args: argparse.Namespace) -> None:
+    records = read_json(ROOT / "data/participant-media.json")
+    entries = build_first_frame_records(ROOT, records)
+    manifest = {
+        "schemaVersion": 1,
+        "framePolicy": "first-decodable-video-frame",
+        "frameSettings": dict(FIRST_FRAME_SETTINGS),
+        "assetCount": len(entries),
+        "records": entries,
+    }
+    write_json(ROOT / "data/manifests/participant-first-frames.json", manifest)
+    print(f"Extracted and verified {len(entries)} participant first frames.")
+
+
 def _probe(path: Path) -> dict[str, Any]:
     result = subprocess.run(
         [
@@ -787,7 +994,7 @@ def command_validate(args: argparse.Namespace) -> None:
 
 def _smoke_ssl_context() -> ssl.SSLContext | None:
     try:
-        import certifi
+        import certifi  # type: ignore
 
         return ssl.create_default_context(cafile=certifi.where())
     except (ImportError, OSError):
@@ -853,6 +1060,8 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--apply", action="store_true")
     migrate.add_argument("--beams-image")
     migrate.set_defaults(func=command_migrate)
+    first_frames = subparsers.add_parser("first-frames")
+    first_frames.set_defaults(func=command_first_frames)
     convert = subparsers.add_parser("convert")
     convert.add_argument("--workers", type=int)
     convert.set_defaults(func=command_convert)

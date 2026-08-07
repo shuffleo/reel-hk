@@ -1,7 +1,10 @@
+import tempfile
 import unittest
+from pathlib import Path
 
 from scripts.validate_committed_data import (
     validate_conversion_manifest,
+    validate_first_frame_manifest,
     validate_label_records,
     validate_participant_records,
     validate_public_video_records,
@@ -141,6 +144,81 @@ class CommittedDataValidationTests(unittest.TestCase):
         )
 
         self.assertTrue(any("unknown matching video" in error for error in errors))
+
+    def test_first_frame_manifest_matches_participant_and_public_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            public_path = root / "site/assets/images/thumbnails/participants/pev0001.jpg"
+            public_path.parent.mkdir(parents=True)
+            public_path.write_bytes(b"jpeg")
+            participants = [
+                {
+                    "id": "pev0001",
+                    "participantSlug": "eva",
+                    "localSource": "media/participant-videos/eva/source/pev0001.mp4",
+                    "original": {"sha256": "a" * 64},
+                }
+            ]
+            manifest = {
+                "schemaVersion": 1,
+                "framePolicy": "first-decodable-video-frame",
+                "records": [
+                    {
+                        "assetId": "pev0001",
+                        "participantSlug": "eva",
+                        "status": "generated",
+                        "sourceHash": "a" * 64,
+                        "sourcePath": participants[0]["localSource"],
+                        "outputPath": "media/participant-videos/eva/first-frame/pev0001.jpg",
+                        "publicThumbnailPath": "site/assets/images/thumbnails/participants/pev0001.jpg",
+                        "frameIndex": 0,
+                        "timestampSeconds": 0,
+                        "width": 256,
+                        "height": 455,
+                        "format": "JPEG",
+                        "imageHash": "b" * 64,
+                    }
+                ],
+            }
+
+            errors = validate_first_frame_manifest(manifest, participants, root)
+
+        self.assertEqual(errors, [])
+
+    def test_first_frame_manifest_rejects_source_hash_and_public_path_mismatch(self):
+        participants = [
+            {
+                "id": "pev0001",
+                "participantSlug": "eva",
+                "localSource": "media/participant-videos/eva/source/pev0001.mp4",
+                "original": {"sha256": "a" * 64},
+            }
+        ]
+        manifest = {
+            "records": [
+                {
+                    "assetId": "pev0001",
+                    "participantSlug": "eva",
+                    "sourceHash": "b" * 64,
+                    "sourcePath": "wrong.mp4",
+                    "outputPath": "media/participant-videos/eva/first-frame/wrong.jpg",
+                    "publicThumbnailPath": "../private/wrong.jpg",
+                    "frameIndex": 1,
+                    "timestampSeconds": 1,
+                    "width": 10,
+                    "height": 10,
+                    "format": "PNG",
+                    "imageHash": "not-a-hash",
+                }
+            ]
+        }
+
+        errors = validate_first_frame_manifest(manifest, participants, Path("/tmp"))
+
+        self.assertTrue(any("source hash mismatch" in error for error in errors))
+        self.assertTrue(any("unsafe output path" in error for error in errors))
+        self.assertTrue(any("unsafe public thumbnail path" in error for error in errors))
+        self.assertTrue(any("frameIndex" in error for error in errors))
 
 
 if __name__ == "__main__":
