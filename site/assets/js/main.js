@@ -1,9 +1,15 @@
-import { buildMediaUrl, validateAssetRecord } from './asset-utils.js';
+import {
+    buildMediaUrl,
+    validateAssetRecord,
+    validateLabelRecord,
+} from './asset-utils.js';
+import { getCategoryColor, getRepresentationFilterVisibility, matchingVideosForLabel } from './label-utils.js';
 import { SITE_CONFIG } from './site-config.js';
 import {
     calculateBounds,
     computeFitDistance,
     createViewState,
+    filterVisualizationNodes,
     getControlPolicy,
     layoutNodes,
 } from './visualization-utils.js';
@@ -13,7 +19,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let scene, camera, renderer, controls, raycaster;
     let videos = [];
     let filteredVideos = [];
+    let labels = [];
+    let filteredLabels = [];
     let videoMeshes = [];
+    let labelSprites = [];
     let viewState = createViewState();
     const mouse = new THREE.Vector2();
     let highlightedMesh = null;
@@ -36,6 +45,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const sourceFilter = document.getElementById('source-filter');
     const videoCountEl = document.getElementById('video-count');
     const filteredCountEl = document.getElementById('filtered-count');
+    const labelFilterGroup = document.getElementById('label-filter-group');
+    const sourceFilterGroup = document.getElementById('source-filter-group');
     const orbitControlGroup = document.getElementById('orbit-control-group');
     const autoRotateToggle = document.getElementById('auto-rotate-toggle');
     const fitViewButton = document.getElementById('fit-view-button');
@@ -49,6 +60,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const overlayLabel = document.getElementById('overlay-label');
     const overlaySource = document.getElementById('overlay-source');
     const overlayPath = document.getElementById('overlay-path');
+    const labelOverlayDetails = document.getElementById('label-overlay-details');
+    const matchingVideoCountEl = document.getElementById('matching-video-count');
+    const matchingVideoList = document.getElementById('matching-video-list');
+    let previousFocusedElement = null;
 
     // Debug Panel UI
     const debugPanel = document.getElementById('debug-panel');
@@ -110,8 +125,8 @@ document.addEventListener('DOMContentLoaded', () => {
         setupEventListeners();
         updateVideoCount();
 
-        // Create 3D objects
-        createVideoMeshes();
+        // Create the active representation's objects
+        renderActiveNodes();
         
         // Initial camera positioning
         fitView({ animate: false });
@@ -122,12 +137,31 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- DATA HANDLING ---
     async function loadVideoData() {
         try {
-            debugLog('Loading AI video index');
-            const response = await fetch('assets/data/ai-videos.json');
-            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-            const data = await response.json();
+            debugLog('Loading runtime index manifest');
+            const manifestResponse = await fetch('assets/data/index-manifest.json');
+            if (!manifestResponse.ok) {
+                throw new Error(`HTTP error! Status: ${manifestResponse.status}`);
+            }
+            const manifest = await manifestResponse.json();
+            const indexPath = (filename) => {
+                if (!/^[a-z0-9.-]+\.json$/.test(filename ?? '')) {
+                    throw new Error(`unsafe runtime index filename: ${filename}`);
+                }
+                return `assets/data/${filename}`;
+            };
+            const [videoResponse, labelResponse] = await Promise.all([
+                fetch(indexPath(manifest.videoIndex)),
+                fetch(indexPath(manifest.labelIndex)),
+            ]);
+            if (!videoResponse.ok || !labelResponse.ok) {
+                throw new Error('runtime index artifact failed to load');
+            }
+            const [videoData, labelData] = await Promise.all([
+                videoResponse.json(),
+                labelResponse.json(),
+            ]);
 
-            videos = data.map(video => {
+            videos = videoData.map(video => {
                 const errors = validateAssetRecord(video);
                 if (errors.length > 0) {
                     throw new Error(`${video.id ?? 'unknown asset'}: ${errors.join(', ')}`);
@@ -138,8 +172,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     thumbnailPath: video.thumbnail,
                 };
             });
+            labels = labelData.map(label => {
+                const errors = validateLabelRecord(label);
+                if (errors.length > 0) {
+                    throw new Error(`${label.id ?? 'unknown label'}: ${errors.join(', ')}`);
+                }
+                return label;
+            });
             filteredVideos = [...videos];
-            debugLog(`Loaded and processed ${videos.length} videos.`);
+            filteredLabels = [...labels];
+            debugLog(`Loaded and processed ${videos.length} videos and ${labels.length} labels.`);
         } catch (error) {
             debugLog('ERROR loading video data', { message: error.message });
         }
@@ -147,12 +189,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- UI SETUP ---
     function setupFilters() {
-        const categories = [...new Set(videos.map(v => v.category))].sort();
+        const categories = [...new Set(
+            [...videos, ...labels].flatMap((node) => [
+                node.category,
+                ...(node.categories ?? []),
+            ]).filter(Boolean),
+        )].sort();
         const sources = [...new Set(videos.map(v => v.source))].sort();
 
         populateSelect(categoryFilter, categories);
         updateLabelFilter(); // Initial population of labels
         populateSelect(sourceFilter, sources);
+        updateFilterVisibility();
         debugLog('Filters populated.');
     }
 
@@ -168,19 +216,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateLabelFilter() {
         const selectedCategories = activeFilters.category;
-        
-        let availableLabels;
-        if (selectedCategories.length === 0) {
-            // If no category is selected, show all labels
-            availableLabels = [...new Set(videos.map(v => v.label))].sort();
-        } else {
-            // Otherwise, show only labels from the selected categories
-            availableLabels = [...new Set(
-                videos
-                    .filter(v => selectedCategories.includes(v.category))
-                    .map(v => v.label)
-            )].sort();
-        }
+        const categoryFilteredVideos = filterVisualizationNodes(videos, {
+            category: selectedCategories,
+        });
+        const availableLabels = [...new Set(
+            categoryFilteredVideos.flatMap((video) => [
+                video.label,
+                ...(video.labels ?? []),
+            ]).filter(Boolean),
+        )].sort();
         
         // Preserve selected labels that are still available
         const previouslySelected = activeFilters.label;
@@ -198,17 +242,34 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateVideoCount() {
-        videoCountEl.textContent = `${videos.length} videos`;
-        filteredCountEl.textContent = `${filteredVideos.length} visible`;
+        const total = viewState.representation === 'video' ? videos.length : labels.length;
+        const visible = viewState.representation === 'video'
+            ? filteredVideos.length
+            : filteredLabels.length;
+        const noun = viewState.representation === 'video' ? 'videos' : 'labels';
+        videoCountEl.textContent = `${total} ${noun}`;
+        filteredCountEl.textContent = `${visible} visible`;
+    }
+
+    function updateFilterVisibility() {
+        const visibility = getRepresentationFilterVisibility(viewState.representation);
+        labelFilterGroup.hidden = !visibility.showLabel;
+        sourceFilterGroup.hidden = !visibility.showSource;
     }
 
     // --- 3D MESH CREATION ---
-    function createVideoMeshes() {
-        // Clear existing meshes
+    function clearSceneObjects() {
         videoMeshes.forEach(mesh => scene.remove(mesh));
+        labelSprites.forEach((sprite) => {
+            scene.remove(sprite);
+            sprite.material.map?.dispose();
+            sprite.material.dispose();
+        });
         videoMeshes = [];
+        labelSprites = [];
+    }
 
-        // Calculate base size based on aspect ratio (256:455)
+    function createVideoMeshes() {
         const geometry = new THREE.PlaneGeometry(
             meshHalfWidth * 2,
             meshHalfHeight * 2,
@@ -249,31 +310,104 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             );
 
-            mesh.userData = video;
+            mesh.userData = {
+                ...video,
+                kind: 'video',
+                baseScale: mesh.scale.clone(),
+                fitHalfWidth: meshHalfWidth,
+                fitHalfHeight: meshHalfHeight,
+            };
             videoMeshes.push(mesh);
             scene.add(mesh);
         });
 
-        // Initial sort of meshes by z-position
-        sortMeshesByDistance();
-        debugLog(`Created ${videoMeshes.length} meshes.`);
+        debugLog(`Created ${videoMeshes.length} video meshes.`);
     }
 
-    // Add this new function for sorting meshes
-    function sortMeshesByDistance() {
+    function createLabelTexture(label) {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        const fontSize = 28;
+        const padding = 14;
+        const deviceScale = 2;
+        context.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        const textWidth = Math.ceil(context.measureText(label.text).width);
+        canvas.width = (textWidth + padding * 2) * deviceScale;
+        canvas.height = (fontSize + padding * 2) * deviceScale;
+        context.scale(deviceScale, deviceScale);
+        context.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        context.fillStyle = 'rgba(18, 18, 18, 0.88)';
+        context.fillRect(0, 0, textWidth + padding * 2, fontSize + padding * 2);
+        context.fillStyle = getCategoryColor(label.categoryCode);
+        context.fillText(label.text, padding, fontSize + padding / 2);
+        return new THREE.CanvasTexture(canvas);
+    }
+
+    function createLabelSprites() {
+        filteredLabels.forEach((label) => {
+            const texture = createLabelTexture(label);
+            const material = new THREE.SpriteMaterial({
+                map: texture,
+                transparent: true,
+                depthTest: false,
+                depthWrite: false,
+            });
+            const sprite = new THREE.Sprite(material);
+            const aspect = texture.image.width / texture.image.height;
+            const height = 18;
+            sprite.scale.set(aspect * height, height, 1);
+            sprite.position.set(
+                label.coordinates[0] * 2.5,
+                label.coordinates[1] * 2.5,
+                label.coordinates[2] * 2.5,
+            );
+            sprite.userData = {
+                ...label,
+                kind: 'label',
+                baseScale: sprite.scale.clone(),
+                fitHalfWidth: (aspect * height) / 2,
+                fitHalfHeight: height / 2,
+            };
+            labelSprites.push(sprite);
+            scene.add(sprite);
+        });
+        debugLog(`Created ${labelSprites.length} label sprites.`);
+    }
+
+    function renderActiveNodes() {
+        clearSceneObjects();
+        if (viewState.representation === 'label') {
+            createLabelSprites();
+        } else {
+            createVideoMeshes();
+        }
+        sortActiveObjects();
+    }
+
+    function activeObjects() {
+        return viewState.representation === 'label' ? labelSprites : videoMeshes;
+    }
+
+    function sortActiveObjects() {
         const cameraPosition = camera.position.clone();
-        videoMeshes.sort((a, b) => {
+        const objects = activeObjects();
+        objects.sort((a, b) => {
             const distanceA = a.position.distanceTo(cameraPosition);
             const distanceB = b.position.distanceTo(cameraPosition);
             return distanceB - distanceA;
-        }).forEach((mesh, i) => {
-            mesh.renderOrder = i;
+        }).forEach((object, index) => {
+            object.renderOrder = index;
         });
     }
 
     // --- EVENT LISTENERS ---
     function setupEventListeners() {
         // View controls
+        document.querySelectorAll('input[name="representation"]').forEach((radio) => {
+            radio.addEventListener('change', (event) => {
+                setRepresentation(event.target.value);
+            });
+        });
         document.querySelectorAll('input[name="visualization"]').forEach(radio => {
             radio.addEventListener('change', (e) => transformView(e.target.value));
         });
@@ -320,12 +454,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('resize', onWindowResize);
 
         // Overlay close
-        overlayClose.addEventListener('click', () => {
-            videoOverlay.style.display = 'none';
-            overlayVideo.pause();
-            overlayVideo.src = '';
-            document.body.classList.remove('modal-open');
-        });
+        overlayClose.addEventListener('click', closeVideoOverlay);
         
         // Debug panel
         debugOpenBtn.addEventListener('click', () => {
@@ -340,14 +469,14 @@ document.addEventListener('DOMContentLoaded', () => {
         // Add escape key handler for closing modal
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && videoOverlay.style.display === 'flex') {
-                overlayClose.click();
+                closeVideoOverlay();
             }
         });
 
         // Add click handler for overlay background
         videoOverlay.addEventListener('click', (e) => {
             if (e.target === videoOverlay) {
-                overlayClose.click();
+                closeVideoOverlay();
             }
         });
     }
@@ -363,17 +492,38 @@ document.addEventListener('DOMContentLoaded', () => {
         applyFilters();
     }
     
+    function setRepresentation(representation) {
+        viewState = createViewState({ ...viewState, representation });
+        if (representation === 'label') {
+            activeFilters.label = [];
+            activeFilters.source = [];
+            labelFilter.querySelectorAll('option').forEach((option) => {
+                option.selected = false;
+            });
+            sourceFilter.querySelectorAll('option').forEach((option) => {
+                option.selected = false;
+            });
+        }
+        updateFilterVisibility();
+        applyFilters();
+    }
+
     function applyFilters() {
-        filteredVideos = videos.filter(video => {
-            const categoryMatch = activeFilters.category.length === 0 || activeFilters.category.includes(video.category);
-            const labelMatch = activeFilters.label.length === 0 || activeFilters.label.includes(video.label);
-            const sourceMatch = activeFilters.source.length === 0 || activeFilters.source.includes(video.source);
-            return categoryMatch && labelMatch && sourceMatch;
+        filteredLabels = filterVisualizationNodes(labels, {
+            category: activeFilters.category,
         });
-        
-        debugLog('Filters applied', { visible: filteredVideos.length });
+        if (viewState.representation === 'label') {
+            filteredVideos = [...videos];
+        } else {
+            filteredVideos = filterVisualizationNodes(videos, activeFilters);
+        }
+
+        debugLog('Filters applied', {
+            visibleVideos: filteredVideos.length,
+            visibleLabels: filteredLabels.length,
+        });
         updateVideoCount();
-        createVideoMeshes(); // Re-create meshes based on new filtered set
+        renderActiveNodes();
         if (viewState.layout === '3d') {
             fitView({ animate: false });
         } else {
@@ -388,36 +538,88 @@ document.addEventListener('DOMContentLoaded', () => {
         mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
     }
 
-    function onMouseClick() {
-        if (highlightedMesh && !document.body.classList.contains('modal-open')) {
-            const video = highlightedMesh.userData;
-            
-            // Update overlay content
-            overlayTitle.textContent = video.title;
-            overlayCategory.textContent = video.category;
-            overlayLabel.textContent = video.label;
-            overlaySource.textContent = video.source;
-            overlayPath.textContent = video.videoPath;
-            
-            // Set video source and show overlay
-            overlayVideo.src = video.videoPath;
-            videoOverlay.style.display = 'flex';
-            document.body.classList.add('modal-open');
+    function openVideoOverlay(video) {
+        previousFocusedElement = document.activeElement;
+        overlayTitle.textContent = video.title;
+        overlayCategory.textContent = (video.categories ?? [video.category]).join(', ');
+        overlayLabel.textContent = (video.labels ?? [video.label]).join(', ');
+        overlaySource.textContent = video.source;
+        overlayPath.textContent = video.videoPath;
+        overlayVideo.hidden = false;
+        overlayVideo.src = video.videoPath;
+        labelOverlayDetails.hidden = true;
+        matchingVideoList.innerHTML = '';
+        videoOverlay.style.display = 'flex';
+        document.body.classList.add('modal-open');
+        requestAnimationFrame(() => overlayClose.focus());
+    }
+
+    function openLabelOverlay(label) {
+        previousFocusedElement = document.activeElement;
+        overlayTitle.textContent = label.text;
+        overlayCategory.textContent = label.category;
+        overlayLabel.textContent = label.text;
+        overlaySource.textContent = 'Label';
+        overlayPath.textContent = `${label.matchingVideoCount} matching videos`;
+        overlayVideo.pause();
+        overlayVideo.src = '';
+        overlayVideo.hidden = true;
+        matchingVideoCountEl.textContent = label.matchingVideoCount;
+        matchingVideoList.innerHTML = '';
+        matchingVideosForLabel(label, videos).forEach((video) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'matching-video-button';
+            button.textContent = `${video.title} (${video.id})`;
+            button.addEventListener('click', () => openVideoOverlay(video));
+            matchingVideoList.appendChild(button);
+        });
+        labelOverlayDetails.hidden = false;
+        videoOverlay.style.display = 'flex';
+        document.body.classList.add('modal-open');
+        requestAnimationFrame(() => overlayClose.focus());
+    }
+
+    function closeVideoOverlay() {
+        videoOverlay.style.display = 'none';
+        overlayVideo.pause();
+        overlayVideo.src = '';
+        overlayVideo.hidden = false;
+        labelOverlayDetails.hidden = true;
+        document.body.classList.remove('modal-open');
+        if (previousFocusedElement && typeof previousFocusedElement.focus === 'function') {
+            previousFocusedElement.focus();
+        }
+        previousFocusedElement = null;
+    }
+
+    function onMouseClick(event) {
+        if (
+            event.target !== renderer.domElement
+            || !highlightedMesh
+            || document.body.classList.contains('modal-open')
+        ) {
+            return;
+        }
+        if (highlightedMesh.userData.kind === 'label') {
+            openLabelOverlay(highlightedMesh.userData);
+        } else {
+            openVideoOverlay(highlightedMesh.userData);
         }
     }
     
     function checkIntersections() {
         raycaster.setFromCamera(mouse, camera);
-        const intersects = raycaster.intersectObjects(videoMeshes);
+        const intersects = raycaster.intersectObjects(activeObjects());
 
         if (highlightedMesh) {
-            highlightedMesh.scale.set(1, 1, 1); // Reset previous
+            highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
             highlightedMesh = null;
         }
 
         if (intersects.length > 0) {
             highlightedMesh = intersects[0].object;
-            highlightedMesh.scale.set(1.2, 1.2, 1.2); // Scale up
+            highlightedMesh.scale.copy(highlightedMesh.userData.baseScale).multiplyScalar(1.2);
         }
     }
     
@@ -427,7 +629,10 @@ document.addEventListener('DOMContentLoaded', () => {
         applyControlPolicy(type);
         debugLog(`Transforming to ${type} view`);
         const duration = 1500;
-        const positions = layoutNodes(filteredVideos, type, {
+        const nodes = viewState.representation === 'label' ? filteredLabels : filteredVideos;
+        const objects = activeObjects();
+        const objectsById = new Map(objects.map((object) => [object.userData.id, object]));
+        const positions = layoutNodes(nodes, type, {
             scale: type === '2d-scatter' ? 10 : 2.5,
             horizontalSpacing: 40,
             verticalSpacing: 80,
@@ -444,7 +649,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         fitCameraToPositions(
-            positions.map((item) => item.position),
+            positions.map((item) => {
+                const object = objectsById.get(item.id);
+                return {
+                    ...item.position,
+                    halfWidth: object?.userData.fitHalfWidth,
+                    halfHeight: object?.userData.fitHalfHeight,
+                };
+            }),
             { animate: true, duration },
         );
     }
@@ -463,13 +675,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function expandedBoundsForPositions(positions) {
         const points = positions.flatMap((position) => ([
             {
-                x: position.x - meshHalfWidth,
-                y: position.y - meshHalfHeight,
+                x: position.x - (position.halfWidth ?? meshHalfWidth),
+                y: position.y - (position.halfHeight ?? meshHalfHeight),
                 z: position.z,
             },
             {
-                x: position.x + meshHalfWidth,
-                y: position.y + meshHalfHeight,
+                x: position.x + (position.halfWidth ?? meshHalfWidth),
+                y: position.y + (position.halfHeight ?? meshHalfHeight),
                 z: position.z,
             },
         ]));
@@ -512,12 +724,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function fitView(options = {}) {
-        const positions = videoMeshes
-            .filter((mesh) => mesh.visible)
-            .map((mesh) => ({
-                x: mesh.position.x,
-                y: mesh.position.y,
-                z: mesh.position.z,
+        const positions = activeObjects()
+            .filter((object) => object.visible)
+            .map((object) => ({
+                x: object.position.x,
+                y: object.position.y,
+                z: object.position.z,
+                halfWidth: object.userData.fitHalfWidth,
+                halfHeight: object.userData.fitHalfHeight,
             }));
         return fitCameraToPositions(positions, options);
     }
@@ -539,8 +753,8 @@ document.addEventListener('DOMContentLoaded', () => {
             TWEEN.update();
             controls.update();
 
-            // Update mesh sorting on each frame
-            sortMeshesByDistance();
+            // Update active object sorting on each frame
+            sortActiveObjects();
             
             checkIntersections();
             renderer.render(scene, camera);

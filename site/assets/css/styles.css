@@ -60,16 +60,22 @@ body {
     align-items: center;
     z-index: 100;
 }
-.visualization-toggle label {
+.representation-toggle {
+    margin-right: 12px;
+}
+.visualization-toggle label,
+.representation-toggle label {
     padding: 8px 12px;
     cursor: pointer;
     border-radius: 5px;
     transition: background-color 0.3s;
 }
-.visualization-toggle input[type="radio"] {
+.visualization-toggle input[type="radio"],
+.representation-toggle input[type="radio"] {
     display: none;
 }
-.visualization-toggle input[type="radio"]:checked + label {
+.visualization-toggle input[type="radio"]:checked + label,
+.representation-toggle input[type="radio"]:checked + label {
     background-color: #007bff;
     color: white;
 }
@@ -241,6 +247,32 @@ body.modal-open #debug-open-btn {
 }
 .overlay-info p {
     margin: 5px 0;
+}
+#label-overlay-details {
+    margin-top: 15px;
+    border-top: 1px solid #444;
+    padding-top: 12px;
+}
+#matching-video-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 180px;
+    overflow-y: auto;
+}
+.matching-video-button {
+    padding: 8px 10px;
+    background: #3a3a3a;
+    color: #fff;
+    border: 1px solid #555;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+}
+.matching-video-button:hover,
+.matching-video-button:focus {
+    background: #4b4b4b;
+    outline: 1px solid #888;
 }
 
 /* Debug Panel */

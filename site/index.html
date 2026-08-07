@@ -25,6 +25,13 @@
 
     <!-- Main UI Controls -->
     <div class="view-controls">
+        <!-- Content Representation (Video or Label) -->
+        <div class="representation-toggle">
+            <input type="radio" id="mode-video" name="representation" value="video" checked>
+            <label for="mode-video">Video</label>
+            <input type="radio" id="mode-label" name="representation" value="label">
+            <label for="mode-label">Label</label>
+        </div>
         <!-- Visualization Type (3D, Grid, etc.) -->
         <div class="visualization-toggle">
             <input type="radio" id="viz-3d" name="visualization" value="3d" checked>
@@ -48,11 +55,11 @@
             <label for="category-filter">Category:</label>
             <select id="category-filter" multiple></select>
         </div>
-        <div class="filter-group">
+        <div class="filter-group" id="label-filter-group">
             <label for="label-filter">Label:</label>
             <select id="label-filter" multiple></select>
         </div>
-        <div class="filter-group">
+        <div class="filter-group" id="source-filter-group">
             <label for="source-filter">Source:</label>
             <select id="source-filter" multiple></select>
         </div>
@@ -79,6 +86,10 @@
                 <p><strong>Label:</strong> <span id="overlay-label"></span></p>
                 <p><strong>Source:</strong> <span id="overlay-source"></span></p>
                 <p><strong>Path:</strong> <span id="overlay-path"></span></p>
+            </div>
+            <div id="label-overlay-details" hidden>
+                <p><strong>Matching videos:</strong> <span id="matching-video-count"></span></p>
+                <div id="matching-video-list"></div>
             </div>
         </div>
     </div>
