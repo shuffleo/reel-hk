@@ -68,16 +68,10 @@ npx wrangler pages deploy site \
   --branch main
 ```
 
-The repository also contains `.github/workflows/deploy-pages.yml`. To enable
-that main-branch deployment path, add `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID` as GitHub Actions secrets. The token needs Pages
-deployment permission. The workflow runs the test and committed-data gates
-before deploying.
-
-Cloudflare currently reports the Pages project as having no Git provider. The
-Cloudflare dashboard GitHub App connection is therefore still a manual
-account-level step; the workflow provides a reproducible alternative until
-that connection is authorized.
+Cloudflare Pages is connected to the private GitHub repository. Its production
+branch is `main`, and the repository-level `wrangler.toml` keeps the output
+directory set to `./site`. The native Pages integration performs the production
+deployment; no Cloudflare API token is stored in GitHub Actions.
 
 ## Public verification
 

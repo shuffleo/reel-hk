@@ -166,10 +166,9 @@ The initial `r2.dev` endpoint is a launch/testing address. A custom media domain
 
 The private GitHub repository is
 [`shuffleo/reel-yau-ma-tei`](https://github.com/shuffleo/reel-yau-ma-tei).
-The Pages project currently has no Git provider attached, so direct Wrangler
-deployment remains available. `.github/workflows/deploy-pages.yml` provides a
-main-branch deployment after `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets are configured. See the
+Cloudflare Pages is connected to that repository and deploys `main`; the
+repository-level `wrangler.toml` pins the static output directory to `site`.
+Direct Wrangler deployment remains available for emergency recovery. See the
 [`deployment runbook`](docs/deployment-runbook.md).
 
 ## Participant archive
