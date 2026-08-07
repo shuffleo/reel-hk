@@ -1031,6 +1031,10 @@ def public_smoke_paths(
             "/assets/data/index-manifest.json",
             f"/assets/data/{video_filename}",
             f"/assets/data/{label_filename}",
+            "/assets/css/styles.css",
+            "/assets/js/main.js",
+            "/assets/js/visualization-utils.js",
+            "/assets/js/label-utils.js",
             *[f"/{record['thumbnail']}" for record in video_records],
         ]
         return sorted(set(site_paths)), video_records
@@ -1040,9 +1044,23 @@ def public_smoke_paths(
     site_paths = [
         "/",
         "/assets/data/ai-videos.json",
+        "/assets/css/styles.css",
+        "/assets/js/main.js",
         *[f"/{record['thumbnail']}" for record in ai],
     ]
     return sorted(set(site_paths)), ai + participants
+
+
+def expected_public_content_types(path: str) -> set[str]:
+    if path.endswith(".json"):
+        return {"application/json"}
+    if path.endswith(".js"):
+        return {"application/javascript", "text/javascript"}
+    if path.endswith(".css"):
+        return {"text/css"}
+    if path.endswith(".jpg"):
+        return {"image/jpeg"}
+    return {"text/html"}
 
 
 def command_smoke(args: argparse.Namespace) -> None:
@@ -1055,9 +1073,15 @@ def command_smoke(args: argparse.Namespace) -> None:
     checks = [f"{site_url}{path}" for path in site_paths]
     for url in checks:
         try:
-            status, _ = _request(url)
+            status, headers = _request(url)
             if status != 200:
                 failures.append(f"{status} {url}")
+            elif headers.get_content_type() not in expected_public_content_types(url):
+                failures.append(
+                    f"{url}: expected content type "
+                    f"{expected_public_content_types(url)}, "
+                    f"found {headers.get_content_type()}"
+                )
         except (urllib.error.URLError, TimeoutError) as error:
             failures.append(f"{url}: {error}")
     for record in r2_records:

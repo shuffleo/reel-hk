@@ -297,6 +297,8 @@ class PublicSmokePathTests(unittest.TestCase):
         self.assertIn("/assets/data/index-manifest.json", site_paths)
         self.assertIn("/assets/data/video-index.v2.json", site_paths)
         self.assertIn("/assets/data/label-index.v1.json", site_paths)
+        self.assertIn("/assets/js/main.js", site_paths)
+        self.assertIn("/assets/css/styles.css", site_paths)
         self.assertIn(
             "/assets/images/thumbnails/participants/pev0001.jpg",
             site_paths,
