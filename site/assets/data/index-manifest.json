@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "videoIndex": "video-index.v2.json",
+  "labelIndex": "label-index.v1.json",
+  "videoVectorSpaceVersion": "video-v2",
+  "labelVectorSpaceVersion": "label-v1",
+  "selectedTextModel": "bge-m3",
+  "artifacts": {
+    "video": {
+      "path": "assets/data/video-index.v2.json",
+      "sha256": "c88e2af6a63d81f046dceb295d92ad9ee42c01a386f12f933418be2846572d48"
+    },
+    "label": {
+      "path": "assets/data/label-index.v1.json",
+      "sha256": "6f79f1169ed13821727c76cef6f97d40f710b0448dfb27e4f1738d1e3d4a1214"
+    }
+  }
+}

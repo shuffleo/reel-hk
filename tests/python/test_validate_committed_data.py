@@ -8,6 +8,9 @@ from scripts.validate_committed_data import (
     validate_label_records,
     validate_participant_records,
     validate_public_video_records,
+    validate_public_label_index,
+    validate_label_embedding_manifest,
+    validate_index_manifest,
     validate_video_embedding_manifest,
     validate_video_index,
     validate_video_vector_manifest,
@@ -289,6 +292,79 @@ class CommittedDataValidationTests(unittest.TestCase):
         )
 
         self.assertTrue(any("finite" in error for error in errors))
+
+    def test_public_label_index_validates_matching_video_references(self):
+        errors = validate_public_label_index(
+            [
+                {
+                    "schemaVersion": 1,
+                    "vectorSpaceVersion": "label-v1",
+                    "id": "lblone",
+                    "text": "唐樓",
+                    "categoryCode": "M",
+                    "coordinates": [1, 2, 3],
+                    "matchingVideoIds": ["gai0001"],
+                    "matchingVideoCount": 1,
+                    "provenance": ["taxonomy"],
+                }
+            ],
+            {"gai0001"},
+        )
+
+        self.assertEqual(errors, [])
+
+    def test_label_embedding_manifest_rejects_unknown_label(self):
+        errors = validate_label_embedding_manifest(
+            {
+                "schemaVersion": 1,
+                "vectorSpaceVersion": "label-v1",
+                "assetCount": 1,
+                "embeddingDimensions": 2,
+                "records": [
+                    {"id": "lblone", "text": "唐樓", "embedding": [0.5, 0.5]},
+                ],
+            },
+            {"lbltwo"},
+        )
+
+        self.assertTrue(any("unknown label embedding" in error for error in errors))
+
+    def test_runtime_index_manifest_matches_public_artifact_hashes(self):
+        import hashlib
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "site/assets/data/video-index.v2.json"
+            labels = root / "site/assets/data/label-index.v1.json"
+            video.parent.mkdir(parents=True)
+            video.write_text("video", encoding="utf-8")
+            labels.write_text("labels", encoding="utf-8")
+
+            def digest(path):
+                return hashlib.sha256(path.read_bytes()).hexdigest()
+
+            manifest = {
+                "schemaVersion": 1,
+                "videoIndex": "video-index.v2.json",
+                "labelIndex": "label-index.v1.json",
+                "videoVectorSpaceVersion": "video-v2",
+                "labelVectorSpaceVersion": "label-v1",
+                "selectedTextModel": "bge-m3",
+                "artifacts": {
+                    "video": {
+                        "path": "assets/data/video-index.v2.json",
+                        "sha256": digest(video),
+                    },
+                    "label": {
+                        "path": "assets/data/label-index.v1.json",
+                        "sha256": digest(labels),
+                    },
+                },
+            }
+
+            errors = validate_index_manifest(manifest, root)
+
+        self.assertEqual(errors, [])
 
 
 if __name__ == "__main__":

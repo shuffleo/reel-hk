@@ -1,0 +1,7 @@
+# Optional offline label-embedding environment.
+# Model weights are downloaded by Hugging Face/FlagEmbedding and are not committed.
+FlagEmbedding==1.4.0
+sentence-transformers==5.7.0
+transformers==5.14.1
+safetensors==0.8.0
+huggingface-hub==1.27.0

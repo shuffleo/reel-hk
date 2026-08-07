@@ -2,6 +2,7 @@
 """Validate committed metadata without requiring ignored local media."""
 
 import json
+import hashlib
 import math
 import re
 from pathlib import Path
@@ -316,6 +317,120 @@ def validate_label_records(
     return errors
 
 
+def validate_public_label_index(
+    records: list[dict[str, Any]],
+    video_ids: set[str],
+) -> list[str]:
+    errors = validate_label_records(records, video_ids)
+    label_ids = [record.get("id") for record in records]
+    label_texts = [record.get("text") for record in records]
+    if len(label_ids) != len(set(label_ids)):
+        errors.append("label index contains duplicate IDs")
+    if len(label_texts) != len(set(label_texts)):
+        errors.append("label index contains duplicate text")
+    return errors
+
+
+def validate_label_embedding_manifest(
+    manifest: dict[str, Any],
+    expected_label_ids: set[str],
+) -> list[str]:
+    errors: list[str] = []
+    if manifest.get("schemaVersion") != 1:
+        errors.append("label embedding manifest must use schemaVersion 1")
+    if manifest.get("vectorSpaceVersion") != "label-v1":
+        errors.append("label embedding manifest must use label-v1")
+    dimensions = manifest.get("embeddingDimensions")
+    if not isinstance(dimensions, int) or dimensions <= 0:
+        return errors + ["label embedding manifest must declare dimensions"]
+    records = manifest.get("records")
+    if not isinstance(records, list):
+        return errors + ["label embedding manifest records must be a list"]
+    seen: set[str] = set()
+    for index, item in enumerate(records):
+        label_id = item.get("id") if isinstance(item, dict) else None
+        if not isinstance(label_id, str) or not SAFE_ID.fullmatch(label_id):
+            errors.append(f"label embedding record {index}: unsafe id")
+            continue
+        if label_id in seen:
+            errors.append(f"label embedding record {index}: duplicate id")
+        seen.add(label_id)
+        vector = item.get("embedding")
+        if not isinstance(vector, list) or len(vector) != dimensions:
+            errors.append(f"label embedding record {index}: wrong dimensions")
+        elif any(
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+            for value in vector
+        ):
+            errors.append(f"label embedding record {index}: values must be finite")
+        elif all(value == 0 for value in vector):
+            errors.append(f"label embedding record {index}: vector is zero")
+    if manifest.get("assetCount") != len(expected_label_ids):
+        errors.append("label embedding manifest asset count mismatch")
+    errors.extend(
+        f"missing label embedding for {label_id}"
+        for label_id in sorted(expected_label_ids - seen)
+    )
+    errors.extend(
+        f"unknown label embedding for {label_id}"
+        for label_id in sorted(seen - expected_label_ids)
+    )
+    return errors
+
+
+def validate_index_manifest(
+    manifest: dict[str, Any],
+    root: Path = ROOT,
+) -> list[str]:
+    errors: list[str] = []
+    if manifest.get("schemaVersion") != 1:
+        errors.append("runtime index manifest must use schemaVersion 1")
+    if manifest.get("videoIndex") != "video-index.v2.json":
+        errors.append("runtime index manifest has an unsafe video index")
+    if manifest.get("labelIndex") != "label-index.v1.json":
+        errors.append("runtime index manifest has an unsafe label index")
+    if manifest.get("videoVectorSpaceVersion") != "video-v2":
+        errors.append("runtime index manifest must point to video-v2")
+    if manifest.get("labelVectorSpaceVersion") != "label-v1":
+        errors.append("runtime index manifest must point to label-v1")
+    if not isinstance(manifest.get("selectedTextModel"), str) or not manifest[
+        "selectedTextModel"
+    ]:
+        errors.append("runtime index manifest requires selectedTextModel")
+
+    expected_paths = {
+        "video": "assets/data/video-index.v2.json",
+        "label": "assets/data/label-index.v1.json",
+    }
+    artifacts = manifest.get("artifacts")
+    if not isinstance(artifacts, dict):
+        return errors + ["runtime index manifest artifacts must be an object"]
+    for name, expected_path in expected_paths.items():
+        artifact = artifacts.get(name)
+        if not isinstance(artifact, dict):
+            errors.append(f"runtime index manifest missing {name} artifact")
+            continue
+        if artifact.get("path") != expected_path:
+            errors.append(f"runtime index manifest has unsafe {name} path")
+            continue
+        expected_hash = artifact.get("sha256")
+        if not isinstance(expected_hash, str) or not re.fullmatch(
+            r"[a-f0-9]{64}", expected_hash
+        ):
+            errors.append(f"runtime index manifest has invalid {name} hash")
+            continue
+        path = root / "site" / expected_path
+        if not path.is_file():
+            errors.append(f"runtime index manifest missing {name} file")
+        else:
+            actual_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+            if actual_hash != expected_hash:
+                errors.append(f"runtime index manifest {name} hash mismatch")
+    return errors
+
+
 def validate_first_frame_manifest(
     manifest: dict[str, Any],
     participants: list[dict[str, Any]],
@@ -560,6 +675,27 @@ def collect_errors(root: Path = ROOT) -> list[str]:
             validate_video_embedding_manifest(
                 load("data/manifests/video-embeddings-v2.json", root),
                 expected_ids,
+            )
+        )
+    label_index_path = root / "site/assets/data/label-index.v1.json"
+    if label_index_path.exists():
+        label_records = load("site/assets/data/label-index.v1.json", root)
+        errors.extend(validate_public_label_index(label_records, expected_ids))
+        label_ids = {record.get("id") for record in label_records}
+        label_embedding_path = root / "data/manifests/label-embeddings-v1.json"
+        if label_embedding_path.exists():
+            errors.extend(
+                validate_label_embedding_manifest(
+                    load("data/manifests/label-embeddings-v1.json", root),
+                    label_ids,
+                )
+            )
+    index_manifest_path = root / "site/assets/data/index-manifest.json"
+    if index_manifest_path.exists():
+        errors.extend(
+            validate_index_manifest(
+                load("site/assets/data/index-manifest.json", root),
+                root,
             )
         )
     first_frame_manifest = root / "data/manifests/participant-first-frames.json"

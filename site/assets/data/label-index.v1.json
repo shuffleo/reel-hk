@@ -1,0 +1,2169 @@
+[
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl57f78ba1f93f",
+    "text": "交通",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pjo0002"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      45.277587890625,
+      -1.729228138923645,
+      -183.6054229736328
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbla593ca5a5f65",
+    "text": "住屋",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0001"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      153.68881225585938,
+      -84.64469146728516,
+      -18.400535583496094
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbled0e10b0f7e5",
+    "text": "信互助網絡",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "phy0003"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      122.38401794433594,
+      102.44023132324219,
+      -94.32771301269531
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl3e2b0c578db1",
+    "text": "信仰",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0057",
+      "gai0058",
+      "gai0059",
+      "gai0060",
+      "pev0003",
+      "pev0004",
+      "pev0005",
+      "phy0003",
+      "ple0001",
+      "ple0002"
+    ],
+    "matchingVideoCount": 10,
+    "coordinates": [
+      54.797428131103516,
+      111.39434814453125,
+      -45.16489791870117
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lble8e37e362181",
+    "text": "信鄰里關係",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "phy0003"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -79.17684173583984,
+      111.30491638183594,
+      114.94367980957031
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl94f2a4f6f3eb",
+    "text": "價值",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0017"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      49.54719924926758,
+      85.84899139404297,
+      4.368964672088623
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbld4791fb11477",
+    "text": "公園",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0049",
+      "gai0050",
+      "gai0051",
+      "gai0052",
+      "pev0003",
+      "pev0004",
+      "pev0014",
+      "pev0015",
+      "phy0004",
+      "phy0005",
+      "ple0003"
+    ],
+    "matchingVideoCount": 11,
+    "coordinates": [
+      -5.633507251739502,
+      -32.53649139404297,
+      22.56715965270996
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lble6c5f83f9680",
+    "text": "利和秤號",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "phy0017"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      80.93081665039062,
+      91.16215515136719,
+      -175.5673370361328
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl8cc6f1221017",
+    "text": "前世今生",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0129",
+      "gai0130",
+      "gai0131",
+      "gai0132",
+      "phy0010",
+      "phy0011",
+      "ple0004"
+    ],
+    "matchingVideoCount": 7,
+    "coordinates": [
+      25.94674301147461,
+      -156.82179260253906,
+      -67.43826293945312
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lble69e067afc2e",
+    "text": "反面教材",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "taxonomy"
+    ],
+    "matchingVideoIds": [
+      "gai0081",
+      "gai0082",
+      "gai0083",
+      "gai0084"
+    ],
+    "matchingVideoCount": 4,
+    "coordinates": [
+      -68.75440979003906,
+      -93.51859283447266,
+      17.162464141845703
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl713bd95f3251",
+    "text": "古蹟",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "phy0016"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -89.5607681274414,
+      -65.21087646484375,
+      80.6666259765625
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl15b4d784836a",
+    "text": "吉祥物",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0053",
+      "gai0054",
+      "gai0055",
+      "gai0056",
+      "ple0008"
+    ],
+    "matchingVideoCount": 5,
+    "coordinates": [
+      -45.58723449707031,
+      -63.157413482666016,
+      171.06846618652344
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl633dbd824de2",
+    "text": "同鄉",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0069",
+      "gai0070",
+      "gai0071",
+      "gai0072",
+      "ple0001",
+      "ple0009"
+    ],
+    "matchingVideoCount": 6,
+    "coordinates": [
+      6.733019828796387,
+      23.012060165405273,
+      56.653907775878906
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl280e12a8d2af",
+    "text": "呼吸",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0125",
+      "gai0126",
+      "gai0127",
+      "gai0128",
+      "phy0012",
+      "phy0013",
+      "ple0003"
+    ],
+    "matchingVideoCount": 7,
+    "coordinates": [
+      119.06787109375,
+      -14.867969512939453,
+      19.97051239013672
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl1b6acf7ccd79",
+    "text": "唐樓",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0101",
+      "gai0102",
+      "gai0103",
+      "gai0104",
+      "pev0001",
+      "pev0006",
+      "phy0007",
+      "ple0005"
+    ],
+    "matchingVideoCount": 8,
+    "coordinates": [
+      31.0134334564209,
+      -210.03427124023438,
+      -8.324260711669922
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lble4b3f0e5e14c",
+    "text": "單車",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "phy0010",
+      "phy0011"
+    ],
+    "matchingVideoCount": 2,
+    "coordinates": [
+      12.628253936767578,
+      -58.1421012878418,
+      91.95865631103516
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblce4c97b59c05",
+    "text": "地標",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0089",
+      "gai0090",
+      "gai0091",
+      "gai0092",
+      "pev0011",
+      "pev0013",
+      "pev0020",
+      "pev0030",
+      "phy0008"
+    ],
+    "matchingVideoCount": 9,
+    "coordinates": [
+      -135.9834442138672,
+      -31.503419876098633,
+      50.95505905151367
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblf858443d5291",
+    "text": "基道小學",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "phy0008"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -122.73786926269531,
+      -30.63853645324707,
+      -18.70130157470703
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl78be4bca14b9",
+    "text": "堆疊",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0026",
+      "pev0027",
+      "pev0028"
+    ],
+    "matchingVideoCount": 3,
+    "coordinates": [
+      -124.6023178100586,
+      -21.072349548339844,
+      -131.6404266357422
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl8c3c14c3202c",
+    "text": "壁畫",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0005",
+      "gai0006",
+      "gai0007",
+      "gai0008",
+      "pev0002",
+      "ple0004",
+      "ple0006"
+    ],
+    "matchingVideoCount": 7,
+    "coordinates": [
+      -43.95866775512695,
+      -120.12086486816406,
+      -50.35154724121094
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl3dce988ae214",
+    "text": "大自然",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pjo0001"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      7.550259113311768,
+      5.936054229736328,
+      127.66885375976562
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl6912c9433f47",
+    "text": "天后廟",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0003",
+      "pev0004",
+      "pev0005"
+    ],
+    "matchingVideoCount": 3,
+    "coordinates": [
+      -172.24745178222656,
+      119.97460174560547,
+      -52.667457580566406
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl6c8c7a77cdfd",
+    "text": "天空",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0133",
+      "gai0134",
+      "gai0135",
+      "gai0136",
+      "ple0003"
+    ],
+    "matchingVideoCount": 5,
+    "coordinates": [
+      -122.7010269165039,
+      63.67506408691406,
+      -125.32622528076172
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl9f0e96423a32",
+    "text": "妖魔鬼怪",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "taxonomy"
+    ],
+    "matchingVideoIds": [
+      "gai0073",
+      "gai0074",
+      "gai0075",
+      "gai0076"
+    ],
+    "matchingVideoCount": 4,
+    "coordinates": [
+      -140.14981079101562,
+      157.75277709960938,
+      50.507469177246094
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl0c5f58c53462",
+    "text": "娛樂",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0013",
+      "gai0014",
+      "gai0015",
+      "gai0016",
+      "phy0008",
+      "phy0012",
+      "ple0010"
+    ],
+    "matchingVideoCount": 7,
+    "coordinates": [
+      -52.05597686767578,
+      90.00079345703125,
+      -72.74592590332031
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl92ed7efc1a50",
+    "text": "字體",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0010",
+      "pev0023",
+      "pev0030"
+    ],
+    "matchingVideoCount": 3,
+    "coordinates": [
+      -42.66064453125,
+      -154.24815368652344,
+      30.555692672729492
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbla70a77c75b1d",
+    "text": "家庭",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0018"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -87.57294464111328,
+      -105.52012634277344,
+      -132.11631774902344
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblc3f3c1943c74",
+    "text": "寄託",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0024",
+      "pev0025"
+    ],
+    "matchingVideoCount": 2,
+    "coordinates": [
+      -17.36832046508789,
+      104.7467041015625,
+      -5.5286102294921875
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl638668bac9d5",
+    "text": "密集",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0001",
+      "pev0002",
+      "pev0006",
+      "pev0007",
+      "pev0026",
+      "pev0027",
+      "pev0028"
+    ],
+    "matchingVideoCount": 7,
+    "coordinates": [
+      -32.67043685913086,
+      63.783782958984375,
+      177.32424926757812
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl6eeb084bf80f",
+    "text": "導賞團",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "phy0016"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -75.8115234375,
+      152.97584533691406,
+      -108.7385482788086
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblccb78cb9704f",
+    "text": "小巴",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0006"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      25.49698257446289,
+      -116.47796630859375,
+      138.68165588378906
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl4726766366f5",
+    "text": "居住",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0007"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -44.48554229736328,
+      21.589866638183594,
+      -153.80308532714844
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbld570c0271b99",
+    "text": "屎橋",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "taxonomy"
+    ],
+    "matchingVideoIds": [
+      "gai0021",
+      "gai0022",
+      "gai0023",
+      "gai0024"
+    ],
+    "matchingVideoCount": 4,
+    "coordinates": [
+      80.20503997802734,
+      161.18101501464844,
+      86.64691162109375
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl5ca6730d4415",
+    "text": "工具",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0008"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -137.362060546875,
+      -131.4716796875,
+      32.26923751831055
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbla9a08de23380",
+    "text": "工藝",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0009"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      70.693603515625,
+      14.561807632446289,
+      -110.03992462158203
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblcfe3546b0619",
+    "text": "廚具",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0021",
+      "pev0022"
+    ],
+    "matchingVideoCount": 2,
+    "coordinates": [
+      -178.8993377685547,
+      -96.74090576171875,
+      12.377846717834473
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblc8acbfabb42d",
+    "text": "廢水",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "taxonomy"
+    ],
+    "matchingVideoIds": [
+      "gai0029",
+      "gai0030",
+      "gai0031",
+      "gai0032"
+    ],
+    "matchingVideoCount": 4,
+    "coordinates": [
+      -51.26481628417969,
+      -14.067499160766602,
+      89.16798400878906
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblbeba8d954915",
+    "text": "建築",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0001",
+      "pev0005",
+      "pev0007",
+      "pev0019"
+    ],
+    "matchingVideoCount": 4,
+    "coordinates": [
+      -105.71389770507812,
+      33.87518310546875,
+      22.467647552490234
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl3e741dd4830a",
+    "text": "情感",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0024",
+      "pev0025"
+    ],
+    "matchingVideoCount": 2,
+    "coordinates": [
+      103.07838439941406,
+      45.9154052734375,
+      -40.026973724365234
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl2898d9700130",
+    "text": "手工藝",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0017",
+      "gai0018",
+      "gai0019",
+      "gai0020",
+      "pev0009",
+      "phy0001",
+      "ple0007"
+    ],
+    "matchingVideoCount": 7,
+    "coordinates": [
+      38.03541564941406,
+      -17.744298934936523,
+      -106.35406494140625
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl796c32b4a5c0",
+    "text": "招牌",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0010",
+      "pev0011",
+      "pev0013",
+      "pev0023",
+      "pev0030"
+    ],
+    "matchingVideoCount": 5,
+    "coordinates": [
+      1.6528162956237793,
+      178.4117431640625,
+      -18.725805282592773
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl99e0e9d8bc27",
+    "text": "排練",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0009",
+      "gai0010",
+      "gai0011",
+      "gai0012",
+      "ple0002"
+    ],
+    "matchingVideoCount": 5,
+    "coordinates": [
+      125.8818130493164,
+      132.1728515625,
+      4.829384803771973
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblf648d6712cf8",
+    "text": "日常",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0008"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      21.606908798217773,
+      52.893314361572266,
+      -67.93208312988281
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblce394b4c8340",
+    "text": "時間流動",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0017"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -26.719310760498047,
+      -56.37144470214844,
+      -187.65771484375
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl078af0b71b1b",
+    "text": "時間觀",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0117",
+      "gai0118",
+      "gai0119",
+      "gai0120",
+      "pev0017",
+      "ple0004"
+    ],
+    "matchingVideoCount": 6,
+    "coordinates": [
+      96.17642211914062,
+      49.290771484375,
+      47.386390686035156
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl922c633fe25f",
+    "text": "書法",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0025",
+      "gai0026",
+      "gai0027",
+      "gai0028",
+      "pev0030",
+      "phy0002",
+      "ple0006"
+    ],
+    "matchingVideoCount": 7,
+    "coordinates": [
+      -71.38030242919922,
+      4.918802261352539,
+      -71.53594207763672
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbla82bde3d8cfa",
+    "text": "果欄",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0010",
+      "pev0011",
+      "pev0012",
+      "pev0013",
+      "pev0029"
+    ],
+    "matchingVideoCount": 5,
+    "coordinates": [
+      -32.36215591430664,
+      37.517112731933594,
+      -8.762478828430176
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbld01ba5f868f9",
+    "text": "校園",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0061",
+      "gai0062",
+      "gai0063",
+      "gai0064",
+      "phy0008"
+    ],
+    "matchingVideoCount": 5,
+    "coordinates": [
+      -67.37464141845703,
+      -22.21221923828125,
+      4.748112678527832
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblbf3de14dce37",
+    "text": "樹木",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0003"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      27.74874496459961,
+      -102.96920776367188,
+      31.77989387512207
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl7e1437080de1",
+    "text": "樹林",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0014"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      60.477325439453125,
+      -66.79849243164062,
+      24.87044906616211
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl968da68fcedd",
+    "text": "樹根",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0015"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -94.6436996459961,
+      7.1615095138549805,
+      157.8966064453125
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl536331561478",
+    "text": "檔口",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0037",
+      "gai0038",
+      "gai0039",
+      "gai0040",
+      "pev0009",
+      "pev0010",
+      "pev0011",
+      "pev0012",
+      "pev0013",
+      "pev0029",
+      "phy0006",
+      "ple0002",
+      "ple0011"
+    ],
+    "matchingVideoCount": 13,
+    "coordinates": [
+      75.94963073730469,
+      9.552193641662598,
+      178.5882568359375
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl750552c7f6b1",
+    "text": "殖民色彩",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "taxonomy"
+    ],
+    "matchingVideoIds": [
+      "gai0097",
+      "gai0098",
+      "gai0099",
+      "gai0100"
+    ],
+    "matchingVideoCount": 4,
+    "coordinates": [
+      78.76985168457031,
+      -153.48085021972656,
+      89.09373474121094
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl3a744cbc9530",
+    "text": "毛孩",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0024",
+      "pev0025"
+    ],
+    "matchingVideoCount": 2,
+    "coordinates": [
+      201.5638427734375,
+      -18.8651065826416,
+      16.833229064941406
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl6d8924a80814",
+    "text": "泳池",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "taxonomy"
+    ],
+    "matchingVideoIds": [
+      "gai0045",
+      "gai0046",
+      "gai0047",
+      "gai0048"
+    ],
+    "matchingVideoCount": 4,
+    "coordinates": [
+      131.66867065429688,
+      -70.19561004638672,
+      78.84959411621094
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl513689d0378b",
+    "text": "滴水",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0121",
+      "gai0122",
+      "gai0123",
+      "gai0124",
+      "pev0016"
+    ],
+    "matchingVideoCount": 5,
+    "coordinates": [
+      166.91546630859375,
+      58.755558013916016,
+      19.890657424926758
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblb94ff999a1be",
+    "text": "甜品",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "taxonomy"
+    ],
+    "matchingVideoIds": [
+      "gai0033",
+      "gai0034",
+      "gai0035",
+      "gai0036"
+    ],
+    "matchingVideoCount": 4,
+    "coordinates": [
+      -5.387520790100098,
+      -44.98853302001953,
+      197.514404296875
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblcbd9667c3fa1",
+    "text": "生存",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0017"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      94.37477111816406,
+      -33.418704986572266,
+      -48.23443603515625
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl6d3bd44462c0",
+    "text": "生招牌",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0109",
+      "gai0110",
+      "gai0111",
+      "gai0112",
+      "pev0024",
+      "pev0025",
+      "ple0007"
+    ],
+    "matchingVideoCount": 7,
+    "coordinates": [
+      38.98830795288086,
+      186.29225158691406,
+      7.542613983154297
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblfc7188c1ed36",
+    "text": "生果批發",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0012"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      138.57177734375,
+      99.5955810546875,
+      104.38378143310547
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl15d208d1b4c9",
+    "text": "生活",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0017",
+      "pev0018"
+    ],
+    "matchingVideoCount": 2,
+    "coordinates": [
+      -13.151496887207031,
+      44.59461212158203,
+      -100.6917953491211
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbld60f05e2dcc9",
+    "text": "生鏽",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0026",
+      "pev0027",
+      "pev0028"
+    ],
+    "matchingVideoCount": 3,
+    "coordinates": [
+      64.10155487060547,
+      176.06398010253906,
+      -89.8395004272461
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbla1baf37f62cf",
+    "text": "白底紅字",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0011"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      53.7125129699707,
+      -94.73450469970703,
+      -144.3019256591797
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl429cc2cb42fd",
+    "text": "百老匯電影中心",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "phy0008",
+      "phy0012"
+    ],
+    "matchingVideoCount": 2,
+    "coordinates": [
+      44.1323127746582,
+      7.05219841003418,
+      -0.9293221831321716
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl075a4ca515a0",
+    "text": "相聚",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0113",
+      "gai0114",
+      "gai0115",
+      "gai0116",
+      "phy0014",
+      "phy0015",
+      "phy0016",
+      "ple0008"
+    ],
+    "matchingVideoCount": 8,
+    "coordinates": [
+      -53.84822463989258,
+      -136.85748291015625,
+      118.20964050292969
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblf6ca4cf5a0fb",
+    "text": "社區",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0018"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -53.491302490234375,
+      133.34909057617188,
+      49.0877571105957
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lble16bf926c86d",
+    "text": "祠堂",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "taxonomy"
+    ],
+    "matchingVideoIds": [
+      "gai0077",
+      "gai0078",
+      "gai0079",
+      "gai0080"
+    ],
+    "matchingVideoCount": 4,
+    "coordinates": [
+      4.819231986999512,
+      126.86666870117188,
+      -133.17164611816406
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblcc9d6b099914",
+    "text": "秤",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "phy0017"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -143.0486602783203,
+      -124.1777572631836,
+      -49.80146789550781
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl20136656da61",
+    "text": "種族",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0065",
+      "gai0066",
+      "gai0067",
+      "gai0068",
+      "ple0009"
+    ],
+    "matchingVideoCount": 5,
+    "coordinates": [
+      167.3426055908203,
+      4.2525410652160645,
+      -67.26419067382812
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl74d50baf0791",
+    "text": "空間",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0003",
+      "pev0004",
+      "pev0014",
+      "pev0015"
+    ],
+    "matchingVideoCount": 4,
+    "coordinates": [
+      -128.4222869873047,
+      36.81243896484375,
+      88.3272476196289
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl8e72664df777",
+    "text": "竹棚",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0019"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -8.281294822692871,
+      92.6267318725586,
+      -177.994140625
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl0ac60432573c",
+    "text": "粗獷建築",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0020"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -144.3179168701172,
+      77.16436767578125,
+      23.687223434448242
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl8fb09dafa23d",
+    "text": "維修",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0019"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      6.0149993896484375,
+      -15.010083198547363,
+      -55.149166107177734
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl2699207b380d",
+    "text": "老字號",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0085",
+      "gai0086",
+      "gai0087",
+      "gai0088",
+      "pev0010",
+      "pev0021",
+      "pev0022",
+      "pev0023",
+      "pev0030",
+      "phy0009",
+      "phy0017",
+      "ple0010",
+      "ple0011"
+    ],
+    "matchingVideoCount": 13,
+    "coordinates": [
+      -84.0901107788086,
+      151.41796875,
+      -21.55489158630371
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl5c33f632a797",
+    "text": "老店",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0009",
+      "pev0021",
+      "pev0022"
+    ],
+    "matchingVideoCount": 3,
+    "coordinates": [
+      126.55245208740234,
+      -43.6116828918457,
+      -132.95053100585938
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl959e72bc0c0f",
+    "text": "老樹",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0003",
+      "pev0015"
+    ],
+    "matchingVideoCount": 2,
+    "coordinates": [
+      82.41204833984375,
+      -122.67363739013672,
+      15.891475677490234
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lble40fffdb9798",
+    "text": "色彩",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0002",
+      "pev0012"
+    ],
+    "matchingVideoCount": 2,
+    "coordinates": [
+      49.8241081237793,
+      -184.8858642578125,
+      64.00846862792969
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl048e729efa42",
+    "text": "花紋",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0041",
+      "gai0042",
+      "gai0043",
+      "gai0044",
+      "ple0009"
+    ],
+    "matchingVideoCount": 5,
+    "coordinates": [
+      -122.97737884521484,
+      51.81420135498047,
+      -49.625465393066406
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl9225b432b9c3",
+    "text": "落場時間",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0137",
+      "gai0138",
+      "gai0139",
+      "gai0140",
+      "pev0029",
+      "phy0017",
+      "ple0010",
+      "ple0011"
+    ],
+    "matchingVideoCount": 8,
+    "coordinates": [
+      134.164794921875,
+      2.714493751525879,
+      104.91390991210938
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbla3e355e86a7e",
+    "text": "葫蘆",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "phy0001"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -49.507083892822266,
+      59.52002716064453,
+      68.9411849975586
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblb9e7750c5589",
+    "text": "街坊",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0003",
+      "pev0004",
+      "pev0014",
+      "pev0015",
+      "pev0018"
+    ],
+    "matchingVideoCount": 5,
+    "coordinates": [
+      54.38935852050781,
+      80.40959930419922,
+      133.1011199951172
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblee10a1a0c79d",
+    "text": "街道",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0026",
+      "pev0027",
+      "pev0028"
+    ],
+    "matchingVideoCount": 3,
+    "coordinates": [
+      6.625413417816162,
+      122.45390319824219,
+      75.88752746582031
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblfa21ec8aefcd",
+    "text": "街邊",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0008"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      36.703590393066406,
+      68.82554626464844,
+      85.57592010498047
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbld988e585b565",
+    "text": "褪色",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0093",
+      "gai0094",
+      "gai0095",
+      "gai0096",
+      "pev0010",
+      "pev0016",
+      "ple0005"
+    ],
+    "matchingVideoCount": 7,
+    "coordinates": [
+      138.86672973632812,
+      -129.40577697753906,
+      -86.7184066772461
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl2c00cf9c8df4",
+    "text": "貓",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0024",
+      "pev0025"
+    ],
+    "matchingVideoCount": 2,
+    "coordinates": [
+      -25.42772674560547,
+      -53.94701385498047,
+      -109.80891418457031
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl4d57f58cd3c4",
+    "text": "貨車",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0006"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      65.72856903076172,
+      -59.427215576171875,
+      126.57744598388672
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl4027c70f4e19",
+    "text": "質感",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0013"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -178.62744140625,
+      -30.423368453979492,
+      -70.84638214111328
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lble42be069ccab",
+    "text": "路牌",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0105",
+      "gai0106",
+      "gai0107",
+      "gai0108",
+      "ple0005"
+    ],
+    "matchingVideoCount": 5,
+    "coordinates": [
+      3.618170976638794,
+      144.99981689453125,
+      143.22125244140625
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbla44c7ba21132",
+    "text": "道路",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pjo0002"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -80.79077911376953,
+      -62.57975387573242,
+      -64.921142578125
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lble5b58228ab95",
+    "text": "鐵皮",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0016",
+      "pev0026",
+      "pev0027",
+      "pev0028"
+    ],
+    "matchingVideoCount": 4,
+    "coordinates": [
+      -204.15447998046875,
+      10.147801399230957,
+      3.158423900604248
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl93c3ac14a98a",
+    "text": "鐵閘",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0029"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -60.661415100097656,
+      -199.8916473388672,
+      -47.586036682128906
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl7478873e2aae",
+    "text": "陳枝記",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0030"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -9.671869277954102,
+      -150.23345947265625,
+      -140.99819946289062
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl5e5bb3e9c0d8",
+    "text": "雕塑",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "taxonomy",
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "gai0001",
+      "gai0002",
+      "gai0003",
+      "gai0004",
+      "pev0005",
+      "ple0011"
+    ],
+    "matchingVideoCount": 6,
+    "coordinates": [
+      -7.2020368576049805,
+      -75.7829360961914,
+      -25.40842056274414
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lbl04f2e98d5ed1",
+    "text": "馬賽克",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pev0002"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      -165.62347412109375,
+      -39.05591583251953,
+      105.33139038085938
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "vectorSpaceVersion": "label-v1",
+    "id": "lblc9453a643f97",
+    "text": "黃昏",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "provenance": [
+      "participant"
+    ],
+    "matchingVideoIds": [
+      "pjo0002"
+    ],
+    "matchingVideoCount": 1,
+    "coordinates": [
+      65.91819763183594,
+      -100.52272033691406,
+      -63.212135314941406
+    ]
+  }
+]
