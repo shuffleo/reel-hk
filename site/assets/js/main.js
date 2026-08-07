@@ -1,5 +1,12 @@
 import { buildMediaUrl, validateAssetRecord } from './asset-utils.js';
 import { SITE_CONFIG } from './site-config.js';
+import {
+    calculateBounds,
+    computeFitDistance,
+    createViewState,
+    getControlPolicy,
+    layoutNodes,
+} from './visualization-utils.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     // Global variables
@@ -7,8 +14,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let videos = [];
     let filteredVideos = [];
     let videoMeshes = [];
+    let viewState = createViewState();
     const mouse = new THREE.Vector2();
     let highlightedMesh = null;
+    const meshHalfWidth = 16;
+    const meshHalfHeight = meshHalfWidth * (455 / 256);
     let activeFilters = {
         category: [],
         label: [],
@@ -26,6 +36,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const sourceFilter = document.getElementById('source-filter');
     const videoCountEl = document.getElementById('video-count');
     const filteredCountEl = document.getElementById('filtered-count');
+    const orbitControlGroup = document.getElementById('orbit-control-group');
+    const autoRotateToggle = document.getElementById('auto-rotate-toggle');
+    const fitViewButton = document.getElementById('fit-view-button');
 
     // Video Overlay UI
     const videoOverlay = document.getElementById('video-overlay');
@@ -84,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
         controls.autoRotate = true;
         controls.maxDistance = 1400; // Reduced by 100% from 2800
         controls.minDistance = 70;  // Reduced by 100% from 140
+        applyControlPolicy(viewState.layout);
 
         // Raycaster for interaction
         raycaster = new THREE.Raycaster();
@@ -100,7 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
         createVideoMeshes();
         
         // Initial camera positioning
-        updateCameraToFitContent();
+        fitView({ animate: false });
         
         debugLog('Initialization complete.');
     }
@@ -195,9 +209,10 @@ document.addEventListener('DOMContentLoaded', () => {
         videoMeshes = [];
 
         // Calculate base size based on aspect ratio (256:455)
-        const baseWidth = 16;
-        const baseHeight = baseWidth * (455/256); // Maintain aspect ratio
-        const geometry = new THREE.PlaneGeometry(baseWidth * 2, baseHeight * 2); // 200% of base size
+        const geometry = new THREE.PlaneGeometry(
+            meshHalfWidth * 2,
+            meshHalfHeight * 2,
+        );
 
         filteredVideos.forEach((video, i) => {
             const material = new THREE.MeshBasicMaterial({ 
@@ -210,8 +225,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const mesh = new THREE.Mesh(geometry, material);
 
-            // Scale up the coordinates but make them closer in 3D space
-            const scale = 2.5; // Reduced from 5 to 2.5 to make thumbnails much closer together
+            // Keep the legacy 3D coordinate scale until the new vector index is ready.
+            const scale = 2.5;
             mesh.position.set(
                 video.coordinates[0] * scale, 
                 video.coordinates[1] * scale, 
@@ -264,9 +279,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // Orbit toggle
-        document.getElementById('auto-rotate-toggle').addEventListener('change', (e) => {
-            controls.autoRotate = e.target.checked;
+        autoRotateToggle.addEventListener('change', (e) => {
+            controls.autoRotate = viewState.layout === '3d' && e.target.checked;
         });
+        fitViewButton.addEventListener('click', () => fitView());
 
         // Filter changes
         categoryFilter.addEventListener('change', () => handleFilterChange('category', categoryFilter));
@@ -292,8 +308,8 @@ document.addEventListener('DOMContentLoaded', () => {
             updateLabelFilter();
             applyFilters();
             
-            // Re-apply the current visualization mode
-            transformView(currentMode);
+            // applyFilters reapplies the current layout after rebuilding meshes.
+            debugLog(`Current layout preserved: ${currentMode}`);
         });
 
         // Mouse interaction
@@ -358,6 +374,11 @@ document.addEventListener('DOMContentLoaded', () => {
         debugLog('Filters applied', { visible: filteredVideos.length });
         updateVideoCount();
         createVideoMeshes(); // Re-create meshes based on new filtered set
+        if (viewState.layout === '3d') {
+            fitView({ animate: false });
+        } else {
+            transformView(viewState.layout);
+        }
     }
 
 
@@ -402,126 +423,112 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- VIEW TRANSFORMATIONS ---
     function transformView(type) {
+        viewState = createViewState({ ...viewState, layout: type });
+        applyControlPolicy(type);
         debugLog(`Transforming to ${type} view`);
-        const duration = 1500; // ms
+        const duration = 1500;
+        const positions = layoutNodes(filteredVideos, type, {
+            scale: type === '2d-scatter' ? 10 : 2.5,
+            horizontalSpacing: 40,
+            verticalSpacing: 80,
+        });
+        const positionsById = new Map(positions.map((item) => [item.id, item.position]));
 
-        videoMeshes.forEach((mesh, i) => {
-            let targetPosition;
-            const video = mesh.userData;
-
-            if (type === '3d') {
-                const scale = 2.5;
-                targetPosition = new THREE.Vector3(
-                    video.coordinates[0] * scale,
-                    video.coordinates[1] * scale,
-                    video.coordinates[2] * scale
-                );
-            } else if (type === '2d-grid') {
-                const cols = Math.ceil(Math.sqrt(filteredVideos.length));
-                const horizontalSpacing = 40;
-                const verticalSpacing = 80; // Doubled vertical spacing
-                const row = Math.floor(i / cols);
-                targetPosition = {
-                    x: (i % cols) * horizontalSpacing - (cols * horizontalSpacing) / 2,
-                    y: -row * verticalSpacing + (Math.floor(filteredVideos.length / cols) * verticalSpacing) / 2,
-                    z: -row * 0.01
-                };
-            } else { // scatter
-                const scale = 10;
-                targetPosition = new THREE.Vector3(
-                    video.coordinates[0] * scale,
-                    video.coordinates[1] * scale,
-                    -i * 0.01
-                );
-            }
-
+        videoMeshes.forEach((mesh) => {
+            const target = positionsById.get(mesh.userData.id);
+            if (!target) return;
             new TWEEN.Tween(mesh.position)
-                .to(targetPosition, duration)
+                .to(target, duration)
                 .easing(TWEEN.Easing.Quadratic.Out)
                 .start();
         });
 
-        // Calculate optimal camera position based on content
-        const { center, distance } = updateCameraToFitContent();
-        // Different zoom levels for each view type
-        let targetZ;
-        if (type === '3d') {
-            // Make it 400% more zoomed in than scatter view (1/5 of scatter's distance)
-            targetZ = distance * 0.044; // Keep 3D view at current zoom
-        } else if (type === '2d-grid') {
-            // Make it 250% more zoomed in than scatter view (1/3.5 of scatter's distance)
-            targetZ = distance * 0.114; // 0.4 / 3.5 for 250% more zoom
-        } else { // 2d scatter
-            targetZ = distance * 0.4; // Keep scatter view at current reduction
-        }
-
-        // Calculate the center of mass for the current filtered videos
-        const centerOfMass = new THREE.Vector3();
-        let totalWeight = 0;
-        videoMeshes.forEach(mesh => {
-            if (mesh.visible) {
-                centerOfMass.add(mesh.position);
-                totalWeight++;
-            }
-        });
-        if (totalWeight > 0) {
-            centerOfMass.divideScalar(totalWeight);
-        }
-
-        // Adjust camera position to center on the visible thumbnails
-        const targetPosition = {
-            x: centerOfMass.x,
-            y: centerOfMass.y,
-            z: centerOfMass.z + targetZ
-        };
-
-        // Animate camera to new position
-        new TWEEN.Tween(camera.position)
-            .to(targetPosition, duration)
-            .easing(TWEEN.Easing.Quadratic.Out)
-            .start();
-
-        // Look at center of visible content
-        new TWEEN.Tween(controls.target)
-            .to({ x: centerOfMass.x, y: centerOfMass.y, z: centerOfMass.z }, duration)
-            .easing(TWEEN.Easing.Quadratic.Out)
-            .start();
+        fitCameraToPositions(
+            positions.map((item) => item.position),
+            { animate: true, duration },
+        );
     }
 
-    // Add new function to calculate bounds and update camera
-    function updateCameraToFitContent() {
-        if (videoMeshes.length === 0) return;
+    function applyControlPolicy(layout) {
+        if (!controls) return;
+        const policy = getControlPolicy(layout, autoRotateToggle.checked);
+        orbitControlGroup.hidden = !policy.showOrbit;
+        controls.enableRotate = policy.enableRotate;
+        controls.enablePan = policy.enablePan;
+        controls.enableZoom = policy.enableZoom;
+        controls.screenSpacePanning = policy.screenSpacePanning;
+        controls.autoRotate = policy.autoRotate;
+    }
 
-        // Calculate bounding box of all meshes
-        const bbox = new THREE.Box3();
-        videoMeshes.forEach(mesh => bbox.expandByObject(mesh));
+    function expandedBoundsForPositions(positions) {
+        const points = positions.flatMap((position) => ([
+            {
+                x: position.x - meshHalfWidth,
+                y: position.y - meshHalfHeight,
+                z: position.z,
+            },
+            {
+                x: position.x + meshHalfWidth,
+                y: position.y + meshHalfHeight,
+                z: position.z,
+            },
+        ]));
+        return calculateBounds(points);
+    }
 
-        // Get the center and size of the content
-        const center = new THREE.Vector3();
-        bbox.getCenter(center);
-        const size = new THREE.Vector3();
-        bbox.getSize(size);
+    function fitCameraToPositions(positions, { animate = true, duration = 500 } = {}) {
+        if (!camera || !controls || positions.length === 0) return false;
+        const bounds = expandedBoundsForPositions(positions);
+        if (!bounds) return false;
 
-        // Calculate the radius of the bounding sphere
-        const radius = Math.max(size.x, size.y, size.z) * 0.5;
-
-        // Calculate required distance based on FOV and size
         const fov = camera.fov * (Math.PI / 180);
-        const distance = (radius * 4.2) / Math.tan(fov * 0.5); // Reduced by 200% from 12.6 to 4.2
+        const distance = computeFitDistance(bounds, fov, camera.aspect, 1.15);
+        const center = new THREE.Vector3(
+            bounds.center.x,
+            bounds.center.y,
+            bounds.center.z,
+        );
+        const targetPosition = {
+            x: center.x,
+            y: center.y,
+            z: center.z + distance,
+        };
 
-        // Update camera position for each view type
-        return { center, distance };
+        if (animate) {
+            new TWEEN.Tween(camera.position)
+                .to(targetPosition, duration)
+                .easing(TWEEN.Easing.Quadratic.Out)
+                .start();
+            new TWEEN.Tween(controls.target)
+                .to({ x: center.x, y: center.y, z: center.z }, duration)
+                .easing(TWEEN.Easing.Quadratic.Out)
+                .start();
+        } else {
+            camera.position.set(targetPosition.x, targetPosition.y, targetPosition.z);
+            controls.target.set(center.x, center.y, center.z);
+            controls.update();
+        }
+        return true;
+    }
+
+    function fitView(options = {}) {
+        const positions = videoMeshes
+            .filter((mesh) => mesh.visible)
+            .map((mesh) => ({
+                x: mesh.position.x,
+                y: mesh.position.y,
+                z: mesh.position.z,
+            }));
+        return fitCameraToPositions(positions, options);
     }
 
     // --- UTILITIES ---
     function onWindowResize() {
+        if (!camera || !renderer) return;
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
-        
-        // Update camera position when window is resized
-        const { distance } = updateCameraToFitContent();
-        camera.position.z = distance;
+        fitView({ animate: false });
     }
 
     // --- RENDER LOOP ---

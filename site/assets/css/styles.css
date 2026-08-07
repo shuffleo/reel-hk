@@ -89,6 +89,22 @@ body {
     background-color: #28a745;
     color: white;
 }
+.toggle-switch[hidden] {
+    display: none;
+}
+#fit-view-button {
+    margin-left: 12px;
+    padding: 8px 12px;
+    background: #555;
+    color: #fff;
+    border: 1px solid #666;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+#fit-view-button:hover {
+    background: #666;
+}
 
 /* Filter Controls */
 #filter-controls {
