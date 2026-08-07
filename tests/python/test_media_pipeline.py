@@ -6,10 +6,13 @@ from unittest.mock import MagicMock, patch
 
 from scripts.media_pipeline import (
     BEAMS_BY_LABEL,
+    CONVERSION_SETTINGS,
     _request,
+    _smoke_ssl_context,
     build_ai_migration,
     build_participant_migration,
     classify_tag,
+    conversion_manifest_entry,
     parse_participant_filename,
     validate_manifest,
 )
@@ -119,6 +122,43 @@ class SmokeRequestTests(unittest.TestCase):
 
         request = urlopen.call_args.args[0]
         self.assertEqual(request.get_header("User-agent"), "reel-yau-ma-tei-smoke/1.0")
+
+    def test_smoke_requests_use_the_configured_tls_context(self):
+        response = MagicMock(status=200)
+        response.headers = MagicMock()
+        context_manager = MagicMock()
+        context_manager.__enter__.return_value = response
+        tls_context = object()
+        with (
+            patch("scripts.media_pipeline._smoke_ssl_context", return_value=tls_context),
+            patch(
+                "scripts.media_pipeline.urllib.request.urlopen",
+                return_value=context_manager,
+            ) as urlopen,
+        ):
+            _request("https://example.test/asset")
+
+        self.assertIs(urlopen.call_args.kwargs["context"], tls_context)
+
+
+class ConversionManifestTests(unittest.TestCase):
+    def test_conversion_manifest_records_reproducible_inputs_and_probe(self):
+        record = {
+            "id": "gai0001",
+            "localSource": "media/genai/recraft-kling/source/gai0001.mp4",
+            "localWebm": "media/genai/recraft-kling/webm/gai0001abcd1234.webm",
+            "original": {"sha256": "a" * 64},
+        }
+        probe = {"format": {"duration": "1.25"}, "streams": []}
+
+        result = conversion_manifest_entry(record, "existing", "a" * 64, probe)
+
+        self.assertEqual(result["sourceHash"], "a" * 64)
+        self.assertEqual(result["sourcePath"], record["localSource"])
+        self.assertEqual(result["outputPath"], record["localWebm"])
+        self.assertEqual(result["duration"], 1.25)
+        self.assertEqual(result["settings"], CONVERSION_SETTINGS)
+        self.assertEqual(result["probe"], probe)
 
 
 if __name__ == "__main__":

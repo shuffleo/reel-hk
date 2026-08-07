@@ -56,7 +56,7 @@ Exact labels are approved automatically. Noncanonical participant tags keep thei
 Requirements:
 
 - Python 3.10+
-- Node.js 20+
+- Node.js 22+
 - FFmpeg with `libvpx-vp9` and `libopus`
 
 Serve the static directory:
@@ -65,7 +65,9 @@ Serve the static directory:
 python3 -m http.server 8000 --directory site
 ```
 
-Open <http://localhost:8000>. Media playback requires a valid R2 base URL in `site/assets/js/site-config.js`.
+Open <http://localhost:8000>. Media playback requires a valid R2 base URL in
+`site/assets/js/site-config.js`. Copy `.env.example` to `.env` for local
+smoke-test configuration; it contains public URLs and deployment names only.
 
 ## Test-first workflow
 
@@ -73,6 +75,7 @@ Every parser, migration, classification, URL, conversion, and deployment behavio
 
 ```bash
 npm test
+npm run validate:committed
 npm run validate
 ```
 
@@ -99,6 +102,12 @@ The tests use generated fixtures and do not commit media. CI runs the same check
 
 6. Sync only WebM files to R2 with `scripts/upload_r2.py`.
 
+`data/manifests/conversion.json` records the source hash, source/output paths,
+settings, duration, and FFprobe result for every asset. The current
+source-to-WebM comparison is recorded in
+`data/manifests/delivery-summary.json`: 1.87 GB becomes 418 MB, a 77.63%
+reduction.
+
 ### Legacy semantic folder import
 
 The original folder-to-JSON logic remains available in `scripts/embed_videos.py` for one-time structured imports:
@@ -116,9 +125,17 @@ Metadata is formatted UTF-8 JSON and can be edited without extra software:
 - `site/assets/data/ai-videos.json`: public AI runtime records
 - `data/participant-media.json`: private participant archive
 - `data/beams-taxonomy.json`: canonical taxonomy
-- `data/beams-tag-mappings.json`: mapping review queue
+- `data/beams-tag-mappings.json`: approved participant BEAM(S) mappings
 
 Never recycle IDs or detach an AI `legacyId` from its coordinates. See [`docs/data-schema.md`](docs/data-schema.md).
+
+Curator decisions are recorded under `Reviewed Results` in
+[`planning/beams-review.md`](planning/beams-review.md). Apply that section to
+both participant JSON indexes with:
+
+```bash
+npm run review:apply
+```
 
 ## Video profile
 
@@ -147,12 +164,22 @@ The smoke test checks the Pages entry point, JSON, every thumbnail, all 200 R2 o
 
 The initial `r2.dev` endpoint is a launch/testing address. A custom media domain is recommended before treating URLs as permanent.
 
+The private GitHub repository is
+[`shuffleo/reel-yau-ma-tei`](https://github.com/shuffleo/reel-yau-ma-tei).
+The Pages project currently has no Git provider attached, so direct Wrangler
+deployment remains available. `.github/workflows/deploy-pages.yml` provides a
+main-branch deployment after `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets are configured. See the
+[`deployment runbook`](docs/deployment-runbook.md).
+
 ## Participant archive
 
 - Eva Ng: 30 videos
 - HY: 17 videos
 - Joseph Lin: 2 videos
 - Leo: 11 videos
+- 74 mappings are approved automatically and 109 noncanonical mappings remain
+  explicitly marked `review` in `data/beams-tag-mappings.json`.
 
 Joseph Lin’s 13 JPEG stills are explicitly excluded from indexing, conversion, R2, and the current site. The participant archive is uploaded but intentionally unlinked from the public interface.
 
@@ -161,3 +188,6 @@ Joseph Lin’s 13 JPEG stills are explicitly excluded from indexing, conversion,
 `scripts/embed_videos.py` contains the offline CLIP/t-SNE processing pipeline. Its Python/Torch dependencies are only needed when regenerating thumbnails, embeddings, or coordinates—not for hosting.
 
 Project/event context is preserved under [`planning/`](planning/). No license is asserted because distribution and reuse terms have not been provided.
+
+Manual Chrome, Firefox, and Safari playback checks are tracked in
+[`planning/browser-playback-checklist.md`](planning/browser-playback-checklist.md).

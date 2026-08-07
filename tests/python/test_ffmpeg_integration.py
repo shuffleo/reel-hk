@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from scripts.media_pipeline import validate_webm_probe
+
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg required")
 class WebmIntegrationTests(unittest.TestCase):
@@ -71,6 +73,40 @@ class WebmIntegrationTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn('"0:a:0?"', pipeline)
         self.assertNotIn('"0:a?"', pipeline)
+
+    def test_webm_probe_requires_vp9_30fps_and_optional_opus(self):
+        valid = {
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "codec_name": "vp9",
+                    "width": 320,
+                    "height": 180,
+                    "avg_frame_rate": "30/1",
+                    "pix_fmt": "yuv420p",
+                },
+                {"codec_type": "audio", "codec_name": "opus"},
+            ]
+        }
+        self.assertEqual(validate_webm_probe(valid), [])
+
+        invalid = {
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "codec_name": "vp8",
+                    "width": 1920,
+                    "height": 1080,
+                    "avg_frame_rate": "24/1",
+                    "pix_fmt": "yuv444p",
+                },
+                {"codec_type": "audio", "codec_name": "aac"},
+            ]
+        }
+        errors = validate_webm_probe(invalid)
+        self.assertTrue(any("VP9" in error for error in errors))
+        self.assertTrue(any("30 fps" in error for error in errors))
+        self.assertTrue(any("Opus" in error for error in errors))
 
 
 if __name__ == "__main__":

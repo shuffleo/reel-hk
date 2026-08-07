@@ -13,6 +13,7 @@ umap-learn>=0.5.0
 # Utilities
 tqdm>=4.64.0
 pyyaml>=6.0
+certifi>=2024.0
 
 # Video processing (requires ffmpeg system dependency)
 # Note: ffmpeg must be installed separately:

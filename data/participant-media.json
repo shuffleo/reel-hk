@@ -23,26 +23,26 @@
       {
         "rawTag": "密集",
         "normalizedTag": "密集",
-        "beamsCategory": "E",
+        "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.55,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "建築",
         "normalizedTag": "建築",
         "beamsCategory": "M",
-        "beamsLabel": "唐樓",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "住屋",
         "normalizedTag": "住屋",
         "beamsCategory": "M",
-        "beamsLabel": "唐樓",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -82,25 +82,25 @@
         "rawTag": "馬賽克",
         "normalizedTag": "馬賽克",
         "beamsCategory": "A",
-        "beamsLabel": "壁畫",
-        "confidence": 0.8,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "密集",
         "normalizedTag": "密集",
-        "beamsCategory": "E",
+        "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.55,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "色彩",
         "normalizedTag": "色彩",
         "beamsCategory": "A",
-        "beamsLabel": "壁畫",
-        "confidence": 0.6,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -134,17 +134,17 @@
         "rawTag": "天后廟",
         "normalizedTag": "天后廟",
         "beamsCategory": "B",
-        "beamsLabel": "祠堂",
-        "confidence": 0.9,
-        "reviewStatus": "review"
+        "beamsLabel": "信仰",
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "空間",
         "normalizedTag": "空間",
         "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.5,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "公園",
@@ -158,25 +158,25 @@
         "rawTag": "街坊",
         "normalizedTag": "街坊",
         "beamsCategory": "B",
-        "beamsLabel": "同鄉",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "老樹",
         "normalizedTag": "老樹",
         "beamsCategory": "E",
-        "beamsLabel": "公園",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "樹木",
         "normalizedTag": "樹木",
         "beamsCategory": "E",
-        "beamsLabel": "公園",
-        "confidence": 0.8,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -208,17 +208,17 @@
         "rawTag": "天后廟",
         "normalizedTag": "天后廟",
         "beamsCategory": "B",
-        "beamsLabel": "祠堂",
-        "confidence": 0.9,
-        "reviewStatus": "review"
+        "beamsLabel": "信仰",
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "空間",
         "normalizedTag": "空間",
         "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.5,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "公園",
@@ -232,9 +232,9 @@
         "rawTag": "街坊",
         "normalizedTag": "街坊",
         "beamsCategory": "B",
-        "beamsLabel": "同鄉",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -266,9 +266,9 @@
         "rawTag": "天后廟",
         "normalizedTag": "天后廟",
         "beamsCategory": "B",
-        "beamsLabel": "祠堂",
-        "confidence": 0.9,
-        "reviewStatus": "review"
+        "beamsLabel": "信仰",
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "雕塑",
@@ -290,9 +290,9 @@
         "rawTag": "建築",
         "normalizedTag": "建築",
         "beamsCategory": "M",
-        "beamsLabel": "唐樓",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -325,24 +325,24 @@
         "normalizedTag": "小巴",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.65,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "貨車",
         "normalizedTag": "貨車",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.65,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "密集",
         "normalizedTag": "密集",
-        "beamsCategory": "E",
+        "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.55,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "唐樓",
@@ -382,24 +382,24 @@
         "normalizedTag": "居住",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.7,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "建築",
         "normalizedTag": "建築",
         "beamsCategory": "M",
-        "beamsLabel": "唐樓",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "密集",
         "normalizedTag": "密集",
-        "beamsCategory": "E",
+        "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.55,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -429,26 +429,26 @@
       {
         "rawTag": "工具",
         "normalizedTag": "工具",
-        "beamsCategory": "E",
+        "beamsCategory": "A",
         "beamsLabel": null,
-        "confidence": 0.65,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "日常",
         "normalizedTag": "日常",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.8,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "街邊",
         "normalizedTag": "街邊",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.7,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -480,8 +480,8 @@
         "normalizedTag": "工藝",
         "beamsCategory": "A",
         "beamsLabel": "手工藝",
-        "confidence": 0.95,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "檔口",
@@ -495,9 +495,9 @@
         "rawTag": "老店",
         "normalizedTag": "老店",
         "beamsCategory": "M",
-        "beamsLabel": "老字號",
-        "confidence": 0.95,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -530,9 +530,9 @@
         "rawTag": "招牌",
         "normalizedTag": "招牌",
         "beamsCategory": "M",
-        "beamsLabel": "生招牌",
-        "confidence": 0.9,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "老字號",
@@ -547,8 +547,8 @@
         "normalizedTag": "果欄",
         "beamsCategory": "E",
         "beamsLabel": "檔口",
-        "confidence": 0.85,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "褪色",
@@ -562,9 +562,9 @@
         "rawTag": "字體",
         "normalizedTag": "字體",
         "beamsCategory": "A",
-        "beamsLabel": "書法",
-        "confidence": 0.85,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -597,24 +597,24 @@
         "normalizedTag": "果欄",
         "beamsCategory": "E",
         "beamsLabel": "檔口",
-        "confidence": 0.85,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "招牌",
         "normalizedTag": "招牌",
         "beamsCategory": "M",
-        "beamsLabel": "生招牌",
-        "confidence": 0.9,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "白底紅字",
         "normalizedTag": "白底紅字",
         "beamsCategory": "A",
-        "beamsLabel": "書法",
-        "confidence": 0.7,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "地標",
@@ -654,24 +654,24 @@
         "normalizedTag": "果欄",
         "beamsCategory": "E",
         "beamsLabel": "檔口",
-        "confidence": 0.85,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "生果批發",
         "normalizedTag": "生果批發",
         "beamsCategory": "E",
         "beamsLabel": "檔口",
-        "confidence": 0.85,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "色彩",
         "normalizedTag": "色彩",
         "beamsCategory": "A",
-        "beamsLabel": "壁畫",
-        "confidence": 0.6,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -704,24 +704,24 @@
         "normalizedTag": "果欄",
         "beamsCategory": "E",
         "beamsLabel": "檔口",
-        "confidence": 0.85,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "質感",
         "normalizedTag": "質感",
-        "beamsCategory": "A",
-        "beamsLabel": "手工藝",
-        "confidence": 0.55,
-        "reviewStatus": "review"
+        "beamsCategory": "S",
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "招牌",
         "normalizedTag": "招牌",
         "beamsCategory": "M",
-        "beamsLabel": "生招牌",
-        "confidence": 0.9,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "地標",
@@ -761,17 +761,17 @@
         "rawTag": "樹林",
         "normalizedTag": "樹林",
         "beamsCategory": "E",
-        "beamsLabel": "公園",
-        "confidence": 0.8,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "空間",
         "normalizedTag": "空間",
         "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.5,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "公園",
@@ -785,9 +785,9 @@
         "rawTag": "街坊",
         "normalizedTag": "街坊",
         "beamsCategory": "B",
-        "beamsLabel": "同鄉",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -820,25 +820,25 @@
         "rawTag": "樹根",
         "normalizedTag": "樹根",
         "beamsCategory": "E",
-        "beamsLabel": "公園",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "老樹",
         "normalizedTag": "老樹",
         "beamsCategory": "E",
-        "beamsLabel": "公園",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "空間",
         "normalizedTag": "空間",
         "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.5,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "公園",
@@ -852,9 +852,9 @@
         "rawTag": "街坊",
         "normalizedTag": "街坊",
         "beamsCategory": "B",
-        "beamsLabel": "同鄉",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -893,9 +893,9 @@
         "rawTag": "鐵皮",
         "normalizedTag": "鐵皮",
         "beamsCategory": "M",
-        "beamsLabel": "褪色",
-        "confidence": 0.6,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "褪色",
@@ -934,34 +934,34 @@
       {
         "rawTag": "生活",
         "normalizedTag": "生活",
-        "beamsCategory": "E",
+        "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.8,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "時間流動",
         "normalizedTag": "時間流動",
         "beamsCategory": "S",
         "beamsLabel": "時間觀",
-        "confidence": 0.95,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "生存",
         "normalizedTag": "生存",
-        "beamsCategory": "B",
+        "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.55,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "價值",
         "normalizedTag": "價值",
         "beamsCategory": "B",
         "beamsLabel": null,
-        "confidence": 0.8,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -993,33 +993,33 @@
         "rawTag": "社區",
         "normalizedTag": "社區",
         "beamsCategory": "B",
-        "beamsLabel": "同鄉",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "街坊",
         "normalizedTag": "街坊",
         "beamsCategory": "B",
-        "beamsLabel": "同鄉",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "生活",
         "normalizedTag": "生活",
-        "beamsCategory": "E",
+        "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.8,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "家庭",
         "normalizedTag": "家庭",
         "beamsCategory": "B",
-        "beamsLabel": "同鄉",
-        "confidence": 0.65,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -1050,25 +1050,25 @@
         "rawTag": "竹棚",
         "normalizedTag": "竹棚",
         "beamsCategory": "A",
-        "beamsLabel": "手工藝",
-        "confidence": 0.8,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "建築",
         "normalizedTag": "建築",
         "beamsCategory": "M",
-        "beamsLabel": "唐樓",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "維修",
         "normalizedTag": "維修",
-        "beamsCategory": "A",
-        "beamsLabel": "手工藝",
-        "confidence": 0.6,
-        "reviewStatus": "review"
+        "beamsCategory": "E",
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -1097,10 +1097,10 @@
       {
         "rawTag": "粗獷建築",
         "normalizedTag": "粗獷建築",
-        "beamsCategory": "M",
-        "beamsLabel": "唐樓",
-        "confidence": 0.7,
-        "reviewStatus": "review"
+        "beamsCategory": "A",
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "地標",
@@ -1148,16 +1148,16 @@
         "normalizedTag": "廚具",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.7,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "老店",
         "normalizedTag": "老店",
         "beamsCategory": "M",
-        "beamsLabel": "老字號",
-        "confidence": 0.95,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -1197,16 +1197,16 @@
         "normalizedTag": "廚具",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.7,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "老店",
         "normalizedTag": "老店",
         "beamsCategory": "M",
-        "beamsLabel": "老字號",
-        "confidence": 0.95,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -1245,17 +1245,17 @@
         "rawTag": "招牌",
         "normalizedTag": "招牌",
         "beamsCategory": "M",
-        "beamsLabel": "生招牌",
-        "confidence": 0.9,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "字體",
         "normalizedTag": "字體",
         "beamsCategory": "A",
-        "beamsLabel": "書法",
-        "confidence": 0.85,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -1288,9 +1288,9 @@
         "rawTag": "貓",
         "normalizedTag": "貓",
         "beamsCategory": "E",
-        "beamsLabel": "吉祥物",
-        "confidence": 0.7,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "生招牌",
@@ -1305,24 +1305,24 @@
         "normalizedTag": "寄託",
         "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.7,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "情感",
         "normalizedTag": "情感",
         "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "毛孩",
         "normalizedTag": "毛孩",
         "beamsCategory": "E",
-        "beamsLabel": "吉祥物",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -1355,9 +1355,9 @@
         "rawTag": "貓",
         "normalizedTag": "貓",
         "beamsCategory": "E",
-        "beamsLabel": "吉祥物",
-        "confidence": 0.7,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "生招牌",
@@ -1372,24 +1372,24 @@
         "normalizedTag": "寄託",
         "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.7,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "情感",
         "normalizedTag": "情感",
         "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "毛孩",
         "normalizedTag": "毛孩",
         "beamsCategory": "E",
-        "beamsLabel": "吉祥物",
-        "confidence": 0.75,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -1422,41 +1422,41 @@
         "rawTag": "鐵皮",
         "normalizedTag": "鐵皮",
         "beamsCategory": "M",
-        "beamsLabel": "褪色",
-        "confidence": 0.6,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "生鏽",
         "normalizedTag": "生鏽",
         "beamsCategory": "M",
-        "beamsLabel": "褪色",
-        "confidence": 0.8,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "街道",
         "normalizedTag": "街道",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.65,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "密集",
         "normalizedTag": "密集",
-        "beamsCategory": "E",
+        "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.55,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "堆疊",
         "normalizedTag": "堆疊",
-        "beamsCategory": "A",
+        "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.5,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -1489,41 +1489,41 @@
         "rawTag": "鐵皮",
         "normalizedTag": "鐵皮",
         "beamsCategory": "M",
-        "beamsLabel": "褪色",
-        "confidence": 0.6,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "生鏽",
         "normalizedTag": "生鏽",
         "beamsCategory": "M",
-        "beamsLabel": "褪色",
-        "confidence": 0.8,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "街道",
         "normalizedTag": "街道",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.65,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "密集",
         "normalizedTag": "密集",
-        "beamsCategory": "E",
+        "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.55,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "堆疊",
         "normalizedTag": "堆疊",
-        "beamsCategory": "A",
+        "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.5,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -1556,41 +1556,41 @@
         "rawTag": "鐵皮",
         "normalizedTag": "鐵皮",
         "beamsCategory": "M",
-        "beamsLabel": "褪色",
-        "confidence": 0.6,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "生鏽",
         "normalizedTag": "生鏽",
         "beamsCategory": "M",
-        "beamsLabel": "褪色",
-        "confidence": 0.8,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "街道",
         "normalizedTag": "街道",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.65,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "密集",
         "normalizedTag": "密集",
-        "beamsCategory": "E",
+        "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.55,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "堆疊",
         "normalizedTag": "堆疊",
-        "beamsCategory": "A",
+        "beamsCategory": "S",
         "beamsLabel": null,
-        "confidence": 0.5,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -1621,10 +1621,10 @@
       {
         "rawTag": "鐵閘",
         "normalizedTag": "鐵閘",
-        "beamsCategory": "E",
-        "beamsLabel": "檔口",
-        "confidence": 0.7,
-        "reviewStatus": "review"
+        "beamsCategory": "M",
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "檔口",
@@ -1639,8 +1639,8 @@
         "normalizedTag": "果欄",
         "beamsCategory": "E",
         "beamsLabel": "檔口",
-        "confidence": 0.85,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "落場時間",
@@ -1683,8 +1683,8 @@
         "normalizedTag": "陳枝記",
         "beamsCategory": "M",
         "beamsLabel": "老字號",
-        "confidence": 0.9,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "老字號",
@@ -1698,9 +1698,9 @@
         "rawTag": "招牌",
         "normalizedTag": "招牌",
         "beamsCategory": "M",
-        "beamsLabel": "生招牌",
-        "confidence": 0.9,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "書法",
@@ -1714,9 +1714,9 @@
         "rawTag": "字體",
         "normalizedTag": "字體",
         "beamsCategory": "A",
-        "beamsLabel": "書法",
-        "confidence": 0.85,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "地標",
@@ -1762,9 +1762,9 @@
         "rawTag": "葫蘆",
         "normalizedTag": "葫蘆",
         "beamsCategory": "A",
-        "beamsLabel": "手工藝",
-        "confidence": 0.65,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": "A",
@@ -1834,17 +1834,17 @@
         "rawTag": "信鄰里關係",
         "normalizedTag": "信鄰里關係",
         "beamsCategory": "B",
-        "beamsLabel": "同鄉",
-        "confidence": 0.85,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "信互助網絡",
         "normalizedTag": "信互助網絡",
         "beamsCategory": "B",
-        "beamsLabel": "同鄉",
-        "confidence": 0.85,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": "B",
@@ -2008,16 +2008,16 @@
         "normalizedTag": "基道小學",
         "beamsCategory": "B",
         "beamsLabel": "校園",
-        "confidence": 0.95,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "百老匯電影中心",
         "normalizedTag": "百老匯電影中心",
         "beamsCategory": "A",
         "beamsLabel": "娛樂",
-        "confidence": 0.9,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": "M",
@@ -2087,8 +2087,8 @@
         "normalizedTag": "單車",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.7,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": "S",
@@ -2127,8 +2127,8 @@
         "normalizedTag": "單車",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.7,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": "S",
@@ -2167,8 +2167,8 @@
         "normalizedTag": "百老匯電影中心",
         "beamsCategory": "A",
         "beamsLabel": "娛樂",
-        "confidence": 0.9,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": "S",
@@ -2300,17 +2300,17 @@
         "rawTag": "古蹟",
         "normalizedTag": "古蹟",
         "beamsCategory": "M",
-        "beamsLabel": "地標",
-        "confidence": 0.9,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "導賞團",
         "normalizedTag": "導賞團",
-        "beamsCategory": "S",
-        "beamsLabel": "相聚",
-        "confidence": 0.65,
-        "reviewStatus": "review"
+        "beamsCategory": "A",
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": "S",
@@ -2350,16 +2350,16 @@
         "normalizedTag": "利和秤號",
         "beamsCategory": "M",
         "beamsLabel": "老字號",
-        "confidence": 0.9,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "秤",
         "normalizedTag": "秤",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.55,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": "S",
@@ -2388,9 +2388,9 @@
         "rawTag": "大自然",
         "normalizedTag": "大自然",
         "beamsCategory": "E",
-        "beamsLabel": "公園",
-        "confidence": 0.85,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,
@@ -2422,24 +2422,24 @@
         "normalizedTag": "道路",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.7,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "交通",
         "normalizedTag": "交通",
         "beamsCategory": "E",
         "beamsLabel": null,
-        "confidence": 0.8,
-        "reviewStatus": "review"
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       },
       {
         "rawTag": "黃昏",
         "normalizedTag": "黃昏",
         "beamsCategory": "S",
-        "beamsLabel": "天空",
-        "confidence": 0.8,
-        "reviewStatus": "review"
+        "beamsLabel": null,
+        "confidence": 1.0,
+        "reviewStatus": "approved"
       }
     ],
     "categoryHint": null,

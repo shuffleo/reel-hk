@@ -23,9 +23,27 @@ def load_records() -> list[dict]:
     return records
 
 
-def build_upload_jobs(records: list[dict]) -> list[tuple[Path, str]]:
+def select_upload_ids(
+    conversion: list[dict],
+    requested_ids: list[str] | None = None,
+    changed_only: bool = False,
+) -> set[str] | None:
+    selected = set(requested_ids or [])
+    if changed_only:
+        selected.update(
+            item["id"] for item in conversion if item["status"] == "converted"
+        )
+        return selected
+    return selected or None
+
+
+def build_upload_jobs(
+    records: list[dict], selected_ids: set[str] | None = None
+) -> list[tuple[Path, str]]:
     jobs = []
     for record in records:
+        if selected_ids is not None and record["id"] not in selected_ids:
+            continue
         local = ROOT / record["localWebm"]
         key = record["r2Key"]
         if local.suffix != ".webm" or not key.endswith(".webm"):
@@ -38,8 +56,18 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--bucket", required=True)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--changed-only", action="store_true")
+    parser.add_argument("--ids", nargs="+")
     args = parser.parse_args()
-    jobs = build_upload_jobs(load_records())
+    conversion = []
+    if args.changed_only:
+        conversion_path = ROOT / "data/manifests/conversion.json"
+        conversion = json.loads(conversion_path.read_text(encoding="utf-8"))
+    selected_ids = select_upload_ids(conversion, args.ids, args.changed_only)
+    jobs = build_upload_jobs(load_records(), selected_ids)
+    if not jobs:
+        print("No WebM objects selected for upload.")
+        return
     missing = [str(path) for path, _ in jobs if not path.is_file()]
     if missing:
         raise FileNotFoundError(f"{len(missing)} WebMs missing; first: {missing[0]}")

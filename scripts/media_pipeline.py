@@ -10,6 +10,7 @@ import mimetypes
 import os
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -27,6 +28,16 @@ PARTICIPANT_CONFIG = {
     "HY": ("hy", "phy"),
     "Joseph Lin": ("joseph", "pjo"),
     "Leo": ("leo", "ple"),
+}
+CONVERSION_SETTINGS = {
+    "container": "webm",
+    "videoCodec": "libvpx-vp9",
+    "audioCodec": "libopus",
+    "videoCrf": 34,
+    "audioBitrate": "96k",
+    "maxLongEdge": 1080,
+    "fps": 30,
+    "pixelFormat": "yuv420p",
 }
 
 BEAMS_TAXONOMY = {
@@ -561,23 +572,96 @@ def _probe(path: Path) -> dict[str, Any]:
     return json.loads(result.stdout)
 
 
+def _duration_from_probe(probe: dict[str, Any] | None) -> float | None:
+    if not probe:
+        return None
+    value = probe.get("format", {}).get("duration")
+    try:
+        return round(float(value), 3)
+    except (TypeError, ValueError):
+        return None
+
+
+def conversion_manifest_entry(
+    record: dict[str, Any],
+    status: str,
+    source_hash: str | None = None,
+    probe: dict[str, Any] | None = None,
+    **details: Any,
+) -> dict[str, Any]:
+    """Build a resumable, self-describing conversion-manifest record."""
+    result = {
+        "id": record["id"],
+        "status": status,
+        "sourceHash": source_hash or record.get("original", {}).get("sha256"),
+        "sourcePath": record.get("localSource"),
+        "outputPath": record.get("localWebm"),
+        "settings": dict(CONVERSION_SETTINGS),
+        "duration": _duration_from_probe(probe),
+        "probe": probe,
+    }
+    result.update(details)
+    return result
+
+
+def _rate_as_float(value: Any) -> float | None:
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str) and "/" in value:
+        numerator, denominator = value.split("/", 1)
+        try:
+            return float(numerator) / float(denominator)
+        except (ValueError, ZeroDivisionError):
+            return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def validate_webm_probe(probe: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    streams = probe.get("streams", [])
+    videos = [stream for stream in streams if stream.get("codec_type") == "video"]
+    audios = [stream for stream in streams if stream.get("codec_type") == "audio"]
+    if len(videos) != 1:
+        errors.append("output must contain exactly one video stream")
+        return errors
+    video = videos[0]
+    if video.get("codec_name") != "vp9":
+        errors.append("output video must use VP9")
+    if max(video.get("width", 0), video.get("height", 0)) > 1080:
+        errors.append("output video exceeds 1080px longest edge")
+    if video.get("pix_fmt") != "yuv420p":
+        errors.append("output video must use yuv420p")
+    frame_rate = _rate_as_float(video.get("avg_frame_rate"))
+    if frame_rate is None or abs(frame_rate - 30) > 0.01:
+        errors.append("output video must be normalized to 30 fps")
+    if any(stream.get("codec_name") != "opus" for stream in audios):
+        errors.append("output audio must use Opus")
+    return errors
+
+
 def _convert_one(record: dict[str, Any]) -> dict[str, Any]:
     source = ROOT / record["localSource"]
     output = ROOT / record["localWebm"]
     if source.suffix.lower() not in VIDEO_EXTENSIONS:
-        return {"id": record["id"], "status": "ignored", "reason": "not source video"}
+        return conversion_manifest_entry(
+            record, "ignored", reason="not source video"
+        )
     source_hash = sha256_file(source)
     if source_hash != record["original"]["sha256"]:
         raise RuntimeError(f"{record['id']}: source hash changed")
     if output.exists():
         probe = _probe(output)
-        return {
-            "id": record["id"],
-            "status": "existing",
-            "path": record["localWebm"],
-            "bytes": output.stat().st_size,
-            "probe": probe,
-        }
+        return conversion_manifest_entry(
+            record,
+            "existing",
+            source_hash,
+            probe,
+            path=record["localWebm"],
+            bytes=output.stat().st_size,
+        )
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".partial.webm")
     command = [
@@ -619,24 +703,19 @@ def _convert_one(record: dict[str, Any]) -> dict[str, Any]:
     ]
     subprocess.run(command, check=True)
     probe = _probe(temporary)
-    video_streams = [
-        stream for stream in probe["streams"] if stream["codec_type"] == "video"
-    ]
-    if (
-        len(video_streams) != 1
-        or video_streams[0]["codec_name"] != "vp9"
-        or max(video_streams[0]["width"], video_streams[0]["height"]) > 1080
-    ):
+    probe_errors = validate_webm_probe(probe)
+    if probe_errors:
         temporary.unlink(missing_ok=True)
-        raise RuntimeError(f"{record['id']}: invalid WebM output")
+        raise RuntimeError(f"{record['id']}: {'; '.join(probe_errors)}")
     temporary.replace(output)
-    return {
-        "id": record["id"],
-        "status": "converted",
-        "path": record["localWebm"],
-        "bytes": output.stat().st_size,
-        "probe": probe,
-    }
+    return conversion_manifest_entry(
+        record,
+        "converted",
+        source_hash,
+        probe,
+        path=record["localWebm"],
+        bytes=output.stat().st_size,
+    )
 
 
 def command_convert(args: argparse.Namespace) -> None:
@@ -654,7 +733,9 @@ def command_convert(args: argparse.Namespace) -> None:
                 print(f"[{index}/{len(records)}] {record['id']}: {result['status']}", flush=True)
             except Exception as error:
                 results.append(
-                    {"id": record["id"], "status": "failed", "error": str(error)}
+                    conversion_manifest_entry(
+                        record, "failed", error=str(error)
+                    )
                 )
                 print(f"[{index}/{len(records)}] {record['id']}: FAILED {error}", flush=True)
     results.sort(key=lambda result: result["id"])
@@ -678,10 +759,10 @@ def _validate_record_files(record: dict[str, Any], require_webm: bool) -> list[s
             errors.append(f"{record['id']}: missing WebM")
         else:
             try:
-                streams = _probe(output)["streams"]
-                videos = [stream for stream in streams if stream["codec_type"] == "video"]
-                if len(videos) != 1 or videos[0]["codec_name"] != "vp9":
-                    errors.append(f"{record['id']}: output is not VP9")
+                probe_errors = validate_webm_probe(_probe(output))
+                errors.extend(
+                    f"{record['id']}: {probe_error}" for probe_error in probe_errors
+                )
             except (subprocess.CalledProcessError, json.JSONDecodeError):
                 errors.append(f"{record['id']}: unreadable WebM")
     return errors
@@ -704,13 +785,26 @@ def command_validate(args: argparse.Namespace) -> None:
     print(f"Validated {len(ai)} AI and {len(participants)} participant records.")
 
 
+def _smoke_ssl_context() -> ssl.SSLContext | None:
+    try:
+        import certifi
+
+        return ssl.create_default_context(cafile=certifi.where())
+    except (ImportError, OSError):
+        return None
+
+
 def _request(url: str, headers: dict[str, str] | None = None) -> tuple[int, Any]:
     request_headers = {
         "User-Agent": "reel-yau-ma-tei-smoke/1.0",
         **(headers or {}),
     }
     request = urllib.request.Request(url, headers=request_headers)
-    with urllib.request.urlopen(request, timeout=30) as response:
+    options: dict[str, Any] = {"timeout": 30}
+    context = _smoke_ssl_context()
+    if context is not None:
+        options["context"] = context
+    with urllib.request.urlopen(request, **options) as response:
         return response.status, response.headers
 
 

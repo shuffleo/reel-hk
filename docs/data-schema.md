@@ -33,8 +33,13 @@ Each mapping contains `rawTag`, `normalizedTag`, `beamsCategory`, `beamsLabel`, 
 ## Taxonomy and audit
 
 - `data/beams-taxonomy.json`: canonical BEAM(S) categories and 35 official labels
-- `data/beams-tag-mappings.json`: asset-keyed mapping review queue
-- `data/manifests/`: old-to-new path, conversion, and validation evidence
+- `data/beams-tag-mappings.json`: asset-keyed approved mapping index
+- `data/manifests/conversion.json`: one record per asset with source hash,
+  source/output paths, encoder settings, duration, status, and FFprobe output
+- `data/manifests/delivery-summary.json`: current source-versus-WebM size
+  comparison
+- `data/manifests/`: old-to-new path, conversion, delivery, and validation
+  evidence
 
 ## Editing rules
 
@@ -42,4 +47,7 @@ Each mapping contains `rawTag`, `normalizedTag`, `beamsCategory`, `beamsLabel`, 
 2. Keep `legacyId` and coordinates paired for AI records.
 3. Change an R2 key only when the encoded object changes.
 4. Preserve original participant tags.
-5. Run `npm test` and `npm run validate` after edits.
+5. Keep inferred BEAM(S) mappings marked `review` until a curator approves
+   them.
+6. Run `npm test`, `npm run validate:committed`, and `npm run validate` after
+   edits.
