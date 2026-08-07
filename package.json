@@ -14,6 +14,7 @@
     "migrate:dry-run": "python3 scripts/media_pipeline.py migrate --dry-run",
     "migrate": "python3 scripts/media_pipeline.py migrate --apply",
     "media:first-frames": "python3 scripts/media_pipeline.py first-frames",
+    "build:video-index": "python3 scripts/build_video_index.py",
     "convert": "python3 scripts/media_pipeline.py convert",
     "smoke": "python3 scripts/media_pipeline.py smoke"
   },

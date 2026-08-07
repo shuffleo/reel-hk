@@ -1,0 +1,6588 @@
+[
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0001",
+    "legacyId": 0,
+    "title": "A雕塑",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "雕塑",
+    "labels": [
+      "雕塑"
+    ],
+    "tags": [
+      "雕塑"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      72.54266357421875,
+      -76.96539306640625,
+      60.944091796875
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0001.jpg",
+    "r2Key": "ai/gai0001e3ac2d34.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0002",
+    "legacyId": 1,
+    "title": "A雕塑2",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "雕塑",
+    "labels": [
+      "雕塑"
+    ],
+    "tags": [
+      "雕塑"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      119.04867553710938,
+      30.30762481689453,
+      53.9004020690918
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0002.jpg",
+    "r2Key": "ai/gai000219f5bd7b.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0003",
+    "legacyId": 2,
+    "title": "A雕塑3",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "雕塑",
+    "labels": [
+      "雕塑"
+    ],
+    "tags": [
+      "雕塑"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -122.02583312988281,
+      -9.949922561645508,
+      -94.89224243164062
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0003.jpg",
+    "r2Key": "ai/gai0003ed90c1d7.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0004",
+    "legacyId": 3,
+    "title": "A雕塑4",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "雕塑",
+    "labels": [
+      "雕塑"
+    ],
+    "tags": [
+      "雕塑"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -119.60559844970703,
+      13.34266471862793,
+      -57.191505432128906
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0004.jpg",
+    "r2Key": "ai/gai0004b407f7b0.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0005",
+    "legacyId": 4,
+    "title": "A壁畫3",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "壁畫",
+    "labels": [
+      "壁畫"
+    ],
+    "tags": [
+      "壁畫"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -50.15193176269531,
+      -91.66170501708984,
+      -32.349365234375
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0005.jpg",
+    "r2Key": "ai/gai0005588e83cb.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0006",
+    "legacyId": 5,
+    "title": "A壁畫2",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "壁畫",
+    "labels": [
+      "壁畫"
+    ],
+    "tags": [
+      "壁畫"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      177.95655822753906,
+      64.68846130371094,
+      -53.766456604003906
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0006.jpg",
+    "r2Key": "ai/gai00060bfc12a5.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0007",
+    "legacyId": 6,
+    "title": "A壁畫4",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "壁畫",
+    "labels": [
+      "壁畫"
+    ],
+    "tags": [
+      "壁畫"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -71.25485229492188,
+      -5.296165466308594,
+      -70.91919708251953
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0007.jpg",
+    "r2Key": "ai/gai000725266840.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0008",
+    "legacyId": 7,
+    "title": "A壁畫",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "壁畫",
+    "labels": [
+      "壁畫"
+    ],
+    "tags": [
+      "壁畫"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      68.45167541503906,
+      -48.501468658447266,
+      -46.577110290527344
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0008.jpg",
+    "r2Key": "ai/gai0008dfabaf15.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0009",
+    "legacyId": 8,
+    "title": "A排練3",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "排練",
+    "labels": [
+      "排練"
+    ],
+    "tags": [
+      "排練"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      92.83021545410156,
+      135.29820251464844,
+      100.71053314208984
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0009.jpg",
+    "r2Key": "ai/gai00090a4e8aac.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0010",
+    "legacyId": 9,
+    "title": "A排練2",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "排練",
+    "labels": [
+      "排練"
+    ],
+    "tags": [
+      "排練"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -33.6716194152832,
+      -134.08924865722656,
+      15.403199195861816
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0010.jpg",
+    "r2Key": "ai/gai001071b7349a.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0011",
+    "legacyId": 10,
+    "title": "A排練4",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "排練",
+    "labels": [
+      "排練"
+    ],
+    "tags": [
+      "排練"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -157.50372314453125,
+      -41.356842041015625,
+      63.212337493896484
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0011.jpg",
+    "r2Key": "ai/gai00119f319251.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0012",
+    "legacyId": 11,
+    "title": "A排練",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "排練",
+    "labels": [
+      "排練"
+    ],
+    "tags": [
+      "排練"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -66.30435943603516,
+      -119.90693664550781,
+      13.969324111938477
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0012.jpg",
+    "r2Key": "ai/gai0012e12b83ae.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0013",
+    "legacyId": 12,
+    "title": "A娛樂",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "娛樂",
+    "labels": [
+      "娛樂"
+    ],
+    "tags": [
+      "娛樂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -158.3482666015625,
+      -31.828224182128906,
+      -13.387555122375488
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0013.jpg",
+    "r2Key": "ai/gai0013dcad5e21.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0014",
+    "legacyId": 13,
+    "title": "A娛樂4",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "娛樂",
+    "labels": [
+      "娛樂"
+    ],
+    "tags": [
+      "娛樂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -52.062801361083984,
+      -78.43204498291016,
+      66.7922134399414
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0014.jpg",
+    "r2Key": "ai/gai0014f2b6e1b8.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0015",
+    "legacyId": 14,
+    "title": "A娛樂3",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "娛樂",
+    "labels": [
+      "娛樂"
+    ],
+    "tags": [
+      "娛樂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      80.74201965332031,
+      18.63089370727539,
+      102.35762023925781
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0015.jpg",
+    "r2Key": "ai/gai0015a7bc5772.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0016",
+    "legacyId": 15,
+    "title": "A娛樂2",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "娛樂",
+    "labels": [
+      "娛樂"
+    ],
+    "tags": [
+      "娛樂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -47.20750045776367,
+      48.474422454833984,
+      32.0629768371582
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0016.jpg",
+    "r2Key": "ai/gai001682fcae41.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0017",
+    "legacyId": 16,
+    "title": "A手工藝4",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "手工藝",
+    "labels": [
+      "手工藝"
+    ],
+    "tags": [
+      "手工藝"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      169.09840393066406,
+      -37.27740478515625,
+      -56.99972152709961
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0017.jpg",
+    "r2Key": "ai/gai0017c9de62b4.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0018",
+    "legacyId": 17,
+    "title": "A手工藝3",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "手工藝",
+    "labels": [
+      "手工藝"
+    ],
+    "tags": [
+      "手工藝"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      18.119426727294922,
+      -71.29502868652344,
+      151.9805450439453
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0018.jpg",
+    "r2Key": "ai/gai001832913d87.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0019",
+    "legacyId": 18,
+    "title": "A手工藝2",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "手工藝",
+    "labels": [
+      "手工藝"
+    ],
+    "tags": [
+      "手工藝"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      25.155500411987305,
+      -103.50853729248047,
+      147.20713806152344
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0019.jpg",
+    "r2Key": "ai/gai0019cbc659bd.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0020",
+    "legacyId": 19,
+    "title": "A手工藝",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "手工藝",
+    "labels": [
+      "手工藝"
+    ],
+    "tags": [
+      "手工藝"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      97.05122375488281,
+      -166.9354248046875,
+      38.86741638183594
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0020.jpg",
+    "r2Key": "ai/gai0020801fd1e0.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0021",
+    "legacyId": 20,
+    "title": "A屎橋",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "屎橋",
+    "labels": [
+      "屎橋"
+    ],
+    "tags": [
+      "屎橋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      52.38203811645508,
+      -53.683631896972656,
+      -141.1317596435547
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0021.jpg",
+    "r2Key": "ai/gai00213a83bf8c.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0022",
+    "legacyId": 21,
+    "title": "A屎橋4",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "屎橋",
+    "labels": [
+      "屎橋"
+    ],
+    "tags": [
+      "屎橋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -125.0433349609375,
+      110.62381744384766,
+      -54.2428092956543
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0022.jpg",
+    "r2Key": "ai/gai002211263ba0.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0023",
+    "legacyId": 22,
+    "title": "A屎橋3",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "屎橋",
+    "labels": [
+      "屎橋"
+    ],
+    "tags": [
+      "屎橋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -34.7868766784668,
+      73.1946029663086,
+      -14.430343627929688
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0023.jpg",
+    "r2Key": "ai/gai0023dae4b2d7.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0024",
+    "legacyId": 23,
+    "title": "A屎橋2",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "屎橋",
+    "labels": [
+      "屎橋"
+    ],
+    "tags": [
+      "屎橋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      7.168051719665527,
+      16.501283645629883,
+      71.13999938964844
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0024.jpg",
+    "r2Key": "ai/gai00243c4fc129.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0025",
+    "legacyId": 24,
+    "title": "A書法4",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "書法",
+    "labels": [
+      "書法"
+    ],
+    "tags": [
+      "書法"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -118.13138580322266,
+      -77.3221435546875,
+      103.39248657226562
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0025.jpg",
+    "r2Key": "ai/gai002582e16011.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0026",
+    "legacyId": 25,
+    "title": "A書法2",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "書法",
+    "labels": [
+      "書法"
+    ],
+    "tags": [
+      "書法"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      68.27638244628906,
+      -124.47965240478516,
+      100.25469207763672
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0026.jpg",
+    "r2Key": "ai/gai0026e192c400.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0027",
+    "legacyId": 26,
+    "title": "A書法3",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "書法",
+    "labels": [
+      "書法"
+    ],
+    "tags": [
+      "書法"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      63.96754837036133,
+      -130.2413330078125,
+      56.727256774902344
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0027.jpg",
+    "r2Key": "ai/gai00276895a34b.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0028",
+    "legacyId": 27,
+    "title": "A書法",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "書法",
+    "labels": [
+      "書法"
+    ],
+    "tags": [
+      "書法"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      117.15924835205078,
+      51.923851013183594,
+      -131.64894104003906
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0028.jpg",
+    "r2Key": "ai/gai002870f26738.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0029",
+    "legacyId": 28,
+    "title": "E廢水",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "廢水",
+    "labels": [
+      "廢水"
+    ],
+    "tags": [
+      "廢水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -41.85762023925781,
+      32.808719635009766,
+      -40.049259185791016
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0029.jpg",
+    "r2Key": "ai/gai0029da14692d.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0030",
+    "legacyId": 29,
+    "title": "E廢水3",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "廢水",
+    "labels": [
+      "廢水"
+    ],
+    "tags": [
+      "廢水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      124.4730453491211,
+      -5.363813400268555,
+      135.22982788085938
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0030.jpg",
+    "r2Key": "ai/gai00309bba60c9.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0031",
+    "legacyId": 30,
+    "title": "E廢水2",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "廢水",
+    "labels": [
+      "廢水"
+    ],
+    "tags": [
+      "廢水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -34.759117126464844,
+      41.90999221801758,
+      161.50759887695312
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0031.jpg",
+    "r2Key": "ai/gai003169c0f79a.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0032",
+    "legacyId": 31,
+    "title": "E廢水4",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "廢水",
+    "labels": [
+      "廢水"
+    ],
+    "tags": [
+      "廢水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -71.88536834716797,
+      57.52971649169922,
+      -75.51904296875
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0032.jpg",
+    "r2Key": "ai/gai003260215ad9.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0033",
+    "legacyId": 32,
+    "title": "E甜品2",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "甜品",
+    "labels": [
+      "甜品"
+    ],
+    "tags": [
+      "甜品"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -80.73262023925781,
+      -46.0839729309082,
+      168.14434814453125
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0033.jpg",
+    "r2Key": "ai/gai00336be6202d.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0034",
+    "legacyId": 33,
+    "title": "E甜品3",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "甜品",
+    "labels": [
+      "甜品"
+    ],
+    "tags": [
+      "甜品"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      24.791746139526367,
+      -216.4555206298828,
+      -133.69032287597656
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0034.jpg",
+    "r2Key": "ai/gai00347d6cc2b9.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0035",
+    "legacyId": 34,
+    "title": "E甜品4",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "甜品",
+    "labels": [
+      "甜品"
+    ],
+    "tags": [
+      "甜品"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -55.945377349853516,
+      -188.0146026611328,
+      48.08879852294922
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0035.jpg",
+    "r2Key": "ai/gai003567d208ff.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0036",
+    "legacyId": 35,
+    "title": "E甜品",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "甜品",
+    "labels": [
+      "甜品"
+    ],
+    "tags": [
+      "甜品"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      88.09083557128906,
+      -80.13398742675781,
+      134.97666931152344
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0036.jpg",
+    "r2Key": "ai/gai003659a3b50e.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0037",
+    "legacyId": 36,
+    "title": "E檔口4",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "檔口",
+    "labels": [
+      "檔口"
+    ],
+    "tags": [
+      "檔口"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -61.31391143798828,
+      79.88373565673828,
+      55.41359329223633
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0037.jpg",
+    "r2Key": "ai/gai003795af25b5.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0038",
+    "legacyId": 37,
+    "title": "E檔口2",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "檔口",
+    "labels": [
+      "檔口"
+    ],
+    "tags": [
+      "檔口"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -75.34715270996094,
+      -31.6756534576416,
+      75.23578643798828
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0038.jpg",
+    "r2Key": "ai/gai0038e4ac21ed.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0039",
+    "legacyId": 38,
+    "title": "E檔口3",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "檔口",
+    "labels": [
+      "檔口"
+    ],
+    "tags": [
+      "檔口"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      23.583707809448242,
+      -86.45451354980469,
+      35.717567443847656
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0039.jpg",
+    "r2Key": "ai/gai0039b33f55db.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0040",
+    "legacyId": 39,
+    "title": "E檔口",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "檔口",
+    "labels": [
+      "檔口"
+    ],
+    "tags": [
+      "檔口"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -47.40660095214844,
+      -115.28544616699219,
+      -72.70943450927734
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0040.jpg",
+    "r2Key": "ai/gai004002dbc558.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0041",
+    "legacyId": 40,
+    "title": "E花紋2",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "花紋",
+    "labels": [
+      "花紋"
+    ],
+    "tags": [
+      "花紋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -16.235654830932617,
+      186.07508850097656,
+      -33.614959716796875
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0041.jpg",
+    "r2Key": "ai/gai004120c4e345.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0042",
+    "legacyId": 41,
+    "title": "E花紋3",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "花紋",
+    "labels": [
+      "花紋"
+    ],
+    "tags": [
+      "花紋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      135.84803771972656,
+      -97.23985290527344,
+      58.19553756713867
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0042.jpg",
+    "r2Key": "ai/gai004246cd5a27.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0043",
+    "legacyId": 42,
+    "title": "E花紋4",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "花紋",
+    "labels": [
+      "花紋"
+    ],
+    "tags": [
+      "花紋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -152.26329040527344,
+      -31.661813735961914,
+      -71.98052215576172
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0043.jpg",
+    "r2Key": "ai/gai00437d01eba8.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0044",
+    "legacyId": 43,
+    "title": "E花紋",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "花紋",
+    "labels": [
+      "花紋"
+    ],
+    "tags": [
+      "花紋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      117.5232925415039,
+      -128.84561157226562,
+      -3.832364559173584
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0044.jpg",
+    "r2Key": "ai/gai004429e8f98d.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0045",
+    "legacyId": 44,
+    "title": "E泳池",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "泳池",
+    "labels": [
+      "泳池"
+    ],
+    "tags": [
+      "泳池"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      25.814167022705078,
+      110.73921966552734,
+      128.97042846679688
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0045.jpg",
+    "r2Key": "ai/gai0045cbd1cee4.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0046",
+    "legacyId": 45,
+    "title": "E泳池2",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "泳池",
+    "labels": [
+      "泳池"
+    ],
+    "tags": [
+      "泳池"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -127.94046783447266,
+      47.07505416870117,
+      -110.15502166748047
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0046.jpg",
+    "r2Key": "ai/gai004689407f16.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0047",
+    "legacyId": 46,
+    "title": "E泳池3",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "泳池",
+    "labels": [
+      "泳池"
+    ],
+    "tags": [
+      "泳池"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      4.239992141723633,
+      61.573848724365234,
+      43.91588592529297
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0047.jpg",
+    "r2Key": "ai/gai00470433395d.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0048",
+    "legacyId": 47,
+    "title": "E泳池4",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "泳池",
+    "labels": [
+      "泳池"
+    ],
+    "tags": [
+      "泳池"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      52.18651580810547,
+      -45.818931579589844,
+      3.4863638877868652
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0048.jpg",
+    "r2Key": "ai/gai0048db2c75f2.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0049",
+    "legacyId": 48,
+    "title": "E公園3",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "公園",
+    "labels": [
+      "公園"
+    ],
+    "tags": [
+      "公園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -82.69673919677734,
+      13.296653747558594,
+      -116.35682678222656
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0049.jpg",
+    "r2Key": "ai/gai0049ed778292.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0050",
+    "legacyId": 49,
+    "title": "E公園2",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "公園",
+    "labels": [
+      "公園"
+    ],
+    "tags": [
+      "公園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -90.2757568359375,
+      146.37448120117188,
+      -13.071216583251953
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0050.jpg",
+    "r2Key": "ai/gai0050ecc76738.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0051",
+    "legacyId": 50,
+    "title": "E公園",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "公園",
+    "labels": [
+      "公園"
+    ],
+    "tags": [
+      "公園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -72.59062957763672,
+      55.73142623901367,
+      -138.45094299316406
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0051.jpg",
+    "r2Key": "ai/gai00511c5ede34.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0052",
+    "legacyId": 51,
+    "title": "E公園4",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "公園",
+    "labels": [
+      "公園"
+    ],
+    "tags": [
+      "公園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      7.569652557373047,
+      -147.63018798828125,
+      89.86639404296875
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0052.jpg",
+    "r2Key": "ai/gai00529a696b42.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0053",
+    "legacyId": 52,
+    "title": "E吉祥物2",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "吉祥物",
+    "labels": [
+      "吉祥物"
+    ],
+    "tags": [
+      "吉祥物"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -58.708560943603516,
+      1.3579425811767578,
+      -176.9735870361328
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0053.jpg",
+    "r2Key": "ai/gai00532ab1b5d0.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0054",
+    "legacyId": 53,
+    "title": "E吉祥物3",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "吉祥物",
+    "labels": [
+      "吉祥物"
+    ],
+    "tags": [
+      "吉祥物"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      6.047327041625977,
+      -133.6695556640625,
+      -81.16651916503906
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0054.jpg",
+    "r2Key": "ai/gai005467249c2b.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0055",
+    "legacyId": 54,
+    "title": "E吉祥物",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "吉祥物",
+    "labels": [
+      "吉祥物"
+    ],
+    "tags": [
+      "吉祥物"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -162.2868194580078,
+      -97.32206726074219,
+      30.09918975830078
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0055.jpg",
+    "r2Key": "ai/gai0055983df357.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0056",
+    "legacyId": 55,
+    "title": "E吉祥物4",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "吉祥物",
+    "labels": [
+      "吉祥物"
+    ],
+    "tags": [
+      "吉祥物"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -180.0070037841797,
+      -82.88456726074219,
+      3.11023211479187
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0056.jpg",
+    "r2Key": "ai/gai0056d65fe223.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0057",
+    "legacyId": 56,
+    "title": "B信仰",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "信仰",
+    "labels": [
+      "信仰"
+    ],
+    "tags": [
+      "信仰"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      25.586383819580078,
+      33.983219146728516,
+      145.75816345214844
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0057.jpg",
+    "r2Key": "ai/gai0057e4a0df49.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0058",
+    "legacyId": 57,
+    "title": "B信仰3",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "信仰",
+    "labels": [
+      "信仰"
+    ],
+    "tags": [
+      "信仰"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -49.197181701660156,
+      -142.343505859375,
+      -34.93739700317383
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0058.jpg",
+    "r2Key": "ai/gai0058e2940b46.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0059",
+    "legacyId": 58,
+    "title": "B信仰2",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "信仰",
+    "labels": [
+      "信仰"
+    ],
+    "tags": [
+      "信仰"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      86.58308410644531,
+      -99.45076751708984,
+      6.540960788726807
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0059.jpg",
+    "r2Key": "ai/gai00590066ffbe.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0060",
+    "legacyId": 59,
+    "title": "B信仰4",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "信仰",
+    "labels": [
+      "信仰"
+    ],
+    "tags": [
+      "信仰"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      9.626484870910645,
+      -135.18914794921875,
+      44.49961471557617
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0060.jpg",
+    "r2Key": "ai/gai00606cf255e4.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0061",
+    "legacyId": 60,
+    "title": "B校園",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "校園",
+    "labels": [
+      "校園"
+    ],
+    "tags": [
+      "校園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      37.287872314453125,
+      -82.93440246582031,
+      -35.600040435791016
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0061.jpg",
+    "r2Key": "ai/gai006164100702.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0062",
+    "legacyId": 61,
+    "title": "B校園2",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "校園",
+    "labels": [
+      "校園"
+    ],
+    "tags": [
+      "校園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -34.85807800292969,
+      98.60551452636719,
+      -77.06298065185547
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0062.jpg",
+    "r2Key": "ai/gai006234d3f287.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0063",
+    "legacyId": 62,
+    "title": "B校園3",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "校園",
+    "labels": [
+      "校園"
+    ],
+    "tags": [
+      "校園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      50.300174713134766,
+      40.52705383300781,
+      26.02585792541504
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0063.jpg",
+    "r2Key": "ai/gai00636d865f27.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0064",
+    "legacyId": 63,
+    "title": "B校園4",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "校園",
+    "labels": [
+      "校園"
+    ],
+    "tags": [
+      "校園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      55.48494338989258,
+      19.577754974365234,
+      2.5633161067962646
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0064.jpg",
+    "r2Key": "ai/gai00645580143f.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0065",
+    "legacyId": 64,
+    "title": "B種族2",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "種族",
+    "labels": [
+      "種族"
+    ],
+    "tags": [
+      "種族"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -73.74346923828125,
+      -108.82479858398438,
+      96.48631286621094
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0065.jpg",
+    "r2Key": "ai/gai00659ce7e80f.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0066",
+    "legacyId": 65,
+    "title": "B種族3",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "種族",
+    "labels": [
+      "種族"
+    ],
+    "tags": [
+      "種族"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -59.964698791503906,
+      -132.08290100097656,
+      71.49825286865234
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0066.jpg",
+    "r2Key": "ai/gai0066e860960b.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0067",
+    "legacyId": 66,
+    "title": "B種族4",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "種族",
+    "labels": [
+      "種族"
+    ],
+    "tags": [
+      "種族"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -77.19624328613281,
+      -63.431495666503906,
+      -0.6228698492050171
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0067.jpg",
+    "r2Key": "ai/gai00675f410dd9.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0068",
+    "legacyId": 67,
+    "title": "B種族",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "種族",
+    "labels": [
+      "種族"
+    ],
+    "tags": [
+      "種族"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -95.43585205078125,
+      98.39825439453125,
+      -99.27984619140625
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0068.jpg",
+    "r2Key": "ai/gai00689d3ccda6.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0069",
+    "legacyId": 68,
+    "title": "B同鄉4",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "同鄉",
+    "labels": [
+      "同鄉"
+    ],
+    "tags": [
+      "同鄉"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      75.10835266113281,
+      -108.4475326538086,
+      -115.26786041259766
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0069.jpg",
+    "r2Key": "ai/gai00695e5f0283.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0070",
+    "legacyId": 69,
+    "title": "B同鄉",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "同鄉",
+    "labels": [
+      "同鄉"
+    ],
+    "tags": [
+      "同鄉"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -103.02224731445312,
+      -57.505401611328125,
+      -113.45281219482422
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0070.jpg",
+    "r2Key": "ai/gai007029ce9101.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0071",
+    "legacyId": 70,
+    "title": "B同鄉2",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "同鄉",
+    "labels": [
+      "同鄉"
+    ],
+    "tags": [
+      "同鄉"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -87.40396881103516,
+      -81.0701904296875,
+      -82.89431762695312
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0071.jpg",
+    "r2Key": "ai/gai0071b5d45855.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0072",
+    "legacyId": 71,
+    "title": "B同鄉3",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "同鄉",
+    "labels": [
+      "同鄉"
+    ],
+    "tags": [
+      "同鄉"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -61.04068374633789,
+      -58.44638442993164,
+      117.0539779663086
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0072.jpg",
+    "r2Key": "ai/gai007239e7cc4b.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0073",
+    "legacyId": 72,
+    "title": "B妖魔鬼怪4",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "妖魔鬼怪",
+    "labels": [
+      "妖魔鬼怪"
+    ],
+    "tags": [
+      "妖魔鬼怪"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      52.75923156738281,
+      -180.3925323486328,
+      -17.222957611083984
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0073.jpg",
+    "r2Key": "ai/gai0073cc257fb5.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0074",
+    "legacyId": 73,
+    "title": "B妖魔鬼怪2",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "妖魔鬼怪",
+    "labels": [
+      "妖魔鬼怪"
+    ],
+    "tags": [
+      "妖魔鬼怪"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      41.24770736694336,
+      -135.25302124023438,
+      -2.9395828247070312
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0074.jpg",
+    "r2Key": "ai/gai00749697b1e2.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0075",
+    "legacyId": 74,
+    "title": "B妖魔鬼怪3",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "妖魔鬼怪",
+    "labels": [
+      "妖魔鬼怪"
+    ],
+    "tags": [
+      "妖魔鬼怪"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -147.91433715820312,
+      -96.51299285888672,
+      -73.643798828125
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0075.jpg",
+    "r2Key": "ai/gai00756a5d87d3.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0076",
+    "legacyId": 75,
+    "title": "B妖魔鬼怪",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "妖魔鬼怪",
+    "labels": [
+      "妖魔鬼怪"
+    ],
+    "tags": [
+      "妖魔鬼怪"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -22.82860565185547,
+      -80.50569915771484,
+      23.70233726501465
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0076.jpg",
+    "r2Key": "ai/gai00761f950b23.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0077",
+    "legacyId": 76,
+    "title": "B祠堂",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "祠堂",
+    "labels": [
+      "祠堂"
+    ],
+    "tags": [
+      "祠堂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      20.771381378173828,
+      -84.83059692382812,
+      -91.75657653808594
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0077.jpg",
+    "r2Key": "ai/gai00770aba678a.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0078",
+    "legacyId": 77,
+    "title": "B祠堂3",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "祠堂",
+    "labels": [
+      "祠堂"
+    ],
+    "tags": [
+      "祠堂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      51.73954391479492,
+      -22.687347412109375,
+      132.6802215576172
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0078.jpg",
+    "r2Key": "ai/gai0078a27a66fe.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0079",
+    "legacyId": 78,
+    "title": "B祠堂2",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "祠堂",
+    "labels": [
+      "祠堂"
+    ],
+    "tags": [
+      "祠堂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      80.8486099243164,
+      -110.67402648925781,
+      -57.40561294555664
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0079.jpg",
+    "r2Key": "ai/gai007904a8303f.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0080",
+    "legacyId": 79,
+    "title": "B祠堂4",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "祠堂",
+    "labels": [
+      "祠堂"
+    ],
+    "tags": [
+      "祠堂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      25.37261962890625,
+      -25.966835021972656,
+      111.64141082763672
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0080.jpg",
+    "r2Key": "ai/gai008092d1d8a1.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0081",
+    "legacyId": 80,
+    "title": "B反面教材",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "反面教材",
+    "labels": [
+      "反面教材"
+    ],
+    "tags": [
+      "反面教材"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -22.269136428833008,
+      94.54230499267578,
+      70.75736236572266
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0081.jpg",
+    "r2Key": "ai/gai008135a8ad15.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0082",
+    "legacyId": 81,
+    "title": "B反面教材4",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "反面教材",
+    "labels": [
+      "反面教材"
+    ],
+    "tags": [
+      "反面教材"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -14.904131889343262,
+      -67.05065155029297,
+      -55.39214324951172
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0082.jpg",
+    "r2Key": "ai/gai0082d551de45.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0083",
+    "legacyId": 82,
+    "title": "B反面教材2",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "反面教材",
+    "labels": [
+      "反面教材"
+    ],
+    "tags": [
+      "反面教材"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -31.884675979614258,
+      -37.84825897216797,
+      -145.00404357910156
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0083.jpg",
+    "r2Key": "ai/gai0083b4456f93.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0084",
+    "legacyId": 83,
+    "title": "B反面教材3",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "反面教材",
+    "labels": [
+      "反面教材"
+    ],
+    "tags": [
+      "反面教材"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -27.182981491088867,
+      -3.27976393699646,
+      110.5245590209961
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0084.jpg",
+    "r2Key": "ai/gai0084812647b2.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0085",
+    "legacyId": 84,
+    "title": "M老字號",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "老字號",
+    "labels": [
+      "老字號"
+    ],
+    "tags": [
+      "老字號"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -57.11824417114258,
+      -38.513755798339844,
+      32.02002716064453
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0085.jpg",
+    "r2Key": "ai/gai0085ff86fa6c.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0086",
+    "legacyId": 85,
+    "title": "M老字號3",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "老字號",
+    "labels": [
+      "老字號"
+    ],
+    "tags": [
+      "老字號"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -37.274452209472656,
+      99.1634292602539,
+      135.08084106445312
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0086.jpg",
+    "r2Key": "ai/gai0086d3586815.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0087",
+    "legacyId": 86,
+    "title": "M老字號2",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "老字號",
+    "labels": [
+      "老字號"
+    ],
+    "tags": [
+      "老字號"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -20.621978759765625,
+      -36.078922271728516,
+      54.27521896362305
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0087.jpg",
+    "r2Key": "ai/gai00870e837299.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0088",
+    "legacyId": 87,
+    "title": "M老字號4",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "老字號",
+    "labels": [
+      "老字號"
+    ],
+    "tags": [
+      "老字號"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -0.5980677604675293,
+      -112.99002075195312,
+      -26.80869483947754
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0088.jpg",
+    "r2Key": "ai/gai0088ede7a7be.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0089",
+    "legacyId": 88,
+    "title": "M地標",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "地標",
+    "labels": [
+      "地標"
+    ],
+    "tags": [
+      "地標"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -121.68424987792969,
+      6.377130031585693,
+      56.20085525512695
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0089.jpg",
+    "r2Key": "ai/gai00895e402733.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0090",
+    "legacyId": 89,
+    "title": "M地標4",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "地標",
+    "labels": [
+      "地標"
+    ],
+    "tags": [
+      "地標"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -22.839435577392578,
+      -17.973657608032227,
+      -54.34113693237305
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0090.jpg",
+    "r2Key": "ai/gai0090b22ecd21.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0091",
+    "legacyId": 90,
+    "title": "M地標3",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "地標",
+    "labels": [
+      "地標"
+    ],
+    "tags": [
+      "地標"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -33.17466354370117,
+      -17.96651840209961,
+      -3.5246169567108154
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0091.jpg",
+    "r2Key": "ai/gai009187759ee7.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0092",
+    "legacyId": 91,
+    "title": "M地標2",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "地標",
+    "labels": [
+      "地標"
+    ],
+    "tags": [
+      "地標"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -87.46088409423828,
+      -6.448803424835205,
+      -22.745935440063477
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0092.jpg",
+    "r2Key": "ai/gai0092352daf55.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0093",
+    "legacyId": 92,
+    "title": "M褪色4",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "褪色",
+    "labels": [
+      "褪色"
+    ],
+    "tags": [
+      "褪色"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -45.206729888916016,
+      16.303091049194336,
+      75.87449645996094
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0093.jpg",
+    "r2Key": "ai/gai00938ba6d014.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0094",
+    "legacyId": 93,
+    "title": "M褪色3",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "褪色",
+    "labels": [
+      "褪色"
+    ],
+    "tags": [
+      "褪色"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -143.4874267578125,
+      86.05587768554688,
+      -26.980382919311523
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0094.jpg",
+    "r2Key": "ai/gai0094ae28982d.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0095",
+    "legacyId": 94,
+    "title": "M褪色2",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "褪色",
+    "labels": [
+      "褪色"
+    ],
+    "tags": [
+      "褪色"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -99.56987762451172,
+      60.15276336669922,
+      -34.98188781738281
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0095.jpg",
+    "r2Key": "ai/gai00958cc2a273.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0096",
+    "legacyId": 95,
+    "title": "M褪色",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "褪色",
+    "labels": [
+      "褪色"
+    ],
+    "tags": [
+      "褪色"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -70.13308715820312,
+      106.80770874023438,
+      -41.09485626220703
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0096.jpg",
+    "r2Key": "ai/gai00964dd79a5b.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0097",
+    "legacyId": 96,
+    "title": "M殖民色彩",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "殖民色彩",
+    "labels": [
+      "殖民色彩"
+    ],
+    "tags": [
+      "殖民色彩"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -67.76978302001953,
+      128.12557983398438,
+      64.1974105834961
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0097.jpg",
+    "r2Key": "ai/gai00979ca12bde.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0098",
+    "legacyId": 97,
+    "title": "M殖民色彩4",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "殖民色彩",
+    "labels": [
+      "殖民色彩"
+    ],
+    "tags": [
+      "殖民色彩"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -128.02484130859375,
+      73.76606750488281,
+      30.913476943969727
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0098.jpg",
+    "r2Key": "ai/gai00980927e211.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0099",
+    "legacyId": 98,
+    "title": "M殖民色彩2",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "殖民色彩",
+    "labels": [
+      "殖民色彩"
+    ],
+    "tags": [
+      "殖民色彩"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -122.84247589111328,
+      46.15998077392578,
+      94.36174774169922
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0099.jpg",
+    "r2Key": "ai/gai00995f3a376f.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0100",
+    "legacyId": 99,
+    "title": "M殖民色彩3",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "殖民色彩",
+    "labels": [
+      "殖民色彩"
+    ],
+    "tags": [
+      "殖民色彩"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -96.7479476928711,
+      79.18070220947266,
+      119.37957000732422
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0100.jpg",
+    "r2Key": "ai/gai0100ab42a314.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0101",
+    "legacyId": 100,
+    "title": "M唐樓2",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "唐樓",
+    "labels": [
+      "唐樓"
+    ],
+    "tags": [
+      "唐樓"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -9.261518478393555,
+      145.38726806640625,
+      88.12045288085938
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0101.jpg",
+    "r2Key": "ai/gai01019a6c181c.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0102",
+    "legacyId": 101,
+    "title": "M唐樓3",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "唐樓",
+    "labels": [
+      "唐樓"
+    ],
+    "tags": [
+      "唐樓"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -9.515707015991211,
+      40.49170684814453,
+      -156.5791778564453
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0102.jpg",
+    "r2Key": "ai/gai0102f1a5c687.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0103",
+    "legacyId": 102,
+    "title": "M唐樓4",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "唐樓",
+    "labels": [
+      "唐樓"
+    ],
+    "tags": [
+      "唐樓"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -113.8960952758789,
+      170.8998260498047,
+      -130.17428588867188
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0103.jpg",
+    "r2Key": "ai/gai01030376f2df.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0104",
+    "legacyId": 103,
+    "title": "M唐樓",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "唐樓",
+    "labels": [
+      "唐樓"
+    ],
+    "tags": [
+      "唐樓"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -36.592079162597656,
+      48.36219787597656,
+      95.60394287109375
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0104.jpg",
+    "r2Key": "ai/gai01040d120901.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0105",
+    "legacyId": 104,
+    "title": "M路牌",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "路牌",
+    "labels": [
+      "路牌"
+    ],
+    "tags": [
+      "路牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      77.56046295166016,
+      -36.89421844482422,
+      -96.1771011352539
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0105.jpg",
+    "r2Key": "ai/gai0105357e75f0.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0106",
+    "legacyId": 105,
+    "title": "M路牌2",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "路牌",
+    "labels": [
+      "路牌"
+    ],
+    "tags": [
+      "路牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -173.56549072265625,
+      41.35246276855469,
+      -3.8133418560028076
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0106.jpg",
+    "r2Key": "ai/gai010665db7734.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0107",
+    "legacyId": 106,
+    "title": "M路牌3",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "路牌",
+    "labels": [
+      "路牌"
+    ],
+    "tags": [
+      "路牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -106.96314239501953,
+      -134.95860290527344,
+      -55.9940185546875
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0107.jpg",
+    "r2Key": "ai/gai0107aaaa61dc.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0108",
+    "legacyId": 107,
+    "title": "M路牌4",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "路牌",
+    "labels": [
+      "路牌"
+    ],
+    "tags": [
+      "路牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -201.20181274414062,
+      11.521556854248047,
+      -8.985085487365723
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0108.jpg",
+    "r2Key": "ai/gai010880addd10.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0109",
+    "legacyId": 108,
+    "title": "M生招牌2",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "生招牌",
+    "labels": [
+      "生招牌"
+    ],
+    "tags": [
+      "生招牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      2.6851446628570557,
+      -187.7209014892578,
+      22.683513641357422
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0109.jpg",
+    "r2Key": "ai/gai010938ae867a.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0110",
+    "legacyId": 109,
+    "title": "M生招牌3",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "生招牌",
+    "labels": [
+      "生招牌"
+    ],
+    "tags": [
+      "生招牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -172.96469116210938,
+      30.795814514160156,
+      57.68994140625
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0110.jpg",
+    "r2Key": "ai/gai011057b64edc.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0111",
+    "legacyId": 110,
+    "title": "M生招牌4",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "生招牌",
+    "labels": [
+      "生招牌"
+    ],
+    "tags": [
+      "生招牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -64.38279724121094,
+      -42.41929626464844,
+      -32.937435150146484
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0111.jpg",
+    "r2Key": "ai/gai01118a09cc2d.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0112",
+    "legacyId": 111,
+    "title": "M生招牌",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "生招牌",
+    "labels": [
+      "生招牌"
+    ],
+    "tags": [
+      "生招牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      98.32310485839844,
+      -42.788021087646484,
+      87.90013885498047
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0112.jpg",
+    "r2Key": "ai/gai01125c40b20d.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0113",
+    "legacyId": 112,
+    "title": "S相聚4",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "相聚",
+    "labels": [
+      "相聚"
+    ],
+    "tags": [
+      "相聚"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -23.141847610473633,
+      -85.25118255615234,
+      110.1607666015625
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0113.jpg",
+    "r2Key": "ai/gai01131dff2d96.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0114",
+    "legacyId": 113,
+    "title": "S相聚3",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "相聚",
+    "labels": [
+      "相聚"
+    ],
+    "tags": [
+      "相聚"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      57.39456558227539,
+      -0.616954505443573,
+      64.75889587402344
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0114.jpg",
+    "r2Key": "ai/gai01149f3bc8eb.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0115",
+    "legacyId": 114,
+    "title": "S相聚2",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "相聚",
+    "labels": [
+      "相聚"
+    ],
+    "tags": [
+      "相聚"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      1.4175200462341309,
+      -54.49608612060547,
+      -10.033822059631348
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0115.jpg",
+    "r2Key": "ai/gai0115a3405aa3.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0116",
+    "legacyId": 115,
+    "title": "S相聚",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "相聚",
+    "labels": [
+      "相聚"
+    ],
+    "tags": [
+      "相聚"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -128.38612365722656,
+      11.022011756896973,
+      2.096179246902466
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0116.jpg",
+    "r2Key": "ai/gai01161fe3a447.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0117",
+    "legacyId": 116,
+    "title": "S時間觀2",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "時間觀",
+    "labels": [
+      "時間觀"
+    ],
+    "tags": [
+      "時間觀"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -42.75944519042969,
+      -100.45541381835938,
+      -131.62327575683594
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0117.jpg",
+    "r2Key": "ai/gai0117fd26e22c.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0118",
+    "legacyId": 117,
+    "title": "S時間觀3",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "時間觀",
+    "labels": [
+      "時間觀"
+    ],
+    "tags": [
+      "時間觀"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      49.36819839477539,
+      -159.92637634277344,
+      -72.54328155517578
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0118.jpg",
+    "r2Key": "ai/gai011887fd1801.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0119",
+    "legacyId": 118,
+    "title": "S時間觀4",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "時間觀",
+    "labels": [
+      "時間觀"
+    ],
+    "tags": [
+      "時間觀"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -99.87325286865234,
+      44.00258255004883,
+      60.82565689086914
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0119.jpg",
+    "r2Key": "ai/gai01191f1be967.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0120",
+    "legacyId": 119,
+    "title": "S時間觀",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "時間觀",
+    "labels": [
+      "時間觀"
+    ],
+    "tags": [
+      "時間觀"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      23.158077239990234,
+      58.184112548828125,
+      102.23973083496094
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0120.jpg",
+    "r2Key": "ai/gai0120ee4184fc.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0121",
+    "legacyId": 120,
+    "title": "S滴水",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "滴水",
+    "labels": [
+      "滴水"
+    ],
+    "tags": [
+      "滴水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      50.40862274169922,
+      27.87885093688965,
+      -181.06582641601562
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0121.jpg",
+    "r2Key": "ai/gai01219dfd1bc3.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0122",
+    "legacyId": 121,
+    "title": "S滴水3",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "滴水",
+    "labels": [
+      "滴水"
+    ],
+    "tags": [
+      "滴水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -74.8005142211914,
+      5.905436992645264,
+      27.078168869018555
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0122.jpg",
+    "r2Key": "ai/gai01222096505d.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0123",
+    "legacyId": 122,
+    "title": "S滴水2",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "滴水",
+    "labels": [
+      "滴水"
+    ],
+    "tags": [
+      "滴水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -81.63519287109375,
+      38.799068450927734,
+      2.0680339336395264
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0123.jpg",
+    "r2Key": "ai/gai0123225511d4.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0124",
+    "legacyId": 123,
+    "title": "S滴水4",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "滴水",
+    "labels": [
+      "滴水"
+    ],
+    "tags": [
+      "滴水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -78.0921859741211,
+      11.748343467712402,
+      127.0080337524414
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0124.jpg",
+    "r2Key": "ai/gai0124c07bb375.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0125",
+    "legacyId": 124,
+    "title": "S呼吸4",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "呼吸",
+    "labels": [
+      "呼吸"
+    ],
+    "tags": [
+      "呼吸"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -102.87222290039062,
+      -90.68408966064453,
+      39.63044738769531
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0125.jpg",
+    "r2Key": "ai/gai0125d286e202.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0126",
+    "legacyId": 125,
+    "title": "S呼吸2",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "呼吸",
+    "labels": [
+      "呼吸"
+    ],
+    "tags": [
+      "呼吸"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -120.15669250488281,
+      132.24270629882812,
+      39.52322006225586
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0126.jpg",
+    "r2Key": "ai/gai012612bd3230.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0127",
+    "legacyId": 126,
+    "title": "S呼吸3",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "呼吸",
+    "labels": [
+      "呼吸"
+    ],
+    "tags": [
+      "呼吸"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -112.41222381591797,
+      -88.41741180419922,
+      -19.474502563476562
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0127.jpg",
+    "r2Key": "ai/gai01271a8989d1.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0128",
+    "legacyId": 127,
+    "title": "S呼吸",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "呼吸",
+    "labels": [
+      "呼吸"
+    ],
+    "tags": [
+      "呼吸"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -107.00895690917969,
+      -157.43043518066406,
+      14.348393440246582
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0128.jpg",
+    "r2Key": "ai/gai0128f6522b62.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0129",
+    "legacyId": 128,
+    "title": "S前世今生",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "前世今生",
+    "labels": [
+      "前世今生"
+    ],
+    "tags": [
+      "前世今生"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      152.11595153808594,
+      -82.74858856201172,
+      -23.16779899597168
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0129.jpg",
+    "r2Key": "ai/gai01299e30cc00.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0130",
+    "legacyId": 129,
+    "title": "S前世今生4",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "前世今生",
+    "labels": [
+      "前世今生"
+    ],
+    "tags": [
+      "前世今生"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -40.256141662597656,
+      -45.1339111328125,
+      -93.5110092163086
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0130.jpg",
+    "r2Key": "ai/gai0130ec483eff.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0131",
+    "legacyId": 130,
+    "title": "S前世今生3",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "前世今生",
+    "labels": [
+      "前世今生"
+    ],
+    "tags": [
+      "前世今生"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      49.43133544921875,
+      -186.0530242919922,
+      122.70169067382812
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0131.jpg",
+    "r2Key": "ai/gai01314ee0ea5f.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0132",
+    "legacyId": 131,
+    "title": "S前世今生2",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "前世今生",
+    "labels": [
+      "前世今生"
+    ],
+    "tags": [
+      "前世今生"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      124.29493713378906,
+      -68.85757446289062,
+      -26.95018196105957
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0132.jpg",
+    "r2Key": "ai/gai013218f5873e.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0133",
+    "legacyId": 132,
+    "title": "S天空",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "天空",
+    "labels": [
+      "天空"
+    ],
+    "tags": [
+      "天空"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      73.38528442382812,
+      -84.50691986083984,
+      -184.78175354003906
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0133.jpg",
+    "r2Key": "ai/gai0133818d28c9.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0134",
+    "legacyId": 133,
+    "title": "S天空3",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "天空",
+    "labels": [
+      "天空"
+    ],
+    "tags": [
+      "天空"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      21.790069580078125,
+      -30.417415618896484,
+      -88.2042007446289
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0134.jpg",
+    "r2Key": "ai/gai0134161dc14c.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0135",
+    "legacyId": 134,
+    "title": "S天空2",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "天空",
+    "labels": [
+      "天空"
+    ],
+    "tags": [
+      "天空"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -104.62669372558594,
+      -39.559974670410156,
+      -49.60379409790039
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0135.jpg",
+    "r2Key": "ai/gai013540e03d64.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0136",
+    "legacyId": 135,
+    "title": "S天空4",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "天空",
+    "labels": [
+      "天空"
+    ],
+    "tags": [
+      "天空"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -91.01113891601562,
+      99.45194244384766,
+      12.029946327209473
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0136.jpg",
+    "r2Key": "ai/gai01366f97b0bf.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0137",
+    "legacyId": 136,
+    "title": "S落場時間",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "落場時間",
+    "labels": [
+      "落場時間"
+    ],
+    "tags": [
+      "落場時間"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      12.358918190002441,
+      -87.66368103027344,
+      78.86166381835938
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0137.jpg",
+    "r2Key": "ai/gai01376eba2b20.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0138",
+    "legacyId": 137,
+    "title": "S落場時間2",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "落場時間",
+    "labels": [
+      "落場時間"
+    ],
+    "tags": [
+      "落場時間"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      85.24749755859375,
+      167.36985778808594,
+      -24.050907135009766
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0138.jpg",
+    "r2Key": "ai/gai0138822a1c27.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0139",
+    "legacyId": 138,
+    "title": "S落場時間3",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "落場時間",
+    "labels": [
+      "落場時間"
+    ],
+    "tags": [
+      "落場時間"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      28.24856185913086,
+      -40.95840835571289,
+      61.122314453125
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0139.jpg",
+    "r2Key": "ai/gai0139835389a4.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "gai0140",
+    "legacyId": 139,
+    "title": "S落場時間4",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "落場時間",
+    "labels": [
+      "落場時間"
+    ],
+    "tags": [
+      "落場時間"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -129.01400756835938,
+      -5.606688022613525,
+      101.4775390625
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0140.jpg",
+    "r2Key": "ai/gai01402e68abd8.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0001",
+    "title": "Participant pev0001",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶",
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "M",
+      "S"
+    ],
+    "label": "唐樓",
+    "labels": [
+      "唐樓",
+      "密集",
+      "建築",
+      "住屋"
+    ],
+    "tags": [
+      "唐樓",
+      "密集",
+      "建築",
+      "住屋"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      -117.326171875,
+      -39.52711486816406,
+      24.02756690979004
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0001.jpg",
+    "r2Key": "participants/eva/pev000137cd18bc.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0002",
+    "title": "Participant pev0002",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造",
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "A",
+      "S"
+    ],
+    "label": "壁畫",
+    "labels": [
+      "壁畫",
+      "馬賽克",
+      "密集",
+      "色彩"
+    ],
+    "tags": [
+      "壁畫",
+      "馬賽克",
+      "密集",
+      "色彩"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      19.888736724853516,
+      -131.81651306152344,
+      -135.29014587402344
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0002.jpg",
+    "r2Key": "participants/eva/pev0002073b084d.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0003",
+    "title": "Participant pev0003",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀",
+      "S 主觀體驗概念",
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "B",
+      "S",
+      "E"
+    ],
+    "label": "天后廟",
+    "labels": [
+      "天后廟",
+      "空間",
+      "公園",
+      "街坊",
+      "老樹",
+      "樹木"
+    ],
+    "tags": [
+      "天后廟",
+      "空間",
+      "公園",
+      "街坊",
+      "老樹",
+      "樹木"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      41.06076431274414,
+      41.77700424194336,
+      -104.83492279052734
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0003.jpg",
+    "r2Key": "participants/eva/pev0003bb5ca376.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0004",
+    "title": "Participant pev0004",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀",
+      "S 主觀體驗概念",
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "B",
+      "S",
+      "E"
+    ],
+    "label": "天后廟",
+    "labels": [
+      "天后廟",
+      "空間",
+      "公園",
+      "街坊"
+    ],
+    "tags": [
+      "天后廟",
+      "空間",
+      "公園",
+      "街坊"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      14.871341705322266,
+      67.38092041015625,
+      -69.98966217041016
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0004.jpg",
+    "r2Key": "participants/eva/pev00043009daa7.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0005",
+    "title": "Participant pev0005",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀",
+      "A 藝術和創造",
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "B",
+      "A",
+      "M"
+    ],
+    "label": "天后廟",
+    "labels": [
+      "天后廟",
+      "雕塑",
+      "信仰",
+      "建築"
+    ],
+    "tags": [
+      "天后廟",
+      "雕塑",
+      "信仰",
+      "建築"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      48.07566452026367,
+      8.244500160217285,
+      -125.39851379394531
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0005.jpg",
+    "r2Key": "participants/eva/pev000513d26750.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0006",
+    "title": "Participant pev0006",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格",
+      "S 主觀體驗概念",
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "E",
+      "S",
+      "M"
+    ],
+    "label": "小巴",
+    "labels": [
+      "小巴",
+      "貨車",
+      "密集",
+      "唐樓"
+    ],
+    "tags": [
+      "小巴",
+      "貨車",
+      "密集",
+      "唐樓"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      62.103797912597656,
+      109.71156311035156,
+      -17.606182098388672
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0006.jpg",
+    "r2Key": "participants/eva/pev00068636a3fe.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0007",
+    "title": "Participant pev0007",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格",
+      "M 記憶",
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "E",
+      "M",
+      "S"
+    ],
+    "label": "居住",
+    "labels": [
+      "居住",
+      "建築",
+      "密集"
+    ],
+    "tags": [
+      "居住",
+      "建築",
+      "密集"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      -16.729875564575195,
+      13.276576042175293,
+      -109.62619018554688
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0007.jpg",
+    "r2Key": "participants/eva/pev0007c4e1e2a4.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0008",
+    "title": "Participant pev0008",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造",
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "A",
+      "E"
+    ],
+    "label": "工具",
+    "labels": [
+      "工具",
+      "日常",
+      "街邊"
+    ],
+    "tags": [
+      "工具",
+      "日常",
+      "街邊"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      166.7229766845703,
+      73.2205810546875,
+      35.1546745300293
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0008.jpg",
+    "r2Key": "participants/eva/pev000850927c82.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0009",
+    "title": "Participant pev0009",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造",
+      "E 日常生活風格",
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "A",
+      "E",
+      "M"
+    ],
+    "label": "工藝",
+    "labels": [
+      "工藝",
+      "檔口",
+      "老店"
+    ],
+    "tags": [
+      "工藝",
+      "檔口",
+      "老店"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      78.36782836914062,
+      95.85716247558594,
+      -140.44692993164062
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0009.jpg",
+    "r2Key": "participants/eva/pev000944d83122.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0010",
+    "title": "Participant pev0010",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶",
+      "E 日常生活風格",
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "M",
+      "E",
+      "A"
+    ],
+    "label": "招牌",
+    "labels": [
+      "招牌",
+      "老字號",
+      "果欄",
+      "褪色",
+      "字體"
+    ],
+    "tags": [
+      "招牌",
+      "老字號",
+      "果欄",
+      "褪色",
+      "字體"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      15.997842788696289,
+      -13.490527153015137,
+      -148.90855407714844
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0010.jpg",
+    "r2Key": "participants/eva/pev00101a78b903.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0011",
+    "title": "Participant pev0011",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格",
+      "M 記憶",
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "E",
+      "M",
+      "A"
+    ],
+    "label": "果欄",
+    "labels": [
+      "果欄",
+      "招牌",
+      "白底紅字",
+      "地標"
+    ],
+    "tags": [
+      "果欄",
+      "招牌",
+      "白底紅字",
+      "地標"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      37.86000442504883,
+      113.4605712890625,
+      -85.17672729492188
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0011.jpg",
+    "r2Key": "participants/eva/pev00117e0c6680.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0012",
+    "title": "Participant pev0012",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格",
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "E",
+      "A"
+    ],
+    "label": "果欄",
+    "labels": [
+      "果欄",
+      "生果批發",
+      "色彩"
+    ],
+    "tags": [
+      "果欄",
+      "生果批發",
+      "色彩"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      66.93547821044922,
+      94.46044158935547,
+      -88.82269287109375
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0012.jpg",
+    "r2Key": "participants/eva/pev0012ad6296fd.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0013",
+    "title": "Participant pev0013",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格",
+      "S 主觀體驗概念",
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "E",
+      "S",
+      "M"
+    ],
+    "label": "果欄",
+    "labels": [
+      "果欄",
+      "質感",
+      "招牌",
+      "地標"
+    ],
+    "tags": [
+      "果欄",
+      "質感",
+      "招牌",
+      "地標"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      154.6232452392578,
+      -10.064875602722168,
+      85.64288330078125
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0013.jpg",
+    "r2Key": "participants/eva/pev0013a1388aa9.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0014",
+    "title": "Participant pev0014",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格",
+      "S 主觀體驗概念",
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "E",
+      "S",
+      "B"
+    ],
+    "label": "樹林",
+    "labels": [
+      "樹林",
+      "空間",
+      "公園",
+      "街坊"
+    ],
+    "tags": [
+      "樹林",
+      "空間",
+      "公園",
+      "街坊"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      131.37022399902344,
+      6.627242565155029,
+      -61.88175582885742
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0014.jpg",
+    "r2Key": "participants/eva/pev00141dfcc25c.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0015",
+    "title": "Participant pev0015",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格",
+      "S 主觀體驗概念",
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "E",
+      "S",
+      "B"
+    ],
+    "label": "樹根",
+    "labels": [
+      "樹根",
+      "老樹",
+      "空間",
+      "公園",
+      "街坊"
+    ],
+    "tags": [
+      "樹根",
+      "老樹",
+      "空間",
+      "公園",
+      "街坊"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      120.47061157226562,
+      -63.30755615234375,
+      -95.18267822265625
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0015.jpg",
+    "r2Key": "participants/eva/pev001576201da2.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0016",
+    "title": "Participant pev0016",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念",
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "S",
+      "M"
+    ],
+    "label": "滴水",
+    "labels": [
+      "滴水",
+      "鐵皮",
+      "褪色"
+    ],
+    "tags": [
+      "滴水",
+      "鐵皮",
+      "褪色"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      97.41641235351562,
+      65.76507568359375,
+      150.41835021972656
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0016.jpg",
+    "r2Key": "participants/eva/pev001640caeb8a.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0017",
+    "title": "Participant pev0017",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念",
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "S",
+      "B"
+    ],
+    "label": "生活",
+    "labels": [
+      "生活",
+      "時間流動",
+      "生存",
+      "價值"
+    ],
+    "tags": [
+      "生活",
+      "時間流動",
+      "生存",
+      "價值"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      13.846481323242188,
+      147.63565063476562,
+      -80.5573501586914
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0017.jpg",
+    "r2Key": "participants/eva/pev00177098bd65.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0018",
+    "title": "Participant pev0018",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀",
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "B",
+      "S"
+    ],
+    "label": "社區",
+    "labels": [
+      "社區",
+      "街坊",
+      "生活",
+      "家庭"
+    ],
+    "tags": [
+      "社區",
+      "街坊",
+      "生活",
+      "家庭"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      144.2174835205078,
+      45.210731506347656,
+      -9.507003784179688
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0018.jpg",
+    "r2Key": "participants/eva/pev00183e060a2b.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0019",
+    "title": "Participant pev0019",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造",
+      "M 記憶",
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "A",
+      "M",
+      "E"
+    ],
+    "label": "竹棚",
+    "labels": [
+      "竹棚",
+      "建築",
+      "維修"
+    ],
+    "tags": [
+      "竹棚",
+      "建築",
+      "維修"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      -15.414036750793457,
+      109.89958190917969,
+      -139.1083221435547
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0019.jpg",
+    "r2Key": "participants/eva/pev0019ed0e9c53.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0020",
+    "title": "Participant pev0020",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造",
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "A",
+      "M"
+    ],
+    "label": "粗獷建築",
+    "labels": [
+      "粗獷建築",
+      "地標"
+    ],
+    "tags": [
+      "粗獷建築",
+      "地標"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      38.44493865966797,
+      126.35726165771484,
+      56.84614562988281
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0020.jpg",
+    "r2Key": "participants/eva/pev0020febe9dd4.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0021",
+    "title": "Participant pev0021",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶",
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "M",
+      "E"
+    ],
+    "label": "老字號",
+    "labels": [
+      "老字號",
+      "廚具",
+      "老店"
+    ],
+    "tags": [
+      "老字號",
+      "廚具",
+      "老店"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      84.41281127929688,
+      77.16896057128906,
+      104.37794494628906
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0021.jpg",
+    "r2Key": "participants/eva/pev00218c692621.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0022",
+    "title": "Participant pev0022",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶",
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "M",
+      "E"
+    ],
+    "label": "老字號",
+    "labels": [
+      "老字號",
+      "廚具",
+      "老店"
+    ],
+    "tags": [
+      "老字號",
+      "廚具",
+      "老店"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      43.15220642089844,
+      131.75677490234375,
+      -135.5841522216797
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0022.jpg",
+    "r2Key": "participants/eva/pev002266c5decd.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0023",
+    "title": "Participant pev0023",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶",
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "M",
+      "A"
+    ],
+    "label": "老字號",
+    "labels": [
+      "老字號",
+      "招牌",
+      "字體"
+    ],
+    "tags": [
+      "老字號",
+      "招牌",
+      "字體"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      111.23304748535156,
+      105.12397766113281,
+      -31.210264205932617
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0023.jpg",
+    "r2Key": "participants/eva/pev0023887b3fc5.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0024",
+    "title": "Participant pev0024",
+    "participantSlug": "eva",
+    "sequence": 2,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格",
+      "M 記憶",
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "E",
+      "M",
+      "S"
+    ],
+    "label": "貓",
+    "labels": [
+      "貓",
+      "生招牌",
+      "寄託",
+      "情感",
+      "毛孩"
+    ],
+    "tags": [
+      "貓",
+      "生招牌",
+      "寄託",
+      "情感",
+      "毛孩"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      92.82733154296875,
+      63.426239013671875,
+      -1.4984591007232666
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0024.jpg",
+    "r2Key": "participants/eva/pev0024b6ef98b6.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0025",
+    "title": "Participant pev0025",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格",
+      "M 記憶",
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "E",
+      "M",
+      "S"
+    ],
+    "label": "貓",
+    "labels": [
+      "貓",
+      "生招牌",
+      "寄託",
+      "情感",
+      "毛孩"
+    ],
+    "tags": [
+      "貓",
+      "生招牌",
+      "寄託",
+      "情感",
+      "毛孩"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      -14.892887115478516,
+      122.21571350097656,
+      19.756214141845703
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0025.jpg",
+    "r2Key": "participants/eva/pev0025c798cb00.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0026",
+    "title": "Participant pev0026",
+    "participantSlug": "eva",
+    "sequence": 2,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶",
+      "E 日常生活風格",
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "M",
+      "E",
+      "S"
+    ],
+    "label": "鐵皮",
+    "labels": [
+      "鐵皮",
+      "生鏽",
+      "街道",
+      "密集",
+      "堆疊"
+    ],
+    "tags": [
+      "鐵皮",
+      "生鏽",
+      "街道",
+      "密集",
+      "堆疊"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      130.6385040283203,
+      -0.8359767198562622,
+      3.415506601333618
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0026.jpg",
+    "r2Key": "participants/eva/pev00263dc6b824.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0027",
+    "title": "Participant pev0027",
+    "participantSlug": "eva",
+    "sequence": 3,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶",
+      "E 日常生活風格",
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "M",
+      "E",
+      "S"
+    ],
+    "label": "鐵皮",
+    "labels": [
+      "鐵皮",
+      "生鏽",
+      "街道",
+      "密集",
+      "堆疊"
+    ],
+    "tags": [
+      "鐵皮",
+      "生鏽",
+      "街道",
+      "密集",
+      "堆疊"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      4.157123565673828,
+      19.103870391845703,
+      -68.00186157226562
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0027.jpg",
+    "r2Key": "participants/eva/pev00276a5fc648.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0028",
+    "title": "Participant pev0028",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶",
+      "E 日常生活風格",
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "M",
+      "E",
+      "S"
+    ],
+    "label": "鐵皮",
+    "labels": [
+      "鐵皮",
+      "生鏽",
+      "街道",
+      "密集",
+      "堆疊"
+    ],
+    "tags": [
+      "鐵皮",
+      "生鏽",
+      "街道",
+      "密集",
+      "堆疊"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      169.33859252929688,
+      -3.1076178550720215,
+      6.135228633880615
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0028.jpg",
+    "r2Key": "participants/eva/pev002823282d68.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0029",
+    "title": "Participant pev0029",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶",
+      "E 日常生活風格",
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "M",
+      "E",
+      "S"
+    ],
+    "label": "鐵閘",
+    "labels": [
+      "鐵閘",
+      "檔口",
+      "果欄",
+      "落場時間"
+    ],
+    "tags": [
+      "鐵閘",
+      "檔口",
+      "果欄",
+      "落場時間"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      73.61418914794922,
+      131.19374084472656,
+      -72.69220733642578
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0029.jpg",
+    "r2Key": "participants/eva/pev00290e2b64b6.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pev0030",
+    "title": "Participant pev0030",
+    "participantSlug": "eva",
+    "sequence": 1,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶",
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "M",
+      "A"
+    ],
+    "label": "陳枝記",
+    "labels": [
+      "陳枝記",
+      "老字號",
+      "招牌",
+      "書法",
+      "字體",
+      "地標"
+    ],
+    "tags": [
+      "陳枝記",
+      "老字號",
+      "招牌",
+      "書法",
+      "字體",
+      "地標"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      -246.6589813232422,
+      -129.6258087158203,
+      62.65561294555664
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pev0030.jpg",
+    "r2Key": "participants/eva/pev00301b6cd5eb.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0001",
+    "title": "Participant phy0001",
+    "participantSlug": "hy",
+    "sequence": 1,
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "手工藝",
+    "labels": [
+      "手工藝",
+      "葫蘆"
+    ],
+    "tags": [
+      "手工藝",
+      "葫蘆"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      -49.31755447387695,
+      -153.6407012939453,
+      132.16360473632812
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0001.jpg",
+    "r2Key": "participants/hy/phy000157fb5fc8.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0002",
+    "title": "Participant phy0002",
+    "participantSlug": "hy",
+    "sequence": 1,
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "書法",
+    "labels": [
+      "書法"
+    ],
+    "tags": [
+      "書法"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      7.1805548667907715,
+      -78.3697509765625,
+      -171.92250061035156
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0002.jpg",
+    "r2Key": "participants/hy/phy0002fac6e6a1.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0003",
+    "title": "Participant phy0003",
+    "participantSlug": "hy",
+    "sequence": 1,
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "信仰",
+    "labels": [
+      "信仰",
+      "信鄰里關係",
+      "信互助網絡"
+    ],
+    "tags": [
+      "信仰",
+      "信鄰里關係",
+      "信互助網絡"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      134.61436462402344,
+      119.97090148925781,
+      2.28603458404541
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0003.jpg",
+    "r2Key": "participants/hy/phy0003531c6d4c.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0004",
+    "title": "Participant phy0004",
+    "participantSlug": "hy",
+    "sequence": 1,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "公園",
+    "labels": [
+      "公園"
+    ],
+    "tags": [
+      "公園"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      90.44184875488281,
+      92.78813934326172,
+      42.109588623046875
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0004.jpg",
+    "r2Key": "participants/hy/phy00041df377bc.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0005",
+    "title": "Participant phy0005",
+    "participantSlug": "hy",
+    "sequence": 2,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "公園",
+    "labels": [
+      "公園"
+    ],
+    "tags": [
+      "公園"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      -5.896810054779053,
+      70.42693328857422,
+      -112.64085388183594
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0005.jpg",
+    "r2Key": "participants/hy/phy0005dc06f95f.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0006",
+    "title": "Participant phy0006",
+    "participantSlug": "hy",
+    "sequence": 1,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "檔口",
+    "labels": [
+      "檔口"
+    ],
+    "tags": [
+      "檔口"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      112.8179702758789,
+      0.5612359046936035,
+      -120.48005676269531
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0006.jpg",
+    "r2Key": "participants/hy/phy00065ca9779f.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0007",
+    "title": "Participant phy0007",
+    "participantSlug": "hy",
+    "sequence": 1,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "唐樓",
+    "labels": [
+      "唐樓"
+    ],
+    "tags": [
+      "唐樓"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      34.251617431640625,
+      94.94879913330078,
+      8.426220893859863
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0007.jpg",
+    "r2Key": "participants/hy/phy000784892833.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0008",
+    "title": "Participant phy0008",
+    "participantSlug": "hy",
+    "sequence": 1,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶",
+      "B 信念和價值觀",
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "M",
+      "B",
+      "A"
+    ],
+    "label": "地標",
+    "labels": [
+      "地標",
+      "基道小學",
+      "百老匯電影中心"
+    ],
+    "tags": [
+      "地標",
+      "基道小學",
+      "百老匯電影中心"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      -1.8291724920272827,
+      -10.019070625305176,
+      171.405029296875
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0008.jpg",
+    "r2Key": "participants/hy/phy0008c6190f74.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0009",
+    "title": "Participant phy0009",
+    "participantSlug": "hy",
+    "sequence": 1,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "老字號",
+    "labels": [
+      "老字號"
+    ],
+    "tags": [
+      "老字號"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      -49.13136672973633,
+      159.2321014404297,
+      -85.5848159790039
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0009.jpg",
+    "r2Key": "participants/hy/phy0009c6ca4c66.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0010",
+    "title": "Participant phy0010",
+    "participantSlug": "hy",
+    "sequence": 1,
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念",
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "S",
+      "E"
+    ],
+    "label": "前世今生",
+    "labels": [
+      "前世今生",
+      "單車"
+    ],
+    "tags": [
+      "前世今生",
+      "單車"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      32.72186279296875,
+      146.88116455078125,
+      -26.771568298339844
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0010.jpg",
+    "r2Key": "participants/hy/phy0010677c7c22.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0011",
+    "title": "Participant phy0011",
+    "participantSlug": "hy",
+    "sequence": 2,
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念",
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "S",
+      "E"
+    ],
+    "label": "前世今生",
+    "labels": [
+      "前世今生",
+      "單車"
+    ],
+    "tags": [
+      "前世今生",
+      "單車"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      126.74754333496094,
+      114.29843139648438,
+      -95.0557632446289
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0011.jpg",
+    "r2Key": "participants/hy/phy0011e493b02c.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0012",
+    "title": "Participant phy0012",
+    "participantSlug": "hy",
+    "sequence": 1,
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念",
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "S",
+      "A"
+    ],
+    "label": "呼吸",
+    "labels": [
+      "呼吸",
+      "百老匯電影中心"
+    ],
+    "tags": [
+      "呼吸",
+      "百老匯電影中心"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      95.37635803222656,
+      150.0644073486328,
+      31.511432647705078
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0012.jpg",
+    "r2Key": "participants/hy/phy0012c04d7fe6.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0013",
+    "title": "Participant phy0013",
+    "participantSlug": "hy",
+    "sequence": 2,
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "呼吸",
+    "labels": [
+      "呼吸"
+    ],
+    "tags": [
+      "呼吸"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      60.02836227416992,
+      75.730712890625,
+      60.4588508605957
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0013.jpg",
+    "r2Key": "participants/hy/phy0013274c88fa.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0014",
+    "title": "Participant phy0014",
+    "participantSlug": "hy",
+    "sequence": 1,
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "相聚",
+    "labels": [
+      "相聚"
+    ],
+    "tags": [
+      "相聚"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      -33.47731018066406,
+      183.83956909179688,
+      30.40310287475586
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0014.jpg",
+    "r2Key": "participants/hy/phy0014ba1734f1.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0015",
+    "title": "Participant phy0015",
+    "participantSlug": "hy",
+    "sequence": 2,
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "S"
+    ],
+    "label": "相聚",
+    "labels": [
+      "相聚"
+    ],
+    "tags": [
+      "相聚"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      -25.153959274291992,
+      132.8655548095703,
+      -11.346043586730957
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0015.jpg",
+    "r2Key": "participants/hy/phy0015fe7f9a72.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0016",
+    "title": "Participant phy0016",
+    "participantSlug": "hy",
+    "sequence": 3,
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念",
+      "M 記憶",
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "S",
+      "M",
+      "A"
+    ],
+    "label": "相聚",
+    "labels": [
+      "相聚",
+      "古蹟",
+      "導賞團"
+    ],
+    "tags": [
+      "相聚",
+      "古蹟",
+      "導賞團"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      37.79022216796875,
+      170.75335693359375,
+      27.591400146484375
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0016.jpg",
+    "r2Key": "participants/hy/phy001638d9586a.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "phy0017",
+    "title": "Participant phy0017",
+    "participantSlug": "hy",
+    "sequence": 1,
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念",
+      "M 記憶",
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "S",
+      "M",
+      "E"
+    ],
+    "label": "落場時間",
+    "labels": [
+      "落場時間",
+      "利和秤號",
+      "秤"
+    ],
+    "tags": [
+      "落場時間",
+      "利和秤號",
+      "秤"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      116.5436782836914,
+      64.31854248046875,
+      -60.11381530761719
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/phy0017.jpg",
+    "r2Key": "participants/hy/phy001726aea9f0.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pjo0001",
+    "title": "Participant pjo0001",
+    "participantSlug": "joseph",
+    "sequence": 1,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "E"
+    ],
+    "label": "大自然",
+    "labels": [
+      "大自然"
+    ],
+    "tags": [
+      "大自然"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      14.197457313537598,
+      -5.016873836517334,
+      22.015625
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pjo0001.jpg",
+    "r2Key": "participants/joseph/pjo0001a0c11316.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "pjo0002",
+    "title": "Participant pjo0002",
+    "participantSlug": "joseph",
+    "sequence": 1,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格",
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "E",
+      "S"
+    ],
+    "label": "道路",
+    "labels": [
+      "道路",
+      "交通",
+      "黃昏"
+    ],
+    "tags": [
+      "道路",
+      "交通",
+      "黃昏"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      19.730817794799805,
+      -7.208173751831055,
+      -27.527612686157227
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/pjo0002.jpg",
+    "r2Key": "participants/joseph/pjo000240d5a61f.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "ple0001",
+    "title": "Participant ple0001",
+    "participantSlug": "leo",
+    "sequence": 1,
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "B"
+    ],
+    "label": "信仰",
+    "labels": [
+      "信仰",
+      "同鄉"
+    ],
+    "tags": [
+      "信仰",
+      "同鄉"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      59.624717712402344,
+      3.7389492988586426,
+      -52.87480926513672
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/ple0001.jpg",
+    "r2Key": "participants/leo/ple0001513a7898.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "ple0002",
+    "title": "Participant ple0002",
+    "participantSlug": "leo",
+    "sequence": 1,
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "categories": [
+      "B 信念和價值觀",
+      "A 藝術和創造",
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "B",
+      "A",
+      "E"
+    ],
+    "label": "信仰",
+    "labels": [
+      "信仰",
+      "排練",
+      "檔口"
+    ],
+    "tags": [
+      "信仰",
+      "排練",
+      "檔口"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      75.9013442993164,
+      24.54330062866211,
+      -81.22476959228516
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/ple0002.jpg",
+    "r2Key": "participants/leo/ple00023278201b.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "ple0003",
+    "title": "Participant ple0003",
+    "participantSlug": "leo",
+    "sequence": 1,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格",
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "E",
+      "S"
+    ],
+    "label": "公園",
+    "labels": [
+      "公園",
+      "呼吸",
+      "天空"
+    ],
+    "tags": [
+      "公園",
+      "呼吸",
+      "天空"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      -9.757768630981445,
+      22.478551864624023,
+      10.633050918579102
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/ple0003.jpg",
+    "r2Key": "participants/leo/ple0003422624a5.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "ple0004",
+    "title": "Participant ple0004",
+    "participantSlug": "leo",
+    "sequence": 1,
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念",
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "S",
+      "A"
+    ],
+    "label": "前世今生",
+    "labels": [
+      "前世今生",
+      "壁畫",
+      "時間觀"
+    ],
+    "tags": [
+      "前世今生",
+      "壁畫",
+      "時間觀"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      16.2315673828125,
+      46.69227600097656,
+      -24.302324295043945
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/ple0004.jpg",
+    "r2Key": "participants/leo/ple00040e637712.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "ple0005",
+    "title": "Participant ple0005",
+    "participantSlug": "leo",
+    "sequence": 1,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶"
+    ],
+    "categoryCodes": [
+      "M"
+    ],
+    "label": "唐樓",
+    "labels": [
+      "唐樓",
+      "褪色",
+      "路牌"
+    ],
+    "tags": [
+      "唐樓",
+      "褪色",
+      "路牌"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      62.45469284057617,
+      57.28443145751953,
+      -43.39759826660156
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/ple0005.jpg",
+    "r2Key": "participants/leo/ple000586a3f839.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "ple0006",
+    "title": "Participant ple0006",
+    "participantSlug": "leo",
+    "sequence": 1,
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "A"
+    ],
+    "label": "壁畫",
+    "labels": [
+      "壁畫",
+      "書法"
+    ],
+    "tags": [
+      "壁畫",
+      "書法"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      131.19949340820312,
+      -38.18696975708008,
+      26.18649673461914
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/ple0006.jpg",
+    "r2Key": "participants/leo/ple00060e396632.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "ple0007",
+    "title": "Participant ple0007",
+    "participantSlug": "leo",
+    "sequence": 1,
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "categories": [
+      "M 記憶",
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "M",
+      "A"
+    ],
+    "label": "生招牌",
+    "labels": [
+      "生招牌",
+      "手工藝"
+    ],
+    "tags": [
+      "生招牌",
+      "手工藝"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      98.69292449951172,
+      -2.0011847019195557,
+      -22.945398330688477
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/ple0007.jpg",
+    "r2Key": "participants/leo/ple00075c48d6e8.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "ple0008",
+    "title": "Participant ple0008",
+    "participantSlug": "leo",
+    "sequence": 1,
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念",
+      "E 日常生活風格"
+    ],
+    "categoryCodes": [
+      "S",
+      "E"
+    ],
+    "label": "相聚",
+    "labels": [
+      "相聚",
+      "吉祥物"
+    ],
+    "tags": [
+      "相聚",
+      "吉祥物"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      84.26567840576172,
+      -16.78700828552246,
+      33.56599426269531
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/ple0008.jpg",
+    "r2Key": "participants/leo/ple000885859adc.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "ple0009",
+    "title": "Participant ple0009",
+    "participantSlug": "leo",
+    "sequence": 1,
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "categories": [
+      "E 日常生活風格",
+      "B 信念和價值觀"
+    ],
+    "categoryCodes": [
+      "E",
+      "B"
+    ],
+    "label": "花紋",
+    "labels": [
+      "花紋",
+      "同鄉",
+      "種族"
+    ],
+    "tags": [
+      "花紋",
+      "同鄉",
+      "種族"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      141.78109741210938,
+      69.08570098876953,
+      96.28184509277344
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/ple0009.jpg",
+    "r2Key": "participants/leo/ple0009468e988d.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "ple0010",
+    "title": "Participant ple0010",
+    "participantSlug": "leo",
+    "sequence": 1,
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "categories": [
+      "S 主觀體驗概念",
+      "M 記憶",
+      "A 藝術和創造"
+    ],
+    "categoryCodes": [
+      "S",
+      "M",
+      "A"
+    ],
+    "label": "落場時間",
+    "labels": [
+      "落場時間",
+      "老字號",
+      "娛樂"
+    ],
+    "tags": [
+      "落場時間",
+      "老字號",
+      "娛樂"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      -172.1447296142578,
+      33.900638580322266,
+      -70.46755981445312
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/ple0010.jpg",
+    "r2Key": "participants/leo/ple00102a9ec513.webm"
+  },
+  {
+    "schemaVersion": 2,
+    "vectorSpaceVersion": "video-v2",
+    "id": "ple0011",
+    "title": "Participant ple0011",
+    "participantSlug": "leo",
+    "sequence": 1,
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "categories": [
+      "A 藝術和創造",
+      "E 日常生活風格",
+      "M 記憶",
+      "S 主觀體驗概念"
+    ],
+    "categoryCodes": [
+      "A",
+      "E",
+      "M",
+      "S"
+    ],
+    "label": "雕塑",
+    "labels": [
+      "雕塑",
+      "檔口",
+      "老字號",
+      "落場時間"
+    ],
+    "tags": [
+      "雕塑",
+      "檔口",
+      "老字號",
+      "落場時間"
+    ],
+    "source": "Participant",
+    "coordinates": [
+      19.403867721557617,
+      103.21342468261719,
+      -29.650026321411133
+    ],
+    "thumbnail": "assets/images/thumbnails/participants/ple0011.jpg",
+    "r2Key": "participants/leo/ple0011b92332dd.webm"
+  }
+]

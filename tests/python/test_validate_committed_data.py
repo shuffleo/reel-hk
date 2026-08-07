@@ -8,6 +8,9 @@ from scripts.validate_committed_data import (
     validate_label_records,
     validate_participant_records,
     validate_public_video_records,
+    validate_video_embedding_manifest,
+    validate_video_index,
+    validate_video_vector_manifest,
 )
 
 
@@ -219,6 +222,73 @@ class CommittedDataValidationTests(unittest.TestCase):
         self.assertTrue(any("unsafe output path" in error for error in errors))
         self.assertTrue(any("unsafe public thumbnail path" in error for error in errors))
         self.assertTrue(any("frameIndex" in error for error in errors))
+
+    def test_video_index_matches_expected_ids_and_source_counts(self):
+        records = [
+            {
+                "id": "gai0001",
+                "title": "AI",
+                "category": "A 藝術和創造",
+                "label": "雕塑",
+                "source": "AI",
+                "legacyId": 0,
+                "generatorPipeline": "recraft-kling",
+                "coordinates": [1, 2, 3],
+                "thumbnail": "assets/images/thumbnails/gai0001.jpg",
+                "r2Key": "ai/gai0001abcd1234.webm",
+            },
+            {
+                "id": "pev0001",
+                "title": "Participant pev0001",
+                "category": "M 記憶",
+                "label": "唐樓",
+                "source": "Participant",
+                "coordinates": [4, 5, 6],
+                "thumbnail": "assets/images/thumbnails/participants/pev0001.jpg",
+                "r2Key": "participants/eva/pev0001abcd1234.webm",
+            },
+        ]
+
+        errors = validate_video_index(
+            records,
+            {"gai0001", "pev0001"},
+            {"AI": 1, "Participant": 1},
+        )
+
+        self.assertEqual(errors, [])
+
+    def test_video_vector_manifest_requires_complete_coordinate_join(self):
+        errors = validate_video_vector_manifest(
+            {
+                "schemaVersion": 2,
+                "vectorSpaceVersion": "video-v2",
+                "assetCount": 2,
+                "sourceCounts": {"AI": 1, "Participant": 1},
+                "coordinates": [
+                    {"id": "gai0001", "coordinates": [1, 2, 3]},
+                ],
+            },
+            {"gai0001", "pev0001"},
+            {"AI": 1, "Participant": 1},
+        )
+
+        self.assertTrue(any("missing coordinate" in error for error in errors))
+
+    def test_video_embedding_manifest_rejects_nonfinite_vectors(self):
+        errors = validate_video_embedding_manifest(
+            {
+                "schemaVersion": 1,
+                "vectorSpaceVersion": "video-v2",
+                "assetCount": 1,
+                "embeddingDimensions": 2,
+                "records": [
+                    {"id": "gai0001", "embedding": [float("nan"), 1.0]},
+                ],
+            },
+            {"gai0001"},
+        )
+
+        self.assertTrue(any("finite" in error for error in errors))
 
 
 if __name__ == "__main__":

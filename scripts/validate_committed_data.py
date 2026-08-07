@@ -124,6 +124,136 @@ def validate_public_video_records(
     return errors
 
 
+def validate_video_index(
+    records: list[dict[str, Any]],
+    expected_ids: set[str],
+    expected_source_counts: dict[str, int],
+    root: Path = ROOT,
+    require_thumbnail_files: bool = False,
+) -> list[str]:
+    errors = validate_public_video_records(
+        records,
+        root,
+        require_thumbnail_files=require_thumbnail_files,
+    )
+    ids = [record.get("id") for record in records]
+    if len(ids) != len(set(ids)):
+        errors.append("video index contains duplicate IDs")
+    actual_ids = set(ids)
+    errors.extend(
+        f"video index missing asset {asset_id}"
+        for asset_id in sorted(expected_ids - actual_ids)
+    )
+    errors.extend(
+        f"video index contains unknown asset {asset_id}"
+        for asset_id in sorted(actual_ids - expected_ids)
+    )
+    actual_source_counts = {
+        source: sum(1 for record in records if record.get("source") == source)
+        for source in expected_source_counts
+    }
+    if actual_source_counts != expected_source_counts:
+        errors.append(
+            f"video index source counts mismatch: "
+            f"expected {expected_source_counts}, found {actual_source_counts}"
+        )
+    return errors
+
+
+def validate_video_vector_manifest(
+    manifest: dict[str, Any],
+    expected_ids: set[str],
+    expected_source_counts: dict[str, int],
+) -> list[str]:
+    errors: list[str] = []
+    if manifest.get("schemaVersion") != 2:
+        errors.append("video vector manifest must use schemaVersion 2")
+    if manifest.get("vectorSpaceVersion") != "video-v2":
+        errors.append("video vector manifest must use video-v2")
+    if manifest.get("assetCount") != len(expected_ids):
+        errors.append("video vector manifest asset count mismatch")
+    if manifest.get("sourceCounts") != expected_source_counts:
+        errors.append("video vector manifest source counts mismatch")
+    coordinates = manifest.get("coordinates")
+    if not isinstance(coordinates, list):
+        return errors + ["video vector manifest coordinates must be a list"]
+    seen: set[str] = set()
+    for index, item in enumerate(coordinates):
+        asset_id = item.get("id") if isinstance(item, dict) else None
+        if not isinstance(asset_id, str) or not SAFE_ID.fullmatch(asset_id):
+            errors.append(f"vector coordinate {index}: unsafe id")
+            continue
+        if asset_id in seen:
+            errors.append(f"vector coordinate {index}: duplicate id {asset_id}")
+        seen.add(asset_id)
+        values = item.get("coordinates")
+        if (
+            not isinstance(values, list)
+            or len(values) != 3
+            or any(
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                for value in values
+            )
+        ):
+            errors.append(f"vector coordinate {index}: must contain three finite values")
+    errors.extend(
+        f"missing coordinate for {asset_id}"
+        for asset_id in sorted(expected_ids - seen)
+    )
+    errors.extend(
+        f"unknown coordinate for {asset_id}"
+        for asset_id in sorted(seen - expected_ids)
+    )
+    return errors
+
+
+def validate_video_embedding_manifest(
+    manifest: dict[str, Any],
+    expected_ids: set[str],
+) -> list[str]:
+    errors: list[str] = []
+    dimensions = manifest.get("embeddingDimensions")
+    if not isinstance(dimensions, int) or dimensions <= 0:
+        return ["embedding manifest must declare positive dimensions"]
+    records = manifest.get("records")
+    if not isinstance(records, list):
+        return ["embedding manifest records must be a list"]
+    seen: set[str] = set()
+    for index, item in enumerate(records):
+        asset_id = item.get("id") if isinstance(item, dict) else None
+        if not isinstance(asset_id, str) or not SAFE_ID.fullmatch(asset_id):
+            errors.append(f"embedding manifest record {index}: unsafe id")
+            continue
+        if asset_id in seen:
+            errors.append(f"embedding manifest record {index}: duplicate id")
+        seen.add(asset_id)
+        vector = item.get("embedding")
+        if not isinstance(vector, list) or len(vector) != dimensions:
+            errors.append(f"embedding manifest record {index}: wrong dimensions")
+        elif any(
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+            for value in vector
+        ):
+            errors.append(f"embedding manifest record {index}: values must be finite")
+        elif all(value == 0 for value in vector):
+            errors.append(f"embedding manifest record {index}: vector is zero")
+    if manifest.get("assetCount") != len(expected_ids):
+        errors.append("embedding manifest asset count mismatch")
+    errors.extend(
+        f"missing embedding for {asset_id}"
+        for asset_id in sorted(expected_ids - seen)
+    )
+    errors.extend(
+        f"unknown embedding for {asset_id}"
+        for asset_id in sorted(seen - expected_ids)
+    )
+    return errors
+
+
 def validate_label_records(
     records: list[dict[str, Any]],
     video_ids: set[str] | None = None,
@@ -402,6 +532,36 @@ def collect_errors(root: Path = ROOT) -> list[str]:
     taxonomy = load("data/beams-taxonomy.json", root)
     conversion = load("data/manifests/conversion.json", root)
     errors = validate_data(ai, participants, taxonomy, conversion, root)
+    expected_ids = {record["id"] for record in ai + participants}
+    expected_source_counts = {"AI": len(ai), "Participant": len(participants)}
+    video_index_path = root / "site/assets/data/video-index.v2.json"
+    if video_index_path.exists():
+        errors.extend(
+            validate_video_index(
+                load("site/assets/data/video-index.v2.json", root),
+                expected_ids,
+                expected_source_counts,
+                root,
+                require_thumbnail_files=True,
+            )
+        )
+    vector_manifest_path = root / "data/manifests/video-vector-space-v2.json"
+    if vector_manifest_path.exists():
+        errors.extend(
+            validate_video_vector_manifest(
+                load("data/manifests/video-vector-space-v2.json", root),
+                expected_ids,
+                expected_source_counts,
+            )
+        )
+    embedding_manifest_path = root / "data/manifests/video-embeddings-v2.json"
+    if embedding_manifest_path.exists():
+        errors.extend(
+            validate_video_embedding_manifest(
+                load("data/manifests/video-embeddings-v2.json", root),
+                expected_ids,
+            )
+        )
     first_frame_manifest = root / "data/manifests/participant-first-frames.json"
     if first_frame_manifest.exists():
         errors.extend(
