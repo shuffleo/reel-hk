@@ -1,0 +1,21 @@
+# Video Embedding Pipeline Dependencies
+# Core ML/CV libraries
+torch>=2.0.0
+torchvision>=0.15.0
+git+https://github.com/openai/CLIP.git
+pillow>=9.0.0
+numpy>=1.21.0
+
+# Dimensionality reduction
+scikit-learn>=1.0.0
+umap-learn>=0.5.0
+
+# Utilities
+tqdm>=4.64.0
+pyyaml>=6.0
+
+# Video processing (requires ffmpeg system dependency)
+# Note: ffmpeg must be installed separately:
+# - macOS: brew install ffmpeg
+# - Ubuntu: sudo apt install ffmpeg
+# - Windows: Download from https://ffmpeg.org/download.html 

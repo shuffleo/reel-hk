@@ -1,0 +1,22 @@
+{
+  "name": "reel-yau-ma-tei",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npm run test:js && npm run test:py",
+    "test:js": "node --test tests/js/*.test.js",
+    "test:py": "python3 -m unittest discover -s tests/python -p 'test_*.py'",
+    "validate": "python3 scripts/media_pipeline.py validate",
+    "migrate:dry-run": "python3 scripts/media_pipeline.py migrate --dry-run",
+    "migrate": "python3 scripts/media_pipeline.py migrate --apply",
+    "convert": "python3 scripts/media_pipeline.py convert",
+    "smoke": "python3 scripts/media_pipeline.py smoke"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "wrangler": "^4.120.0"
+  }
+}

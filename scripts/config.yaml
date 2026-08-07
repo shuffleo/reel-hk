@@ -1,0 +1,60 @@
+# Video Processing Pipeline Configuration
+
+video:
+  # Browser-delivery profile used by media_pipeline.py
+  width: 1080  # Legacy importer normalization canvas
+  height: 1920
+  max_long_edge: 1080
+  fps: 30
+  format: 'webm'
+  
+  # Video encoding settings
+  codec: 'libvpx-vp9'
+  audio_codec: 'libopus'
+  crf: 34  # Constant Rate Factor (lower = higher quality)
+
+thumbnail:
+  # Thumbnail specifications
+  width: 256
+  height: 455
+  format: 'jpg'
+  quality: 85  # JPEG quality (1-100)
+
+embedding:
+  # Frame sampling for CLIP embeddings
+  frames_per_video: 8
+  
+  # Dimensionality reduction method
+  dim_reduction: 'tsne'  # Options: 'tsne' or 'umap'
+  n_components: 3
+  random_state: 42
+  
+  # t-SNE specific parameters
+  tsne:
+    perplexity: 30
+    n_iter: 1000
+    learning_rate: 200
+  
+  # UMAP specific parameters  
+  umap:
+    n_neighbors: 15
+    min_dist: 0.1
+    metric: 'cosine'
+
+# Current JSON-indexed paths. Legacy semantic-tree imports remain supported by
+# embed_videos.py, but folder names are not the canonical metadata source.
+paths:
+  ai_source: '../media/genai/recraft-kling/source'
+  participant_source: '../media/participant-videos'
+  site_dir: '../site'
+  ai_index: '../site/assets/data/ai-videos.json'
+  participant_index: '../data/participant-media.json'
+  
+# Processing options
+processing:
+  # Skip videos that already exist in output
+  skip_existing: false
+  # Batch size for CLIP embedding computation
+  batch_size: 16
+  # Supported video file extensions
+  video_extensions: ['.mp4', '.mov']

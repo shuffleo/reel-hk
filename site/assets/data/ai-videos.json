@@ -1,0 +1,3922 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "gai0001",
+    "legacyId": 0,
+    "title": "A雕塑",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "雕塑",
+    "tags": [
+      "雕塑"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -61.12843704223633,
+      70.282958984375,
+      69.04986572265625
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0001.jpg",
+    "r2Key": "ai/gai0001e3ac2d34.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0001.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0001e3ac2d34.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/雕塑/AI/A雕塑.mp4",
+      "filename": "A雕塑.mp4",
+      "sha256": "e3ac2d342cf8c1eac9cc9f5059045f543168b066467ba527e931586f639e1465"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0002",
+    "legacyId": 1,
+    "title": "A雕塑2",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "雕塑",
+    "tags": [
+      "雕塑"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -31.91148567199707,
+      102.81983184814453,
+      47.06414794921875
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0002.jpg",
+    "r2Key": "ai/gai000219f5bd7b.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0002.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai000219f5bd7b.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/雕塑/AI/A雕塑2.mp4",
+      "filename": "A雕塑2.mp4",
+      "sha256": "19f5bd7b07d267721ef3b7f337adad89c4269d9348e084e9b2ea437590350a36"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0003",
+    "legacyId": 2,
+    "title": "A雕塑3",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "雕塑",
+    "tags": [
+      "雕塑"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -29.78880500793457,
+      -23.66874122619629,
+      -71.4159927368164
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0003.jpg",
+    "r2Key": "ai/gai0003ed90c1d7.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0003.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0003ed90c1d7.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/雕塑/AI/A雕塑3.mp4",
+      "filename": "A雕塑3.mp4",
+      "sha256": "ed90c1d7bb6857c1ea81d4846bf720ff45854fd30b494f525cdfd5944077b430"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0004",
+    "legacyId": 3,
+    "title": "A雕塑4",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "雕塑",
+    "tags": [
+      "雕塑"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -32.11605453491211,
+      7.130397319793701,
+      -81.6326904296875
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0004.jpg",
+    "r2Key": "ai/gai0004b407f7b0.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0004.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0004b407f7b0.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/雕塑/AI/A雕塑4.mp4",
+      "filename": "A雕塑4.mp4",
+      "sha256": "b407f7b06f4c0ec450774c5d19f0427fd0cab5f8553d88e69d88dba317a0f397"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0005",
+    "legacyId": 4,
+    "title": "A壁畫3",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "壁畫",
+    "tags": [
+      "壁畫"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -59.70798110961914,
+      62.25849533081055,
+      -65.9403076171875
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0005.jpg",
+    "r2Key": "ai/gai0005588e83cb.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0005.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0005588e83cb.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/壁畫/AI/A壁畫3.mp4",
+      "filename": "A壁畫3.mp4",
+      "sha256": "588e83cb05da8c0639d5d16e900bc2707d66657f340da06b3edce01b63c116ef"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0006",
+    "legacyId": 5,
+    "title": "A壁畫2",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "壁畫",
+    "tags": [
+      "壁畫"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -44.280853271484375,
+      73.64573669433594,
+      -52.56044387817383
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0006.jpg",
+    "r2Key": "ai/gai00060bfc12a5.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0006.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00060bfc12a5.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/壁畫/AI/A壁畫2.mp4",
+      "filename": "A壁畫2.mp4",
+      "sha256": "0bfc12a56238ff310e5f43d83168f5e53b1ae50328174ea161878f80388c89c1"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0007",
+    "legacyId": 6,
+    "title": "A壁畫4",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "壁畫",
+    "tags": [
+      "壁畫"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      93.35235595703125,
+      -63.29852294921875,
+      -6.334625720977783
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0007.jpg",
+    "r2Key": "ai/gai000725266840.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0007.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai000725266840.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/壁畫/AI/A壁畫4.mp4",
+      "filename": "A壁畫4.mp4",
+      "sha256": "252668404bb15d1f8b8eee88813c54bc21bbaf54293b6b21a280b142df355f1f"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0008",
+    "legacyId": 7,
+    "title": "A壁畫",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "壁畫",
+    "tags": [
+      "壁畫"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -99.97855377197266,
+      39.46570587158203,
+      -37.73598861694336
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0008.jpg",
+    "r2Key": "ai/gai0008dfabaf15.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0008.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0008dfabaf15.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/壁畫/AI/A壁畫.mp4",
+      "filename": "A壁畫.mp4",
+      "sha256": "dfabaf15a490bd73842b92838aa647a8f30611258f08e3da450b48611a8e4275"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0009",
+    "legacyId": 8,
+    "title": "A排練3",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "排練",
+    "tags": [
+      "排練"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -57.36127471923828,
+      27.601770401000977,
+      -50.05824279785156
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0009.jpg",
+    "r2Key": "ai/gai00090a4e8aac.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0009.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00090a4e8aac.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/排練/AI/A排練3.mp4",
+      "filename": "A排練3.mp4",
+      "sha256": "0a4e8aaca5feaeddd4725ace3fbef3ba9e05293edbb8723f5a36b0cb9bad0cf6"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0010",
+    "legacyId": 9,
+    "title": "A排練2",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "排練",
+    "tags": [
+      "排練"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -74.71304321289062,
+      10.768306732177734,
+      -59.29779052734375
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0010.jpg",
+    "r2Key": "ai/gai001071b7349a.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0010.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai001071b7349a.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/排練/AI/A排練2.mp4",
+      "filename": "A排練2.mp4",
+      "sha256": "71b7349a3596d1176e5e5ac28471fc642d354d28c7b5fd941e2c37d152ca12b6"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0011",
+    "legacyId": 10,
+    "title": "A排練4",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "排練",
+    "tags": [
+      "排練"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -75.12857055664062,
+      -37.779075622558594,
+      -57.13804626464844
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0011.jpg",
+    "r2Key": "ai/gai00119f319251.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0011.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00119f319251.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/排練/AI/A排練4.mp4",
+      "filename": "A排練4.mp4",
+      "sha256": "9f31925193e0f4e9a737a9fc88d3dda7a3a80adddbac215462c2a6a343b18c34"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0012",
+    "legacyId": 11,
+    "title": "A排練",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "排練",
+    "tags": [
+      "排練"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -82.72354125976562,
+      -13.3890962600708,
+      -59.84824752807617
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0012.jpg",
+    "r2Key": "ai/gai0012e12b83ae.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0012.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0012e12b83ae.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/排練/AI/A排練.mp4",
+      "filename": "A排練.mp4",
+      "sha256": "e12b83ae33224790fd5c9ac25c295d8f4d90147bf4aa7b42f4312a266e47398d"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0013",
+    "legacyId": 12,
+    "title": "A娛樂",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "娛樂",
+    "tags": [
+      "娛樂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      22.68777847290039,
+      73.6396713256836,
+      89.91355895996094
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0013.jpg",
+    "r2Key": "ai/gai0013dcad5e21.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0013.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0013dcad5e21.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/娛樂/AI/A娛樂.mp4",
+      "filename": "A娛樂.mp4",
+      "sha256": "dcad5e2133fe2074f39a80bdd95fc2191fa234d9e58be30b62124fec83a38ad6"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0014",
+    "legacyId": 13,
+    "title": "A娛樂4",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "娛樂",
+    "tags": [
+      "娛樂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -54.144554138183594,
+      60.729461669921875,
+      -19.825881958007812
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0014.jpg",
+    "r2Key": "ai/gai0014f2b6e1b8.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0014.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0014f2b6e1b8.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/娛樂/AI/A娛樂4.mp4",
+      "filename": "A娛樂4.mp4",
+      "sha256": "f2b6e1b8e03c64dea43d615ac34d88a1f15120df3c73abb01a9d95873a438d41"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0015",
+    "legacyId": 14,
+    "title": "A娛樂3",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "娛樂",
+    "tags": [
+      "娛樂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -1.9406428337097168,
+      -52.66586685180664,
+      91.48152923583984
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0015.jpg",
+    "r2Key": "ai/gai0015a7bc5772.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0015.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0015a7bc5772.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/娛樂/AI/A娛樂3.mp4",
+      "filename": "A娛樂3.mp4",
+      "sha256": "a7bc577278d3d8a780eb9152de5c72420434854bd8b8e42c07927811bea252da"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0016",
+    "legacyId": 15,
+    "title": "A娛樂2",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "娛樂",
+    "tags": [
+      "娛樂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      11.361258506774902,
+      57.9721565246582,
+      33.78889465332031
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0016.jpg",
+    "r2Key": "ai/gai001682fcae41.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0016.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai001682fcae41.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/娛樂/AI/A娛樂2.mp4",
+      "filename": "A娛樂2.mp4",
+      "sha256": "82fcae4197bc9aa0dece0912083b9e6f01bec9e04640caa2080b5c404514c1cd"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0017",
+    "legacyId": 16,
+    "title": "A手工藝4",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "手工藝",
+    "tags": [
+      "手工藝"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      19.708585739135742,
+      60.61414337158203,
+      -57.34666442871094
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0017.jpg",
+    "r2Key": "ai/gai0017c9de62b4.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0017.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0017c9de62b4.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/手工藝/AI/A手工藝4.mp4",
+      "filename": "A手工藝4.mp4",
+      "sha256": "c9de62b417afbe757b03ea9d25c119d73414fc47e28de7143d486def9a8f0546"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0018",
+    "legacyId": 17,
+    "title": "A手工藝3",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "手工藝",
+    "tags": [
+      "手工藝"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      56.76531219482422,
+      86.45344543457031,
+      -35.46152877807617
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0018.jpg",
+    "r2Key": "ai/gai001832913d87.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0018.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai001832913d87.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/手工藝/AI/A手工藝3.mp4",
+      "filename": "A手工藝3.mp4",
+      "sha256": "32913d877debdf0289393679378ecbb9c1c1f582643424c2de04f62e6217c595"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0019",
+    "legacyId": 18,
+    "title": "A手工藝2",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "手工藝",
+    "tags": [
+      "手工藝"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      57.55003356933594,
+      78.19912719726562,
+      -57.3248176574707
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0019.jpg",
+    "r2Key": "ai/gai0019cbc659bd.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0019.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0019cbc659bd.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/手工藝/AI/A手工藝2.mp4",
+      "filename": "A手工藝2.mp4",
+      "sha256": "cbc659bd146b625cd4ccbfead58ed823f2096a64b9507f2e0a27b55964de51dd"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0020",
+    "legacyId": 19,
+    "title": "A手工藝",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "手工藝",
+    "tags": [
+      "手工藝"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      22.875003814697266,
+      79.8131103515625,
+      -72.81468200683594
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0020.jpg",
+    "r2Key": "ai/gai0020801fd1e0.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0020.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0020801fd1e0.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/手工藝/AI/A手工藝.mp4",
+      "filename": "A手工藝.mp4",
+      "sha256": "801fd1e0b4002490f84c72dd8e60e21b8efef7e945bd51d3eed2ec37ffa6f324"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0021",
+    "legacyId": 20,
+    "title": "A屎橋",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "屎橋",
+    "tags": [
+      "屎橋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      50.838165283203125,
+      35.6395149230957,
+      51.064659118652344
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0021.jpg",
+    "r2Key": "ai/gai00213a83bf8c.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0021.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00213a83bf8c.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/屎橋/AI/A屎橋.mp4",
+      "filename": "A屎橋.mp4",
+      "sha256": "3a83bf8c3db5087a71e2dd3debfc9b93a6c4ef8cd4a96eefae82cc0757829876"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0022",
+    "legacyId": 21,
+    "title": "A屎橋4",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "屎橋",
+    "tags": [
+      "屎橋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -67.87063598632812,
+      22.048603057861328,
+      53.894893646240234
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0022.jpg",
+    "r2Key": "ai/gai002211263ba0.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0022.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai002211263ba0.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/屎橋/AI/A屎橋4.mp4",
+      "filename": "A屎橋4.mp4",
+      "sha256": "11263ba0d8d37eaeb18d0f2b186d0343b3007ab736a396c6c844c0bfa118dd91"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0023",
+    "legacyId": 22,
+    "title": "A屎橋3",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "屎橋",
+    "tags": [
+      "屎橋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      87.17630004882812,
+      12.733393669128418,
+      20.909273147583008
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0023.jpg",
+    "r2Key": "ai/gai0023dae4b2d7.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0023.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0023dae4b2d7.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/屎橋/AI/A屎橋3.mp4",
+      "filename": "A屎橋3.mp4",
+      "sha256": "dae4b2d780b9e6750cf4fe18f0f713d5fdff5f2dd01adb9ed5823069945eec5e"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0024",
+    "legacyId": 23,
+    "title": "A屎橋2",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "屎橋",
+    "tags": [
+      "屎橋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      29.91964340209961,
+      27.856191635131836,
+      111.05548095703125
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0024.jpg",
+    "r2Key": "ai/gai00243c4fc129.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0024.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00243c4fc129.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/屎橋/AI/A屎橋2.mp4",
+      "filename": "A屎橋2.mp4",
+      "sha256": "3c4fc129424de2579c3e00eddfc71fadbac85dbb4ff7d554e5e3e481b6467f4f"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0025",
+    "legacyId": 24,
+    "title": "A書法4",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "書法",
+    "tags": [
+      "書法"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      2.5407752990722656,
+      77.24434661865234,
+      -10.86099624633789
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0025.jpg",
+    "r2Key": "ai/gai002582e16011.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0025.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai002582e16011.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/書法/AI/A書法4.mp4",
+      "filename": "A書法4.mp4",
+      "sha256": "82e160115fd7b98010b667f71c36acd0658f6f4ad795ae8bfe1b4c3426b3b103"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0026",
+    "legacyId": 25,
+    "title": "A書法2",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "書法",
+    "tags": [
+      "書法"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -16.612014770507812,
+      62.24913024902344,
+      -4.545141696929932
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0026.jpg",
+    "r2Key": "ai/gai0026e192c400.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0026.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0026e192c400.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/書法/AI/A書法2.mp4",
+      "filename": "A書法2.mp4",
+      "sha256": "e192c4008803d20eb46e32f3e06597c554d2735b011c36b3f2263ce044d2ef3a"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0027",
+    "legacyId": 26,
+    "title": "A書法3",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "書法",
+    "tags": [
+      "書法"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      23.70766258239746,
+      61.02642822265625,
+      -25.31437110900879
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0027.jpg",
+    "r2Key": "ai/gai00276895a34b.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0027.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00276895a34b.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/書法/AI/A書法3.mp4",
+      "filename": "A書法3.mp4",
+      "sha256": "6895a34b94fa3b19bebee0663f874e1467dfd36c40e9326985d7183622c23ec3"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0028",
+    "legacyId": 27,
+    "title": "A書法",
+    "category": "A 藝術和創造",
+    "categoryCode": "A",
+    "label": "書法",
+    "tags": [
+      "書法"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -3.392190933227539,
+      67.55074310302734,
+      -34.1447868347168
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0028.jpg",
+    "r2Key": "ai/gai002870f26738.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0028.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai002870f26738.webm",
+    "original": {
+      "path": "public/video/A 藝術和創造/書法/AI/A書法.mp4",
+      "filename": "A書法.mp4",
+      "sha256": "70f267387d006a38497e0c733b69cdf48422d158802e723c7170df4ec9eac6a1"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0029",
+    "legacyId": 28,
+    "title": "E廢水",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "廢水",
+    "tags": [
+      "廢水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      9.848971366882324,
+      -88.77859497070312,
+      49.58095169067383
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0029.jpg",
+    "r2Key": "ai/gai0029da14692d.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0029.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0029da14692d.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/廢水/AI/E廢水.mp4",
+      "filename": "E廢水.mp4",
+      "sha256": "da14692daa3ad9574da92c223c11ae5ade37d6f292c01881dda088f53fc7842d"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0030",
+    "legacyId": 29,
+    "title": "E廢水3",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "廢水",
+    "tags": [
+      "廢水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -111.75492095947266,
+      42.78945541381836,
+      21.192405700683594
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0030.jpg",
+    "r2Key": "ai/gai00309bba60c9.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0030.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00309bba60c9.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/廢水/AI/E廢水3.mp4",
+      "filename": "E廢水3.mp4",
+      "sha256": "9bba60c9eb4520d71c32c3d7cae2082006068ec8a1e0e5899d45aa4fe026217b"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0031",
+    "legacyId": 30,
+    "title": "E廢水2",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "廢水",
+    "tags": [
+      "廢水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -93.32255554199219,
+      35.87129211425781,
+      3.749396562576294
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0031.jpg",
+    "r2Key": "ai/gai003169c0f79a.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0031.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai003169c0f79a.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/廢水/AI/E廢水2.mp4",
+      "filename": "E廢水2.mp4",
+      "sha256": "69c0f79af263f59d74df22f32b9645f760d8a18973aad38e8fc20b7a2929c9f5"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0032",
+    "legacyId": 31,
+    "title": "E廢水4",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "廢水",
+    "tags": [
+      "廢水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -85.81855773925781,
+      25.66314697265625,
+      31.17138671875
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0032.jpg",
+    "r2Key": "ai/gai003260215ad9.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0032.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai003260215ad9.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/廢水/AI/E廢水4.mp4",
+      "filename": "E廢水4.mp4",
+      "sha256": "60215ad9dd40277a19bbd83da2ccf2b3ee21401d97a33abc37286d7e317effe1"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0033",
+    "legacyId": 32,
+    "title": "E甜品2",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "甜品",
+    "tags": [
+      "甜品"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      5.140494346618652,
+      30.001577377319336,
+      -9.913246154785156
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0033.jpg",
+    "r2Key": "ai/gai00336be6202d.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0033.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00336be6202d.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/甜品/AI/E甜品2.mp4",
+      "filename": "E甜品2.mp4",
+      "sha256": "6be6202d3c3244f38d40cf3f24d5949b424a51acf547bfa23a2fac4d88dc3422"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0034",
+    "legacyId": 33,
+    "title": "E甜品3",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "甜品",
+    "tags": [
+      "甜品"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      0.7946857213973999,
+      26.083810806274414,
+      -33.84441375732422
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0034.jpg",
+    "r2Key": "ai/gai00347d6cc2b9.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0034.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00347d6cc2b9.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/甜品/AI/E甜品3.mp4",
+      "filename": "E甜品3.mp4",
+      "sha256": "7d6cc2b9099c7e791cb13c9176346a3428382ed2511a2b39e0926d5f72bde17a"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0035",
+    "legacyId": 34,
+    "title": "E甜品4",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "甜品",
+    "tags": [
+      "甜品"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -5.469232082366943,
+      4.468332290649414,
+      -17.690717697143555
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0035.jpg",
+    "r2Key": "ai/gai003567d208ff.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0035.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai003567d208ff.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/甜品/AI/E甜品4.mp4",
+      "filename": "E甜品4.mp4",
+      "sha256": "67d208ff719352221c4d578b4c46ee2cf888485488138673610e5ec1ebea9f0c"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0036",
+    "legacyId": 35,
+    "title": "E甜品",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "甜品",
+    "tags": [
+      "甜品"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -21.47531509399414,
+      25.386781692504883,
+      -27.934223175048828
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0036.jpg",
+    "r2Key": "ai/gai003659a3b50e.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0036.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai003659a3b50e.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/甜品/AI/E甜品.mp4",
+      "filename": "E甜品.mp4",
+      "sha256": "59a3b50ed255ce76dec3ad6ad00543296306ae6b635115c86881b5f7cac14004"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0037",
+    "legacyId": 36,
+    "title": "E檔口4",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "檔口",
+    "tags": [
+      "檔口"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -13.06640625,
+      -50.5960693359375,
+      16.559814453125
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0037.jpg",
+    "r2Key": "ai/gai003795af25b5.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0037.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai003795af25b5.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/檔口/AI/E檔口4.mp4",
+      "filename": "E檔口4.mp4",
+      "sha256": "95af25b535c7e5b12156cb0dc55f2c481265baea58c1aa7bacbeed9c83c474e0"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0038",
+    "legacyId": 37,
+    "title": "E檔口2",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "檔口",
+    "tags": [
+      "檔口"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      4.892857074737549,
+      -36.036556243896484,
+      43.727195739746094
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0038.jpg",
+    "r2Key": "ai/gai0038e4ac21ed.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0038.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0038e4ac21ed.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/檔口/AI/E檔口2.mp4",
+      "filename": "E檔口2.mp4",
+      "sha256": "e4ac21ed2bb932b19f601cdb6991931f5183e92ac7d5ca38b88c35e9e24bdcf0"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0039",
+    "legacyId": 38,
+    "title": "E檔口3",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "檔口",
+    "tags": [
+      "檔口"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      35.582340240478516,
+      -39.86726760864258,
+      28.319351196289062
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0039.jpg",
+    "r2Key": "ai/gai0039b33f55db.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0039.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0039b33f55db.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/檔口/AI/E檔口3.mp4",
+      "filename": "E檔口3.mp4",
+      "sha256": "b33f55db8575169a6e6b3c97e1d9002c4d0377ba1af4bde76726266f4baa5499"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0040",
+    "legacyId": 39,
+    "title": "E檔口",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "檔口",
+    "tags": [
+      "檔口"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      0.4477471709251404,
+      34.77191925048828,
+      48.996856689453125
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0040.jpg",
+    "r2Key": "ai/gai004002dbc558.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0040.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai004002dbc558.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/檔口/AI/E檔口.mp4",
+      "filename": "E檔口.mp4",
+      "sha256": "02dbc558a400fd507394a1821e45b1b700b3267874dc0d11048b6b19afae8488"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0041",
+    "legacyId": 40,
+    "title": "E花紋2",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "花紋",
+    "tags": [
+      "花紋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      36.445926666259766,
+      31.70255470275879,
+      -43.48994445800781
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0041.jpg",
+    "r2Key": "ai/gai004120c4e345.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0041.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai004120c4e345.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/花紋/AI/E花紋2.mp4",
+      "filename": "E花紋2.mp4",
+      "sha256": "20c4e345c950ba0f53892fdf605c7e0863efc578ee9b83e21850aeb2e75c41c5"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0042",
+    "legacyId": 41,
+    "title": "E花紋3",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "花紋",
+    "tags": [
+      "花紋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -7.4943060874938965,
+      57.24372482299805,
+      -63.2625617980957
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0042.jpg",
+    "r2Key": "ai/gai004246cd5a27.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0042.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai004246cd5a27.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/花紋/AI/E花紋3.mp4",
+      "filename": "E花紋3.mp4",
+      "sha256": "46cd5a273c7d740638dacd1e883bd461d09aae93772f7f5d629872aebdb883cf"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0043",
+    "legacyId": 42,
+    "title": "E花紋4",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "花紋",
+    "tags": [
+      "花紋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      14.728271484375,
+      -22.044729232788086,
+      -68.15641021728516
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0043.jpg",
+    "r2Key": "ai/gai00437d01eba8.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0043.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00437d01eba8.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/花紋/AI/E花紋4.mp4",
+      "filename": "E花紋4.mp4",
+      "sha256": "7d01eba801e354b496bc2fe3a137f8df17b97cb6a4f1376f44a0e3a132a5c767"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0044",
+    "legacyId": 43,
+    "title": "E花紋",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "花紋",
+    "tags": [
+      "花紋"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      86.40303039550781,
+      78.95175170898438,
+      -20.19245147705078
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0044.jpg",
+    "r2Key": "ai/gai004429e8f98d.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0044.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai004429e8f98d.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/花紋/AI/E花紋.mp4",
+      "filename": "E花紋.mp4",
+      "sha256": "29e8f98dd38b8f24b1a0ac64a7fe48bdf41c0f2d49507632319f850564d54571"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0045",
+    "legacyId": 44,
+    "title": "E泳池",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "泳池",
+    "tags": [
+      "泳池"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -61.13296127319336,
+      -86.06908416748047,
+      -41.06230545043945
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0045.jpg",
+    "r2Key": "ai/gai0045cbd1cee4.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0045.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0045cbd1cee4.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/泳池/AI/E泳池.mp4",
+      "filename": "E泳池.mp4",
+      "sha256": "cbd1cee4353432295c962ae022ae54be91cad16c35539fdf17b84eb10d32d9d8"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0046",
+    "legacyId": 45,
+    "title": "E泳池2",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "泳池",
+    "tags": [
+      "泳池"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -76.74024200439453,
+      -81.46173858642578,
+      -25.583724975585938
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0046.jpg",
+    "r2Key": "ai/gai004689407f16.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0046.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai004689407f16.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/泳池/AI/E泳池2.mp4",
+      "filename": "E泳池2.mp4",
+      "sha256": "89407f16b05a438c6ad0435cca527cb90a2e6f36c2e5667ab951a4ec75ba29f0"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0047",
+    "legacyId": 46,
+    "title": "E泳池3",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "泳池",
+    "tags": [
+      "泳池"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      48.54514694213867,
+      13.234042167663574,
+      18.314245223999023
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0047.jpg",
+    "r2Key": "ai/gai00470433395d.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0047.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00470433395d.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/泳池/AI/E泳池3.mp4",
+      "filename": "E泳池3.mp4",
+      "sha256": "0433395d62abc97dfe7336231779720c5a119a3c05976df7c2bf9205baed1837"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0048",
+    "legacyId": 47,
+    "title": "E泳池4",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "泳池",
+    "tags": [
+      "泳池"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      37.9770393371582,
+      5.298381805419922,
+      40.36359405517578
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0048.jpg",
+    "r2Key": "ai/gai0048db2c75f2.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0048.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0048db2c75f2.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/泳池/AI/E泳池4.mp4",
+      "filename": "E泳池4.mp4",
+      "sha256": "db2c75f283a741be4d92d87525a7dc9a06f72df7c8faa13175c50583fe60c073"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0049",
+    "legacyId": 48,
+    "title": "E公園3",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "公園",
+    "tags": [
+      "公園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -50.5914192199707,
+      -75.38098907470703,
+      4.662109375
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0049.jpg",
+    "r2Key": "ai/gai0049ed778292.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0049.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0049ed778292.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/公園/AI/E公園3.mp4",
+      "filename": "E公園3.mp4",
+      "sha256": "ed778292a3f5c980f8495b05b8c3b00b401c7594e7d2882182132b43fc2dc582"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0050",
+    "legacyId": 49,
+    "title": "E公園2",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "公園",
+    "tags": [
+      "公園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -85.30411529541016,
+      -27.21030616760254,
+      -15.77052116394043
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0050.jpg",
+    "r2Key": "ai/gai0050ecc76738.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0050.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0050ecc76738.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/公園/AI/E公園2.mp4",
+      "filename": "E公園2.mp4",
+      "sha256": "ecc767387ae470e0b20d0586ec5ee4f8d2020566bb3d4bb6babe897ce14cad66"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0051",
+    "legacyId": 50,
+    "title": "E公園",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "公園",
+    "tags": [
+      "公園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -80.65875244140625,
+      -81.27043151855469,
+      17.2508487701416
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0051.jpg",
+    "r2Key": "ai/gai00511c5ede34.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0051.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00511c5ede34.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/公園/AI/E公園.mp4",
+      "filename": "E公園.mp4",
+      "sha256": "1c5ede3427e262879aa477765aa1226d3af6e6cdbef38aed0d24fe558dc28f0d"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0052",
+    "legacyId": 51,
+    "title": "E公園4",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "公園",
+    "tags": [
+      "公園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      25.022167205810547,
+      96.58147430419922,
+      -1.582143783569336
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0052.jpg",
+    "r2Key": "ai/gai00529a696b42.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0052.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00529a696b42.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/公園/AI/E公園4.mp4",
+      "filename": "E公園4.mp4",
+      "sha256": "9a696b42cce3b1630b2ac90818e0ef659b8ebe315794cd38f1e44f9648f87bfd"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0053",
+    "legacyId": 52,
+    "title": "E吉祥物2",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "吉祥物",
+    "tags": [
+      "吉祥物"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      19.7164306640625,
+      21.93238067626953,
+      -80.5577163696289
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0053.jpg",
+    "r2Key": "ai/gai00532ab1b5d0.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0053.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00532ab1b5d0.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/吉祥物/AI/E吉祥物2.mp4",
+      "filename": "E吉祥物2.mp4",
+      "sha256": "2ab1b5d0be983cba42148cc13395fe4a0554408b086959b74da4c0a4d9740c24"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0054",
+    "legacyId": 53,
+    "title": "E吉祥物3",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "吉祥物",
+    "tags": [
+      "吉祥物"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      4.963999271392822,
+      35.20930099487305,
+      -96.60295104980469
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0054.jpg",
+    "r2Key": "ai/gai005467249c2b.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0054.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai005467249c2b.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/吉祥物/AI/E吉祥物3.mp4",
+      "filename": "E吉祥物3.mp4",
+      "sha256": "67249c2b1b5921805960d9c1902992d0cc998d59893321e8b799dc2828ed69cf"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0055",
+    "legacyId": 54,
+    "title": "E吉祥物",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "吉祥物",
+    "tags": [
+      "吉祥物"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      35.9227294921875,
+      12.681953430175781,
+      -98.75303649902344
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0055.jpg",
+    "r2Key": "ai/gai0055983df357.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0055.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0055983df357.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/吉祥物/AI/E吉祥物.mp4",
+      "filename": "E吉祥物.mp4",
+      "sha256": "983df3574603a822e982fdca551b356cf3a228bf252d89891861f711e97f7306"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0056",
+    "legacyId": 55,
+    "title": "E吉祥物4",
+    "category": "E 日常生活風格",
+    "categoryCode": "E",
+    "label": "吉祥物",
+    "tags": [
+      "吉祥物"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      39.31727981567383,
+      35.9617805480957,
+      -107.15531921386719
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0056.jpg",
+    "r2Key": "ai/gai0056d65fe223.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0056.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0056d65fe223.webm",
+    "original": {
+      "path": "public/video/E 日常生活風格/吉祥物/AI/E吉祥物4.mp4",
+      "filename": "E吉祥物4.mp4",
+      "sha256": "d65fe22346c264bf589c9a027ca90b9f39d77aeffc7680bfb603062f3ac9332c"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0057",
+    "legacyId": 56,
+    "title": "B信仰",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "信仰",
+    "tags": [
+      "信仰"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      5.440430641174316,
+      -57.01003646850586,
+      -56.156639099121094
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0057.jpg",
+    "r2Key": "ai/gai0057e4a0df49.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0057.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0057e4a0df49.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/信仰/AI/B信仰.mp4",
+      "filename": "B信仰.mp4",
+      "sha256": "e4a0df494e6de374fc4e70e4470c6011660dd3dd89f555f992b9342d0e0caa21"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0058",
+    "legacyId": 57,
+    "title": "B信仰3",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "信仰",
+    "tags": [
+      "信仰"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -7.116394519805908,
+      -39.151424407958984,
+      -84.83206176757812
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0058.jpg",
+    "r2Key": "ai/gai0058e2940b46.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0058.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0058e2940b46.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/信仰/AI/B信仰3.mp4",
+      "filename": "B信仰3.mp4",
+      "sha256": "e2940b464155102b46584f0acdd06c7c16ab3bfbaa0a208b5226bdf9d3e55341"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0059",
+    "legacyId": 58,
+    "title": "B信仰2",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "信仰",
+    "tags": [
+      "信仰"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -6.556904315948486,
+      109.88420104980469,
+      -51.394439697265625
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0059.jpg",
+    "r2Key": "ai/gai00590066ffbe.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0059.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00590066ffbe.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/信仰/AI/B信仰2.mp4",
+      "filename": "B信仰2.mp4",
+      "sha256": "0066ffbeab4c40a78b5a2a12d29bc0d29a1fdf959e99cece00fb58db47fd2709"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0060",
+    "legacyId": 59,
+    "title": "B信仰4",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "信仰",
+    "tags": [
+      "信仰"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      46.594417572021484,
+      31.24102783203125,
+      -14.216874122619629
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0060.jpg",
+    "r2Key": "ai/gai00606cf255e4.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0060.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00606cf255e4.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/信仰/AI/B信仰4.mp4",
+      "filename": "B信仰4.mp4",
+      "sha256": "6cf255e4fbeb833b07763e013dfc1d3386a93a53caf68046220dcb1b1165eae4"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0061",
+    "legacyId": 60,
+    "title": "B校園",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "校園",
+    "tags": [
+      "校園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      54.40547180175781,
+      60.9376106262207,
+      13.410552024841309
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0061.jpg",
+    "r2Key": "ai/gai006164100702.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0061.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai006164100702.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/校園/AI/B校園.mp4",
+      "filename": "B校園.mp4",
+      "sha256": "641007023f2fbefbf0cafad7395b71e49f8f753d3564aff43f47e4fde730a781"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0062",
+    "legacyId": 61,
+    "title": "B校園2",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "校園",
+    "tags": [
+      "校園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      73.87275695800781,
+      60.725196838378906,
+      23.01949119567871
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0062.jpg",
+    "r2Key": "ai/gai006234d3f287.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0062.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai006234d3f287.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/校園/AI/B校園2.mp4",
+      "filename": "B校園2.mp4",
+      "sha256": "34d3f2874cceac97a94a74d9e3f6d49ff259dd2b3fb18139fab2ab33feebd3e1"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0063",
+    "legacyId": 62,
+    "title": "B校園3",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "校園",
+    "tags": [
+      "校園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      67.25390625,
+      3.193650245666504,
+      93.98999786376953
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0063.jpg",
+    "r2Key": "ai/gai00636d865f27.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0063.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00636d865f27.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/校園/AI/B校園3.mp4",
+      "filename": "B校園3.mp4",
+      "sha256": "6d865f27bcf5dd7c263ca50031016b9d30dc1dad6feb9cb84673c258ca6e6f81"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0064",
+    "legacyId": 63,
+    "title": "B校園4",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "校園",
+    "tags": [
+      "校園"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      81.92491149902344,
+      -8.055932998657227,
+      79.97162628173828
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0064.jpg",
+    "r2Key": "ai/gai00645580143f.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0064.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00645580143f.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/校園/AI/B校園4.mp4",
+      "filename": "B校園4.mp4",
+      "sha256": "5580143f10193604ff415d54ba11dfd2f9eece473c5e197f589ac70ac36e12ad"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0065",
+    "legacyId": 64,
+    "title": "B種族2",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "種族",
+    "tags": [
+      "種族"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -21.481447219848633,
+      30.56800079345703,
+      101.56349182128906
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0065.jpg",
+    "r2Key": "ai/gai00659ce7e80f.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0065.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00659ce7e80f.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/種族/AI/B種族2.mp4",
+      "filename": "B種族2.mp4",
+      "sha256": "9ce7e80f3159e0ce848aa14da3b88bb5805621ed71028387a97c92b05ce32e43"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0066",
+    "legacyId": 65,
+    "title": "B種族3",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "種族",
+    "tags": [
+      "種族"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -47.24473571777344,
+      32.28142166137695,
+      104.53504180908203
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0066.jpg",
+    "r2Key": "ai/gai0066e860960b.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0066.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0066e860960b.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/種族/AI/B種族3.mp4",
+      "filename": "B種族3.mp4",
+      "sha256": "e860960b67b7fd5af9c67733dacb4c7d87ab9227038a88875ed97f1aa0eb3c74"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0067",
+    "legacyId": 66,
+    "title": "B種族4",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "種族",
+    "tags": [
+      "種族"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -20.238069534301758,
+      50.9510612487793,
+      34.6417350769043
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0067.jpg",
+    "r2Key": "ai/gai00675f410dd9.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0067.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00675f410dd9.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/種族/AI/B種族4.mp4",
+      "filename": "B種族4.mp4",
+      "sha256": "5f410dd961efabb098c2c9f4cdfa48c84173e09c65f53f5e2d9ebd2f64ec8512"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0068",
+    "legacyId": 67,
+    "title": "B種族",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "種族",
+    "tags": [
+      "種族"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -37.94342041015625,
+      -6.568384647369385,
+      51.16986083984375
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0068.jpg",
+    "r2Key": "ai/gai00689d3ccda6.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0068.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00689d3ccda6.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/種族/AI/B種族.mp4",
+      "filename": "B種族.mp4",
+      "sha256": "9d3ccda6e4c6657d16a1290007e61ea0144255b3a66a6b1ddd69c3547551a667"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0069",
+    "legacyId": 68,
+    "title": "B同鄉4",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "同鄉",
+    "tags": [
+      "同鄉"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -6.255518913269043,
+      2.492582082748413,
+      98.74618530273438
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0069.jpg",
+    "r2Key": "ai/gai00695e5f0283.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0069.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00695e5f0283.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/同鄉/AI/B同鄉4.mp4",
+      "filename": "B同鄉4.mp4",
+      "sha256": "5e5f0283e492aaa7b41f6390c8382502e560e726c13790c2a18f4e44b600baa3"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0070",
+    "legacyId": 69,
+    "title": "B同鄉",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "同鄉",
+    "tags": [
+      "同鄉"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -57.80699920654297,
+      -25.226037979125977,
+      -97.89884185791016
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0070.jpg",
+    "r2Key": "ai/gai007029ce9101.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0070.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai007029ce9101.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/同鄉/AI/B同鄉.mp4",
+      "filename": "B同鄉.mp4",
+      "sha256": "29ce9101b3106ae9b2ffcf769e58290d7eb8258070924694e2a5104925a2bf9d"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0071",
+    "legacyId": 70,
+    "title": "B同鄉2",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "同鄉",
+    "tags": [
+      "同鄉"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -41.466468811035156,
+      -5.519619941711426,
+      89.81251525878906
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0071.jpg",
+    "r2Key": "ai/gai0071b5d45855.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0071.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0071b5d45855.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/同鄉/AI/B同鄉2.mp4",
+      "filename": "B同鄉2.mp4",
+      "sha256": "b5d45855cdff6c8166982cd5b6b7ac32b308365bf14af9e30dc2fd493be631f7"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0072",
+    "legacyId": 71,
+    "title": "B同鄉3",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "同鄉",
+    "tags": [
+      "同鄉"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -22.973779678344727,
+      14.628323554992676,
+      73.16931915283203
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0072.jpg",
+    "r2Key": "ai/gai007239e7cc4b.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0072.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai007239e7cc4b.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/同鄉/AI/B同鄉3.mp4",
+      "filename": "B同鄉3.mp4",
+      "sha256": "39e7cc4b867ffa0878ab03d92fce920916f394f0d93571a1d1d576a44fa4dba9"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0073",
+    "legacyId": 72,
+    "title": "B妖魔鬼怪4",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "妖魔鬼怪",
+    "tags": [
+      "妖魔鬼怪"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -56.11604309082031,
+      99.738525390625,
+      0.06716282665729523
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0073.jpg",
+    "r2Key": "ai/gai0073cc257fb5.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0073.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0073cc257fb5.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/妖魔鬼怪/AI/B妖魔鬼怪4.mp4",
+      "filename": "B妖魔鬼怪4.mp4",
+      "sha256": "cc257fb56d92fd3ca7f9383b6af4011cbb272c20eccaf44d45b6f55ec5b71bcf"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0074",
+    "legacyId": 73,
+    "title": "B妖魔鬼怪2",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "妖魔鬼怪",
+    "tags": [
+      "妖魔鬼怪"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -73.20330047607422,
+      76.42440032958984,
+      22.4173583984375
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0074.jpg",
+    "r2Key": "ai/gai00749697b1e2.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0074.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00749697b1e2.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/妖魔鬼怪/AI/B妖魔鬼怪2.mp4",
+      "filename": "B妖魔鬼怪2.mp4",
+      "sha256": "9697b1e2c1fd67f4077c490f59f5f3a24d2f2df8d355263aeef5693655339a08"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0075",
+    "legacyId": 74,
+    "title": "B妖魔鬼怪3",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "妖魔鬼怪",
+    "tags": [
+      "妖魔鬼怪"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -54.57902908325195,
+      52.53268814086914,
+      28.236940383911133
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0075.jpg",
+    "r2Key": "ai/gai00756a5d87d3.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0075.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00756a5d87d3.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/妖魔鬼怪/AI/B妖魔鬼怪3.mp4",
+      "filename": "B妖魔鬼怪3.mp4",
+      "sha256": "6a5d87d3b9382ac2ff6997a529ff25ad99182ce4e2e7cf47664d27b9f08571e3"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0076",
+    "legacyId": 75,
+    "title": "B妖魔鬼怪",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "妖魔鬼怪",
+    "tags": [
+      "妖魔鬼怪"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -32.24392318725586,
+      -71.95144653320312,
+      -76.75936889648438
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0076.jpg",
+    "r2Key": "ai/gai00761f950b23.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0076.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00761f950b23.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/妖魔鬼怪/AI/B妖魔鬼怪.mp4",
+      "filename": "B妖魔鬼怪.mp4",
+      "sha256": "1f950b23622ed692ae8db3e91c264552419018d56a07796c174d67eaa4f1cd2f"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0077",
+    "legacyId": 76,
+    "title": "B祠堂",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "祠堂",
+    "tags": [
+      "祠堂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      62.81583023071289,
+      4.028161525726318,
+      -23.43351173400879
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0077.jpg",
+    "r2Key": "ai/gai00770aba678a.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0077.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00770aba678a.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/祠堂/AI/B祠堂.mp4",
+      "filename": "B祠堂.mp4",
+      "sha256": "0aba678a14a501044cd164cad29819c55eff7cba1950f24123e9bf585ce4c269"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0078",
+    "legacyId": 77,
+    "title": "B祠堂3",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "祠堂",
+    "tags": [
+      "祠堂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      41.938720703125,
+      -31.327117919921875,
+      -53.867366790771484
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0078.jpg",
+    "r2Key": "ai/gai0078a27a66fe.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0078.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0078a27a66fe.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/祠堂/AI/B祠堂3.mp4",
+      "filename": "B祠堂3.mp4",
+      "sha256": "a27a66febb7b872f77f794eb011d9041c8381c42c70f60552634b1c5820b3f58"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0079",
+    "legacyId": 78,
+    "title": "B祠堂2",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "祠堂",
+    "tags": [
+      "祠堂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      60.91220474243164,
+      -64.73023986816406,
+      -50.48474884033203
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0079.jpg",
+    "r2Key": "ai/gai007904a8303f.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0079.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai007904a8303f.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/祠堂/AI/B祠堂2.mp4",
+      "filename": "B祠堂2.mp4",
+      "sha256": "04a8303f310ca24058a2c9e3e4fbb6909b591322a3d4dda17fa471c9d4902a2f"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0080",
+    "legacyId": 79,
+    "title": "B祠堂4",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "祠堂",
+    "tags": [
+      "祠堂"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      44.78268814086914,
+      -26.921100616455078,
+      -76.8546142578125
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0080.jpg",
+    "r2Key": "ai/gai008092d1d8a1.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0080.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai008092d1d8a1.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/祠堂/AI/B祠堂4.mp4",
+      "filename": "B祠堂4.mp4",
+      "sha256": "92d1d8a1d145f01681fb22206812453ca5ff7b218b0b790aa094a4d7b79506ab"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0081",
+    "legacyId": 80,
+    "title": "B反面教材",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "反面教材",
+    "tags": [
+      "反面教材"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -5.1712965965271,
+      -80.40615844726562,
+      23.79974937438965
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0081.jpg",
+    "r2Key": "ai/gai008135a8ad15.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0081.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai008135a8ad15.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/反面教材/AI/B反面教材.mp4",
+      "filename": "B反面教材.mp4",
+      "sha256": "35a8ad15123af472304b7bea2a51eb791ed484c0c4569c4be62433b587a33820"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0082",
+    "legacyId": 81,
+    "title": "B反面教材4",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "反面教材",
+    "tags": [
+      "反面教材"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      8.484918594360352,
+      -16.318147659301758,
+      22.766864776611328
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0082.jpg",
+    "r2Key": "ai/gai0082d551de45.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0082.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0082d551de45.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/反面教材/AI/B反面教材4.mp4",
+      "filename": "B反面教材4.mp4",
+      "sha256": "d551de455d846b64e8c67c94eefcdcf049d8626a75597a97467cf7b42d46d1b3"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0083",
+    "legacyId": 82,
+    "title": "B反面教材2",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "反面教材",
+    "tags": [
+      "反面教材"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      100.40055084228516,
+      -8.897909164428711,
+      21.51259422302246
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0083.jpg",
+    "r2Key": "ai/gai0083b4456f93.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0083.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0083b4456f93.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/反面教材/AI/B反面教材2.mp4",
+      "filename": "B反面教材2.mp4",
+      "sha256": "b4456f93f3ffa57577954ecc61cd32cd80185dcf6d0c169c4f656f3a6235a0d8"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0084",
+    "legacyId": 83,
+    "title": "B反面教材3",
+    "category": "B 信念和價值觀",
+    "categoryCode": "B",
+    "label": "反面教材",
+    "tags": [
+      "反面教材"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      24.765371322631836,
+      20.328947067260742,
+      73.09127044677734
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0084.jpg",
+    "r2Key": "ai/gai0084812647b2.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0084.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0084812647b2.webm",
+    "original": {
+      "path": "public/video/B 信念和價值觀/反面教材/AI/B反面教材3.mp4",
+      "filename": "B反面教材3.mp4",
+      "sha256": "812647b278788de62e157928ea6345ddbfb866759e14c467dc04ebecdc6e7b27"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0085",
+    "legacyId": 84,
+    "title": "M老字號",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "老字號",
+    "tags": [
+      "老字號"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      21.304901123046875,
+      -45.342926025390625,
+      -30.98082733154297
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0085.jpg",
+    "r2Key": "ai/gai0085ff86fa6c.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0085.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0085ff86fa6c.webm",
+    "original": {
+      "path": "public/video/M 記憶/老字號/AI/M老字號.mp4",
+      "filename": "M老字號.mp4",
+      "sha256": "ff86fa6ce869d460e0365171acc91aace9c14e6beacdf988c5784d4239f02a64"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0086",
+    "legacyId": 85,
+    "title": "M老字號3",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "老字號",
+    "tags": [
+      "老字號"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      54.299461364746094,
+      -73.61434173583984,
+      -20.774335861206055
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0086.jpg",
+    "r2Key": "ai/gai0086d3586815.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0086.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0086d3586815.webm",
+    "original": {
+      "path": "public/video/M 記憶/老字號/AI/M老字號3.mp4",
+      "filename": "M老字號3.mp4",
+      "sha256": "d35868155f4dd5e2fbfb8081f014a7177f81549ca0ab3b034fa2621baa221e65"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0087",
+    "legacyId": 86,
+    "title": "M老字號2",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "老字號",
+    "tags": [
+      "老字號"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      8.127313613891602,
+      -35.39361572265625,
+      -7.003076076507568
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0087.jpg",
+    "r2Key": "ai/gai00870e837299.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0087.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00870e837299.webm",
+    "original": {
+      "path": "public/video/M 記憶/老字號/AI/M老字號2.mp4",
+      "filename": "M老字號2.mp4",
+      "sha256": "0e8372993bd6232c21d1e2f6bba50fb167d164702ed30a216ab90246c3dc80c5"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0088",
+    "legacyId": 87,
+    "title": "M老字號4",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "老字號",
+    "tags": [
+      "老字號"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      44.81392288208008,
+      4.313724040985107,
+      -43.75871658325195
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0088.jpg",
+    "r2Key": "ai/gai0088ede7a7be.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0088.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0088ede7a7be.webm",
+    "original": {
+      "path": "public/video/M 記憶/老字號/AI/M老字號4.mp4",
+      "filename": "M老字號4.mp4",
+      "sha256": "ede7a7be068fada676b59e7c2e8bd3fe6f772a623b9f815277d274f7239e8d70"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0089",
+    "legacyId": 88,
+    "title": "M地標",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "地標",
+    "tags": [
+      "地標"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -4.270107746124268,
+      -6.784285068511963,
+      -109.89498901367188
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0089.jpg",
+    "r2Key": "ai/gai00895e402733.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0089.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00895e402733.webm",
+    "original": {
+      "path": "public/video/M 記憶/地標/AI/M地標.mp4",
+      "filename": "M地標.mp4",
+      "sha256": "5e402733eaa5fba2802278b750d99feb486e0c93791ffb289c5b6697c1c5f6e5"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0090",
+    "legacyId": 89,
+    "title": "M地標4",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "地標",
+    "tags": [
+      "地標"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -58.393028259277344,
+      24.080049514770508,
+      -9.110663414001465
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0090.jpg",
+    "r2Key": "ai/gai0090b22ecd21.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0090.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0090b22ecd21.webm",
+    "original": {
+      "path": "public/video/M 記憶/地標/AI/M地標4.mp4",
+      "filename": "M地標4.mp4",
+      "sha256": "b22ecd21900da9ad3b7312aa6cdd50396d45e541e061e517d3fa6e753d1c9711"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0091",
+    "legacyId": 90,
+    "title": "M地標3",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "地標",
+    "tags": [
+      "地標"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      94.72797393798828,
+      26.029565811157227,
+      57.381187438964844
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0091.jpg",
+    "r2Key": "ai/gai009187759ee7.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0091.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai009187759ee7.webm",
+    "original": {
+      "path": "public/video/M 記憶/地標/AI/M地標3.mp4",
+      "filename": "M地標3.mp4",
+      "sha256": "87759ee716a9fbcae9187ea44f1067c9ade7bac0aec593f3c73a0b2bd3a0e7f1"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0092",
+    "legacyId": 91,
+    "title": "M地標2",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "地標",
+    "tags": [
+      "地標"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -11.163627624511719,
+      -6.4318647384643555,
+      -54.75249481201172
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0092.jpg",
+    "r2Key": "ai/gai0092352daf55.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0092.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0092352daf55.webm",
+    "original": {
+      "path": "public/video/M 記憶/地標/AI/M地標2.mp4",
+      "filename": "M地標2.mp4",
+      "sha256": "352daf555381a5b2c766fb57f5cedf26e14aafe4eec0c5d6d46dc85444a89c41"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0093",
+    "legacyId": 92,
+    "title": "M褪色4",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "褪色",
+    "tags": [
+      "褪色"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      72.60697174072266,
+      29.400304794311523,
+      -49.34446334838867
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0093.jpg",
+    "r2Key": "ai/gai00938ba6d014.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0093.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00938ba6d014.webm",
+    "original": {
+      "path": "public/video/M 記憶/褪色/AI/M褪色4.mp4",
+      "filename": "M褪色4.mp4",
+      "sha256": "8ba6d0141efe0e3aad7e546c760cd6e28617830df8e3f343c46943c58c38a4ae"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0094",
+    "legacyId": 93,
+    "title": "M褪色3",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "褪色",
+    "tags": [
+      "褪色"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      71.78511047363281,
+      22.625043869018555,
+      -74.81072235107422
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0094.jpg",
+    "r2Key": "ai/gai0094ae28982d.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0094.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0094ae28982d.webm",
+    "original": {
+      "path": "public/video/M 記憶/褪色/AI/M褪色3.mp4",
+      "filename": "M褪色3.mp4",
+      "sha256": "ae28982dca1280ed66eb3cfd59ba3143c733852611e8ea62d287835536d48e15"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0095",
+    "legacyId": 94,
+    "title": "M褪色2",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "褪色",
+    "tags": [
+      "褪色"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      39.16142272949219,
+      60.614410400390625,
+      58.360694885253906
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0095.jpg",
+    "r2Key": "ai/gai00958cc2a273.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0095.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00958cc2a273.webm",
+    "original": {
+      "path": "public/video/M 記憶/褪色/AI/M褪色2.mp4",
+      "filename": "M褪色2.mp4",
+      "sha256": "8cc2a2734eff2ee59681a2405cc62a224ba13bd05bfc4f3594c022d8fdbdf3e3"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0096",
+    "legacyId": 95,
+    "title": "M褪色",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "褪色",
+    "tags": [
+      "褪色"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -112.22815704345703,
+      17.949909210205078,
+      61.185569763183594
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0096.jpg",
+    "r2Key": "ai/gai00964dd79a5b.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0096.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00964dd79a5b.webm",
+    "original": {
+      "path": "public/video/M 記憶/褪色/AI/M褪色.mp4",
+      "filename": "M褪色.mp4",
+      "sha256": "4dd79a5b6f89f43f92206b97a119d2fe22ae55d1e0515a1a9c17e059f09fe446"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0097",
+    "legacyId": 96,
+    "title": "M殖民色彩",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "殖民色彩",
+    "tags": [
+      "殖民色彩"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -108.23514556884766,
+      -16.680770874023438,
+      37.704986572265625
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0097.jpg",
+    "r2Key": "ai/gai00979ca12bde.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0097.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00979ca12bde.webm",
+    "original": {
+      "path": "public/video/M 記憶/殖民色彩/AI/M殖民色彩.mp4",
+      "filename": "M殖民色彩.mp4",
+      "sha256": "9ca12bde6ace9d742e2d503b9730ac9a90bba82c116e737773d1f20356f9893d"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0098",
+    "legacyId": 97,
+    "title": "M殖民色彩4",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "殖民色彩",
+    "tags": [
+      "殖民色彩"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      249.62789916992188,
+      259.85150146484375,
+      29.791515350341797
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0098.jpg",
+    "r2Key": "ai/gai00980927e211.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0098.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00980927e211.webm",
+    "original": {
+      "path": "public/video/M 記憶/殖民色彩/AI/M殖民色彩4.mp4",
+      "filename": "M殖民色彩4.mp4",
+      "sha256": "0927e211c2475f42fdf86dc37829e02840d766c214605c16c5e7f66b26e6acbb"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0099",
+    "legacyId": 98,
+    "title": "M殖民色彩2",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "殖民色彩",
+    "tags": [
+      "殖民色彩"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -18.250886917114258,
+      -36.02101135253906,
+      -34.71856689453125
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0099.jpg",
+    "r2Key": "ai/gai00995f3a376f.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0099.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai00995f3a376f.webm",
+    "original": {
+      "path": "public/video/M 記憶/殖民色彩/AI/M殖民色彩2.mp4",
+      "filename": "M殖民色彩2.mp4",
+      "sha256": "5f3a376fd47d5730b0ea0c488215539cb834da0d591830cb3666a2a06db56214"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0100",
+    "legacyId": 99,
+    "title": "M殖民色彩3",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "殖民色彩",
+    "tags": [
+      "殖民色彩"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      13.80053997039795,
+      -80.99197387695312,
+      -27.72979164123535
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0100.jpg",
+    "r2Key": "ai/gai0100ab42a314.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0100.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0100ab42a314.webm",
+    "original": {
+      "path": "public/video/M 記憶/殖民色彩/AI/M殖民色彩3.mp4",
+      "filename": "M殖民色彩3.mp4",
+      "sha256": "ab42a31462d3ae84e274169d96d770dcea99465a69ce9c77e78ce281ee3b6011"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0101",
+    "legacyId": 100,
+    "title": "M唐樓2",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "唐樓",
+    "tags": [
+      "唐樓"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -16.65541648864746,
+      -62.97378158569336,
+      -20.357995986938477
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0101.jpg",
+    "r2Key": "ai/gai01019a6c181c.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0101.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01019a6c181c.webm",
+    "original": {
+      "path": "public/video/M 記憶/唐樓/AI/M唐樓2.mp4",
+      "filename": "M唐樓2.mp4",
+      "sha256": "9a6c181c98e7d52bf7b6d1d1fd31afc38764e855ec6e6ea3a331df5f3385689b"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0102",
+    "legacyId": 101,
+    "title": "M唐樓3",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "唐樓",
+    "tags": [
+      "唐樓"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -88.79854583740234,
+      11.865262031555176,
+      91.02342987060547
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0102.jpg",
+    "r2Key": "ai/gai0102f1a5c687.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0102.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0102f1a5c687.webm",
+    "original": {
+      "path": "public/video/M 記憶/唐樓/AI/M唐樓3.mp4",
+      "filename": "M唐樓3.mp4",
+      "sha256": "f1a5c6875b56977be08a41497c124c5e818017d55cd11cfb7ccc4e60e7d7fe80"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0103",
+    "legacyId": 102,
+    "title": "M唐樓4",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "唐樓",
+    "tags": [
+      "唐樓"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      22.726659774780273,
+      -13.583802223205566,
+      60.8817024230957
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0103.jpg",
+    "r2Key": "ai/gai01030376f2df.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0103.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01030376f2df.webm",
+    "original": {
+      "path": "public/video/M 記憶/唐樓/AI/M唐樓4.mp4",
+      "filename": "M唐樓4.mp4",
+      "sha256": "0376f2df58d13a65ee4abb7b3041acf31347a8f17f2fd1128d73624bb7d4dda6"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0104",
+    "legacyId": 103,
+    "title": "M唐樓",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "唐樓",
+    "tags": [
+      "唐樓"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      66.4426498413086,
+      -11.77148151397705,
+      39.45409393310547
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0104.jpg",
+    "r2Key": "ai/gai01040d120901.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0104.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01040d120901.webm",
+    "original": {
+      "path": "public/video/M 記憶/唐樓/AI/M唐樓.mp4",
+      "filename": "M唐樓.mp4",
+      "sha256": "0d12090144a54764285a45cd9e43aa5931d6ce73c49042f1f0ce9533d03f85f6"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0105",
+    "legacyId": 104,
+    "title": "M路牌",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "路牌",
+    "tags": [
+      "路牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      81.10049438476562,
+      67.12396240234375,
+      70.70331573486328
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0105.jpg",
+    "r2Key": "ai/gai0105357e75f0.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0105.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0105357e75f0.webm",
+    "original": {
+      "path": "public/video/M 記憶/路牌/AI/M路牌.mp4",
+      "filename": "M路牌.mp4",
+      "sha256": "357e75f016c9fb0931cb3c1b7f06d14168b8c15fa11aca87f50ed0fb218d7a69"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0106",
+    "legacyId": 105,
+    "title": "M路牌2",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "路牌",
+    "tags": [
+      "路牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -9.214286804199219,
+      -113.13066864013672,
+      -17.92875862121582
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0106.jpg",
+    "r2Key": "ai/gai010665db7734.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0106.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai010665db7734.webm",
+    "original": {
+      "path": "public/video/M 記憶/路牌/AI/M路牌2.mp4",
+      "filename": "M路牌2.mp4",
+      "sha256": "65db7734711b8d6ec29f3cffd5b6e01c6f2ba85b71f3b7e5df6fdc83f8a8c8b1"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0107",
+    "legacyId": 106,
+    "title": "M路牌3",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "路牌",
+    "tags": [
+      "路牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -18.12285041809082,
+      -108.76484680175781,
+      -38.081329345703125
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0107.jpg",
+    "r2Key": "ai/gai0107aaaa61dc.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0107.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0107aaaa61dc.webm",
+    "original": {
+      "path": "public/video/M 記憶/路牌/AI/M路牌3.mp4",
+      "filename": "M路牌3.mp4",
+      "sha256": "aaaa61dc1c44662f1848ca07296a2d84632fcc266c5c6c47fb21b032d83f8c20"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0108",
+    "legacyId": 107,
+    "title": "M路牌4",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "路牌",
+    "tags": [
+      "路牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      6.084677696228027,
+      -115.2826919555664,
+      -44.62673568725586
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0108.jpg",
+    "r2Key": "ai/gai010880addd10.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0108.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai010880addd10.webm",
+    "original": {
+      "path": "public/video/M 記憶/路牌/AI/M路牌4.mp4",
+      "filename": "M路牌4.mp4",
+      "sha256": "80addd10acdf30c4f026d0251dfca8a5b3b86a971c16db746e9650b35a886b52"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0109",
+    "legacyId": 108,
+    "title": "M生招牌2",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "生招牌",
+    "tags": [
+      "生招牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      31.267925262451172,
+      -60.33748245239258,
+      -103.67012023925781
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0109.jpg",
+    "r2Key": "ai/gai010938ae867a.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0109.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai010938ae867a.webm",
+    "original": {
+      "path": "public/video/M 記憶/生招牌/AI/M生招牌2.mp4",
+      "filename": "M生招牌2.mp4",
+      "sha256": "38ae867a674f6711ad9b589dd3fcd33012fa876e8845f8244bc6d6734151cc59"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0110",
+    "legacyId": 109,
+    "title": "M生招牌3",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "生招牌",
+    "tags": [
+      "生招牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      35.62614822387695,
+      -11.659337043762207,
+      -5.1602373123168945
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0110.jpg",
+    "r2Key": "ai/gai011057b64edc.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0110.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai011057b64edc.webm",
+    "original": {
+      "path": "public/video/M 記憶/生招牌/AI/M生招牌3.mp4",
+      "filename": "M生招牌3.mp4",
+      "sha256": "57b64edc1c5fbbde176f53e2fb561c56d97169cfb3f372f39c43c75534b8f653"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0111",
+    "legacyId": 110,
+    "title": "M生招牌4",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "生招牌",
+    "tags": [
+      "生招牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -29.289438247680664,
+      -24.016393661499023,
+      19.626667022705078
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0111.jpg",
+    "r2Key": "ai/gai01118a09cc2d.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0111.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01118a09cc2d.webm",
+    "original": {
+      "path": "public/video/M 記憶/生招牌/AI/M生招牌4.mp4",
+      "filename": "M生招牌4.mp4",
+      "sha256": "8a09cc2d600bd912fe59d99d7593900d51f79bf4d6b3f364666a8ec7fe01950a"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0112",
+    "legacyId": 111,
+    "title": "M生招牌",
+    "category": "M 記憶",
+    "categoryCode": "M",
+    "label": "生招牌",
+    "tags": [
+      "生招牌"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      23.420942306518555,
+      -7.70564079284668,
+      -31.24321746826172
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0112.jpg",
+    "r2Key": "ai/gai01125c40b20d.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0112.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01125c40b20d.webm",
+    "original": {
+      "path": "public/video/M 記憶/生招牌/AI/M生招牌.mp4",
+      "filename": "M生招牌.mp4",
+      "sha256": "5c40b20dd46c29049d1195abc146625f0c14f72dd84a1bbf2559347de6c3fdb8"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0113",
+    "legacyId": 112,
+    "title": "S相聚4",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "相聚",
+    "tags": [
+      "相聚"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -12.918784141540527,
+      -4.546275615692139,
+      42.61046600341797
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0113.jpg",
+    "r2Key": "ai/gai01131dff2d96.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0113.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01131dff2d96.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/相聚/AI/S相聚4.mp4",
+      "filename": "S相聚4.mp4",
+      "sha256": "1dff2d969052c6fe4c45481828065957bc632440df43b469a876617129c95a33"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0114",
+    "legacyId": 113,
+    "title": "S相聚3",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "相聚",
+    "tags": [
+      "相聚"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -18.02030372619629,
+      -24.227962493896484,
+      70.80757141113281
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0114.jpg",
+    "r2Key": "ai/gai01149f3bc8eb.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0114.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01149f3bc8eb.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/相聚/AI/S相聚3.mp4",
+      "filename": "S相聚3.mp4",
+      "sha256": "9f3bc8eba75794a88214a2715b046450700adbb38d37006b811a32ab8358d634"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0115",
+    "legacyId": 114,
+    "title": "S相聚2",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "相聚",
+    "tags": [
+      "相聚"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      85.4407958984375,
+      -51.09724426269531,
+      44.599586486816406
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0115.jpg",
+    "r2Key": "ai/gai0115a3405aa3.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0115.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0115a3405aa3.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/相聚/AI/S相聚2.mp4",
+      "filename": "S相聚2.mp4",
+      "sha256": "a3405aa3571c0104bed99099517d6ee61e628862f20e17a49c67add355014035"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0116",
+    "legacyId": 115,
+    "title": "S相聚",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "相聚",
+    "tags": [
+      "相聚"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -55.02520751953125,
+      -48.65425491333008,
+      -18.862930297851562
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0116.jpg",
+    "r2Key": "ai/gai01161fe3a447.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0116.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01161fe3a447.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/相聚/AI/S相聚.mp4",
+      "filename": "S相聚.mp4",
+      "sha256": "1fe3a447baf19065b23dbc0d521914751d6709ce717134c28672df24a4bb2086"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0117",
+    "legacyId": 116,
+    "title": "S時間觀2",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "時間觀",
+    "tags": [
+      "時間觀"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      88.10803985595703,
+      -15.049270629882812,
+      -56.34685134887695
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0117.jpg",
+    "r2Key": "ai/gai0117fd26e22c.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0117.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0117fd26e22c.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/時間觀/AI/S時間觀2.mp4",
+      "filename": "S時間觀2.mp4",
+      "sha256": "fd26e22c23aa62d2549f05c78690e9129345daf0da9260219eebe2013648c17f"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0118",
+    "legacyId": 117,
+    "title": "S時間觀3",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "時間觀",
+    "tags": [
+      "時間觀"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -36.256404876708984,
+      -19.415987014770508,
+      -15.407337188720703
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0118.jpg",
+    "r2Key": "ai/gai011887fd1801.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0118.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai011887fd1801.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/時間觀/AI/S時間觀3.mp4",
+      "filename": "S時間觀3.mp4",
+      "sha256": "87fd1801413f377214d3fa6127c41739b565a65fc341adbc1ffec3396e73fae1"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0119",
+    "legacyId": 118,
+    "title": "S時間觀4",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "時間觀",
+    "tags": [
+      "時間觀"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -43.41957092285156,
+      -23.125442504882812,
+      -40.19564437866211
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0119.jpg",
+    "r2Key": "ai/gai01191f1be967.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0119.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01191f1be967.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/時間觀/AI/S時間觀4.mp4",
+      "filename": "S時間觀4.mp4",
+      "sha256": "1f1be967da10911d688d522205e98e4580469020889a988273b0146267ca9731"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0120",
+    "legacyId": 119,
+    "title": "S時間觀",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "時間觀",
+    "tags": [
+      "時間觀"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      81.33275604248047,
+      -28.195680618286133,
+      -36.09666442871094
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0120.jpg",
+    "r2Key": "ai/gai0120ee4184fc.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0120.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0120ee4184fc.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/時間觀/AI/S時間觀.mp4",
+      "filename": "S時間觀.mp4",
+      "sha256": "ee4184fc444a76754909bdc0f891312c1344c277007eb52715339d4fb2817df9"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0121",
+    "legacyId": 120,
+    "title": "S滴水",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "滴水",
+    "tags": [
+      "滴水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -40.74452590942383,
+      -52.9318733215332,
+      48.804752349853516
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0121.jpg",
+    "r2Key": "ai/gai01219dfd1bc3.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0121.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01219dfd1bc3.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/滴水/AI/S滴水.mp4",
+      "filename": "S滴水.mp4",
+      "sha256": "9dfd1bc361dd9f6bc7104fcf62765995f18691fd4e2f6438d32cfbad0f28d0b8"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0122",
+    "legacyId": 121,
+    "title": "S滴水3",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "滴水",
+    "tags": [
+      "滴水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -61.0740966796875,
+      -58.170047760009766,
+      67.52168273925781
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0122.jpg",
+    "r2Key": "ai/gai01222096505d.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0122.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01222096505d.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/滴水/AI/S滴水3.mp4",
+      "filename": "S滴水3.mp4",
+      "sha256": "2096505d2bb0c0354b05a69c6b1963a99aadfd13cd3ab191b9e1efc49f009f85"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0123",
+    "legacyId": 122,
+    "title": "S滴水2",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "滴水",
+    "tags": [
+      "滴水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -40.699920654296875,
+      -81.34069061279297,
+      58.621978759765625
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0123.jpg",
+    "r2Key": "ai/gai0123225511d4.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0123.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0123225511d4.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/滴水/AI/S滴水2.mp4",
+      "filename": "S滴水2.mp4",
+      "sha256": "225511d445db2c73bbc3f521a63bbeeff67420250909bdd4f481ccd82a69d4f6"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0124",
+    "legacyId": 123,
+    "title": "S滴水4",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "滴水",
+    "tags": [
+      "滴水"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -73.78062438964844,
+      -17.252363204956055,
+      62.805564880371094
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0124.jpg",
+    "r2Key": "ai/gai0124c07bb375.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0124.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0124c07bb375.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/滴水/AI/S滴水4.mp4",
+      "filename": "S滴水4.mp4",
+      "sha256": "c07bb375c9489a9134b77fae4d700779095ae77e77f1881f98baa0b186fc4782"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0125",
+    "legacyId": 124,
+    "title": "S呼吸4",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "呼吸",
+    "tags": [
+      "呼吸"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      64.62248992919922,
+      -33.47336959838867,
+      3.1460371017456055
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0125.jpg",
+    "r2Key": "ai/gai0125d286e202.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0125.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0125d286e202.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/呼吸/AI/S呼吸4.mp4",
+      "filename": "S呼吸4.mp4",
+      "sha256": "d286e202f60ef55d5c48d3bc040b262be1f109a1681ce2a4826526ba0678be11"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0126",
+    "legacyId": 125,
+    "title": "S呼吸2",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "呼吸",
+    "tags": [
+      "呼吸"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -32.53099822998047,
+      22.49558448791504,
+      25.81483268737793
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0126.jpg",
+    "r2Key": "ai/gai012612bd3230.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0126.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai012612bd3230.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/呼吸/AI/S呼吸2.mp4",
+      "filename": "S呼吸2.mp4",
+      "sha256": "12bd3230fb4a165c30a45e4176fffe7d1d5c77ea0d1f446ebeb2b1f94cd709ab"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0127",
+    "legacyId": 126,
+    "title": "S呼吸3",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "呼吸",
+    "tags": [
+      "呼吸"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -57.340145111083984,
+      -4.561277389526367,
+      24.79971694946289
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0127.jpg",
+    "r2Key": "ai/gai01271a8989d1.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0127.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01271a8989d1.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/呼吸/AI/S呼吸3.mp4",
+      "filename": "S呼吸3.mp4",
+      "sha256": "1a8989d146289c853ba11e4cd33c737abf0866885797f1bfca973d7a944463b5"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0128",
+    "legacyId": 127,
+    "title": "S呼吸",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "呼吸",
+    "tags": [
+      "呼吸"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -1.361281156539917,
+      108.23977661132812,
+      0.40629857778549194
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0128.jpg",
+    "r2Key": "ai/gai0128f6522b62.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0128.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0128f6522b62.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/呼吸/AI/S呼吸.mp4",
+      "filename": "S呼吸.mp4",
+      "sha256": "f6522b624d0c72ea4a66d2be9f3eae97e30d1c514ebcfb13516846df04aab3f4"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0129",
+    "legacyId": 128,
+    "title": "S前世今生",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "前世今生",
+    "tags": [
+      "前世今生"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      110.97282409667969,
+      19.46043586730957,
+      -20.742141723632812
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0129.jpg",
+    "r2Key": "ai/gai01299e30cc00.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0129.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01299e30cc00.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/前世今生/AI/S前世今生.mp4",
+      "filename": "S前世今生.mp4",
+      "sha256": "9e30cc0054dc4d58bef1104ec9c2afa2f69e7bf73c490472e6e8fbff99bf8e77"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0130",
+    "legacyId": 129,
+    "title": "S前世今生4",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "前世今生",
+    "tags": [
+      "前世今生"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      25.784143447875977,
+      -61.721309661865234,
+      2.2363569736480713
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0130.jpg",
+    "r2Key": "ai/gai0130ec483eff.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0130.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0130ec483eff.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/前世今生/AI/S前世今生4.mp4",
+      "filename": "S前世今生4.mp4",
+      "sha256": "ec483effb223caf65f380709e921183c984de25825f6c03470103488cfeb8ac1"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0131",
+    "legacyId": 130,
+    "title": "S前世今生3",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "前世今生",
+    "tags": [
+      "前世今生"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      9.563774108886719,
+      15.613261222839355,
+      22.902507781982422
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0131.jpg",
+    "r2Key": "ai/gai01314ee0ea5f.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0131.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01314ee0ea5f.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/前世今生/AI/S前世今生3.mp4",
+      "filename": "S前世今生3.mp4",
+      "sha256": "4ee0ea5f2a9849872599e5da0df8915212382ee5d836be7b0f22a152c4ea5784"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0132",
+    "legacyId": 131,
+    "title": "S前世今生2",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "前世今生",
+    "tags": [
+      "前世今生"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      97.73014831542969,
+      36.67397689819336,
+      -18.035022735595703
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0132.jpg",
+    "r2Key": "ai/gai013218f5873e.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0132.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai013218f5873e.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/前世今生/AI/S前世今生2.mp4",
+      "filename": "S前世今生2.mp4",
+      "sha256": "18f5873ebbd5ca817427799d0b23caaa4e2095909bec2fffbbbd81863184e067"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0133",
+    "legacyId": 132,
+    "title": "S天空",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "天空",
+    "tags": [
+      "天空"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      41.295692443847656,
+      -43.083274841308594,
+      83.81794738769531
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0133.jpg",
+    "r2Key": "ai/gai0133818d28c9.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0133.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0133818d28c9.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/天空/AI/S天空.mp4",
+      "filename": "S天空.mp4",
+      "sha256": "818d28c94e2227e3c988f4ebdf37c6842dbc53442537e53f91c8d858d0604dff"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0134",
+    "legacyId": 133,
+    "title": "S天空3",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "天空",
+    "tags": [
+      "天空"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      52.57713317871094,
+      -32.051815032958984,
+      65.70296478271484
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0134.jpg",
+    "r2Key": "ai/gai0134161dc14c.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0134.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0134161dc14c.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/天空/AI/S天空3.mp4",
+      "filename": "S天空3.mp4",
+      "sha256": "161dc14cbbaad68fe736f1f6e52b041f7e086ef561dd7c5e7b5b788fbc78a499"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0135",
+    "legacyId": 134,
+    "title": "S天空2",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "天空",
+    "tags": [
+      "天空"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -50.81369400024414,
+      -44.39409637451172,
+      15.64229965209961
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0135.jpg",
+    "r2Key": "ai/gai013540e03d64.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0135.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai013540e03d64.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/天空/AI/S天空2.mp4",
+      "filename": "S天空2.mp4",
+      "sha256": "40e03d6484276ea25fa9756a71611e46f8b5c357503c08149562b419724aac6c"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0136",
+    "legacyId": 135,
+    "title": "S天空4",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "天空",
+    "tags": [
+      "天空"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -17.19542121887207,
+      68.28523254394531,
+      75.31613159179688
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0136.jpg",
+    "r2Key": "ai/gai01366f97b0bf.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0136.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01366f97b0bf.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/天空/AI/S天空4.mp4",
+      "filename": "S天空4.mp4",
+      "sha256": "6f97b0bfd457963a29c55224cdce0f15acb9ff05b14f5edc8b985ab4536dd5ca"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0137",
+    "legacyId": 136,
+    "title": "S落場時間",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "落場時間",
+    "tags": [
+      "落場時間"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      47.98404312133789,
+      -70.90245819091797,
+      36.067291259765625
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0137.jpg",
+    "r2Key": "ai/gai01376eba2b20.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0137.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01376eba2b20.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/落場時間/AI/S落場時間.mp4",
+      "filename": "S落場時間.mp4",
+      "sha256": "6eba2b20bf60d0a7adffd18f24c8664b8402db5d40ab53b744ae90198f79bf4e"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0138",
+    "legacyId": 137,
+    "title": "S落場時間2",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "落場時間",
+    "tags": [
+      "落場時間"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -96.04291534423828,
+      -3.486743688583374,
+      5.45436954498291
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0138.jpg",
+    "r2Key": "ai/gai0138822a1c27.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0138.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0138822a1c27.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/落場時間/AI/S落場時間2.mp4",
+      "filename": "S落場時間2.mp4",
+      "sha256": "822a1c2778e2813b9873203cc5d09220e02d371e56d8f1e80b5e223ad61da098"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0139",
+    "legacyId": 138,
+    "title": "S落場時間3",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "落場時間",
+    "tags": [
+      "落場時間"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -86.30746459960938,
+      -43.07830047607422,
+      28.824983596801758
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0139.jpg",
+    "r2Key": "ai/gai0139835389a4.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0139.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai0139835389a4.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/落場時間/AI/S落場時間3.mp4",
+      "filename": "S落場時間3.mp4",
+      "sha256": "835389a4529da3e41653d1add83e401ccd4fd17be78b79d8792eabe42884a6ec"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "gai0140",
+    "legacyId": 139,
+    "title": "S落場時間4",
+    "category": "S 主觀體驗概念",
+    "categoryCode": "S",
+    "label": "落場時間",
+    "tags": [
+      "落場時間"
+    ],
+    "source": "AI",
+    "generatorPipeline": "recraft-kling",
+    "coordinates": [
+      -29.292037963867188,
+      1.8880668878555298,
+      5.1676764488220215
+    ],
+    "thumbnail": "assets/images/thumbnails/gai0140.jpg",
+    "r2Key": "ai/gai01402e68abd8.webm",
+    "localSource": "media/genai/recraft-kling/source/gai0140.mp4",
+    "localWebm": "media/genai/recraft-kling/webm/gai01402e68abd8.webm",
+    "original": {
+      "path": "public/video/S 主觀體驗概念/落場時間/AI/S落場時間4.mp4",
+      "filename": "S落場時間4.mp4",
+      "sha256": "2e68abd88261a76ebfe9f117652ae5735d9dd244176d25418e9eb06ee37fae7d"
+    }
+  }
+]
