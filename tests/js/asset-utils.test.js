@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   buildMediaUrl,
+  validateLabelRecord,
   validateAssetRecord,
 } from '../../site/assets/js/asset-utils.js';
 
@@ -45,4 +46,58 @@ test('validateAssetRecord reports malformed records', () => {
     r2Key: 'ai/bad name.webm',
   });
   assert.ok(errors.length >= 3);
+});
+
+test('validateAssetRecord accepts a participant asset without AI-only fields', () => {
+  assert.deepEqual(
+    validateAssetRecord({
+      schemaVersion: 2,
+      vectorSpaceVersion: 'video-v2',
+      id: 'pev0001',
+      title: 'Participant pev0001',
+      category: 'M 記憶',
+      categoryCode: 'M',
+      categories: ['M', 'S'],
+      categoryCodes: ['M', 'S'],
+      label: '唐樓',
+      labels: ['唐樓', '密集'],
+      source: 'Participant',
+      coordinates: [1, 2, 3],
+      thumbnail: 'assets/images/thumbnails/participants/pev0001.jpg',
+      r2Key: 'participants/eva/pev000137cd18bc.webm',
+    }),
+    [],
+  );
+});
+
+test('validateAssetRecord rejects unsafe Pages thumbnail paths', () => {
+  const errors = validateAssetRecord({
+    id: 'pev0001',
+    title: 'Participant pev0001',
+    category: 'M 記憶',
+    categoryCode: 'M',
+    label: '唐樓',
+    source: 'Participant',
+    coordinates: [1, 2, 3],
+    thumbnail: '../private/pev0001.jpg',
+    r2Key: 'participants/eva/pev000137cd18bc.webm',
+  });
+  assert.ok(errors.some((error) => /thumbnail/.test(error)));
+});
+
+test('validateLabelRecord accepts a canonical/raw merged label', () => {
+  assert.deepEqual(
+    validateLabelRecord({
+      schemaVersion: 1,
+      vectorSpaceVersion: 'label-v1',
+      id: 'labelmtanglou',
+      text: '唐樓',
+      categoryCode: 'M',
+      coordinates: [1, 2, 3],
+      matchingVideoIds: ['pev0001'],
+      matchingVideoCount: 1,
+      provenance: ['taxonomy', 'participant'],
+    }),
+    [],
+  );
 });

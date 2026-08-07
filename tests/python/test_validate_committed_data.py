@@ -2,7 +2,9 @@ import unittest
 
 from scripts.validate_committed_data import (
     validate_conversion_manifest,
+    validate_label_records,
     validate_participant_records,
+    validate_public_video_records,
 )
 
 
@@ -57,6 +59,88 @@ class CommittedDataValidationTests(unittest.TestCase):
 
         self.assertTrue(any("source hash mismatch" in error for error in errors))
         self.assertTrue(any("source path mismatch" in error for error in errors))
+
+    def test_public_participant_record_does_not_require_ai_only_fields(self):
+        records = [
+            {
+                "schemaVersion": 2,
+                "vectorSpaceVersion": "video-v2",
+                "id": "pev0001",
+                "title": "Participant pev0001",
+                "category": "M 記憶",
+                "categoryCode": "M",
+                "categories": ["M", "S"],
+                "categoryCodes": ["M", "S"],
+                "label": "唐樓",
+                "labels": ["唐樓", "密集"],
+                "source": "Participant",
+                "coordinates": [1.0, 2.0, 3.0],
+                "thumbnail": "assets/images/thumbnails/participants/pev0001.jpg",
+                "r2Key": "participants/eva/pev000137cd18bc.webm",
+            }
+        ]
+
+        self.assertEqual(validate_public_video_records(records), [])
+
+    def test_public_video_records_reject_unsafe_thumbnail_and_nonfinite_coordinates(self):
+        errors = validate_public_video_records(
+            [
+                {
+                    "id": "pev0001",
+                    "title": "Participant pev0001",
+                    "category": "M 記憶",
+                    "categoryCode": "M",
+                    "label": "唐樓",
+                    "source": "Participant",
+                    "coordinates": [1.0, float("nan"), 3.0],
+                    "thumbnail": "../private/pev0001.jpg",
+                    "r2Key": "participants/eva/pev000137cd18bc.webm",
+                }
+            ]
+        )
+
+        self.assertTrue(any("thumbnail" in error for error in errors))
+        self.assertTrue(any("coordinates" in error for error in errors))
+
+    def test_label_records_resolve_matching_video_ids(self):
+        errors = validate_label_records(
+            [
+                {
+                    "schemaVersion": 1,
+                    "vectorSpaceVersion": "label-v1",
+                    "id": "labelmtanglou",
+                    "text": "唐樓",
+                    "categoryCode": "M",
+                    "coordinates": [1.0, 2.0, 3.0],
+                    "matchingVideoIds": ["pev0001"],
+                    "matchingVideoCount": 1,
+                    "provenance": ["taxonomy", "participant"],
+                }
+            ],
+            {"pev0001"},
+        )
+
+        self.assertEqual(errors, [])
+
+    def test_label_records_reject_unknown_matching_video_ids(self):
+        errors = validate_label_records(
+            [
+                {
+                    "schemaVersion": 1,
+                    "vectorSpaceVersion": "label-v1",
+                    "id": "labelmtanglou",
+                    "text": "唐樓",
+                    "categoryCode": "M",
+                    "coordinates": [1.0, 2.0, 3.0],
+                    "matchingVideoIds": ["missing1"],
+                    "matchingVideoCount": 1,
+                    "provenance": ["taxonomy"],
+                }
+            ],
+            {"pev0001"},
+        )
+
+        self.assertTrue(any("unknown matching video" in error for error in errors))
 
 
 if __name__ == "__main__":

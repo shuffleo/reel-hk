@@ -1,0 +1,140 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  calculateBounds,
+  computeFitDistance,
+  createViewState,
+  filterVisualizationNodes,
+  getControlPolicy,
+  layoutNodes,
+} from '../../site/assets/js/visualization-utils.js';
+
+const nodes = [
+  {
+    id: 'gai0001',
+    coordinates: [1, 2, 3],
+    category: 'A 藝術和創造',
+    categoryCode: 'A',
+    label: '雕塑',
+    source: 'AI',
+  },
+  {
+    id: 'pev0001',
+    coordinates: [-2, 4, 0],
+    categories: ['M', 'S'],
+    categoryCodes: ['M', 'S'],
+    labels: ['唐樓', '密集'],
+    source: 'Participant',
+  },
+];
+
+test('createViewState supplies validated video and 3D defaults', () => {
+  assert.deepEqual(createViewState(), {
+    representation: 'video',
+    layout: '3d',
+  });
+  assert.deepEqual(createViewState({ layout: '2d-grid' }), {
+    representation: 'video',
+    layout: '2d-grid',
+  });
+});
+
+test('createViewState rejects unsupported representation or layout', () => {
+  assert.throws(
+    () => createViewState({ representation: 'image' }),
+    /unsupported representation/,
+  );
+  assert.throws(
+    () => createViewState({ layout: '2d-plane' }),
+    /unsupported layout/,
+  );
+});
+
+test('filterVisualizationNodes matches arrays and scalar compatibility fields', () => {
+  assert.deepEqual(
+    filterVisualizationNodes(nodes, { source: ['Participant'] }).map((node) => node.id),
+    ['pev0001'],
+  );
+  assert.deepEqual(
+    filterVisualizationNodes(nodes, { category: ['S'] }).map((node) => node.id),
+    ['pev0001'],
+  );
+  assert.deepEqual(
+    filterVisualizationNodes(nodes, { label: ['雕塑'] }).map((node) => node.id),
+    ['gai0001'],
+  );
+  assert.deepEqual(
+    filterVisualizationNodes(nodes, { category: ['B'] }).map((node) => node.id),
+    [],
+  );
+});
+
+test('layoutNodes creates centered grid positions and preserves 3D coordinates', () => {
+  const grid = layoutNodes(nodes, '2d-grid', {
+    horizontalSpacing: 40,
+    verticalSpacing: 80,
+  });
+  assert.deepEqual(grid.map((item) => item.position), [
+    { x: -20, y: 0, z: 0 },
+    { x: 20, y: 0, z: -0.01 },
+  ]);
+
+  const threeD = layoutNodes(nodes, '3d', { scale: 2.5 });
+  assert.deepEqual(threeD[0].position, { x: 2.5, y: 5, z: 7.5 });
+  assert.deepEqual(threeD[1].position, { x: -5, y: 10, z: 0 });
+});
+
+test('calculateBounds handles empty and populated point collections', () => {
+  assert.equal(calculateBounds([]), null);
+  assert.deepEqual(calculateBounds([
+    { x: -2, y: 1, z: 4 },
+    { x: 6, y: 5, z: -2 },
+  ]), {
+    min: { x: -2, y: 1, z: -2 },
+    max: { x: 6, y: 5, z: 4 },
+    center: { x: 2, y: 3, z: 1 },
+    size: { x: 8, y: 4, z: 6 },
+  });
+});
+
+test('computeFitDistance accounts for vertical and horizontal field of view', () => {
+  const bounds = calculateBounds([
+    { x: -10, y: -5, z: 0 },
+    { x: 10, y: 5, z: 0 },
+  ]);
+  const portraitDistance = computeFitDistance(bounds, Math.PI / 3, 0.5, 1.1);
+  const landscapeDistance = computeFitDistance(bounds, Math.PI / 3, 2, 1.1);
+  assert.ok(portraitDistance > landscapeDistance);
+  assert.throws(
+    () => computeFitDistance(null, Math.PI / 3, 1, 1.1),
+    /bounds are required/,
+  );
+});
+
+test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
+  assert.deepEqual(getControlPolicy('3d', true), {
+    showOrbit: true,
+    enableRotate: true,
+    enablePan: true,
+    enableZoom: true,
+    screenSpacePanning: false,
+    autoRotate: true,
+  });
+  assert.deepEqual(getControlPolicy('2d-grid', true), {
+    showOrbit: false,
+    enableRotate: false,
+    enablePan: true,
+    enableZoom: true,
+    screenSpacePanning: true,
+    autoRotate: false,
+  });
+  assert.deepEqual(getControlPolicy('2d-scatter', false), {
+    showOrbit: false,
+    enableRotate: false,
+    enablePan: true,
+    enableZoom: true,
+    screenSpacePanning: true,
+    autoRotate: false,
+  });
+});

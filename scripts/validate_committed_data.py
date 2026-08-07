@@ -2,6 +2,7 @@
 """Validate committed metadata without requiring ignored local media."""
 
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -11,7 +12,11 @@ SAFE_ID = re.compile(r"^[a-z0-9]+$")
 SAFE_R2_KEY = re.compile(
     r"^(?:ai|participants/[a-z0-9-]+)/[a-z0-9]+\.webm$"
 )
+SAFE_THUMBNAIL = re.compile(
+    r"^assets/images/thumbnails(?:/[a-z0-9-]+)?/[a-z0-9]+\.jpg$"
+)
 BEAMS_CODES = {"A", "B", "E", "M", "S"}
+PUBLIC_SOURCES = {"AI", "Participant"}
 CONVERSION_SETTINGS = {
     "container",
     "videoCodec",
@@ -26,6 +31,153 @@ CONVERSION_SETTINGS = {
 
 def load(path: str, root: Path = ROOT) -> Any:
     return json.loads((root / path).read_text(encoding="utf-8"))
+
+
+def validate_public_video_records(
+    records: list[dict[str, Any]],
+    root: Path = ROOT,
+    require_thumbnail_files: bool = False,
+) -> list[str]:
+    errors: list[str] = []
+    for index, record in enumerate(records):
+        prefix = f"public video record {index}"
+        asset_id = record.get("id")
+        if not isinstance(asset_id, str) or not SAFE_ID.fullmatch(asset_id):
+            errors.append(f"{prefix}: id must be lowercase alphanumeric")
+        for key in ("title", "category", "label", "source", "thumbnail", "r2Key"):
+            if not isinstance(record.get(key), str) or not record[key]:
+                errors.append(f"{prefix}: {key} must be a non-empty string")
+        source = record.get("source")
+        if source not in PUBLIC_SOURCES:
+            errors.append(f"{prefix}: source must be AI or Participant")
+        if source == "AI":
+            if not isinstance(record.get("legacyId"), int):
+                errors.append(f"{prefix}: AI records require an integer legacyId")
+            if not isinstance(record.get("generatorPipeline"), str) or not record[
+                "generatorPipeline"
+            ]:
+                errors.append(
+                    f"{prefix}: AI records require generatorPipeline"
+                )
+        elif "legacyId" in record and not isinstance(record["legacyId"], int):
+            errors.append(f"{prefix}: legacyId must be an integer when provided")
+
+        schema_version = record.get("schemaVersion")
+        if schema_version is not None and (
+            not isinstance(schema_version, int) or schema_version < 1
+        ):
+            errors.append(f"{prefix}: schemaVersion must be a positive integer")
+        vector_version = record.get("vectorSpaceVersion")
+        if vector_version is not None and (
+            not isinstance(vector_version, str) or not vector_version
+        ):
+            errors.append(
+                f"{prefix}: vectorSpaceVersion must be a non-empty string"
+            )
+
+        category_code = record.get("categoryCode")
+        if category_code is not None and category_code not in BEAMS_CODES:
+            errors.append(f"{prefix}: invalid categoryCode {category_code!r}")
+        category_codes = record.get("categoryCodes")
+        if category_codes is not None:
+            if not isinstance(category_codes, list) or not category_codes:
+                errors.append(f"{prefix}: categoryCodes must be a non-empty list")
+            elif any(code not in BEAMS_CODES for code in category_codes):
+                errors.append(f"{prefix}: categoryCodes contain an invalid code")
+        for key in ("labels", "categories"):
+            values = record.get(key)
+            if values is not None and (
+                not isinstance(values, list)
+                or not values
+                or any(not isinstance(value, str) or not value for value in values)
+            ):
+                errors.append(f"{prefix}: {key} must contain non-empty strings")
+
+        coordinates = record.get("coordinates")
+        if (
+            not isinstance(coordinates, list)
+            or len(coordinates) != 3
+            or any(
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                for value in coordinates
+            )
+        ):
+            errors.append(f"{prefix}: coordinates must contain three finite numbers")
+
+        thumbnail = record.get("thumbnail", "")
+        if not isinstance(thumbnail, str) or not SAFE_THUMBNAIL.fullmatch(thumbnail):
+            errors.append(f"{prefix}: unsafe thumbnail path")
+        elif require_thumbnail_files and not (root / "site" / thumbnail).is_file():
+            errors.append(f"{prefix}: missing thumbnail {thumbnail}")
+
+        r2_key = record.get("r2Key", "")
+        if not isinstance(r2_key, str) or not SAFE_R2_KEY.fullmatch(r2_key):
+            errors.append(f"{prefix}: unsafe R2 key")
+    return errors
+
+
+def validate_label_records(
+    records: list[dict[str, Any]],
+    video_ids: set[str] | None = None,
+) -> list[str]:
+    errors: list[str] = []
+    for index, record in enumerate(records):
+        prefix = f"label record {index}"
+        label_id = record.get("id")
+        if not isinstance(label_id, str) or not SAFE_ID.fullmatch(label_id):
+            errors.append(f"{prefix}: id must be lowercase alphanumeric")
+        if not isinstance(record.get("schemaVersion"), int) or record["schemaVersion"] < 1:
+            errors.append(f"{prefix}: schemaVersion must be a positive integer")
+        if not isinstance(record.get("vectorSpaceVersion"), str) or not record[
+            "vectorSpaceVersion"
+        ]:
+            errors.append(f"{prefix}: vectorSpaceVersion must be a non-empty string")
+        if not isinstance(record.get("text"), str) or not record["text"]:
+            errors.append(f"{prefix}: text must be a non-empty string")
+        if record.get("categoryCode") not in BEAMS_CODES:
+            errors.append(f"{prefix}: invalid categoryCode")
+
+        coordinates = record.get("coordinates")
+        if (
+            not isinstance(coordinates, list)
+            or len(coordinates) != 3
+            or any(
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                for value in coordinates
+            )
+        ):
+            errors.append(f"{prefix}: coordinates must contain three finite numbers")
+
+        matching_ids = record.get("matchingVideoIds")
+        if not isinstance(matching_ids, list):
+            errors.append(f"{prefix}: matchingVideoIds must be a list")
+            matching_ids = []
+        if any(
+            not isinstance(asset_id, str) or not SAFE_ID.fullmatch(asset_id)
+            for asset_id in matching_ids
+        ):
+            errors.append(f"{prefix}: matchingVideoIds contain an unsafe ID")
+        if len(set(matching_ids)) != len(matching_ids):
+            errors.append(f"{prefix}: matchingVideoIds must not contain duplicates")
+        if video_ids is not None:
+            errors.extend(
+                f"{prefix}: unknown matching video {asset_id}"
+                for asset_id in matching_ids
+                if asset_id not in video_ids
+            )
+        if record.get("matchingVideoCount") != len(matching_ids):
+            errors.append(f"{prefix}: matchingVideoCount must match matchingVideoIds")
+
+        provenance = record.get("provenance")
+        if not isinstance(provenance, list) or not provenance:
+            errors.append(f"{prefix}: provenance must contain a source")
+        elif any(source not in {"taxonomy", "participant"} for source in provenance):
+            errors.append(f"{prefix}: provenance contains an unsupported source")
+    return errors
 
 
 def validate_participant_records(
@@ -155,11 +307,7 @@ def validate_data(
         elif source_hash in hashes:
             errors.append(f"{asset_id}: duplicate source hash")
         hashes.add(source_hash)
-    for record in ai:
-        if len(record.get("coordinates", [])) != 3:
-            errors.append(f"{record.get('id')}: coordinates must contain three values")
-        if not (root / "site" / record.get("thumbnail", "")).is_file():
-            errors.append(f"missing thumbnail: {record.get('thumbnail')}")
+    errors.extend(validate_public_video_records(ai, root, require_thumbnail_files=True))
     errors.extend(validate_participant_records(participants, taxonomy))
     errors.extend(validate_conversion_manifest(records, conversion))
     return errors

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "vectorSpaceVersion": "video-legacy-v1",
+  "status": "legacy-nonreproducible",
+  "sourceIndex": "site/assets/data/ai-videos.json",
+  "assetCount": 140,
+  "categoryCount": 5,
+  "officialLabelCount": 35,
+  "thumbnailRoot": "site/assets/images/thumbnails",
+  "legacyMethod": {
+    "imageModel": "OpenAI CLIP ViT-L/14",
+    "thumbnailTimestamp": "00:00:01",
+    "embeddingDimensions": 768,
+    "dimensionalityReduction": "t-SNE",
+    "components": 3,
+    "randomState": 42,
+    "perplexity": 30
+  },
+  "reproducibility": {
+    "embeddingsStored": false,
+    "modelRevisionStored": false,
+    "packageVersionsStored": false,
+    "coordinateJoin": "legacyId",
+    "knownLimitations": [
+      "The original CLIP weights and package revision are unavailable.",
+      "The original normalized embeddings are unavailable.",
+      "The legacy folder scanner was not deterministically sorted.",
+      "The current legacy script does not apply all values in config.yaml."
+    ]
+  }
+}
