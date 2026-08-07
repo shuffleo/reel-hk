@@ -20,6 +20,7 @@ from scripts.media_pipeline import (
     first_frame_output_path,
     parse_participant_filename,
     publish_first_frame,
+    public_smoke_paths,
     validate_manifest,
 )
 
@@ -260,6 +261,47 @@ class FirstFrameTests(unittest.TestCase):
             publish_first_frame(source, public)
 
             self.assertEqual(public.read_bytes(), b"jpeg")
+
+
+class PublicSmokePathTests(unittest.TestCase):
+    def test_smoke_paths_follow_the_runtime_index_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir = root / "site/assets/data"
+            data_dir.mkdir(parents=True)
+            (data_dir / "index-manifest.json").write_text(
+                json.dumps(
+                    {
+                        "videoIndex": "video-index.v2.json",
+                        "labelIndex": "label-index.v1.json",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (data_dir / "video-index.v2.json").write_text(
+                json.dumps(
+                    [
+                        {
+                            "id": "pev0001",
+                            "thumbnail": "assets/images/thumbnails/participants/pev0001.jpg",
+                            "r2Key": "participants/eva/pev0001abcd1234.webm",
+                        }
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            (data_dir / "label-index.v1.json").write_text("[]", encoding="utf-8")
+
+            site_paths, r2_records = public_smoke_paths(root)
+
+        self.assertIn("/assets/data/index-manifest.json", site_paths)
+        self.assertIn("/assets/data/video-index.v2.json", site_paths)
+        self.assertIn("/assets/data/label-index.v1.json", site_paths)
+        self.assertIn(
+            "/assets/images/thumbnails/participants/pev0001.jpg",
+            site_paths,
+        )
+        self.assertEqual([record["id"] for record in r2_records], ["pev0001"])
 
 
 if __name__ == "__main__":

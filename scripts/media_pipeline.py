@@ -1015,19 +1015,44 @@ def _request(url: str, headers: dict[str, str] | None = None) -> tuple[int, Any]
         return response.status, response.headers
 
 
+def public_smoke_paths(
+    root: Path = ROOT,
+) -> tuple[list[str], list[dict[str, Any]]]:
+    runtime_manifest_path = root / "site/assets/data/index-manifest.json"
+    if runtime_manifest_path.exists():
+        manifest = read_json(runtime_manifest_path)
+        video_filename = manifest["videoIndex"]
+        label_filename = manifest["labelIndex"]
+        video_records = read_json(
+            root / "site/assets/data" / video_filename
+        )
+        site_paths = [
+            "/",
+            "/assets/data/index-manifest.json",
+            f"/assets/data/{video_filename}",
+            f"/assets/data/{label_filename}",
+            *[f"/{record['thumbnail']}" for record in video_records],
+        ]
+        return sorted(set(site_paths)), video_records
+
+    ai = read_json(root / "site/assets/data/ai-videos.json")
+    participants = read_json(root / "data/participant-media.json")
+    site_paths = [
+        "/",
+        "/assets/data/ai-videos.json",
+        *[f"/{record['thumbnail']}" for record in ai],
+    ]
+    return sorted(set(site_paths)), ai + participants
+
+
 def command_smoke(args: argparse.Namespace) -> None:
     site_url = (args.site_url or os.environ.get("SITE_URL", "")).rstrip("/")
     r2_url = (args.r2_url or os.environ.get("R2_BASE_URL", "")).rstrip("/")
     if not site_url or not r2_url:
         raise RuntimeError("SITE_URL and R2_BASE_URL are required")
-    ai = read_json(ROOT / "site/assets/data/ai-videos.json")
-    participants = read_json(ROOT / "data/participant-media.json")
     failures = []
-    checks = [
-        f"{site_url}/",
-        f"{site_url}/assets/data/ai-videos.json",
-        *[f"{site_url}/{record['thumbnail']}" for record in ai],
-    ]
+    site_paths, r2_records = public_smoke_paths(ROOT)
+    checks = [f"{site_url}{path}" for path in site_paths]
     for url in checks:
         try:
             status, _ = _request(url)
@@ -1035,7 +1060,7 @@ def command_smoke(args: argparse.Namespace) -> None:
                 failures.append(f"{status} {url}")
         except (urllib.error.URLError, TimeoutError) as error:
             failures.append(f"{url}: {error}")
-    for record in ai + participants:
+    for record in r2_records:
         url = f"{r2_url}/{record['r2Key']}"
         try:
             status, headers = _request(url, {"Range": "bytes=0-1"})
@@ -1048,7 +1073,10 @@ def command_smoke(args: argparse.Namespace) -> None:
     write_json(ROOT / "reports/smoke.json", {"failures": failures})
     if failures:
         raise RuntimeError("\n".join(failures[:20]))
-    print(f"Smoke tests passed for {len(checks)} Pages assets and 200 R2 videos.")
+    print(
+        f"Smoke tests passed for {len(checks)} Pages assets and "
+        f"{len(r2_records)} R2 videos."
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
