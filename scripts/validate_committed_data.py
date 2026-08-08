@@ -161,6 +161,41 @@ def validate_video_index(
     return errors
 
 
+def validate_public_tag_projection(
+    records: list[dict[str, Any]],
+    participants: list[dict[str, Any]],
+) -> list[str]:
+    errors: list[str] = []
+    records_by_id = {
+        record.get("id"): record
+        for record in records
+        if isinstance(record, dict)
+    }
+    for participant in participants:
+        asset_id = participant.get("id")
+        public_record = records_by_id.get(asset_id)
+        if public_record is None:
+            continue
+        expected_labels: list[str] = []
+        for mapping in participant.get("tagMappings", []):
+            raw_tag = mapping.get("rawTag")
+            public_tag = mapping.get("beamsLabel") or raw_tag
+            if isinstance(public_tag, str) and public_tag:
+                if public_tag not in expected_labels:
+                    expected_labels.append(public_tag)
+        if public_record.get("labels") != expected_labels:
+            errors.append(
+                f"{asset_id}: public labels do not use approved tag remaps"
+            )
+        if public_record.get("tags") != expected_labels:
+            errors.append(
+                f"{asset_id}: public tags do not use approved tag remaps"
+            )
+        if public_record.get("label") != (expected_labels[0] if expected_labels else None):
+            errors.append(f"{asset_id}: public primary label is not remapped")
+    return errors
+
+
 def validate_video_vector_manifest(
     manifest: dict[str, Any],
     expected_ids: set[str],
@@ -651,15 +686,17 @@ def collect_errors(root: Path = ROOT) -> list[str]:
     expected_source_counts = {"AI": len(ai), "Participant": len(participants)}
     video_index_path = root / "site/assets/data/video-index.v2.json"
     if video_index_path.exists():
+        video_records = load("site/assets/data/video-index.v2.json", root)
         errors.extend(
             validate_video_index(
-                load("site/assets/data/video-index.v2.json", root),
+                video_records,
                 expected_ids,
                 expected_source_counts,
                 root,
                 require_thumbnail_files=True,
             )
         )
+        errors.extend(validate_public_tag_projection(video_records, participants))
     vector_manifest_path = root / "data/manifests/video-vector-space-v2.json"
     if vector_manifest_path.exists():
         errors.extend(

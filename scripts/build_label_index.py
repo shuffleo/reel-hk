@@ -13,9 +13,9 @@ from statistics import mean
 from typing import Any, Callable
 
 try:
-    from scripts.build_video_index import reduce_embeddings
+    from scripts.build_video_index import effective_public_tag, reduce_embeddings
 except ModuleNotFoundError:
-    from build_video_index import reduce_embeddings
+    from build_video_index import effective_public_tag, reduce_embeddings
 
 ROOT = Path(__file__).resolve().parent.parent
 LABEL_VECTOR_SPACE_VERSION = "label-v1"
@@ -158,23 +158,24 @@ def build_label_records(
             if "taxonomy" not in nodes[text]["provenance"]:
                 nodes[text]["provenance"].append("taxonomy")
 
-    mappings_by_asset: dict[str, list[dict[str, Any]]] = {}
     for record in participant_records:
         mappings = record.get("tagMappings", [])
-        mappings_by_asset[record["id"]] = mappings
         for mapping in mappings:
             if mapping.get("reviewStatus") != "approved":
                 raise ValueError(f"{record['id']}: mapping is not approved")
-            raw_tag = mapping.get("rawTag")
             category = mapping.get("beamsCategory")
-            if not isinstance(raw_tag, str) or not raw_tag:
-                raise ValueError(f"{record['id']}: mapping has empty rawTag")
             if not isinstance(category, str) or not category:
                 raise ValueError(f"{record['id']}: mapping has no category")
+            remapped_tag = mapping.get("beamsLabel")
+            if remapped_tag is not None and remapped_tag not in canonical_codes:
+                raise ValueError(
+                    f"{record['id']}: mapping has unknown BEAM(S) label"
+                )
+            public_tag = effective_public_tag(mapping)
             node = nodes.setdefault(
-                raw_tag,
+                public_tag,
                 {
-                    "text": raw_tag,
+                    "text": public_tag,
                     "categoryCodes": set(),
                     "provenance": [],
                     "matchingVideoIds": set(),
@@ -183,32 +184,18 @@ def build_label_records(
             existing_categories = node["categoryCodes"]
             if existing_categories and category not in existing_categories:
                 raise ValueError(
-                    f"raw tag has conflicting categories: {raw_tag}"
+                    f"public tag has conflicting categories: {public_tag}"
                 )
             existing_categories.add(category)
             if "participant" not in node["provenance"]:
                 node["provenance"].append("participant")
-
-            canonical_label = mapping.get("beamsLabel")
-            if canonical_label is not None:
-                if canonical_label not in canonical_codes:
-                    raise ValueError(
-                        f"{record['id']}: mapping has unknown BEAM(S) label"
-                    )
-                canonical_node = nodes[canonical_label]
-                canonical_node["matchingVideoIds"].add(record["id"])
-                if "participant" not in canonical_node["provenance"]:
-                    canonical_node["provenance"].append("participant")
+            node["matchingVideoIds"].add(record["id"])
 
     for record in video_records:
         labels = record.get("labels", [record.get("label")])
         for text in labels:
             if text in nodes:
                 nodes[text]["matchingVideoIds"].add(record["id"])
-        if record.get("source") == "Participant":
-            for mapping in mappings_by_asset.get(record["id"], []):
-                raw_tag = mapping["rawTag"]
-                nodes[raw_tag]["matchingVideoIds"].add(record["id"])
 
     output: list[dict[str, Any]] = []
     for text in sorted(nodes):

@@ -21,14 +21,19 @@ The public file intentionally contains local provenance paths. These disclose na
 
 ## Participant videos
 
-`data/participant-media.json` stays in the private repository and is not loaded by the current site. In addition to identity and path fields, records contain:
+`data/participant-media.json` stays in the private repository and is projected
+into the public `video-index.v2.json` and `label-index.v1.json` artifacts. In
+addition to identity and path fields, records contain:
 
 - `participant`, `participantSlug`, `sequence`
 - `tags`: normalized participant vocabulary
 - `tagMappings`: one mapping object per tag
 - `categoryHint`, `primaryLabel`: explicit source hints where available
 
-Each mapping contains `rawTag`, `normalizedTag`, `beamsCategory`, `beamsLabel`, `confidence`, and `reviewStatus`.
+Each mapping contains `rawTag`, `normalizedTag`, `beamsCategory`, `beamsLabel`,
+`confidence`, and `reviewStatus`. Public builders use `beamsLabel` when it is
+present (the approved `轉 tag` remap); otherwise they use `rawTag`. The raw
+participant vocabulary remains private for provenance and audit.
 
 ## Taxonomy and audit
 
@@ -49,5 +54,6 @@ Each mapping contains `rawTag`, `normalizedTag`, `beamsCategory`, `beamsLabel`, 
 4. Preserve original participant tags.
 5. Keep inferred BEAM(S) mappings marked `review` until a curator approves
    them.
-6. Run `npm test`, `npm run validate:committed`, and `npm run validate` after
+6. Keep public tag projection consistent between the Video and Label indexes.
+7. Run `npm test`, `npm run validate:committed`, and `npm run validate` after
    edits.

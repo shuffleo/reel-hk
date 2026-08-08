@@ -66,7 +66,7 @@
         <div class="filter-group" id="label-size-group" hidden>
             <label for="label-size-slider">
                 Label text size:
-                <output id="label-size-value" for="label-size-slider">28px</output>
+                <output id="label-size-value" for="label-size-slider">36px</output>
             </label>
             <input
                 id="label-size-slider"
@@ -74,8 +74,49 @@
                 min="14"
                 max="56"
                 step="1"
-                value="28"
+                value="36"
             >
+        </div>
+        <div class="filter-group" id="grid-settings-group" hidden>
+            <label for="grid-gap-slider">
+                Grid gap:
+                <output id="grid-gap-value" for="grid-gap-slider">40</output>
+            </label>
+            <input
+                id="grid-gap-slider"
+                type="range"
+                min="8"
+                max="96"
+                step="1"
+                value="40"
+            >
+        </div>
+        <div class="filter-group" id="scatter-settings-group" hidden>
+            <label for="scatter-scale-slider">
+                Scatter spread:
+                <output id="scatter-scale-value" for="scatter-scale-slider">2.5×</output>
+            </label>
+            <input
+                id="scatter-scale-slider"
+                type="range"
+                min="0.5"
+                max="12"
+                step="0.5"
+                value="2.5"
+            >
+            <label for="scatter-x-axis">Scatter axes:</label>
+            <div class="axis-selectors">
+                <select id="scatter-x-axis" aria-label="Scatter horizontal axis">
+                    <option value="0" selected>X</option>
+                    <option value="1">Y</option>
+                    <option value="2">Z</option>
+                </select>
+                <select id="scatter-y-axis" aria-label="Scatter vertical axis">
+                    <option value="0">X</option>
+                    <option value="1" selected>Y</option>
+                    <option value="2">Z</option>
+                </select>
+            </div>
         </div>
         <button id="clear-filters">Show All</button>
         <div class="stats">

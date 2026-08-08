@@ -54,6 +54,29 @@ function coordinateFor(node) {
   return { x, y, z };
 }
 
+function scatterAxesFor(value) {
+  const axes = value ?? [0, 1];
+  if (
+    !Array.isArray(axes)
+    || axes.length !== 2
+    || axes.some((axis) => !Number.isInteger(axis) || axis < 0 || axis > 2)
+    || axes[0] === axes[1]
+  ) {
+    throw new Error('scatter axes must contain two distinct dimensions from 0 to 2');
+  }
+  return axes;
+}
+
+function sizeFor(node, itemSizes) {
+  const size = itemSizes instanceof Map
+    ? itemSizes.get(node.id)
+    : itemSizes?.[node.id];
+  return {
+    width: Number.isFinite(size?.width) && size.width > 0 ? size.width : 0,
+    height: Number.isFinite(size?.height) && size.height > 0 ? size.height : 0,
+  };
+}
+
 export function layoutNodes(nodes, layout, options = {}) {
   assertSupported(layout, LAYOUTS, 'layout');
   const settings = { ...DEFAULT_LAYOUT_OPTIONS, ...options };
@@ -73,31 +96,61 @@ export function layoutNodes(nodes, layout, options = {}) {
   }
 
   if (layout === '2d-scatter') {
+    const scatterAxes = scatterAxesFor(settings.scatterAxes);
     return nodes.map((node, index) => {
-      const coordinates = coordinateFor(node);
+      const coordinates = node.coordinates ?? [];
       return {
         id: node.id,
         position: {
-          x: coordinates.x * settings.scale,
-          y: coordinates.y * settings.scale,
+          x: (coordinates[scatterAxes[0]] ?? 0) * settings.scale,
+          y: (coordinates[scatterAxes[1]] ?? 0) * settings.scale,
           z: index === 0 ? 0 : -index * 0.01,
         },
       };
     });
   }
 
-  const columns = Math.max(1, Math.ceil(Math.sqrt(nodes.length)));
-  const rows = Math.max(1, Math.ceil(nodes.length / columns));
-  const centerX = ((columns - 1) * settings.horizontalSpacing) / 2;
-  const centerY = ((rows - 1) * settings.verticalSpacing) / 2;
+  const columns = Math.max(
+    1,
+    Math.floor(settings.columns ?? Math.ceil(Math.sqrt(nodes.length))),
+  );
+  const rowPlans = [];
+  for (let start = 0; start < nodes.length; start += columns) {
+    const rowNodes = nodes.slice(start, start + columns);
+    const sizes = rowNodes.map((node) => sizeFor(node, settings.itemSizes));
+    rowPlans.push({
+      rowNodes,
+      sizes,
+      width: sizes.reduce((total, size) => total + size.width, 0)
+        + Math.max(0, sizes.length - 1) * settings.horizontalSpacing,
+      height: Math.max(0, ...sizes.map((size) => size.height)),
+    });
+  }
 
-  return nodes.map((node, index) => ({
+  const totalHeight = rowPlans.reduce((total, row) => total + row.height, 0)
+    + Math.max(0, rowPlans.length - 1) * settings.verticalSpacing;
+  let cursorY = totalHeight / 2;
+  const positionsById = new Map();
+  let index = 0;
+  rowPlans.forEach((row) => {
+    const rowCenterY = cursorY - row.height / 2;
+    let cursorX = -row.width / 2;
+    row.rowNodes.forEach((node, rowIndex) => {
+      const size = row.sizes[rowIndex];
+      positionsById.set(node.id, {
+        x: cursorX + size.width / 2,
+        y: rowCenterY,
+        z: index === 0 ? 0 : -index * 0.01,
+      });
+      cursorX += size.width + settings.horizontalSpacing;
+      index += 1;
+    });
+    cursorY -= row.height + settings.verticalSpacing;
+  });
+
+  return nodes.map((node) => ({
     id: node.id,
-    position: {
-      x: (index % columns) * settings.horizontalSpacing - centerX,
-      y: centerY - Math.floor(index / columns) * settings.verticalSpacing,
-      z: index === 0 ? 0 : -index * 0.01,
-    },
+    position: positionsById.get(node.id),
   }));
 }
 

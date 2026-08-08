@@ -6,6 +6,7 @@ from scripts.build_video_index import (
     build_embedding_inputs,
     build_embedding_manifest,
     build_public_video_records,
+    effective_public_tag,
     validate_embedding_rows,
 )
 
@@ -83,7 +84,7 @@ class VideoIndexBuilderTests(unittest.TestCase):
             "/repo/site/assets/images/thumbnails/participants/pev0001.jpg",
         )
 
-    def test_public_participant_record_preserves_all_raw_tags_without_private_paths(self):
+    def test_public_participant_record_publishes_non_remapped_tags_without_private_paths(self):
         records = build_public_video_records(
             [self.ai],
             [self.participant],
@@ -102,6 +103,33 @@ class VideoIndexBuilderTests(unittest.TestCase):
         self.assertNotIn("localWebm", participant)
         self.assertNotIn("original", participant)
         self.assertNotIn("participant", participant)
+
+    def test_public_participant_record_uses_curator_remapped_tags(self):
+        remapped = {
+            **self.participant,
+            "tagMappings": [
+                {
+                    **self.participant["tagMappings"][0],
+                    "rawTag": "百老匯電影中心",
+                    "normalizedTag": "百老匯電影中心",
+                    "beamsLabel": "娛樂",
+                    "beamsCategory": "A",
+                },
+                self.participant["tagMappings"][1],
+            ],
+        }
+
+        records = build_public_video_records(
+            [self.ai],
+            [remapped],
+            {"gai0002": [10, 20, 30], "pev0001": [40, 50, 60]},
+            {**TAXONOMY, "A": {"nameZh": "藝術和創造", "nameEn": "Arts"}},
+        )
+        participant = next(record for record in records if record["id"] == "pev0001")
+
+        self.assertEqual(participant["labels"], ["娛樂", "密集"])
+        self.assertEqual(participant["tags"], ["娛樂", "密集"])
+        self.assertEqual(effective_public_tag(remapped["tagMappings"][0]), "娛樂")
 
     def test_public_index_fails_if_a_coordinate_join_is_missing(self):
         with self.assertRaises(ValueError, msg="missing coordinate"):

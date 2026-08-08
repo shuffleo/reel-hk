@@ -92,6 +92,33 @@ test('layoutNodes keeps embedding coordinates for the 2D scatter layout', () => 
     { x: 10, y: 20, z: 0 },
     { x: -20, y: 40, z: -0.01 },
   ]);
+  const alternateAxes = layoutNodes(nodes, '2d-scatter', {
+    scale: 1,
+    scatterAxes: [2, 0],
+  });
+  assert.deepEqual(alternateAxes.map((item) => item.position), [
+    { x: 3, y: 1, z: 0 },
+    { x: 0, y: -2, z: -0.01 },
+  ]);
+  assert.throws(
+    () => layoutNodes(nodes, '2d-scatter', { scatterAxes: [0, 0] }),
+    /scatter axes must contain two distinct dimensions/,
+  );
+});
+
+test('layoutNodes separates variable-width grid items without collisions', () => {
+  const grid = layoutNodes(nodes, '2d-grid', {
+    horizontalSpacing: 10,
+    verticalSpacing: 12,
+    itemSizes: new Map([
+      ['gai0001', { width: 30, height: 20 }],
+      ['pev0001', { width: 50, height: 40 }],
+    ]),
+  });
+  assert.deepEqual(grid.map((item) => item.position), [
+    { x: -30, y: 0, z: 0 },
+    { x: 20, y: 0, z: -0.01 },
+  ]);
 });
 
 test('calculateBounds handles empty and populated point collections', () => {

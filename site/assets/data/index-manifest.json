@@ -8,11 +8,11 @@
   "artifacts": {
     "video": {
       "path": "assets/data/video-index.v2.json",
-      "sha256": "c88e2af6a63d81f046dceb295d92ad9ee42c01a386f12f933418be2846572d48"
+      "sha256": "571f8ae8d315962e6c4f191e2a3217d117560265b9b47b72cbc542e95be0b898"
     },
     "label": {
       "path": "assets/data/label-index.v1.json",
-      "sha256": "6f79f1169ed13821727c76cef6f97d40f710b0448dfb27e4f1738d1e3d4a1214"
+      "sha256": "f27eabeceb5a572beac066e047bcab40cdfdab3b5d406adaaed4ec3446f41998"
     }
   }
 }

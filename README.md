@@ -1,14 +1,16 @@
 # Réel 香港：油麻地 AI 遊
 
-An exploratory artefact from the 20 July 2025 Réel 香港：油麻地 AI 遊 walking tour and workshop. It places 140 Recraft + Kling videos of Yau Ma Tei in a Three.js latent space using CLIP embeddings and t-SNE coordinates.
+An exploratory artefact from the 20 July 2025 Réel 香港：油麻地 AI 遊 walking tour and workshop. It places 140 Recraft + Kling videos and 60 participant videos in a joint Three.js image latent space using CLIP embeddings and t-SNE coordinates.
 
-The repository also indexes 60 participant videos for future curatorial and interaction design. Participant media is archived separately and is not exposed by the current interface.
+The site also provides a separate multilingual text-label space for exploring official BEAM(S) labels and approved participant tag projections.
 
 ## Experience
 
 - 3D, 2D scatter, and 2D grid layouts
+- Video and Label representations
 - Orbit and direct mouse navigation
 - BEAM(S), label, and source filters
+- Live label sizing, collision-free grid spacing, scatter spread, and axis controls
 - On-demand WebM playback from Cloudflare R2
 - Static delivery from Cloudflare Pages
 
@@ -19,7 +21,8 @@ private GitHub repository
 ├── site/                         public Cloudflare Pages output
 │   ├── index.html
 │   └── assets/
-│       ├── data/ai-videos.json  public runtime index
+│       ├── data/video-index.v2.json  public video runtime index
+│       ├── data/label-index.v1.json  public text-label runtime index
 │       ├── images/thumbnails/
 │       ├── css/
 │       └── js/
@@ -49,7 +52,7 @@ Folders represent provenance only. JSON stores identity, BEAM(S), tags, author, 
 | M | 記憶 / Memories | 殖民色彩、地標、老字號、生招牌、唐樓、褪色、路牌 |
 | S | 主觀體驗概念 / Subjective exp. & ideas | 落場時間、前世今生、天空、時間觀、滴水、相聚、呼吸 |
 
-Exact labels are approved automatically. Noncanonical participant tags keep their original vocabulary and receive one best-fit category/label suggestion marked for review. See [`planning/beams-taxonomy.md`](planning/beams-taxonomy.md).
+Exact labels are approved automatically. Participant source records preserve the original vocabulary in `rawTag`; when a curator approves a remap in [`planning/beams-review.md`](planning/beams-review.md), the public video and label indexes use `beamsLabel` instead. Unremapped tags retain their normalized text.
 
 ## Local development
 
@@ -62,10 +65,23 @@ Requirements:
 Serve the static directory:
 
 ```bash
+cd /Users/shuffleo/Github/reel-yau-ma-tei
 python3 -m http.server 8000 --directory site
 ```
 
-Open <http://localhost:8000>. Media playback requires a valid R2 base URL in
+Then open <http://127.0.0.1:8000>.
+
+If port `8000` is already in use, stop the existing server with `Ctrl-C`, or
+serve on another port:
+
+```bash
+cd /Users/shuffleo/Github/reel-yau-ma-tei
+python3 -m http.server 8001 --directory site
+```
+
+Then open <http://127.0.0.1:8001>. Keep that terminal open while previewing;
+press `Ctrl-C` to stop the server. This static server serves the local site
+only—video playback still requires internet access and a valid R2 base URL in
 `site/assets/js/site-config.js`. Copy `.env.example` to `.env` for local
 smoke-test configuration; it contains public URLs and deployment names only.
 
@@ -122,8 +138,9 @@ After import, migrate to immutable IDs and use JSON as the authority. Do not con
 
 Metadata is formatted UTF-8 JSON and can be edited without extra software:
 
-- `site/assets/data/ai-videos.json`: public AI runtime records
-- `data/participant-media.json`: private participant archive
+- `site/assets/data/video-index.v2.json`: public joint Video runtime records
+- `site/assets/data/label-index.v1.json`: public multilingual Label runtime records
+- `data/participant-media.json`: private participant archive and lossless raw-tag source
 - `data/beams-taxonomy.json`: canonical taxonomy
 - `data/beams-tag-mappings.json`: approved participant BEAM(S) mappings
 
@@ -171,20 +188,26 @@ repository-level `wrangler.toml` pins the static output directory to `site`.
 Direct Wrangler deployment remains available for emergency recovery. See the
 [`deployment runbook`](docs/deployment-runbook.md).
 
-## Participant archive
+## Participant archive and public projection
 
 - Eva Ng: 30 videos
 - HY: 17 videos
 - Joseph Lin: 2 videos
 - Leo: 11 videos
-- 74 mappings are approved automatically and 109 noncanonical mappings remain
-  explicitly marked `review` in `data/beams-tag-mappings.json`.
+- All 183 participant tag mappings are approved. The `轉 tag` section contains
+  9 explicit public remaps; the original values remain available as `rawTag`
+  in the private source records.
 
-Joseph Lin’s 13 JPEG stills are explicitly excluded from indexing, conversion, R2, and the current site. The participant archive is uploaded but intentionally unlinked from the public interface.
+Joseph Lin’s 13 JPEG stills are explicitly excluded from indexing, conversion, R2, and the site. The 60 participant videos are included in the joint Video view; their approved public tag projection is included in Label view.
 
 ## Processing and research
 
-`scripts/embed_videos.py` contains the offline CLIP/t-SNE processing pipeline. Its Python/Torch dependencies are only needed when regenerating thumbnails, embeddings, or coordinates—not for hosting.
+`scripts/build_video_index.py` contains the offline joint CLIP/t-SNE pipeline and
+`scripts/build_label_index.py` contains the offline multilingual text-embedding
+pipeline. Their Python/ML dependencies are only needed when regenerating
+embeddings or coordinates—not for hosting. The site sidebar exposes runtime
+display controls (label size, grid gap, scatter spread, and scatter axes);
+changing the embedding model or reducer parameters requires an offline rebuild.
 
 Project/event context is preserved under [`planning/`](planning/). No license is asserted because distribution and reuse terms have not been provided.
 

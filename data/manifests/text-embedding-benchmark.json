@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "labelCount": 95,
+  "labelCount": 86,
   "candidates": [
     {
       "modelId": "BAAI/bge-m3",
@@ -9,15 +9,15 @@
       "languages": "100+",
       "backend": "FlagEmbedding",
       "maxTokens": 8192,
-      "loadSeconds": 6.153,
+      "loadSeconds": 6.69,
       "modelKey": "bge-m3",
       "status": "passed",
       "embeddingDimensions": 1024,
-      "meanPositiveSimilarity": 0.7601121360205763,
-      "meanNegativeSimilarity": 0.4130107135636305,
-      "sameRelationMargin": 0.34710142245694575,
+      "meanPositiveSimilarity": 0.7601121639537425,
+      "meanNegativeSimilarity": 0.4130107655413359,
+      "sameRelationMargin": 0.34710139841240656,
       "repeatMaxAbsDelta": 1.5727763932882333e-07,
-      "encodeSeconds": 2.515,
+      "encodeSeconds": 4.096,
       "fixtureCount": 3
     },
     {
@@ -28,15 +28,15 @@
       "backend": "SentenceTransformers",
       "maxTokens": 8192,
       "trustRemoteCode": true,
-      "loadSeconds": 2.767,
+      "loadSeconds": 2.966,
       "modelKey": "gte-multilingual-base",
       "status": "failed-quality-gate",
       "embeddingDimensions": 768,
-      "meanPositiveSimilarity": 0.7621854792218082,
-      "meanNegativeSimilarity": 0.6199529080628244,
-      "sameRelationMargin": 0.1422325711589838,
-      "repeatMaxAbsDelta": 0.00044305093694232967,
-      "encodeSeconds": 0.429,
+      "meanPositiveSimilarity": 0.7627982447368999,
+      "meanNegativeSimilarity": 0.6205540684971754,
+      "sameRelationMargin": 0.14224417623972452,
+      "repeatMaxAbsDelta": 0.00039863116632388174,
+      "encodeSeconds": 0.707,
       "fixtureCount": 3
     },
     {
@@ -47,7 +47,7 @@
       "backend": "SentenceTransformers",
       "maxTokens": 512,
       "prefix": "Instruct: Represent this label for semantic clustering\nQuery: ",
-      "loadSeconds": 1.942,
+      "loadSeconds": 1.899,
       "modelKey": "multilingual-e5-large-instruct",
       "status": "failed-quality-gate",
       "embeddingDimensions": 1024,
@@ -55,7 +55,7 @@
       "meanNegativeSimilarity": 0.8340127632018494,
       "sameRelationMargin": 0.10819387997402152,
       "repeatMaxAbsDelta": 0.00015092688940532978,
-      "encodeSeconds": 0.629,
+      "encodeSeconds": 0.468,
       "fixtureCount": 3
     }
   ],

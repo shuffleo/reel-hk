@@ -7,6 +7,7 @@ from scripts.validate_committed_data import (
     validate_first_frame_manifest,
     validate_label_records,
     validate_participant_records,
+    validate_public_tag_projection,
     validate_public_video_records,
     validate_public_label_index,
     validate_label_embedding_manifest,
@@ -18,6 +19,31 @@ from scripts.validate_committed_data import (
 
 
 class CommittedDataValidationTests(unittest.TestCase):
+    def test_public_projection_must_use_reviewed_remapped_tags(self):
+        participants = [
+            {
+                "id": "phy0008",
+                "tagMappings": [
+                    {
+                        "rawTag": "百老匯電影中心",
+                        "beamsLabel": "娛樂",
+                    }
+                ],
+            }
+        ]
+        public_records = [
+            {
+                "id": "phy0008",
+                "label": "百老匯電影中心",
+                "labels": ["百老匯電影中心"],
+                "tags": ["百老匯電影中心"],
+            }
+        ]
+
+        errors = validate_public_tag_projection(public_records, participants)
+
+        self.assertTrue(any("approved tag remaps" in error for error in errors))
+
     def test_participant_mapping_must_use_a_taxonomy_category(self):
         records = [
             {

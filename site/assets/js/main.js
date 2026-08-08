@@ -29,12 +29,17 @@ document.addEventListener('DOMContentLoaded', () => {
     let highlightedMesh = null;
     const meshHalfWidth = 16;
     const meshHalfHeight = meshHalfWidth * (455 / 256);
-    const defaultLabelFontSize = 28;
-    const defaultLabelSpriteHeight = 24;
+    const defaultLabelFontSize = 36;
+    const defaultLabelSpriteHeight = 30;
     let labelTextSize = defaultLabelFontSize;
     let objectPositionTweens = [];
     let cameraPositionTween = null;
     let targetTween = null;
+    const visualizationSettings = {
+        scatterScale: 2.5,
+        gridGap: 40,
+        scatterAxes: [0, 1],
+    };
     let activeFilters = {
         category: [],
         label: [],
@@ -57,6 +62,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const labelSizeGroup = document.getElementById('label-size-group');
     const labelSizeSlider = document.getElementById('label-size-slider');
     const labelSizeValue = document.getElementById('label-size-value');
+    const gridSettingsGroup = document.getElementById('grid-settings-group');
+    const gridGapSlider = document.getElementById('grid-gap-slider');
+    const gridGapValue = document.getElementById('grid-gap-value');
+    const scatterSettingsGroup = document.getElementById('scatter-settings-group');
+    const scatterScaleSlider = document.getElementById('scatter-scale-slider');
+    const scatterScaleValue = document.getElementById('scatter-scale-value');
+    const scatterXAxis = document.getElementById('scatter-x-axis');
+    const scatterYAxis = document.getElementById('scatter-y-axis');
     const orbitControlGroup = document.getElementById('orbit-control-group');
     const autoRotateToggle = document.getElementById('auto-rotate-toggle');
     const fitViewButton = document.getElementById('fit-view-button');
@@ -266,6 +279,8 @@ document.addEventListener('DOMContentLoaded', () => {
         labelFilterGroup.hidden = !visibility.showLabel;
         sourceFilterGroup.hidden = !visibility.showSource;
         labelSizeGroup.hidden = !visibility.showLabelSize;
+        gridSettingsGroup.hidden = viewState.layout !== '2d-grid';
+        scatterSettingsGroup.hidden = viewState.layout !== '2d-scatter';
     }
 
     // --- 3D MESH CREATION ---
@@ -417,6 +432,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sprite.userData.fitHalfWidth = (aspect * height) / 2;
             sprite.userData.fitHalfHeight = height / 2;
         });
+        transformView(viewState.layout, { animate: false, fitAnimate: false });
     }
 
     function renderActiveNodes() {
@@ -459,6 +475,34 @@ document.addEventListener('DOMContentLoaded', () => {
         labelSizeSlider.addEventListener('input', (event) => {
             updateLabelTextSize(event.target.value);
         });
+        gridGapSlider.addEventListener('input', (event) => {
+            visualizationSettings.gridGap = Number(event.target.value);
+            gridGapValue.textContent = String(visualizationSettings.gridGap);
+            if (viewState.layout === '2d-grid') {
+                transformView(viewState.layout, { animate: false, fitAnimate: false });
+            }
+        });
+        scatterScaleSlider.addEventListener('input', (event) => {
+            visualizationSettings.scatterScale = Number(event.target.value);
+            scatterScaleValue.textContent = `${visualizationSettings.scatterScale}×`;
+            if (viewState.layout === '2d-scatter') {
+                transformView(viewState.layout, { animate: false, fitAnimate: false });
+            }
+        });
+        const updateScatterAxes = () => {
+            let xAxis = Number(scatterXAxis.value);
+            let yAxis = Number(scatterYAxis.value);
+            if (xAxis === yAxis) {
+                yAxis = (xAxis + 1) % 3;
+                scatterYAxis.value = String(yAxis);
+            }
+            visualizationSettings.scatterAxes = [xAxis, yAxis];
+            if (viewState.layout === '2d-scatter') {
+                transformView(viewState.layout, { animate: false, fitAnimate: false });
+            }
+        };
+        scatterXAxis.addEventListener('change', updateScatterAxes);
+        scatterYAxis.addEventListener('change', updateScatterAxes);
 
         // Orbit toggle
         autoRotateToggle.addEventListener('change', (e) => {
@@ -674,11 +718,26 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- VIEW TRANSFORMATIONS ---
     function layoutOptionsFor(layout) {
-        return {
-            scale: layout === '2d-scatter' ? 10 : 2.5,
+        const options = {
+            scale: layout === '2d-scatter' ? visualizationSettings.scatterScale : 2.5,
             horizontalSpacing: 40,
             verticalSpacing: 80,
+            scatterAxes: visualizationSettings.scatterAxes,
         };
+        if (layout === '2d-grid') {
+            options.horizontalSpacing = visualizationSettings.gridGap;
+            options.verticalSpacing = visualizationSettings.gridGap;
+            options.itemSizes = new Map(
+                activeObjects().map((object) => [
+                    object.userData.id,
+                    {
+                        width: object.userData.fitHalfWidth * 2,
+                        height: object.userData.fitHalfHeight * 2,
+                    },
+                ]),
+            );
+        }
+        return options;
     }
 
     function stopCameraTweens() {
@@ -694,11 +753,14 @@ document.addEventListener('DOMContentLoaded', () => {
         stopCameraTweens();
     }
 
-    function transformView(type) {
+    function transformView(
+        type,
+        { animate = true, fitAnimate = animate, duration = 1500 } = {},
+    ) {
         viewState = createViewState({ ...viewState, layout: type });
         applyControlPolicy(type);
+        updateFilterVisibility();
         debugLog(`Transforming to ${type} view`);
-        const duration = 1500;
         const nodes = viewState.representation === 'label' ? filteredLabels : filteredVideos;
         const objects = activeObjects();
         const objectsById = new Map(objects.map((object) => [object.userData.id, object]));
@@ -709,6 +771,10 @@ document.addEventListener('DOMContentLoaded', () => {
         objects.forEach((object) => {
             const target = positionsById.get(object.userData.id);
             if (!target) return;
+            if (!animate) {
+                object.position.set(target.x, target.y, target.z);
+                return;
+            }
             const tween = new TWEEN.Tween(object.position)
                 .to(target, duration)
                 .easing(TWEEN.Easing.Quadratic.Out)
@@ -725,7 +791,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     halfHeight: object?.userData.fitHalfHeight,
                 };
             }),
-            { animate: true, duration },
+            { animate: fitAnimate, duration },
         );
     }
 

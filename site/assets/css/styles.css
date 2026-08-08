@@ -144,13 +144,25 @@ body {
     border-radius: 4px;
     max-height: 150px;
 }
-#label-size-slider {
+#label-size-slider,
+#grid-gap-slider,
+#scatter-scale-slider {
     width: 100%;
     accent-color: #007bff;
 }
-#label-size-value {
+#label-size-value,
+#grid-gap-value,
+#scatter-scale-value {
     color: #aaa;
     font-weight: normal;
+}
+.axis-selectors {
+    display: flex;
+    gap: 8px;
+}
+.axis-selectors select {
+    flex: 1;
+    min-width: 0;
 }
 #clear-filters {
     width: 100%;

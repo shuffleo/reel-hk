@@ -119,6 +119,19 @@ def _unique(values: list[str]) -> list[str]:
     return list(dict.fromkeys(values))
 
 
+def effective_public_tag(mapping: dict[str, Any]) -> str:
+    """Return the curator-approved public tag while retaining rawTag privately."""
+    raw_tag = mapping.get("rawTag")
+    if not isinstance(raw_tag, str) or not raw_tag:
+        raise ValueError("participant mapping has an empty rawTag")
+    remapped_tag = mapping.get("beamsLabel")
+    if remapped_tag is None:
+        return raw_tag
+    if not isinstance(remapped_tag, str) or not remapped_tag:
+        raise ValueError(f"{raw_tag}: remapped public tag must be non-empty")
+    return remapped_tag
+
+
 def _participant_public_record(
     record: dict[str, Any],
     coordinates: list[float],
@@ -130,10 +143,8 @@ def _participant_public_record(
         raise ValueError(f"{record['id']}: participant has no tag mappings")
     if any(mapping.get("reviewStatus") != "approved" for mapping in mappings):
         raise ValueError(f"{record['id']}: participant mapping is not approved")
-    labels = [mapping.get("rawTag") for mapping in mappings]
+    labels = _unique([effective_public_tag(mapping) for mapping in mappings])
     category_codes = _unique([mapping.get("beamsCategory") for mapping in mappings])
-    if any(not isinstance(label, str) or not label for label in labels):
-        raise ValueError(f"{record['id']}: participant mapping has an empty raw tag")
     if any(not isinstance(code, str) or not code for code in category_codes):
         raise ValueError(f"{record['id']}: participant mapping has no category")
     categories = [_category_name(code, taxonomy) for code in category_codes]

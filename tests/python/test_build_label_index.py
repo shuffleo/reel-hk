@@ -98,6 +98,43 @@ class LabelIndexBuilderTests(unittest.TestCase):
         with self.assertRaises(ValueError, msg="conflicting category"):
             build_label_records(TAXONOMY, conflicting, [])
 
+    def test_label_records_publish_reviewed_remap_instead_of_raw_tag(self):
+        taxonomy = {
+            **TAXONOMY,
+            "A": {
+                **TAXONOMY["A"],
+                "labels": ["雕塑", "娛樂"],
+            },
+        }
+        participants = [
+            {
+                "id": "phy0008",
+                "tagMappings": [
+                    {
+                        "rawTag": "百老匯電影中心",
+                        "beamsCategory": "A",
+                        "beamsLabel": "娛樂",
+                        "reviewStatus": "approved",
+                    },
+                ],
+            },
+        ]
+        videos = [
+            {
+                "id": "phy0008",
+                "source": "Participant",
+                "labels": ["娛樂"],
+                "categoryCodes": ["A"],
+            },
+        ]
+
+        labels = build_label_records(taxonomy, participants, videos)
+        by_text = {record["text"]: record for record in labels}
+
+        self.assertNotIn("百老匯電影中心", by_text)
+        self.assertEqual(by_text["娛樂"]["matchingVideoIds"], ["phy0008"])
+        self.assertEqual(by_text["娛樂"]["categoryCode"], "A")
+
     def test_text_embedding_rows_require_exact_labels_and_finite_vectors(self):
         valid = [
             {"text": "唐樓", "embedding": [0.5, 0.5]},
