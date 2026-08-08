@@ -35,5 +35,6 @@ export function getRepresentationFilterVisibility(representation) {
     showCategory: true,
     showLabel: representation === 'video',
     showSource: representation === 'video',
+    showLabelSize: representation === 'label',
   };
 }

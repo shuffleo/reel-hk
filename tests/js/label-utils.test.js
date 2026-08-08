@@ -44,10 +44,12 @@ test('Label mode keeps category filtering and hides label/source filters', () =>
     showCategory: true,
     showLabel: true,
     showSource: true,
+    showLabelSize: false,
   });
   assert.deepEqual(getRepresentationFilterVisibility('label'), {
     showCategory: true,
     showLabel: false,
     showSource: false,
+    showLabelSize: true,
   });
 });

@@ -153,6 +153,25 @@ export function computeFitDistance(bounds, verticalFovRadians, aspect, margin = 
   return Math.max(verticalDistance, horizontalDistance, depthDistance, 1) * margin;
 }
 
+export function fitCameraLimits(
+  distance,
+  {
+    minimumFar = 2000,
+    minimumMaxDistance = 1400,
+    multiplier = 1.25,
+    padding = 100,
+  } = {},
+) {
+  if (!Number.isFinite(distance) || distance <= 0) {
+    throw new Error('fit distance must be positive');
+  }
+  const requiredDistance = distance * multiplier;
+  return {
+    maxDistance: Math.max(minimumMaxDistance, requiredDistance),
+    far: Math.max(minimumFar, requiredDistance + padding),
+  };
+}
+
 export function getControlPolicy(layout, autoRotate = false) {
   assertSupported(layout, LAYOUTS, 'layout');
   const is3d = layout === '3d';
@@ -162,6 +181,7 @@ export function getControlPolicy(layout, autoRotate = false) {
     enablePan: true,
     enableZoom: true,
     screenSpacePanning: !is3d,
+    primaryMouseAction: is3d ? 'rotate' : 'pan',
     autoRotate: is3d && Boolean(autoRotate),
   };
 }

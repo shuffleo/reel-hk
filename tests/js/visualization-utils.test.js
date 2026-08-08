@@ -6,6 +6,7 @@ import {
   computeFitDistance,
   createViewState,
   filterVisualizationNodes,
+  fitCameraLimits,
   getControlPolicy,
   layoutNodes,
 } from '../../site/assets/js/visualization-utils.js';
@@ -85,6 +86,14 @@ test('layoutNodes creates centered grid positions and preserves 3D coordinates',
   assert.deepEqual(threeD[1].position, { x: -5, y: 10, z: 0 });
 });
 
+test('layoutNodes keeps embedding coordinates for the 2D scatter layout', () => {
+  const scatter = layoutNodes(nodes, '2d-scatter', { scale: 10 });
+  assert.deepEqual(scatter.map((item) => item.position), [
+    { x: 10, y: 20, z: 0 },
+    { x: -20, y: 40, z: -0.01 },
+  ]);
+});
+
 test('calculateBounds handles empty and populated point collections', () => {
   assert.equal(calculateBounds([]), null);
   assert.deepEqual(calculateBounds([
@@ -112,6 +121,17 @@ test('computeFitDistance accounts for vertical and horizontal field of view', ()
   );
 });
 
+test('fitCameraLimits expands the camera range for large scatter layouts', () => {
+  assert.deepEqual(fitCameraLimits(4000), {
+    maxDistance: 5000,
+    far: 5100,
+  });
+  assert.throws(
+    () => fitCameraLimits(0),
+    /fit distance must be positive/,
+  );
+});
+
 test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
   assert.deepEqual(getControlPolicy('3d', true), {
     showOrbit: true,
@@ -119,6 +139,7 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
     enablePan: true,
     enableZoom: true,
     screenSpacePanning: false,
+    primaryMouseAction: 'rotate',
     autoRotate: true,
   });
   assert.deepEqual(getControlPolicy('2d-grid', true), {
@@ -127,6 +148,7 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
     enablePan: true,
     enableZoom: true,
     screenSpacePanning: true,
+    primaryMouseAction: 'pan',
     autoRotate: false,
   });
   assert.deepEqual(getControlPolicy('2d-scatter', false), {
@@ -135,6 +157,7 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
     enablePan: true,
     enableZoom: true,
     screenSpacePanning: true,
+    primaryMouseAction: 'pan',
     autoRotate: false,
   });
 });

@@ -10,6 +10,7 @@ import {
     computeFitDistance,
     createViewState,
     filterVisualizationNodes,
+    fitCameraLimits,
     getControlPolicy,
     layoutNodes,
 } from './visualization-utils.js';
@@ -28,6 +29,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let highlightedMesh = null;
     const meshHalfWidth = 16;
     const meshHalfHeight = meshHalfWidth * (455 / 256);
+    const defaultLabelFontSize = 28;
+    const defaultLabelSpriteHeight = 24;
+    let labelTextSize = defaultLabelFontSize;
+    let objectPositionTweens = [];
+    let cameraPositionTween = null;
+    let targetTween = null;
     let activeFilters = {
         category: [],
         label: [],
@@ -47,6 +54,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const filteredCountEl = document.getElementById('filtered-count');
     const labelFilterGroup = document.getElementById('label-filter-group');
     const sourceFilterGroup = document.getElementById('source-filter-group');
+    const labelSizeGroup = document.getElementById('label-size-group');
+    const labelSizeSlider = document.getElementById('label-size-slider');
+    const labelSizeValue = document.getElementById('label-size-value');
     const orbitControlGroup = document.getElementById('orbit-control-group');
     const autoRotateToggle = document.getElementById('auto-rotate-toggle');
     const fitViewButton = document.getElementById('fit-view-button');
@@ -255,6 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const visibility = getRepresentationFilterVisibility(viewState.representation);
         labelFilterGroup.hidden = !visibility.showLabel;
         sourceFilterGroup.hidden = !visibility.showSource;
+        labelSizeGroup.hidden = !visibility.showLabelSize;
     }
 
     // --- 3D MESH CREATION ---
@@ -324,10 +335,9 @@ document.addEventListener('DOMContentLoaded', () => {
         debugLog(`Created ${videoMeshes.length} video meshes.`);
     }
 
-    function createLabelTexture(label) {
+    function createLabelTexture(label, fontSize = labelTextSize) {
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
-        const fontSize = 28;
         const padding = 14;
         const deviceScale = 2;
         context.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
@@ -343,6 +353,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return new THREE.CanvasTexture(canvas);
     }
 
+    function labelSpriteHeight(fontSize = labelTextSize) {
+        return defaultLabelSpriteHeight * (fontSize / defaultLabelFontSize);
+    }
+
     function createLabelSprites() {
         filteredLabels.forEach((label) => {
             const texture = createLabelTexture(label);
@@ -354,7 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const sprite = new THREE.Sprite(material);
             const aspect = texture.image.width / texture.image.height;
-            const height = 18;
+            const height = labelSpriteHeight();
             sprite.scale.set(aspect * height, height, 1);
             sprite.position.set(
                 label.coordinates[0] * 2.5,
@@ -372,6 +386,37 @@ document.addEventListener('DOMContentLoaded', () => {
             scene.add(sprite);
         });
         debugLog(`Created ${labelSprites.length} label sprites.`);
+    }
+
+    function updateLabelTextSize(value) {
+        const min = Number(labelSizeSlider.min);
+        const max = Number(labelSizeSlider.max);
+        const nextSize = Math.min(max, Math.max(min, Number(value)));
+        if (!Number.isFinite(nextSize)) return;
+
+        labelTextSize = nextSize;
+        labelSizeSlider.value = String(nextSize);
+        labelSizeValue.textContent = `${nextSize}px`;
+        if (viewState.representation !== 'label') return;
+
+        if (highlightedMesh) {
+            highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
+            highlightedMesh = null;
+        }
+
+        labelSprites.forEach((sprite) => {
+            const previousTexture = sprite.material.map;
+            const texture = createLabelTexture(sprite.userData);
+            const aspect = texture.image.width / texture.image.height;
+            const height = labelSpriteHeight();
+            sprite.material.map = texture;
+            sprite.material.needsUpdate = true;
+            previousTexture?.dispose();
+            sprite.scale.set(aspect * height, height, 1);
+            sprite.userData.baseScale = sprite.scale.clone();
+            sprite.userData.fitHalfWidth = (aspect * height) / 2;
+            sprite.userData.fitHalfHeight = height / 2;
+        });
     }
 
     function renderActiveNodes() {
@@ -410,6 +455,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         document.querySelectorAll('input[name="visualization"]').forEach(radio => {
             radio.addEventListener('change', (e) => transformView(e.target.value));
+        });
+        labelSizeSlider.addEventListener('input', (event) => {
+            updateLabelTextSize(event.target.value);
         });
 
         // Orbit toggle
@@ -509,6 +557,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function applyFilters() {
+        stopViewTweens();
         filteredLabels = filterVisualizationNodes(labels, {
             category: activeFilters.category,
         });
@@ -624,6 +673,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     // --- VIEW TRANSFORMATIONS ---
+    function layoutOptionsFor(layout) {
+        return {
+            scale: layout === '2d-scatter' ? 10 : 2.5,
+            horizontalSpacing: 40,
+            verticalSpacing: 80,
+        };
+    }
+
+    function stopCameraTweens() {
+        cameraPositionTween?.stop();
+        targetTween?.stop();
+        cameraPositionTween = null;
+        targetTween = null;
+    }
+
+    function stopViewTweens() {
+        objectPositionTweens.forEach((tween) => tween.stop());
+        objectPositionTweens = [];
+        stopCameraTweens();
+    }
+
     function transformView(type) {
         viewState = createViewState({ ...viewState, layout: type });
         applyControlPolicy(type);
@@ -632,20 +702,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const nodes = viewState.representation === 'label' ? filteredLabels : filteredVideos;
         const objects = activeObjects();
         const objectsById = new Map(objects.map((object) => [object.userData.id, object]));
-        const positions = layoutNodes(nodes, type, {
-            scale: type === '2d-scatter' ? 10 : 2.5,
-            horizontalSpacing: 40,
-            verticalSpacing: 80,
-        });
+        const positions = layoutNodes(nodes, type, layoutOptionsFor(type));
         const positionsById = new Map(positions.map((item) => [item.id, item.position]));
 
-        videoMeshes.forEach((mesh) => {
-            const target = positionsById.get(mesh.userData.id);
+        stopViewTweens();
+        objects.forEach((object) => {
+            const target = positionsById.get(object.userData.id);
             if (!target) return;
-            new TWEEN.Tween(mesh.position)
+            const tween = new TWEEN.Tween(object.position)
                 .to(target, duration)
                 .easing(TWEEN.Easing.Quadratic.Out)
                 .start();
+            objectPositionTweens.push(tween);
         });
 
         fitCameraToPositions(
@@ -670,6 +738,14 @@ document.addEventListener('DOMContentLoaded', () => {
         controls.enableZoom = policy.enableZoom;
         controls.screenSpacePanning = policy.screenSpacePanning;
         controls.autoRotate = policy.autoRotate;
+        controls.mouseButtons.LEFT = policy.primaryMouseAction === 'pan'
+            ? THREE.MOUSE.PAN
+            : THREE.MOUSE.ROTATE;
+        controls.mouseButtons.MIDDLE = THREE.MOUSE.DOLLY;
+        controls.mouseButtons.RIGHT = THREE.MOUSE.PAN;
+        controls.touches.ONE = policy.primaryMouseAction === 'pan'
+            ? THREE.TOUCH.PAN
+            : THREE.TOUCH.ROTATE;
     }
 
     function expandedBoundsForPositions(positions) {
@@ -705,13 +781,18 @@ document.addEventListener('DOMContentLoaded', () => {
             y: center.y,
             z: center.z + distance,
         };
+        const cameraLimits = fitCameraLimits(distance);
+        controls.maxDistance = Math.max(controls.maxDistance, cameraLimits.maxDistance);
+        camera.far = Math.max(camera.far, cameraLimits.far);
+        camera.updateProjectionMatrix();
+        stopCameraTweens();
 
         if (animate) {
-            new TWEEN.Tween(camera.position)
+            cameraPositionTween = new TWEEN.Tween(camera.position)
                 .to(targetPosition, duration)
                 .easing(TWEEN.Easing.Quadratic.Out)
                 .start();
-            new TWEEN.Tween(controls.target)
+            targetTween = new TWEEN.Tween(controls.target)
                 .to({ x: center.x, y: center.y, z: center.z }, duration)
                 .easing(TWEEN.Easing.Quadratic.Out)
                 .start();
@@ -724,16 +805,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function fitView(options = {}) {
-        const positions = activeObjects()
-            .filter((object) => object.visible)
-            .map((object) => ({
-                x: object.position.x,
-                y: object.position.y,
-                z: object.position.z,
+        const { snapObjects = true, ...fitOptions } = options;
+        const nodes = viewState.representation === 'label' ? filteredLabels : filteredVideos;
+        const objects = activeObjects();
+        const objectsById = new Map(objects.map((object) => [object.userData.id, object]));
+        const layoutPositions = layoutNodes(
+            nodes,
+            viewState.layout,
+            layoutOptionsFor(viewState.layout),
+        );
+        const positions = layoutPositions.flatMap((item) => {
+            const object = objectsById.get(item.id);
+            if (!object || !object.visible) return [];
+            if (snapObjects) object.position.set(item.position.x, item.position.y, item.position.z);
+            return [{
+                ...item.position,
                 halfWidth: object.userData.fitHalfWidth,
                 halfHeight: object.userData.fitHalfHeight,
-            }));
-        return fitCameraToPositions(positions, options);
+            }];
+        });
+        stopViewTweens();
+        return fitCameraToPositions(positions, fitOptions);
     }
 
     // --- UTILITIES ---

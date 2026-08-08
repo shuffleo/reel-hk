@@ -126,6 +126,9 @@ body {
 .filter-group {
     margin-bottom: 10px;
 }
+.filter-group[hidden] {
+    display: none;
+}
 .filter-group label {
     display: block;
     margin-bottom: 5px;
@@ -140,6 +143,14 @@ body {
     border: 1px solid #555;
     border-radius: 4px;
     max-height: 150px;
+}
+#label-size-slider {
+    width: 100%;
+    accent-color: #007bff;
+}
+#label-size-value {
+    color: #aaa;
+    font-weight: normal;
 }
 #clear-filters {
     width: 100%;

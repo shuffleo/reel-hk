@@ -63,6 +63,20 @@
             <label for="source-filter">Source:</label>
             <select id="source-filter" multiple></select>
         </div>
+        <div class="filter-group" id="label-size-group" hidden>
+            <label for="label-size-slider">
+                Label text size:
+                <output id="label-size-value" for="label-size-slider">28px</output>
+            </label>
+            <input
+                id="label-size-slider"
+                type="range"
+                min="14"
+                max="56"
+                step="1"
+                value="28"
+            >
+        </div>
         <button id="clear-filters">Show All</button>
         <div class="stats">
             <span id="video-count">0 videos</span>
