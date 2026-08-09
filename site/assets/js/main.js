@@ -45,7 +45,18 @@ document.addEventListener('DOMContentLoaded', () => {
     let labelSprites = [];
     let similarityLineGroup = null;
     let similarityLines = [];
-    let similarityEdges = [];
+    let similarityEdgesByRepresentation = {
+        video: [],
+        label: [],
+    };
+    const similarityThresholdByRepresentation = {
+        video: 0.54,
+        label: 0.54,
+    };
+    const similarityDimByRepresentation = {
+        video: 0.65,
+        label: 0.65,
+    };
     let runtimeManifest = null;
     let uiPanes = null;
     let viewState = createViewState();
@@ -446,6 +457,52 @@ document.addEventListener('DOMContentLoaded', () => {
         );
     }
 
+    async function loadSimilarityEdges(
+        spec,
+        space,
+        expectedIds,
+        vectorVersion,
+        sourceManifestSha256,
+    ) {
+        if (!spec) return [];
+        const expectedPath = space === 'video'
+            ? 'assets/data/video-similarity-edges.v1.json'
+            : 'assets/data/label-similarity-edges.v1.json';
+        if (
+            spec.path !== expectedPath
+            || spec.sourceManifestSha256 !== sourceManifestSha256
+        ) {
+            throw new Error(`unsafe ${space} similarity edge path`);
+        }
+        const edgeData = await fetchJsonArtifact(spec.path, spec.sha256);
+        const edgeErrors = validateSimilarityEdges(edgeData?.edges, expectedIds);
+        if (
+            edgeData?.schemaVersion !== 1
+            || edgeData.edgeVersion !== `${space}-cosine-edges-v1`
+            || (space === 'video' && edgeData.space !== 'video')
+            || edgeData.vectorSpaceVersion !== vectorVersion
+            || edgeData.metric !== 'cosine'
+            || edgeData.sourceManifestSha256 !== sourceManifestSha256
+            || edgeErrors.length > 0
+        ) {
+            throw new Error(
+                `invalid ${space} similarity edges: ${edgeErrors.join(', ')}`,
+            );
+        }
+        const recommendedThreshold = Number(
+            edgeData.similarityDistribution?.p90,
+        );
+        if (Number.isFinite(recommendedThreshold)) {
+            const min = Number(similarityThresholdSlider.min);
+            const max = Number(similarityThresholdSlider.max);
+            similarityThresholdByRepresentation[space] = Math.min(
+                max,
+                Math.max(min, Math.round(recommendedThreshold * 100) / 100),
+            );
+        }
+        return edgeData.edges;
+    }
+
     async function loadVideoData() {
         try {
             debugLog('Loading runtime index manifest');
@@ -521,46 +578,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 ...label,
                 coordinates2d: labelCoordinates.get(label.id),
             }));
-            const edgeSpec = artifacts?.labelEdges;
-            if (edgeSpec) {
-                if (
-                    edgeSpec.path !== 'assets/data/label-similarity-edges.v1.json'
-                    || edgeSpec.sourceManifestSha256 !== manifest.sourceManifests?.label
-                ) {
-                    throw new Error('unsafe Label similarity edge path');
-                }
-                const edgeData = await fetchJsonArtifact(edgeSpec.path, edgeSpec.sha256);
-                const edgeErrors = validateSimilarityEdges(
-                    edgeData?.edges,
+            const [videoEdges, labelEdges] = await Promise.all([
+                loadSimilarityEdges(
+                    artifacts?.videoEdges,
+                    'video',
+                    videos.map((video) => video.id),
+                    manifest.videoVectorSpaceVersion,
+                    manifest.sourceManifests.video,
+                ),
+                loadSimilarityEdges(
+                    artifacts?.labelEdges,
+                    'label',
                     labels.map((label) => label.id),
-                );
-                if (
-                    edgeData?.schemaVersion !== 1
-                    || edgeData.edgeVersion !== 'label-cosine-edges-v1'
-                    || edgeData.vectorSpaceVersion !== manifest.labelVectorSpaceVersion
-                    || edgeData.metric !== 'cosine'
-                    || edgeData.sourceManifestSha256 !== manifest.sourceManifests.label
-                    || edgeErrors.length > 0
-                ) {
-                    throw new Error(`invalid Label similarity edges: ${edgeErrors.join(', ')}`);
-                }
-                similarityEdges = edgeData.edges;
-                const recommendedThreshold = Number(
-                    edgeData.similarityDistribution?.p90,
-                );
-                if (Number.isFinite(recommendedThreshold)) {
-                    const min = Number(similarityThresholdSlider.min);
-                    const max = Number(similarityThresholdSlider.max);
-                    const threshold = Math.min(
-                        max,
-                        Math.max(min, Math.round(recommendedThreshold * 100) / 100),
-                    );
-                    similarityThresholdSlider.value = String(threshold);
-                    similarityThresholdValue.textContent = threshold.toFixed(2);
-                }
-            } else {
-                similarityEdges = [];
-            }
+                    manifest.labelVectorSpaceVersion,
+                    manifest.sourceManifests.label,
+                ),
+            ]);
+            similarityEdgesByRepresentation = {
+                video: videoEdges,
+                label: labelEdges,
+            };
+            syncSimilarityControlsForRepresentation();
             runtimeManifest = manifest;
             filteredVideos = [...videos];
             filteredLabels = [...labels];
@@ -639,6 +677,19 @@ document.addEventListener('DOMContentLoaded', () => {
         uiPanes?.refreshValues();
     }
 
+    function activeSimilarityEdges() {
+        return similarityEdgesByRepresentation[viewState.representation] ?? [];
+    }
+
+    function syncSimilarityControlsForRepresentation() {
+        const threshold = similarityThresholdByRepresentation[viewState.representation];
+        const dimStrength = similarityDimByRepresentation[viewState.representation];
+        similarityThresholdSlider.value = String(threshold);
+        similarityThresholdValue.textContent = threshold.toFixed(2);
+        similarityDimSlider.value = String(dimStrength);
+        similarityDimValue.textContent = `${Math.round(dimStrength * 100)}%`;
+    }
+
     function setLegacyInput(input, value, eventName) {
         input.value = String(value);
         input.dispatchEvent(new Event(eventName, { bubbles: true }));
@@ -665,7 +716,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function refreshUiPaneState() {
         uiPaneOptions.representation = viewState.representation;
         uiPaneOptions.layout = viewState.layout;
-        uiPaneOptions.hasSimilarityEdges = similarityEdges.length > 0;
+        uiPaneOptions.hasSimilarityEdges = activeSimilarityEdges().length > 0;
         uiPaneOptions.filters.category = selectedOptionsFor(categoryFilter);
         uiPaneOptions.filters.label = selectedLabelOptions();
         uiPaneOptions.filters.source = selectedOptionsFor(sourceFilter);
@@ -676,8 +727,10 @@ document.addEventListener('DOMContentLoaded', () => {
         uiPaneParams.gridGap = visualizationSettings.gridGap;
         uiPaneParams.gridColumns = visualizationSettings.gridColumns;
         uiPaneParams.scatterScale = visualizationSettings.scatterScale;
-        uiPaneParams.similarityThreshold = Number(similarityThresholdSlider.value);
-        uiPaneParams.similarityDim = Number(similarityDimSlider.value);
+        uiPaneParams.similarityThreshold = (
+            similarityThresholdByRepresentation[viewState.representation]
+        );
+        uiPaneParams.similarityDim = similarityDimByRepresentation[viewState.representation];
         uiPaneParams.zoomPercentage = Number(zoomPercentageInput.value);
         uiPaneParams.panStep = Number(panStepInput.value);
         syncToolbarState();
@@ -738,7 +791,7 @@ document.addEventListener('DOMContentLoaded', () => {
         gridSettingsGroup.hidden = viewState.layout !== '2d-grid';
         scatterSettingsGroup.hidden = viewState.layout !== '2d-scatter';
         similaritySettingsGroup.hidden = (
-            !visibility.showSimilarityThreshold || similarityEdges.length === 0
+            !visibility.showSimilarityThreshold || activeSimilarityEdges().length === 0
         );
         if (uiPanes) refreshUiPaneState();
     }
@@ -753,15 +806,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function clearLabelHoverState() {
-        labelSprites.forEach((sprite) => {
-            sprite.material.opacity = 1;
+        activeObjects().forEach((object) => {
+            object.material.opacity = 1;
         });
         clearSimilarityLines();
     }
 
     function updateSimilarityLines() {
         const objectsById = new Map(
-            labelSprites.map((sprite) => [sprite.userData.id, sprite]),
+            activeObjects().map((object) => [object.userData.id, object]),
         );
         similarityLines.forEach(({ line, sourceId, targetId }) => {
             const source = objectsById.get(sourceId);
@@ -782,29 +835,33 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function applyLabelHoverState(labelSprite) {
+    function applyLabelHoverState(object) {
         clearLabelHoverState();
-        if (!labelSprite || viewState.representation !== 'label') return;
-        const visibleIds = labelSprites
-            .filter((sprite) => sprite.visible)
-            .map((sprite) => sprite.userData.id);
+        if (!object) return;
+        const objects = activeObjects();
+        const visibleIds = objects
+            .filter((activeObject) => activeObject.visible)
+            .map((activeObject) => activeObject.userData.id);
         const threshold = Number(similarityThresholdSlider.value);
+        const edges = activeSimilarityEdges();
         const related = relatedNodeIds(
-            similarityEdges,
-            labelSprite.userData.id,
+            edges,
+            object.userData.id,
             threshold,
             visibleIds,
         );
         const objectsById = new Map(
-            labelSprites.map((sprite) => [sprite.userData.id, sprite]),
+            objects.map((activeObject) => [activeObject.userData.id, activeObject]),
         );
         const dimOpacity = opacityForDimStrength(Number(similarityDimSlider.value));
-        labelSprites.forEach((sprite) => {
-            sprite.material.opacity = related.has(sprite.userData.id) ? 1 : dimOpacity;
+        objects.forEach((activeObject) => {
+            activeObject.material.opacity = related.has(activeObject.userData.id)
+                ? 1
+                : dimOpacity;
         });
         edgesForThreshold(
-            similarityEdges,
-            labelSprite.userData.id,
+            edges,
+            object.userData.id,
             threshold,
             visibleIds,
             200,
@@ -1086,14 +1143,18 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
         similarityThresholdSlider.addEventListener('input', (event) => {
-            similarityThresholdValue.textContent = Number(event.target.value).toFixed(2);
-            if (highlightedMesh?.userData.kind === 'label') {
+            const value = Number(event.target.value);
+            similarityThresholdByRepresentation[viewState.representation] = value;
+            similarityThresholdValue.textContent = value.toFixed(2);
+            if (highlightedMesh) {
                 applyLabelHoverState(highlightedMesh);
             }
         });
         similarityDimSlider.addEventListener('input', (event) => {
-            similarityDimValue.textContent = `${Math.round(Number(event.target.value) * 100)}%`;
-            if (highlightedMesh?.userData.kind === 'label') {
+            const value = Number(event.target.value);
+            similarityDimByRepresentation[viewState.representation] = value;
+            similarityDimValue.textContent = `${Math.round(value * 100)}%`;
+            if (highlightedMesh) {
                 applyLabelHoverState(highlightedMesh);
             }
         });
@@ -1208,6 +1269,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
         syncGridColumnsControl();
+        syncSimilarityControlsForRepresentation();
         updateFilterVisibility();
         applyFilters();
         refreshUiPaneState();

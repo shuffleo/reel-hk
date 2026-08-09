@@ -484,15 +484,24 @@ def validate_projection_artifact(
 
 def validate_similarity_edge_artifact(
     artifact: dict[str, Any],
-    expected_label_ids: set[str],
+    expected_ids: set[str],
     source_manifest_sha256: str | None = None,
+    expected_space: str = "label",
+    expected_vector_space_version: str | None = None,
 ) -> list[str]:
     errors: list[str] = []
+    expected_version = expected_vector_space_version or (
+        "label-v1" if expected_space == "label" else f"{expected_space}-v1"
+    )
     if artifact.get("schemaVersion") != 1:
         errors.append("similarity edge artifact must use schemaVersion 1")
-    if artifact.get("edgeVersion") != "label-cosine-edges-v1":
-        errors.append("similarity edge artifact must use label-cosine-edges-v1")
-    if artifact.get("vectorSpaceVersion") != "label-v1":
+    if artifact.get("edgeVersion") != f"{expected_space}-cosine-edges-v1":
+        errors.append(
+            f"similarity edge artifact must use {expected_space}-cosine-edges-v1"
+        )
+    if expected_space != "label" and artifact.get("space") != expected_space:
+        errors.append("similarity edge artifact space mismatch")
+    if artifact.get("vectorSpaceVersion") != expected_version:
         errors.append("similarity edge vector-space version mismatch")
     if artifact.get("metric") != "cosine":
         errors.append("similarity edge metric must be cosine")
@@ -524,8 +533,8 @@ def validate_similarity_edge_artifact(
             continue
         if source_id >= target_id:
             errors.append(f"{prefix}: endpoints must be canonical and distinct")
-        if source_id not in expected_label_ids or target_id not in expected_label_ids:
-            errors.append(f"{prefix}: endpoint is not a known label")
+        if source_id not in expected_ids or target_id not in expected_ids:
+            errors.append(f"{prefix}: endpoint is not a known {expected_space} ID")
         pair = (source_id, target_id)
         if pair in seen:
             errors.append(f"{prefix}: duplicate pair")
@@ -568,6 +577,7 @@ def validate_runtime_selection(
         "video2d": "assets/data/projections/video-2d-v1.json",
         "label2d": "assets/data/projections/label-2d-v1.json",
         "labelEdges": "assets/data/label-similarity-edges.v1.json",
+        "videoEdges": "assets/data/video-similarity-edges.v1.json",
     }
     selected = selection.get("artifacts")
     if not isinstance(selected, dict):
@@ -586,10 +596,10 @@ def validate_runtime_selection(
             "sourceManifestSha256"
         ) != expected_sources["video" if name == "video2d" else "label"]:
             errors.append(f"runtime selection {name} has stale source lineage")
-        if name == "labelEdges" and item.get(
+        if name in {"labelEdges", "videoEdges"} and item.get(
             "sourceManifestSha256"
-        ) != expected_sources["label"]:
-            errors.append("runtime selection labelEdges has stale source lineage")
+        ) != expected_sources["label" if name == "labelEdges" else "video"]:
+            errors.append(f"runtime selection {name} has stale source lineage")
     return errors
 
 
@@ -631,6 +641,7 @@ def validate_index_manifest(
     }
     optional_paths = {
         "labelEdges": "assets/data/label-similarity-edges.v1.json",
+        "videoEdges": "assets/data/video-similarity-edges.v1.json",
     }
     artifacts = manifest.get("artifacts")
     if not isinstance(artifacts, dict):
@@ -676,6 +687,15 @@ def validate_index_manifest(
         ):
             errors.append(f"runtime index manifest has invalid {name} hash")
             continue
+        expected_source = (
+            source_manifests.get("label")
+            if name == "labelEdges"
+            else source_manifests.get("video")
+        )
+        if artifact.get("sourceManifestSha256") != expected_source:
+            errors.append(
+                f"runtime index manifest {name} source hash mismatch"
+            )
         path = asset_root / expected_path
         if not path.is_file():
             errors.append(f"runtime index manifest missing {name} file")
@@ -964,6 +984,30 @@ def collect_errors(root: Path = ROOT) -> list[str]:
                 expected_ids,
             )
         )
+        video_edges_path = root / "site/assets/data/video-similarity-edges.v1.json"
+        if video_edges_path.exists():
+            video_embedding_manifest = load(
+                "data/manifests/video-embeddings-v2.json",
+                root,
+            )
+            video_source_hash = hashlib.sha256(
+                embedding_manifest_path.read_bytes()
+            ).hexdigest()
+            errors.extend(
+                validate_similarity_edge_artifact(
+                    load(
+                        "site/assets/data/video-similarity-edges.v1.json",
+                        root,
+                    ),
+                    {
+                        record["id"]
+                        for record in video_embedding_manifest["records"]
+                    },
+                    video_source_hash,
+                    expected_space="video",
+                    expected_vector_space_version="video-v2",
+                )
+            )
     label_index_path = root / "site/assets/data/label-index.v1.json"
     if label_index_path.exists():
         label_records = load("site/assets/data/label-index.v1.json", root)

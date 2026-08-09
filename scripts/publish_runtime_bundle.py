@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 VIDEO_SOURCE = Path("data/manifests/video-embeddings-v2.json")
 LABEL_SOURCE = Path("data/manifests/label-embeddings-v1.json")
 EDGE_STAGING = Path("data/manifests/staging/label-similarity-edges-v1.json")
+VIDEO_EDGE_STAGING = Path("data/manifests/staging/video-similarity-edges-v1.json")
 SELECTION_PATH = Path("data/manifests/staging/runtime-selection-v1.json")
 ACTIVE_DATA = Path("site/assets/data")
 METHOD_SLUGS = {"t-SNE": "t-sne", "UMAP": "umap", "PCA": "pca"}
@@ -78,6 +79,7 @@ def build_selection(
         "video2d": candidate_path(root, "video", video_method),
         "label2d": candidate_path(root, "label", label_method),
         "labelEdges": root / EDGE_STAGING,
+        "videoEdges": root / VIDEO_EDGE_STAGING,
     }
     source_hashes: dict[str, str] = {}
     source_manifests: dict[str, dict[str, Any]] = {}
@@ -89,8 +91,10 @@ def build_selection(
     video_artifact = read_json(selected_paths["video2d"])
     label_artifact = read_json(selected_paths["label2d"])
     edge_artifact = read_json(selected_paths["labelEdges"])
+    video_edge_artifact = read_json(selected_paths["videoEdges"])
     video_ids = {record["id"] for record in source_manifests["video"]["records"]}
     label_ids = {record["id"] for record in source_manifests["label"]["records"]}
+    video_ids = {record["id"] for record in source_manifests["video"]["records"]}
     errors = []
     errors.extend(
         validate_projection_artifact(
@@ -115,6 +119,15 @@ def build_selection(
             source_hashes["label"],
         )
     )
+    errors.extend(
+        validate_similarity_edge_artifact(
+            video_edge_artifact,
+            video_ids,
+            source_hashes["video"],
+            expected_space="video",
+            expected_vector_space_version="video-v2",
+        )
+    )
     if errors:
         raise ValueError("\n".join(errors))
 
@@ -122,6 +135,7 @@ def build_selection(
         "video2d": "assets/data/projections/video-2d-v1.json",
         "label2d": "assets/data/projections/label-2d-v1.json",
         "labelEdges": "assets/data/label-similarity-edges.v1.json",
+        "videoEdges": "assets/data/video-similarity-edges.v1.json",
     }
     artifact_hashes = {
         runtime_paths[name]: sha256_file(path)
@@ -137,10 +151,10 @@ def build_selection(
                 "path": runtime_paths[name],
                 "sha256": artifact_hashes[runtime_paths[name]],
                 "sourceManifestSha256": source_hashes[
-                    "video" if name == "video2d" else "label"
+                    "video" if name in {"video2d", "videoEdges"} else "label"
                 ],
             }
-            for name in ("video2d", "label2d", "labelEdges")
+            for name in ("video2d", "label2d", "labelEdges", "videoEdges")
         },
         "review": {
             "videoMethod": video_artifact["method"],
@@ -184,6 +198,10 @@ def _prepare_staged_data(
         selected_paths["labelEdges"],
         staged_data / "label-similarity-edges.v1.json",
     )
+    shutil.copyfile(
+        selected_paths["videoEdges"],
+        staged_data / "video-similarity-edges.v1.json",
+    )
 
     manifest_path = staged_data / "index-manifest.json"
     manifest = read_json(manifest_path)
@@ -201,6 +219,13 @@ def _prepare_staged_data(
         "path": selection["artifacts"]["labelEdges"]["path"],
         "sha256": sha256_file(staged_data / "label-similarity-edges.v1.json"),
         "sourceManifestSha256": selection["artifacts"]["labelEdges"][
+            "sourceManifestSha256"
+        ],
+    }
+    manifest.setdefault("artifacts", {})["videoEdges"] = {
+        "path": selection["artifacts"]["videoEdges"]["path"],
+        "sha256": sha256_file(staged_data / "video-similarity-edges.v1.json"),
+        "sourceManifestSha256": selection["artifacts"]["videoEdges"][
             "sourceManifestSha256"
         ],
     }

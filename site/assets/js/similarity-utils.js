@@ -9,6 +9,26 @@ export function opacityForDimStrength(strength) {
   return 1 - Math.min(1, Math.max(0, strength));
 }
 
+export function mergeHighlightContexts(contexts = []) {
+  const nodeIds = new Set();
+  const edges = new Map();
+  contexts.filter(Boolean).forEach((context) => {
+    (context.nodeIds ?? []).forEach((nodeId) => nodeIds.add(nodeId));
+    (context.edges ?? []).forEach((edge) => {
+      const key = [
+        edge.sourceId,
+        edge.targetId,
+        edge.similarity,
+      ].join('\u0000');
+      edges.set(key, edge);
+    });
+  });
+  return {
+    nodeIds,
+    edges: [...edges.values()],
+  };
+}
+
 export function validateSimilarityEdges(edges, nodeIds = null) {
   const errors = [];
   const knownIds = nodeIds ? new Set(nodeIds) : null;

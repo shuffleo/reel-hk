@@ -15,8 +15,10 @@ from typing import Any, Callable
 
 try:
     from scripts.build_video_index import effective_public_tag, reduce_embeddings
+    from scripts.similarity_edges import build_similarity_edge_artifact
 except ModuleNotFoundError:
     from build_video_index import effective_public_tag, reduce_embeddings
+    from similarity_edges import build_similarity_edge_artifact
 
 ROOT = Path(__file__).resolve().parent.parent
 LABEL_VECTOR_SPACE_VERSION = "label-v1"
@@ -428,56 +430,12 @@ def build_label_similarity_edges(
     records = embedding_manifest.get("records")
     if not isinstance(records, list) or not records:
         raise ValueError("label embedding manifest must contain records")
-    if not isinstance(source_manifest_sha256, str) or not re.fullmatch(
-        r"[a-f0-9]{64}", source_manifest_sha256
-    ):
-        raise ValueError("source manifest hash must be a SHA-256 digest")
-
-    ordered = sorted(records, key=lambda record: record["id"])
-    edges: list[dict[str, Any]] = []
-    for index, left in enumerate(ordered):
-        left_vector = left.get("embedding")
-        if not isinstance(left_vector, list) or not left_vector:
-            raise ValueError(f"invalid embedding for {left.get('id')}")
-        for right in ordered[index + 1 :]:
-            right_vector = right.get("embedding")
-            if not isinstance(right_vector, list) or len(right_vector) != len(left_vector):
-                raise ValueError(f"invalid embedding for {right.get('id')}")
-            similarity = _cosine(
-                [float(value) for value in left_vector],
-                [float(value) for value in right_vector],
-            )
-            if not math.isfinite(similarity) or not -1 <= similarity <= 1:
-                raise ValueError("label embedding produced an invalid cosine score")
-            edges.append(
-                {
-                    "sourceId": left["id"],
-                    "targetId": right["id"],
-                    "similarity": float(similarity),
-                }
-            )
-
-    scores = sorted(edge["similarity"] for edge in edges)
-    distribution = {
-        "min": scores[0] if scores else None,
-        "max": scores[-1] if scores else None,
-        "mean": mean(scores) if scores else None,
-        "p10": scores[min(len(scores) - 1, int(len(scores) * 0.10))] if scores else None,
-        "p50": scores[min(len(scores) - 1, int(len(scores) * 0.50))] if scores else None,
-        "p90": scores[min(len(scores) - 1, int(len(scores) * 0.90))] if scores else None,
-    }
-    return {
-        "schemaVersion": 1,
-        "edgeVersion": "label-cosine-edges-v1",
-        "vectorSpaceVersion": LABEL_VECTOR_SPACE_VERSION,
-        "metric": "cosine",
-        "sourceManifestSha256": source_manifest_sha256,
-        "labelIdTextSetSha256": _label_id_text_set_hash(ordered),
-        "labelCount": len(ordered),
-        "edgeCount": len(edges),
-        "similarityDistribution": distribution,
-        "edges": edges,
-    }
+    return build_similarity_edge_artifact(
+        space="label",
+        vector_space_version=LABEL_VECTOR_SPACE_VERSION,
+        source_manifest_sha256=source_manifest_sha256,
+        records=records,
+    )
 
 
 def benchmark_encoder(

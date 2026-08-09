@@ -19,6 +19,7 @@
     "benchmark:2d-projections": "python3 scripts/build_projection_candidates.py",
     "benchmark:semantic-tuning": "python3 scripts/evaluate_semantic_tuning.py",
     "build:label-edges": "python3 scripts/build_label_edges.py",
+    "build:video-edges": "python3 scripts/build_video_edges.py",
     "publish:runtime": "python3 scripts/publish_runtime_bundle.py",
     "preview:staged": "python3 scripts/preview_staged_bundle.py",
     "benchmark:text-embeddings": "python3 scripts/build_label_index.py",

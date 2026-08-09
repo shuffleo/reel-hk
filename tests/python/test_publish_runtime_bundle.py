@@ -91,6 +91,25 @@ class RuntimeBundlePublishTests(unittest.TestCase):
                 ],
             },
         )
+        write_json(
+            root / "data/manifests/staging/video-similarity-edges-v1.json",
+            {
+                "schemaVersion": 1,
+                "edgeVersion": "video-cosine-edges-v1",
+                "space": "video",
+                "vectorSpaceVersion": "video-v2",
+                "metric": "cosine",
+                "sourceManifestSha256": digest(video_source),
+                "edgeCount": 1,
+                "edges": [
+                    {
+                        "sourceId": "vidone",
+                        "targetId": "vidtwo",
+                        "similarity": 0.0,
+                    }
+                ],
+            },
+        )
         active = root / "site/assets/data"
         active.mkdir(parents=True)
         video_index = active / "video-index.v2.json"

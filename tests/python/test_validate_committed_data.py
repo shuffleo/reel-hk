@@ -420,6 +420,7 @@ class CommittedDataValidationTests(unittest.TestCase):
             "assets/data/projections/video-2d-v1.json": "c" * 64,
             "assets/data/projections/label-2d-v1.json": "d" * 64,
             "assets/data/label-similarity-edges.v1.json": "e" * 64,
+            "assets/data/video-similarity-edges.v1.json": "f" * 64,
         }
         selection = {
             "schemaVersion": 1,
@@ -447,6 +448,13 @@ class CommittedDataValidationTests(unittest.TestCase):
                         "assets/data/label-similarity-edges.v1.json"
                     ],
                     "sourceManifestSha256": source_hashes["label"],
+                },
+                "videoEdges": {
+                    "path": "assets/data/video-similarity-edges.v1.json",
+                    "sha256": artifact_hashes[
+                        "assets/data/video-similarity-edges.v1.json"
+                    ],
+                    "sourceManifestSha256": source_hashes["video"],
                 },
             },
         }

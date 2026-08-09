@@ -21,6 +21,11 @@
       "path": "assets/data/label-similarity-edges.v1.json",
       "sha256": "c072c240ba96591c00c163aaabf235e9a280ad2dc6404ff190f186a43622c17a",
       "sourceManifestSha256": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
+    },
+    "videoEdges": {
+      "path": "assets/data/video-similarity-edges.v1.json",
+      "sha256": "5706271883bbfd0cd9877420057e6e15caa79b66038c1ea72360009d964dd41c",
+      "sourceManifestSha256": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a"
     }
   },
   "review": {
