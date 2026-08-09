@@ -642,6 +642,7 @@ def validate_index_manifest(
     optional_paths = {
         "labelEdges": "assets/data/label-similarity-edges.v1.json",
         "videoEdges": "assets/data/video-similarity-edges.v1.json",
+        "beamsTaxonomy": "assets/data/beams-taxonomy.v1.json",
     }
     artifacts = manifest.get("artifacts")
     if not isinstance(artifacts, dict):
@@ -692,7 +693,9 @@ def validate_index_manifest(
             if name == "labelEdges"
             else source_manifests.get("video")
         )
-        if artifact.get("sourceManifestSha256") != expected_source:
+        if name != "beamsTaxonomy" and artifact.get(
+            "sourceManifestSha256"
+        ) != expected_source:
             errors.append(
                 f"runtime index manifest {name} source hash mismatch"
             )

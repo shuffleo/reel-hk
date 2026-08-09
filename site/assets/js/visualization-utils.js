@@ -1,5 +1,6 @@
 export const REPRESENTATIONS = Object.freeze(['video', 'label']);
-export const LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter']);
+export const LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter', 'beams']);
+export const BEAMS_CODES = Object.freeze(['B', 'E', 'A', 'M', 'S']);
 
 const DEFAULT_LAYOUT_OPTIONS = Object.freeze({
   scale: 2.5,
@@ -19,7 +20,16 @@ export function createViewState({
 } = {}) {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
+  if (!layoutSupportsRepresentation(representation, layout)) {
+    throw new Error(`layout ${layout} is only available for ${representation}`);
+  }
   return { representation, layout };
+}
+
+export function layoutSupportsRepresentation(representation, layout) {
+  assertSupported(representation, REPRESENTATIONS, 'representation');
+  assertSupported(layout, LAYOUTS, 'layout');
+  return layout !== 'beams' || representation === 'label';
 }
 
 export function planViewTransition(currentState, layout, nodes, options = {}) {
@@ -28,6 +38,7 @@ export function planViewTransition(currentState, layout, nodes, options = {}) {
   return {
     viewState: nextState,
     positions,
+    headers: layout === 'beams' ? layoutBeams(nodes, options).headers : [],
   };
 }
 
@@ -187,6 +198,127 @@ export function gridCellAssignments(nodes, columns) {
   return assignments;
 }
 
+function beamSortOrder(node, taxonomy) {
+  const labels = taxonomy?.[node.categoryCode]?.labels ?? [];
+  const order = labels.indexOf(node.text);
+  return [
+    order === -1 ? Number.POSITIVE_INFINITY : order,
+    node.text ?? '',
+    node.id,
+  ];
+}
+
+export function layoutBeams(nodes, options = {}) {
+  const taxonomy = options.taxonomy;
+  if (!taxonomy || typeof taxonomy !== 'object') {
+    throw new Error('BEAMS taxonomy is required');
+  }
+  const columns = Math.max(1, Math.min(3, Math.floor(options.columns ?? 3)));
+  const horizontalSpacing = Number.isFinite(options.horizontalSpacing)
+    ? options.horizontalSpacing
+    : 8;
+  const verticalSpacing = Number.isFinite(options.verticalSpacing)
+    ? options.verticalSpacing
+    : 8;
+  const headerHeight = Number.isFinite(options.headerHeight)
+    ? options.headerHeight
+    : 44;
+  const bandGap = verticalSpacing * 2;
+  const bandPlans = BEAMS_CODES.map((code) => {
+    const group = nodes
+      .filter((node) => node.categoryCode === code)
+      .sort((left, right) => {
+        const leftOrder = beamSortOrder(left, taxonomy);
+        const rightOrder = beamSortOrder(right, taxonomy);
+        return leftOrder[0] - rightOrder[0]
+          || leftOrder[1].localeCompare(rightOrder[1])
+          || leftOrder[2].localeCompare(rightOrder[2]);
+      });
+    const unsupported = nodes.find((node) => (
+      node.categoryCode === code
+        ? false
+        : !BEAMS_CODES.includes(node.categoryCode)
+    ));
+    if (unsupported) {
+      throw new Error(`unsupported BEAMS category: ${unsupported.categoryCode}`);
+    }
+    const rows = Math.max(1, Math.ceil(group.length / columns));
+    const columnWidths = Array.from({ length: columns }, () => 0);
+    const rowHeights = Array.from({ length: rows }, () => 0);
+    group.forEach((node, index) => {
+      const column = index % columns;
+      const row = Math.floor(index / columns);
+      const size = sizeFor(node, options.itemSizes);
+      columnWidths[column] = Math.max(columnWidths[column], size.width);
+      rowHeights[row] = Math.max(rowHeights[row], size.height);
+    });
+    const width = columnWidths.reduce((total, value) => total + value, 0)
+      + Math.max(0, columns - 1) * horizontalSpacing;
+    const height = headerHeight + verticalSpacing
+      + rowHeights.reduce((total, value) => total + value, 0)
+      + Math.max(0, rows - 1) * verticalSpacing;
+    return {
+      code,
+      group,
+      rows,
+      columnWidths,
+      rowHeights,
+      width,
+      height,
+    };
+  });
+  const totalHeight = bandPlans.reduce((total, band) => total + band.height, 0)
+    + Math.max(0, bandPlans.length - 1) * bandGap;
+  let cursorY = totalHeight / 2;
+  let zIndex = 0;
+  const items = [];
+  const headers = [];
+
+  bandPlans.forEach((band) => {
+    const headerY = cursorY - headerHeight / 2;
+    headers.push({
+      code: band.code,
+      nameZh: taxonomy[band.code].nameZh,
+      nameEn: taxonomy[band.code].nameEn,
+      position: { x: 0, y: headerY, z: 0 },
+      width: band.width,
+      height: headerHeight,
+    });
+    cursorY -= headerHeight + verticalSpacing;
+    const columnOffsets = [];
+    let cursorX = -band.width / 2;
+    band.columnWidths.forEach((width) => {
+      columnOffsets.push(cursorX);
+      cursorX += width + horizontalSpacing;
+    });
+    band.group.forEach((node, index) => {
+      const column = index % columns;
+      const row = Math.floor(index / columns);
+      const rowCenter = cursorY - band.rowHeights[row] / 2;
+      const size = sizeFor(node, options.itemSizes);
+      items.push({
+        id: node.id,
+        categoryCode: band.code,
+        row,
+        column,
+        position: {
+          x: columnOffsets[column] + band.columnWidths[column] / 2,
+          y: rowCenter,
+          z: zIndex === 0 ? 0 : -zIndex * 0.01,
+        },
+        width: size.width,
+        height: size.height,
+      });
+      zIndex += 1;
+    });
+    cursorY -= band.rowHeights.reduce((total, value) => total + value, 0)
+      + Math.max(0, band.rows - 1) * verticalSpacing
+      + bandGap;
+  });
+
+  return { items, headers };
+}
+
 export function layoutNodes(nodes, layout, options = {}) {
   assertSupported(layout, LAYOUTS, 'layout');
   const settings = { ...DEFAULT_LAYOUT_OPTIONS, ...options };
@@ -224,6 +356,13 @@ export function layoutNodes(nodes, layout, options = {}) {
         },
       };
     });
+  }
+
+  if (layout === 'beams') {
+    return layoutBeams(nodes, options).items.map((item) => ({
+      id: item.id,
+      position: item.position,
+    }));
   }
 
   const columns = Math.max(
@@ -286,6 +425,29 @@ export function layoutNodes(nodes, layout, options = {}) {
       z: positionsById.get(node.id).z,
     },
   }));
+}
+
+export function safeViewportForInsets(
+  viewport,
+  insets,
+) {
+  const left = Math.max(0, Number(insets.left) || 0);
+  const right = Math.max(0, Number(insets.right) || 0);
+  const top = Math.max(0, Number(insets.top) || 0);
+  const bottom = Math.max(0, Number(insets.bottom) || 0);
+  const width = viewport.width - left - right;
+  const height = viewport.height - top - bottom;
+  if (width <= 0 || height <= 0) {
+    throw new Error('safe viewport insets leave no visible area');
+  }
+  return {
+    left,
+    top,
+    width,
+    height,
+    centerX: left + width / 2,
+    centerY: top + height / 2,
+  };
 }
 
 export function calculateBounds(points) {

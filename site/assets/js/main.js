@@ -28,6 +28,7 @@ import {
     filterVisualizationNodes,
     fitCameraLimits,
     getControlPolicy,
+    layoutBeams,
     layoutNodes,
     panDeltaForDirection,
     planViewTransition,
@@ -43,12 +44,15 @@ document.addEventListener('DOMContentLoaded', () => {
     let filteredLabels = [];
     let videoMeshes = [];
     let labelSprites = [];
+    let beamsHeaderGroup = null;
+    let beamsHeaderSprites = [];
     let similarityLineGroup = null;
     let similarityLines = [];
     let similarityEdgesByRepresentation = {
         video: [],
         label: [],
     };
+    let beamsTaxonomy = null;
     const similarityThresholdByRepresentation = {
         video: 0.54,
         label: 0.54,
@@ -140,6 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const toolbar3dButton = document.getElementById('toolbar-3d-button');
     const toolbarGridButton = document.getElementById('toolbar-grid-button');
     const toolbarScatterButton = document.getElementById('toolbar-scatter-button');
+    const toolbarBeamsButton = document.getElementById('toolbar-beams-button');
     const toolbarOrbitSwitch = document.getElementById('toolbar-orbit-switch');
     const toolbarFitButton = document.getElementById('toolbar-fit-button');
     
@@ -265,6 +270,8 @@ document.addEventListener('DOMContentLoaded', () => {
         setToolbarButtonState(toolbar3dButton, viewState.layout === '3d');
         setToolbarButtonState(toolbarGridButton, viewState.layout === '2d-grid');
         setToolbarButtonState(toolbarScatterButton, viewState.layout === '2d-scatter');
+        setToolbarButtonState(toolbarBeamsButton, viewState.layout === 'beams');
+        if (toolbarBeamsButton) toolbarBeamsButton.hidden = viewState.representation !== 'label';
         if (toolbarOrbitSwitch) toolbarOrbitSwitch.checked = autoRotateToggle.checked;
     }
 
@@ -289,6 +296,8 @@ document.addEventListener('DOMContentLoaded', () => {
         scene = new THREE.Scene();
         similarityLineGroup = new THREE.Group();
         scene.add(similarityLineGroup);
+        beamsHeaderGroup = new THREE.Group();
+        scene.add(beamsHeaderGroup);
         camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
         camera.position.z = 280; // Reduced by 100% from 560
         
@@ -432,6 +441,31 @@ document.addEventListener('DOMContentLoaded', () => {
         return coordinates;
     }
 
+    function validateBeamsTaxonomy(artifact) {
+        const codes = ['B', 'E', 'A', 'M', 'S'];
+        if (
+            artifact?.schemaVersion !== 1
+            || artifact.taxonomyVersion !== 'beams-taxonomy-v1'
+            || !artifact.groups
+            || typeof artifact.groups !== 'object'
+        ) {
+            throw new Error('BEAMS taxonomy metadata is invalid');
+        }
+        codes.forEach((code) => {
+            const group = artifact.groups[code];
+            if (
+                !group
+                || typeof group.nameZh !== 'string'
+                || typeof group.nameEn !== 'string'
+                || !Array.isArray(group.labels)
+                || group.labels.some((label) => typeof label !== 'string')
+            ) {
+                throw new Error(`BEAMS taxonomy group is invalid: ${code}`);
+            }
+        });
+        return artifact.groups;
+    }
+
     async function loadSelectedProjection(
         spec,
         space,
@@ -543,6 +577,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 return label;
             });
+            const taxonomySpec = artifacts?.beamsTaxonomy;
+            if (
+                !taxonomySpec
+                || taxonomySpec.path !== 'assets/data/beams-taxonomy.v1.json'
+            ) {
+                throw new Error('runtime requires the public BEAMS taxonomy');
+            }
+            beamsTaxonomy = validateBeamsTaxonomy(
+                await fetchJsonArtifact(taxonomySpec.path, taxonomySpec.sha256),
+            );
             const selectedProjections = manifest.projections;
             if (
                 !selectedProjections
@@ -896,6 +940,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- 3D MESH CREATION ---
     function clearSceneObjects() {
         clearLabelHoverState();
+        clearBeamsHeaders();
         if (highlightedMesh) {
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
             highlightedMesh = null;
@@ -981,6 +1026,77 @@ document.addEventListener('DOMContentLoaded', () => {
         context.fillStyle = getCategoryColor(label.categoryCode);
         context.fillText(label.text, padding, fontSize + padding / 2);
         return new THREE.CanvasTexture(canvas);
+    }
+
+    function clearBeamsHeaders() {
+        beamsHeaderSprites.forEach((sprite) => {
+            beamsHeaderGroup?.remove(sprite);
+            sprite.material.map?.dispose();
+            sprite.material.dispose();
+        });
+        beamsHeaderSprites = [];
+    }
+
+    function createBeamsHeaderTexture(header) {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        const padding = 12;
+        const titleFontSize = 22;
+        const subtitleFontSize = 13;
+        const titleFont = `700 ${titleFontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        const subtitleFont = `500 ${subtitleFontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        context.font = titleFont;
+        const title = `${header.code} ${header.nameZh}`;
+        const subtitle = header.nameEn;
+        const width = Math.max(
+            context.measureText(title).width,
+            (context.font = subtitleFont, context.measureText(subtitle).width),
+        );
+        canvas.width = Math.ceil((width + padding * 2) * 2);
+        canvas.height = (titleFontSize + subtitleFontSize + padding * 2) * 2;
+        context.scale(2, 2);
+        context.font = titleFont;
+        context.fillStyle = 'rgba(231, 233, 237, 0.58)';
+        context.fillText(title, padding, padding + titleFontSize);
+        context.font = subtitleFont;
+        context.fillStyle = 'rgba(157, 163, 173, 0.64)';
+        context.fillText(
+            subtitle,
+            padding,
+            padding + titleFontSize + subtitleFontSize + 3,
+        );
+        return new THREE.CanvasTexture(canvas);
+    }
+
+    function renderBeamsHeaders(headers) {
+        clearBeamsHeaders();
+        if (viewState.layout !== 'beams' || !beamsHeaderGroup) return;
+        headers.forEach((header) => {
+            const texture = createBeamsHeaderTexture(header);
+            const material = new THREE.SpriteMaterial({
+                map: texture,
+                transparent: true,
+                depthTest: false,
+                depthWrite: false,
+                opacity: 0.72,
+            });
+            const sprite = new THREE.Sprite(material);
+            const aspect = texture.image.width / texture.image.height;
+            const height = 18;
+            sprite.scale.set(aspect * height, height, 1);
+            sprite.position.set(
+                header.position.x,
+                header.position.y,
+                header.position.z,
+            );
+            sprite.userData = {
+                kind: 'beams-header',
+                fitHalfWidth: (aspect * height) / 2,
+                fitHalfHeight: height / 2,
+            };
+            beamsHeaderSprites.push(sprite);
+            beamsHeaderGroup.add(sprite);
+        });
     }
 
     function labelSpriteHeight(fontSize = labelTextSize) {
@@ -1094,6 +1210,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         toolbarScatterButton.addEventListener('click', () => {
             selectLegacyRadio('visualization', '2d-scatter');
+        });
+        toolbarBeamsButton.addEventListener('click', () => {
+            if (viewState.representation === 'label') {
+                selectLegacyRadio('visualization', 'beams');
+            }
         });
         toolbarOrbitSwitch.addEventListener('wa-change', (event) => {
             autoRotateToggle.checked = event.target.checked;
@@ -1257,7 +1378,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     function setRepresentation(representation) {
-        viewState = createViewState({ ...viewState, representation });
+        const previousLayout = viewState.layout;
+        const nextLayout = representation === 'video' && viewState.layout === 'beams'
+            ? '2d-grid'
+            : viewState.layout;
+        viewState = createViewState({
+            ...viewState,
+            representation,
+            layout: nextLayout,
+        });
+        if (nextLayout !== previousLayout) {
+            const fallbackRadio = document.querySelector(
+                'input[name="visualization"][value="2d-grid"]',
+            );
+            if (fallbackRadio) fallbackRadio.checked = true;
+        }
         if (representation === 'label') {
             activeFilters.label = [];
             activeFilters.source = [];
@@ -1458,8 +1593,8 @@ document.addEventListener('DOMContentLoaded', () => {
             horizontalSpacing: 40,
             verticalSpacing: 80,
         };
-        if (layout === '2d-grid') {
-            options.columns = visualizationSettings.gridColumns;
+        if (layout === '2d-grid' || layout === 'beams') {
+            options.columns = layout === 'beams' ? 3 : visualizationSettings.gridColumns;
             options.horizontalSpacing = visualizationSettings.gridGap;
             options.verticalSpacing = visualizationSettings.gridGap;
             options.itemSizes = new Map(
@@ -1471,6 +1606,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                 ]),
             );
+            if (layout === 'beams') options.taxonomy = beamsTaxonomy;
         }
         return options;
     }
@@ -1521,6 +1657,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateFilterVisibility();
         debugLog(`Transforming to ${type} view`);
         const positions = transition.positions;
+        renderBeamsHeaders(transition.headers ?? []);
         const positionsById = new Map(positions.map((item) => [item.id, item.position]));
 
         stopViewTweens();
@@ -1538,15 +1675,22 @@ document.addEventListener('DOMContentLoaded', () => {
             objectPositionTweens.push(tween);
         });
 
-        fitCameraToPositions(
-            positions.map((item) => {
+        const fitPositions = positions.map((item) => {
                 const object = objectsById.get(item.id);
                 return {
                     ...item.position,
                     halfWidth: object?.userData.fitHalfWidth,
                     halfHeight: object?.userData.fitHalfHeight,
                 };
-            }),
+            });
+        fitCameraToPositions(
+            fitPositions.concat(
+                (transition.headers ?? []).map((header) => ({
+                    ...header.position,
+                    halfWidth: header.width / 2,
+                    halfHeight: header.height / 2,
+                })),
+            ),
             { animate: fitAnimate, duration },
         );
         return true;
@@ -1724,8 +1868,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 halfHeight: object.userData.fitHalfHeight,
             }];
         });
+        const headerPositions = viewState.layout === 'beams'
+            ? layoutBeams(nodes, layoutOptionsFor(viewState.layout)).headers.map((header) => ({
+                ...header.position,
+                halfWidth: header.width / 2,
+                halfHeight: header.height / 2,
+            }))
+            : [];
         stopViewTweens();
-        return fitCameraToPositions(positions, fitOptions);
+        return fitCameraToPositions(positions.concat(headerPositions), fitOptions);
     }
 
     // --- UTILITIES ---
