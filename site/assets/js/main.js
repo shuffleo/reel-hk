@@ -6,6 +6,7 @@ import {
 import { getCategoryColor, getRepresentationFilterVisibility, matchingVideosForLabel } from './label-utils.js';
 import {
     edgesForThreshold,
+    mergeHighlightContexts,
     opacityForDimStrength,
     relatedNodeIds,
     validateSimilarityEdges,
@@ -20,6 +21,8 @@ import {
 } from './interaction-utils.js';
 import { SITE_CONFIG } from './site-config.js';
 import { createUiPanes } from './ui-pane.js';
+import { createTourController } from './tour-controller.js';
+import { DUMMY_TOUR_STEPS } from './tour-steps.js';
 import {
     cameraDistanceForZoom,
     calculateRobustBounds,
@@ -68,6 +71,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let viewState = createViewState();
     const mouse = new THREE.Vector2();
     let highlightedMesh = null;
+    let hoverHighlight = null;
+    let tourHighlight = null;
+    let tourController = null;
     const meshHalfWidth = 16;
     const meshHalfHeight = meshHalfWidth * (455 / 256);
     const defaultLabelFontSize = 56;
@@ -270,6 +276,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function hasSeenTourOnboarding() {
+        try {
+            return getBrowserStorage()?.getItem('tour.onboardingSeen') === 'true';
+        } catch {
+            return false;
+        }
+    }
+
     function setCrosshairEnabled(enabled) {
         uiPaneParams.crosshair = Boolean(enabled);
         setCrosshairPreference(getBrowserStorage(), uiPaneParams.crosshair);
@@ -315,19 +329,45 @@ document.addEventListener('DOMContentLoaded', () => {
         if (toolbarOrbitSwitch) toolbarOrbitSwitch.checked = autoRotateToggle.checked;
     }
 
+    function createDriver(config) {
+        const driverFactory = globalThis.driver?.js?.driver;
+        if (typeof driverFactory !== 'function') {
+            throw new Error('Driver.js is unavailable');
+        }
+        return driverFactory(config);
+    }
+
+    function endTour() {
+        clearTourHighlight();
+        document.body.classList.remove('tour-active');
+        debugOpenBtn.hidden = false;
+    }
+
     // --- INITIALIZATION ---
     async function startApplication(mode) {
         if (appStarted) return;
         appStarted = true;
         document.body.dataset.startMode = mode;
+        try {
+            getBrowserStorage()?.setItem('tour.onboardingSeen', 'true');
+        } catch {
+            // Onboarding can still continue when storage is unavailable.
+        }
         preloader.open = false;
         updateCrosshairVisibility();
         await init();
         animate();
+        if (mode === 'guided') {
+            document.body.classList.add('tour-active');
+            await tourController?.start();
+        }
     }
 
     startButton.addEventListener('click', () => startApplication('free'));
     guidedTourButton.addEventListener('click', () => startApplication('guided'));
+    if (hasSeenTourOnboarding()) {
+        startApplication('free');
+    }
 
     async function init() {
         debugLog('Application starting...');
@@ -403,6 +443,20 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Initial camera positioning
         fitView({ animate: false });
+        tourController = createTourController({
+            steps: DUMMY_TOUR_STEPS,
+            driverFactory: createDriver,
+            storage: getBrowserStorage(),
+            sceneAdapter: {
+                applyStep: applyTourStep,
+                clearTourHighlight,
+                onTourEnd: endTour,
+                onTourPopoverRender: () => fitView({
+                    animate: false,
+                    preserveZoom: true,
+                }),
+            },
+        });
         
         debugLog('Initialization complete.');
     }
@@ -890,10 +944,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function clearLabelHoverState() {
-        activeObjects().forEach((object) => {
-            object.material.opacity = 1;
-        });
-        clearSimilarityLines();
+        hoverHighlight = null;
+        renderSimilarityHighlights();
+    }
+
+    function clearTourHighlight() {
+        tourHighlight = null;
+        renderSimilarityHighlights();
     }
 
     function updateSimilarityLines() {
@@ -919,37 +976,57 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function applyLabelHoverState(object) {
-        clearLabelHoverState();
-        if (!object) return;
+    function contextForObject(object) {
+        if (!object) return null;
         const objects = activeObjects();
         const visibleIds = objects
             .filter((activeObject) => activeObject.visible)
             .map((activeObject) => activeObject.userData.id);
         const threshold = Number(similarityThresholdSlider.value);
         const edges = activeSimilarityEdges();
-        const related = relatedNodeIds(
-            edges,
-            object.userData.id,
-            threshold,
-            visibleIds,
+        if (edges.length === 0) return null;
+        return {
+            nodeIds: relatedNodeIds(
+                edges,
+                object.userData.id,
+                threshold,
+                visibleIds,
+            ),
+            edges: edgesForThreshold(
+                edges,
+                object.userData.id,
+                threshold,
+                visibleIds,
+                200,
+            ),
+            dimStrength: Number(similarityDimSlider.value),
+        };
+    }
+
+    function renderSimilarityHighlights() {
+        const contexts = [hoverHighlight, tourHighlight].filter(Boolean);
+        const merged = mergeHighlightContexts(contexts);
+        const objects = activeObjects();
+        clearSimilarityLines();
+        if (contexts.length === 0) {
+            objects.forEach((object) => {
+                object.material.opacity = 1;
+            });
+            return;
+        }
+        const dimStrength = Math.max(
+            ...contexts.map((context) => context.dimStrength ?? 0),
         );
-        const objectsById = new Map(
-            objects.map((activeObject) => [activeObject.userData.id, activeObject]),
-        );
-        const dimOpacity = opacityForDimStrength(Number(similarityDimSlider.value));
-        objects.forEach((activeObject) => {
-            activeObject.material.opacity = related.has(activeObject.userData.id)
+        const dimOpacity = opacityForDimStrength(dimStrength);
+        objects.forEach((object) => {
+            object.material.opacity = merged.nodeIds.has(object.userData.id)
                 ? 1
                 : dimOpacity;
         });
-        edgesForThreshold(
-            edges,
-            object.userData.id,
-            threshold,
-            visibleIds,
-            200,
-        ).forEach((edge) => {
+        const objectsById = new Map(
+            objects.map((activeObject) => [activeObject.userData.id, activeObject]),
+        );
+        merged.edges.forEach((edge) => {
             const source = objectsById.get(edge.sourceId);
             const target = objectsById.get(edge.targetId);
             if (!source || !target) return;
@@ -977,9 +1054,50 @@ document.addEventListener('DOMContentLoaded', () => {
         updateSimilarityLines();
     }
 
+    function applyLabelHoverState(object) {
+        hoverHighlight = contextForObject(object);
+        renderSimilarityHighlights();
+    }
+
+    function setTourHighlight(step) {
+        const focusIds = new Set(step.focusIds ?? []);
+        if (focusIds.size === 0) {
+            clearTourHighlight();
+            return;
+        }
+        const visibleIds = new Set(
+            activeObjects()
+                .filter((object) => object.visible)
+                .map((object) => object.userData.id),
+        );
+        const threshold = Number(
+            step.highlight?.threshold
+                ?? similarityThresholdByRepresentation[viewState.representation],
+        );
+        const edges = activeSimilarityEdges()
+            .filter((edge) => (
+                edge.similarity >= threshold
+                && focusIds.has(edge.sourceId)
+                && focusIds.has(edge.targetId)
+                && visibleIds.has(edge.sourceId)
+                && visibleIds.has(edge.targetId)
+            ))
+            .slice(0, 200);
+        tourHighlight = {
+            nodeIds: [...focusIds].filter((id) => visibleIds.has(id)),
+            edges,
+            dimStrength: Number(
+                step.highlight?.dimStrength
+                    ?? similarityDimByRepresentation[viewState.representation],
+            ),
+        };
+        renderSimilarityHighlights();
+    }
+
     // --- 3D MESH CREATION ---
     function clearSceneObjects() {
         clearLabelHoverState();
+        clearTourHighlight();
         clearBeamsHeaders();
         if (highlightedMesh) {
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
@@ -1309,6 +1427,8 @@ document.addEventListener('DOMContentLoaded', () => {
             similarityThresholdValue.textContent = value.toFixed(2);
             if (highlightedMesh) {
                 applyLabelHoverState(highlightedMesh);
+            } else {
+                renderSimilarityHighlights();
             }
         });
         similarityDimSlider.addEventListener('input', (event) => {
@@ -1317,6 +1437,8 @@ document.addEventListener('DOMContentLoaded', () => {
             similarityDimValue.textContent = `${Math.round(value * 100)}%`;
             if (highlightedMesh) {
                 applyLabelHoverState(highlightedMesh);
+            } else {
+                renderSimilarityHighlights();
             }
         });
 
@@ -1786,7 +1908,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const sidebarRect = visibleRect(tweakpaneSidebar);
         const navigationRect = visibleRect(tweakpaneNav);
         const debugRect = visibleRect(debugPanel);
-        const tourRect = visibleRect(document.getElementById('tour-panel'));
+        const tourRect = visibleRect(document.querySelector('.driver-popover'));
         const rects = (...values) => values.filter(Boolean);
         const topRects = rects(toolbarRect, sidebarRect);
         const leftRects = rects(toolbarRect, debugRect, tourRect);
@@ -1985,6 +2107,55 @@ document.addEventListener('DOMContentLoaded', () => {
             : [];
         stopViewTweens();
         return fitCameraToPositions(positions.concat(headerPositions), fitOptions);
+    }
+
+    function fitFocus(focusIds) {
+        const focus = new Set(focusIds ?? []);
+        const positions = activeObjects()
+            .filter((object) => focus.has(object.userData.id) && object.visible)
+            .map((object) => ({
+                x: object.position.x,
+                y: object.position.y,
+                z: object.position.z,
+                halfWidth: object.userData.fitHalfWidth,
+                halfHeight: object.userData.fitHalfHeight,
+            }));
+        return fitCameraToPositions(positions, { animate: false });
+    }
+
+    async function applyTourStep(step) {
+        if (step.view?.representation !== viewState.representation) {
+            setRepresentation(step.view.representation);
+        }
+        if (step.view?.layout !== viewState.layout) {
+            if (!transformView(step.view.layout, {
+                animate: false,
+                fitAnimate: false,
+            })) {
+                throw new Error(`tour could not enter ${step.view.layout}`);
+            }
+        }
+        setTourHighlight(step);
+        if (step.camera?.fit === 'focus') {
+            fitFocus(step.focusIds);
+        } else {
+            fitView({ animate: false });
+        }
+        if (Number.isFinite(step.camera?.zoomPercentage)) {
+            setZoomPercentage(step.camera.zoomPercentage);
+        }
+        const pan = step.camera?.pan;
+        if (pan) {
+            const horizontal = Number(pan.x) || 0;
+            const vertical = Number(pan.y) || 0;
+            const panDirection = (direction, amount) => {
+                if (amount <= 0) return;
+                panStepInput.value = String(amount);
+                panCamera(direction);
+            };
+            panDirection(horizontal >= 0 ? 'right' : 'left', Math.abs(horizontal));
+            panDirection(vertical >= 0 ? 'up' : 'down', Math.abs(vertical));
+        }
     }
 
     // --- UTILITIES ---

@@ -676,3 +676,33 @@ body.modal-open #crosshair-overlay {
     --wa-color-neutral-1000: var(--ui-fg);
     --wa-border-radius-medium: var(--ui-radius);
 }
+
+#tour-anchor {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    width: 1px;
+    height: 1px;
+    z-index: 102;
+    pointer-events: none;
+}
+
+body.tour-active #debug-open-btn {
+    display: none;
+}
+
+.driver-popover.tour-tweakpane {
+    max-width: min(340px, calc(100vw - 40px));
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-bg);
+    color: var(--ui-fg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --driver-popover-bg: var(--ui-bg);
+    --driver-popover-text-color: var(--ui-fg);
+    --driver-popover-title-color: var(--ui-fg);
+    --driver-popover-description-color: var(--ui-fg-muted);
+    --driver-popover-font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --driver-popover-border-radius: var(--ui-radius);
+    --driver-popover-close-btn-color: var(--ui-fg-muted);
+}
