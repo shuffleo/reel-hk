@@ -149,6 +149,54 @@ body {
     background: #0056b3;
 }
 
+#preloader-modal {
+    display: block;
+    width: auto;
+    height: auto;
+    background: transparent;
+    opacity: 1;
+    --wa-dialog-width: min(560px, calc(100vw - 40px));
+    --wa-dialog-spacing: 24px;
+    --wa-dialog-backdrop: rgba(8, 10, 14, 0.86);
+}
+
+#preloader-modal::part(panel),
+#video-overlay::part(panel) {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-bg);
+    color: var(--ui-fg);
+}
+
+#preloader-modal::part(header),
+#video-overlay::part(header) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: var(--ui-fg);
+}
+
+#preloader-modal #description {
+    max-width: none;
+    text-align: left;
+    color: var(--ui-fg-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#preloader-interactive-area {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+#preloader-modal #start-button {
+    margin-top: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    font-size: inherit;
+}
+
 /* Main UI Controls */
 .view-controls {
     position: fixed;
@@ -417,6 +465,14 @@ body.crosshair-enabled #canvas-container canvas {
     pointer-events: all; /* Ensure the overlay captures all mouse events */
 }
 
+#video-overlay {
+    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    background: transparent;
+}
+
 /* Add styles for when overlay is active */
 body.modal-open {
     overflow: hidden;
@@ -449,6 +505,13 @@ body.modal-open #crosshair-overlay {
     flex-direction: column;
     pointer-events: auto; /* Re-enable pointer events for the modal content */
 }
+
+#video-overlay .overlay-content {
+    max-width: min(720px, calc(100vw - 48px));
+    max-height: none;
+    padding: 0;
+    background: transparent;
+}
 .overlay-header {
     display: flex;
     justify-content: space-between;
@@ -469,6 +532,11 @@ body.modal-open #crosshair-overlay {
 }
 #overlay-close:hover {
     color: #fff;
+}
+
+#video-overlay #overlay-close {
+    font-size: inherit;
+    color: inherit;
 }
 #overlay-video {
     width: 100%;
@@ -561,4 +629,40 @@ body.modal-open #crosshair-overlay {
     cursor: pointer;
     z-index: 100;
     display: block; /* Initially visible */
-} 
+}
+
+#debug-panel {
+    position: static;
+    display: block;
+    width: auto;
+    max-height: none;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+}
+
+#debug-panel::part(panel) {
+    width: min(440px, calc(100vw - 40px));
+    max-height: min(520px, calc(100vh - 40px));
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-bg);
+    color: var(--ui-fg);
+}
+
+#debug-panel .debug-header {
+    justify-content: flex-end;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+#debug-open-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 101;
+    --wa-color-neutral-0: var(--ui-bg);
+    --wa-color-neutral-1000: var(--ui-fg);
+    --wa-border-radius-medium: var(--ui-radius);
+}

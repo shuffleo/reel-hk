@@ -10,20 +10,17 @@
     <script type="module" src="https://ka-f.webawesome.com/webawesome@3.10.0/webawesome.loader.js"></script>
 </head>
 <body>
-    <!-- Preloader Modal -->
-    <div id="preloader-modal">
-        <h2>Réel 香港：油麻地 AI 遊</h2>
+    <!-- Welcome dialog -->
+    <wa-dialog id="preloader-modal" label="Réel 香港：油麻地 AI 遊" open>
         <p id="description">
             以 BEAM(S) 關鍵詞探索油麻地的生成影像。影片按照 CLIP 語義相似度和 t-SNE 座標排列成潛在空間。
             <br><br>使用滑鼠探索，或切換 Orbit 自動旋轉模式。
         </p>
         <div id="preloader-interactive-area">
-            <div id="loading-bar-container" style="display: none;">
-                <div id="loading-bar-fill"></div>
-            </div>
-            <span id="start-button">Start</span>
+            <wa-button id="start-button" variant="neutral">Free explore</wa-button>
+            <wa-button id="guided-tour-button" variant="primary">Guided tour</wa-button>
         </div>
-    </div>
+    </wa-dialog>
 
     <!-- Main UI Controls -->
     <div class="view-controls legacy-ui-state" aria-hidden="true">
@@ -211,12 +208,12 @@
         <div id="crosshair-vertical"></div>
     </div>
 
-    <!-- Video Overlay (hidden by default) -->
-    <div id="video-overlay">
+    <!-- Video/Label detail dialog -->
+    <wa-dialog id="video-overlay" label="Details">
          <div class="overlay-content">
             <div class="overlay-header">
                 <h3 id="overlay-title"></h3>
-                <span id="overlay-close">&times;</span>
+                <wa-button id="overlay-close" size="small">Close</wa-button>
             </div>
             <video id="overlay-video" controls autoplay muted loop></video>
             <div class="overlay-info">
@@ -230,17 +227,16 @@
                 <div id="matching-video-list"></div>
             </div>
         </div>
-    </div>
+    </wa-dialog>
 
-    <!-- Debug Panel (hidden by default) -->
-    <div id="debug-panel">
+    <!-- Debug Panel -->
+    <wa-dialog id="debug-panel" label="Debug Info">
         <div class="debug-header">
-            <h4>Debug Info</h4>
-            <button id="debug-toggle-btn">Hide</button>
+            <wa-button id="debug-toggle-btn" size="small">Close</wa-button>
         </div>
         <div id="debug-content"></div>
-    </div>
-    <button id="debug-open-btn">Debug</button>
+    </wa-dialog>
+    <wa-button id="debug-open-btn" size="small">Debug</wa-button>
 
     <!-- JS Libraries and main script -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

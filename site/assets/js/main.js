@@ -117,6 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // DOM Elements
     const preloader = document.getElementById('preloader-modal');
     const startButton = document.getElementById('start-button');
+    const guidedTourButton = document.getElementById('guided-tour-button');
     const canvasContainer = document.getElementById('canvas-container');
     const tweakpaneSidebar = document.getElementById('tweakpane-sidebar');
     const tweakpaneNav = document.getElementById('tweakpane-nav');
@@ -189,6 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const debugContent = document.getElementById('debug-content');
     const debugOpenBtn = document.getElementById('debug-open-btn');
     const debugToggleBtn = document.getElementById('debug-toggle-btn');
+    let appStarted = false;
     
     // --- DEBUG LOGGING ---
     function debugLog(message, data = null) {
@@ -225,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const visible = crosshairVisibleForState({
             enabled: uiPaneParams.crosshair,
             modalOpen: document.body.classList.contains('modal-open'),
-            welcomeOpen: preloader.style.display !== 'none',
+            welcomeOpen: preloader.open !== false,
             coarsePointer,
         });
         crosshairOverlay.hidden = !visible;
@@ -256,16 +258,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- INITIALIZATION ---
-    startButton.addEventListener('click', async () => {
-        preloader.style.opacity = 0;
-        setTimeout(() => {
-            preloader.style.display = 'none';
-            updateCrosshairVisibility();
-        }, 500);
-        
+    async function startApplication(mode) {
+        if (appStarted) return;
+        appStarted = true;
+        document.body.dataset.startMode = mode;
+        preloader.open = false;
+        updateCrosshairVisibility();
         await init();
         animate();
-    });
+    }
+
+    startButton.addEventListener('click', () => startApplication('free'));
+    guidedTourButton.addEventListener('click', () => startApplication('guided'));
 
     async function init() {
         debugLog('Application starting...');
@@ -1146,17 +1150,26 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Debug panel
         debugOpenBtn.addEventListener('click', () => {
-            debugPanel.style.display = 'flex';
-            debugOpenBtn.style.display = 'none';
+            debugPanel.open = true;
+            debugOpenBtn.hidden = true;
         });
         debugToggleBtn.addEventListener('click', () => {
-            debugPanel.style.display = 'none';
-            debugOpenBtn.style.display = 'block';
+            debugPanel.open = false;
+            debugOpenBtn.hidden = false;
+        });
+        debugPanel.addEventListener('wa-after-hide', () => {
+            debugOpenBtn.hidden = false;
         });
 
         // Add escape key handler for closing modal
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && videoOverlay.style.display === 'flex') {
+            if (e.key === 'Escape' && videoOverlay.open) {
+                closeVideoOverlay();
+            }
+        });
+
+        videoOverlay.addEventListener('wa-after-hide', () => {
+            if (document.body.classList.contains('modal-open')) {
                 closeVideoOverlay();
             }
         });
@@ -1305,7 +1318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         overlayVideo.src = video.videoPath;
         labelOverlayDetails.hidden = true;
         matchingVideoList.innerHTML = '';
-        videoOverlay.style.display = 'flex';
+        videoOverlay.open = true;
         document.body.classList.add('modal-open');
         updateCrosshairVisibility();
         requestAnimationFrame(() => overlayClose.focus());
@@ -1332,7 +1345,7 @@ document.addEventListener('DOMContentLoaded', () => {
             matchingVideoList.appendChild(button);
         });
         labelOverlayDetails.hidden = false;
-        videoOverlay.style.display = 'flex';
+        videoOverlay.open = true;
         document.body.classList.add('modal-open');
         updateCrosshairVisibility();
         requestAnimationFrame(() => overlayClose.focus());
@@ -1341,7 +1354,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeVideoOverlay() {
         clearPointerGesture();
         setHighlightedMesh(null);
-        videoOverlay.style.display = 'none';
+        videoOverlay.open = false;
         overlayVideo.pause();
         overlayVideo.src = '';
         overlayVideo.hidden = false;
