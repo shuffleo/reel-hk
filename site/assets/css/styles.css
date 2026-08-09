@@ -361,6 +361,11 @@ body {
 #navigation-controls button:focus {
     background: #4a4d54;
 }
+#navigation-controls button.pan-button-pressed {
+    background: #4a4d54;
+    color: #fff;
+    transform: translateY(1px);
+}
 #navigation-controls .panel-minimize-button {
     min-width: 28px;
     width: 28px;
@@ -392,6 +397,12 @@ body {
     grid-template-columns: repeat(4, 1fr);
     gap: 5px;
     margin-top: 8px;
+}
+.pan-shortcuts-hint {
+    margin-top: 6px;
+    color: var(--ui-fg-muted);
+    font-size: 0.7rem;
+    text-align: center;
 }
 #navigation-fit-button {
     width: 100%;

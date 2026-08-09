@@ -18,8 +18,10 @@ import {
     getDetailInteractionPreference,
     hoverDetailVisibleForState,
     isPointerDrag,
+    panDirectionForKey,
     setCrosshairPreference,
     setDetailInteractionPreference,
+    shouldPauseOrbitForHover,
     syncBillboardQuaternions,
 } from './interaction-utils.js';
 import {
@@ -119,6 +121,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let hoverPreviewTexture = null;
     let hoverPreviewMesh = null;
     let hoverPreviewAttached = false;
+    let hoverOrbitLockActive = false;
+    let hoverOrbitWasEnabled = false;
     const pointerGesture = {
         pointerId: null,
         start: null,
@@ -191,6 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
         left: document.getElementById('pan-left-button'),
         right: document.getElementById('pan-right-button'),
     };
+    const panButtonFeedbackTimers = new Map();
 
     // Video Overlay UI
     const videoOverlay = document.getElementById('video-overlay');
@@ -302,6 +307,39 @@ document.addEventListener('DOMContentLoaded', () => {
         hoverPreviewVideo.crossOrigin = 'anonymous';
         hoverPreviewVideo.preload = 'auto';
         return hoverPreviewVideo;
+    }
+
+    function lockOrbitForHover() {
+        if (
+            hoverOrbitLockActive
+            || !controls
+            || !shouldPauseOrbitForHover({
+                detailMode: detailInteractionMode,
+                layout: viewState.layout,
+                autoRotate: controls.autoRotate,
+            })
+        ) {
+            return;
+        }
+        hoverOrbitLockActive = true;
+        hoverOrbitWasEnabled = true;
+        controls.autoRotate = false;
+        if (autoRotateToggle) {
+            autoRotateToggle.checked = false;
+        }
+    }
+
+    function unlockOrbitForHover() {
+        if (!hoverOrbitLockActive) return;
+        const shouldRestore = hoverOrbitWasEnabled;
+        hoverOrbitLockActive = false;
+        hoverOrbitWasEnabled = false;
+        if (controls) {
+            controls.autoRotate = viewState.layout === '3d' && shouldRestore;
+        }
+        if (autoRotateToggle) {
+            autoRotateToggle.checked = shouldRestore;
+        }
     }
 
     function clearHoverVideoPreview() {
@@ -427,6 +465,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tapDetailsToggle.checked = detailInteractionMode === 'modal';
         }
         if (detailInteractionMode === 'modal') {
+            unlockOrbitForHover();
             clearHoverVideoPreview();
             updateHoverDetailHud(null);
             return;
@@ -437,6 +476,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         updateHoverDetailHud(highlightedMesh);
         if (highlightedMesh) {
+            lockOrbitForHover();
             startHoverVideoPreview(highlightedMesh);
         }
     }
@@ -466,11 +506,13 @@ document.addEventListener('DOMContentLoaded', () => {
         lastTourFocusIds = [];
         updateHoverDetailHud(highlightedMesh);
         if (highlightedMesh && detailInteractionMode === 'hover') {
+            lockOrbitForHover();
             startHoverVideoPreview(highlightedMesh);
         }
     }
 
     function beginTourCameraLock() {
+        unlockOrbitForHover();
         tourOrbitWasEnabled = Boolean(autoRotateToggle?.checked);
         if (autoRotateToggle) autoRotateToggle.checked = false;
         if (controls) controls.autoRotate = false;
@@ -1312,6 +1354,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- 3D MESH CREATION ---
     function clearSceneObjects() {
         clearHoverVideoPreview();
+        unlockOrbitForHover();
         updateHoverDetailHud(null);
         clearLabelHoverState();
         clearTourHighlight();
@@ -1653,6 +1696,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Orbit toggle
         autoRotateToggle.addEventListener('change', (e) => {
+            if (hoverOrbitLockActive) {
+                if (!e.target.checked) {
+                    hoverOrbitWasEnabled = false;
+                }
+                e.target.checked = false;
+                controls.autoRotate = false;
+                return;
+            }
             controls.autoRotate = viewState.layout === '3d' && e.target.checked;
         });
         fitViewButton.addEventListener('click', () => fitView());
@@ -1674,7 +1725,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
         Object.entries(panButtons).forEach(([direction, button]) => {
-            button.addEventListener('click', () => panCamera(direction));
+            button.addEventListener('click', () => {
+                panCamera(direction);
+                pulsePanButton(direction);
+            });
         });
         controls.addEventListener('change', syncNavigationZoom);
 
@@ -1692,6 +1746,11 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('pointermove', onPointerMove);
         window.addEventListener('pointerup', onPointerUp);
         window.addEventListener('pointercancel', clearPointerGesture);
+        document.addEventListener('keydown', handlePanKeyboard);
+        document.addEventListener('keyup', handlePanKeyboardUp);
+        window.addEventListener('blur', () => {
+            Object.keys(panButtons).forEach(clearPanButtonFeedback);
+        });
         
         // Window resize
         window.addEventListener('resize', onWindowResize);
@@ -1978,8 +2037,11 @@ document.addEventListener('DOMContentLoaded', () => {
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale).multiplyScalar(1.2);
             applyLabelHoverState(highlightedMesh);
             if (detailInteractionMode === 'hover') {
+                lockOrbitForHover();
                 startHoverVideoPreview(highlightedMesh);
             }
+        } else {
+            unlockOrbitForHover();
         }
         updateHoverDetailHud(highlightedMesh);
     }
@@ -2191,6 +2253,61 @@ document.addEventListener('DOMContentLoaded', () => {
         camera.position.copy(controls.target).add(direction.multiplyScalar(distance));
         controls.update();
         zoomPercentageInput.value = String(Math.round(percentage));
+    }
+
+    function isTextEntryTarget(target) {
+        const tagName = target?.tagName?.toUpperCase?.();
+        return Boolean(
+            target?.isContentEditable
+            || ['INPUT', 'TEXTAREA', 'SELECT'].includes(tagName),
+        );
+    }
+
+    function pulsePanButton(direction) {
+        const button = panButtons[direction];
+        if (!button) return;
+        const existingTimer = panButtonFeedbackTimers.get(direction);
+        if (existingTimer) window.clearTimeout(existingTimer);
+        button.classList.add('pan-button-pressed');
+        const timer = window.setTimeout(() => {
+            button.classList.remove('pan-button-pressed');
+            panButtonFeedbackTimers.delete(direction);
+        }, 160);
+        panButtonFeedbackTimers.set(direction, timer);
+    }
+
+    function clearPanButtonFeedback(direction) {
+        const button = panButtons[direction];
+        if (!button) return;
+        const existingTimer = panButtonFeedbackTimers.get(direction);
+        if (existingTimer) window.clearTimeout(existingTimer);
+        panButtonFeedbackTimers.delete(direction);
+        button.classList.remove('pan-button-pressed');
+    }
+
+    function handlePanKeyboard(event) {
+        if (
+            event.defaultPrevented
+            || event.altKey
+            || event.ctrlKey
+            || event.metaKey
+            || event.shiftKey
+            || isTextEntryTarget(event.target)
+            || document.body.classList.contains('modal-open')
+            || document.body.classList.contains('tour-active')
+        ) {
+            return;
+        }
+        const direction = panDirectionForKey(event.key);
+        if (!direction) return;
+        event.preventDefault();
+        panCamera(direction);
+        pulsePanButton(direction);
+    }
+
+    function handlePanKeyboardUp(event) {
+        const direction = panDirectionForKey(event.key);
+        if (direction) clearPanButtonFeedback(direction);
     }
 
     function panCamera(direction) {

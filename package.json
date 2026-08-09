@@ -6,6 +6,8 @@
   "scripts": {
     "test": "npm run test:js && npm run test:py",
     "test:js": "node --test tests/js/*.test.js",
+    "test:hover-ui": "node scripts/check_hover_preview_ui.mjs",
+    "test:keyboard-ui": "node scripts/check_keyboard_navigation_ui.mjs",
     "test:tour-ui": "node scripts/check_guided_tour_ui.mjs",
     "test:py": "python3 -m unittest discover -s tests/python -p 'test_*.py'",
     "validate": "python3 scripts/media_pipeline.py validate",

@@ -38,6 +38,33 @@ export function canOpenPopover({
   );
 }
 
+export function shouldPauseOrbitForHover({
+  detailMode = DEFAULT_DETAIL_INTERACTION_MODE,
+  layout = '3d',
+  autoRotate,
+}) {
+  return Boolean(
+    detailMode === 'hover'
+    && layout === '3d'
+    && autoRotate,
+  );
+}
+
+export function panDirectionForKey(key) {
+  if (typeof key !== 'string') return null;
+  const normalized = key.toLowerCase();
+  return {
+    w: 'up',
+    arrowup: 'up',
+    s: 'down',
+    arrowdown: 'down',
+    a: 'left',
+    arrowleft: 'left',
+    d: 'right',
+    arrowright: 'right',
+  }[normalized] ?? null;
+}
+
 export function syncBillboardQuaternions(objects, camera) {
   if (!camera?.quaternion) return;
   objects.forEach((object) => {

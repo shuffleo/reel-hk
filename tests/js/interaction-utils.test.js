@@ -10,7 +10,9 @@ import {
   getDetailInteractionPreference,
   hoverDetailVisibleForState,
   isPointerDrag,
+  panDirectionForKey,
   setDetailInteractionPreference,
+  shouldPauseOrbitForHover,
   syncBillboardQuaternions,
 } from '../../site/assets/js/interaction-utils.js';
 
@@ -183,4 +185,41 @@ test('hover detail HUD is hidden during modal, welcome, or tour', () => {
     welcomeOpen: false,
     tourActive: true,
   }), false);
+});
+
+test('hover mode pauses 3D auto-rotate while a target is active', () => {
+  assert.equal(shouldPauseOrbitForHover({
+    detailMode: 'hover',
+    layout: '3d',
+    autoRotate: true,
+  }), true);
+  assert.equal(shouldPauseOrbitForHover({
+    detailMode: 'modal',
+    layout: '3d',
+    autoRotate: true,
+  }), false);
+  assert.equal(shouldPauseOrbitForHover({
+    detailMode: 'hover',
+    layout: '2d-grid',
+    autoRotate: true,
+  }), false);
+  assert.equal(shouldPauseOrbitForHover({
+    detailMode: 'hover',
+    layout: '3d',
+    autoRotate: false,
+  }), false);
+});
+
+test('WASD and arrow keys map to the existing pan directions', () => {
+  assert.equal(panDirectionForKey('w'), 'up');
+  assert.equal(panDirectionForKey('W'), 'up');
+  assert.equal(panDirectionForKey('ArrowUp'), 'up');
+  assert.equal(panDirectionForKey('s'), 'down');
+  assert.equal(panDirectionForKey('ArrowDown'), 'down');
+  assert.equal(panDirectionForKey('a'), 'left');
+  assert.equal(panDirectionForKey('ArrowLeft'), 'left');
+  assert.equal(panDirectionForKey('d'), 'right');
+  assert.equal(panDirectionForKey('ArrowRight'), 'right');
+  assert.equal(panDirectionForKey('Enter'), null);
+  assert.equal(panDirectionForKey(null), null);
 });

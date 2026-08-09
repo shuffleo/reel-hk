@@ -216,7 +216,11 @@
         </div>
     </div>
 
-    <div id="navigation-controls" aria-label="Camera navigation controls">
+    <div
+        id="navigation-controls"
+        aria-label="Camera navigation controls"
+        aria-keyshortcuts="W A S D ArrowUp ArrowDown ArrowLeft ArrowRight"
+    >
         <div class="panel-header">
             <span class="panel-title">Navigation</span>
             <button
@@ -236,7 +240,7 @@
                     id="zoom-percentage-input"
                     type="number"
                     min="10"
-                    max="400"
+                    max="800"
                     step="1"
                     value="100"
                     inputmode="decimal"
@@ -250,6 +254,7 @@
             <button id="pan-down-button" type="button" aria-label="Pan down">↓</button>
             <button id="pan-right-button" type="button" aria-label="Pan right">→</button>
         </div>
+        <div class="pan-shortcuts-hint">WASD / arrow keys</div>
         <label for="pan-step-input">Pan step
             <input
                 id="pan-step-input"
