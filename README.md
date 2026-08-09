@@ -6,7 +6,7 @@ The site also provides a separate multilingual text-label space for exploring of
 
 ## Experience
 
-- 3D, 2D scatter, and 2D grid layouts
+- 3D, 2D scatter, 2D grid, and Label-only BEAMS layouts
 - Video and Label representations
 - Orbit and direct mouse navigation
 - True separately reduced 2D Video and Label projections when selected
@@ -14,7 +14,9 @@ The site also provides a separate multilingual text-label space for exploring of
 - BEAM(S), label, and source filters
 - Live label sizing, collision-free grid spacing, scatter spread, cosine-neighborhood threshold, and dim strength
 - Numeric zoom and screen-space pan steppers synchronized with Fit and mouse controls
-- Label hover links with dimming for related labels
+- Video and Label neighborhood links with configurable threshold and dimming
+- Tweakpane sidebar/navigation controls with Web Awesome floating dialogs
+- Optional crosshair cursor and Driver.js guided tour
 - On-demand WebM playback from Cloudflare R2
 - Static delivery from Cloudflare Pages
 
@@ -29,6 +31,8 @@ private GitHub repository
 │       ├── data/label-index.v1.json  public text-label runtime index
 │       ├── data/projections/        selected separately reduced 2D coordinates
 │       └── data/label-similarity-edges.v1.json
+│       ├── data/video-similarity-edges.v1.json
+│       └── data/beams-taxonomy.v1.json
 │       ├── images/thumbnails/
 │       ├── css/
 │       └── js/
@@ -57,12 +61,21 @@ far as the requested items-per-row value allows; variable-size thumbnails and
 labels are then spaced collision-free. The Grid control changes the number of
 items per row and relayouts immediately.
 
+BEAMS mode is Label-only. It uses the canonical B/E/A/M/S category mapping,
+places no more than three labels per row in each group, and renders dimmed
+Chinese/English taxonomy headers as part of the scene.
+
 Video thumbnails are billboards and remain camera-facing during orbit, pan, and
 zoom. Fit uses a median-based target for the dominant cluster while retaining
 the full bounds needed to keep valid outliers visible. A popover opens only
 after a true canvas tap; drag/pan release never opens a stale hover target, and
 tapping the overlay background dismisses the popover without selecting another
 object.
+
+Fit accounts for the visible floating toolbar, sidebar, navigation pane, debug
+panel, and tour popover. The guided tour uses existing stable video/label IDs;
+Driver.js handles the tour controls while the scene adapter performs semantic
+focus, camera movement, and related-edge highlighting.
 
 ## BEAM(S)
 
@@ -104,7 +117,8 @@ python3 -m http.server 8001 --directory site
 Then open <http://127.0.0.1:8001>. Keep that terminal open while previewing;
 press `Ctrl-C` to stop the server. This static server serves the local site
 only—video playback still requires internet access and a valid R2 base URL in
-`site/assets/js/site-config.js`. Copy `.env.example` to `.env` for local
+`site/assets/js/site-config.js`. The UI also loads pinned Tweakpane, Web Awesome,
+and Driver.js browser assets from their CDNs. Copy `.env.example` to `.env` for local
 smoke-test configuration; it contains public URLs and deployment names only.
 
 ## Test-first workflow
@@ -227,12 +241,13 @@ Joseph Lin’s 13 JPEG stills are explicitly excluded from indexing, conversion,
 `scripts/build_video_index.py` contains the offline joint CLIP/t-SNE pipeline and
 `scripts/build_label_index.py` contains the offline multilingual text-embedding
 pipeline. Their Python/ML dependencies are only needed when regenerating
-embeddings or coordinates—not for hosting. The site sidebar exposes runtime
+embeddings or coordinates—not for hosting. The Tweakpane sidebar exposes runtime
 display controls (label size, grid gap, Grid items per row, scatter spread,
-cosine edge threshold, unrelated-label dim strength, and camera navigation);
-changing the embedding model or reducer parameters requires an offline rebuild.
-The initial Label edge threshold is derived from the artifact's upper-tail
-score distribution rather than a hard-coded semantic cutoff.
+crosshair, per-space cosine edge threshold, dim strength, filters, and camera
+navigation). The top bar, dialogs, debug panel, and tour use Web Awesome and
+Driver.js with a shared compact theme. Changing the embedding model or reducer
+parameters requires an offline rebuild. Edge thresholds are initialized from
+each artifact's upper-tail score distribution rather than a hard-coded cutoff.
 
 Review-only semantic experiments use saved embeddings and never overwrite the
 active Pages bundle:
@@ -242,6 +257,7 @@ npm run benchmark:video-encoders
 npm run benchmark:2d-projections
 npm run benchmark:semantic-tuning
 npm run build:label-edges
+npm run build:video-edges
 ```
 
 These commands write reports and candidates under
@@ -259,9 +275,10 @@ python3 scripts/publish_runtime_bundle.py \
   --promote
 ```
 
-The publisher validates source-manifest hashes, complete ID joins, edge
-lineage, and served-byte hashes, then swaps the runtime data directory
-atomically. Omit `--promote` to create only the review selection record.
+The publisher validates source-manifest hashes, complete ID joins, Video and
+Label edge lineage, taxonomy data, and served-byte hashes, then swaps the
+runtime data directory atomically. Omit `--promote` to create only the review
+selection record.
 
 Project/event context is preserved under [`planning/`](planning/). No license is asserted because distribution and reuse terms have not been provided.
 
