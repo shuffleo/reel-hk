@@ -450,6 +450,52 @@ export function safeViewportForInsets(
   };
 }
 
+export function fitTargetOffsetForSafeViewport(
+  safeViewport,
+  viewport,
+  distance,
+  verticalFovRadians,
+  right,
+  up,
+) {
+  if (!Number.isFinite(distance) || distance <= 0) {
+    throw new Error('fit distance must be positive');
+  }
+  if (!Number.isFinite(verticalFovRadians) || verticalFovRadians <= 0) {
+    throw new Error('vertical field of view must be positive');
+  }
+  if (
+    !safeViewport
+    || safeViewport.width <= 0
+    || safeViewport.height <= 0
+    || !viewport
+    || viewport.width <= 0
+    || viewport.height <= 0
+  ) {
+    throw new Error('safe viewport dimensions are required');
+  }
+  if (!right || !up) throw new Error('camera basis vectors are required');
+  const verticalHalfFov = verticalFovRadians / 2;
+  const horizontalHalfFov = Math.atan(
+    Math.tan(verticalHalfFov) * (safeViewport.width / safeViewport.height),
+  );
+  const worldPerPixelX = (
+    2 * distance * Math.tan(horizontalHalfFov)
+  ) / safeViewport.width;
+  const worldPerPixelY = (
+    2 * distance * Math.tan(verticalHalfFov)
+  ) / safeViewport.height;
+  const screenDeltaX = viewport.width / 2 - safeViewport.centerX;
+  const screenDeltaY = safeViewport.centerY - viewport.height / 2;
+  const rightOffset = screenDeltaX * worldPerPixelX;
+  const upOffset = screenDeltaY * worldPerPixelY;
+  return {
+    x: (right.x * rightOffset) + (up.x * upOffset) || 0,
+    y: (right.y * rightOffset) + (up.y * upOffset) || 0,
+    z: (right.z * rightOffset) + (up.z * upOffset) || 0,
+  };
+}
+
 export function calculateBounds(points) {
   if (points.length === 0) return null;
   const first = points[0];

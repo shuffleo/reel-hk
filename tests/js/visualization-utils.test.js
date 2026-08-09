@@ -17,6 +17,7 @@ import {
   layoutSupportsRepresentation,
   panDeltaForDirection,
   planViewTransition,
+  fitTargetOffsetForSafeViewport,
   safeViewportForInsets,
   zoomPercentageForDistance,
 } from '../../site/assets/js/visualization-utils.js';
@@ -124,6 +125,25 @@ test('safe viewport insets expose the uncovered center and dimensions', () => {
       centerY: 375,
     },
   );
+});
+
+test('safe viewport target offset moves the fit center into uncovered space', () => {
+  const offset = fitTargetOffsetForSafeViewport(
+    {
+      width: 700,
+      height: 650,
+      centerX: 450,
+      centerY: 375,
+    },
+    { width: 1000, height: 800 },
+    100,
+    Math.PI / 3,
+    { x: 1, y: 0, z: 0 },
+    { x: 0, y: 1, z: 0 },
+  );
+  assert.ok(offset.x > 0);
+  assert.ok(offset.y < 0);
+  assert.equal(offset.z, 0);
 });
 
 test('filterVisualizationNodes matches arrays and scalar compatibility fields', () => {

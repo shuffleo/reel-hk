@@ -26,12 +26,14 @@ import {
     computeFitDistance,
     createViewState,
     filterVisualizationNodes,
+    fitTargetOffsetForSafeViewport,
     fitCameraLimits,
     getControlPolicy,
     layoutBeams,
     layoutNodes,
     panDeltaForDirection,
     planViewTransition,
+    safeViewportForInsets,
     zoomPercentageForDistance,
 } from './visualization-utils.js';
 
@@ -134,6 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const startButton = document.getElementById('start-button');
     const guidedTourButton = document.getElementById('guided-tour-button');
     const canvasContainer = document.getElementById('canvas-container');
+    const viewToolbar = document.getElementById('view-toolbar');
     const tweakpaneSidebar = document.getElementById('tweakpane-sidebar');
     const tweakpaneNav = document.getElementById('tweakpane-nav');
     const crosshairOverlay = document.getElementById('crosshair-overlay');
@@ -1731,6 +1734,47 @@ document.addEventListener('DOMContentLoaded', () => {
         return calculateRobustBounds(points);
     }
 
+    function safeViewportForFloatingChrome() {
+        const viewport = {
+            width: window.innerWidth,
+            height: window.innerHeight,
+        };
+        const margin = 16;
+        const visibleRect = (element) => {
+            if (!element || element.hidden || element.open === false) return null;
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 ? rect : null;
+        };
+        const toolbarRect = visibleRect(viewToolbar);
+        const sidebarRect = visibleRect(tweakpaneSidebar);
+        const navigationRect = visibleRect(tweakpaneNav);
+        const debugRect = visibleRect(debugPanel);
+        const tourRect = visibleRect(document.getElementById('tour-panel'));
+        const rects = (...values) => values.filter(Boolean);
+        const topRects = rects(toolbarRect, sidebarRect);
+        const leftRects = rects(toolbarRect, debugRect, tourRect);
+        const rightRects = rects(sidebarRect, navigationRect);
+        const bottomRects = rects(navigationRect, debugRect, tourRect);
+        return safeViewportForInsets(viewport, {
+            left: Math.max(
+                margin,
+                ...leftRects.map((rect) => rect.right + margin),
+            ),
+            right: Math.max(
+                margin,
+                ...rightRects.map((rect) => viewport.width - rect.left + margin),
+            ),
+            top: Math.max(
+                margin,
+                ...topRects.map((rect) => rect.bottom + margin),
+            ),
+            bottom: Math.max(
+                margin,
+                ...bottomRects.map((rect) => viewport.height - rect.top + margin),
+            ),
+        });
+    }
+
     function syncNavigationZoom() {
         if (!navigationSettings.fitDistance || !camera || !controls) return;
         const distance = camera.position.distanceTo(controls.target);
@@ -1797,7 +1841,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function fitCameraToPositions(
         positions,
-        { animate = true, duration = 500, preserveZoom = false } = {},
+        {
+            animate = true,
+            duration = 500,
+            preserveZoom = false,
+            safeViewport = null,
+        } = {},
     ) {
         if (!camera || !controls || positions.length === 0) return false;
         const bounds = expandedBoundsForPositions(positions);
@@ -1810,12 +1859,34 @@ document.addEventListener('DOMContentLoaded', () => {
             : null;
 
         const fov = camera.fov * (Math.PI / 180);
-        const distance = computeFitDistance(bounds, fov, camera.aspect, 1.15);
+        const viewport = {
+            width: window.innerWidth,
+            height: window.innerHeight,
+        };
+        const uncoveredViewport = safeViewport || safeViewportForFloatingChrome();
+        const distance = computeFitDistance(
+            bounds,
+            fov,
+            uncoveredViewport.width / uncoveredViewport.height,
+            1.15,
+        );
+        const targetOffset = fitTargetOffsetForSafeViewport(
+            uncoveredViewport,
+            viewport,
+            distance,
+            fov,
+            { x: 1, y: 0, z: 0 },
+            { x: 0, y: 1, z: 0 },
+        );
         const center = new THREE.Vector3(
             bounds.center.x,
             bounds.center.y,
             bounds.center.z,
-        );
+        ).add(new THREE.Vector3(
+            targetOffset.x,
+            targetOffset.y,
+            targetOffset.z,
+        ));
         const targetPosition = {
             x: center.x,
             y: center.y,
