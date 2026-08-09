@@ -16,6 +16,7 @@ import {
     syncBillboardQuaternions,
 } from './interaction-utils.js';
 import { SITE_CONFIG } from './site-config.js';
+import { createUiPanes } from './ui-pane.js';
 import {
     cameraDistanceForZoom,
     calculateRobustBounds,
@@ -43,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let similarityLines = [];
     let similarityEdges = [];
     let runtimeManifest = null;
+    let uiPanes = null;
     let viewState = createViewState();
     const mouse = new THREE.Vector2();
     let highlightedMesh = null;
@@ -73,6 +75,36 @@ document.addEventListener('DOMContentLoaded', () => {
         label: [],
         source: []
     };
+    const uiPaneParams = {
+        filters: {
+            category: [],
+            label: [],
+            source: [],
+        },
+        stats: {
+            total: 0,
+            visible: 0,
+        },
+        labelTextSize: defaultLabelFontSize,
+        gridGap: visualizationSettings.gridGap,
+        gridColumns: visualizationSettings.gridColumns,
+        scatterScale: visualizationSettings.scatterScale,
+        similarityThreshold: 0.54,
+        similarityDim: 0.65,
+        zoomPercentage: 100,
+        panStep: navigationSettings.panStep,
+        crosshair: false,
+    };
+    const uiPaneOptions = {
+        representation: 'video',
+        layout: '3d',
+        hasSimilarityEdges: false,
+        filters: {
+            category: [],
+            label: [],
+            source: [],
+        },
+    };
     const pointerGesture = {
         pointerId: null,
         start: null,
@@ -83,6 +115,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const preloader = document.getElementById('preloader-modal');
     const startButton = document.getElementById('start-button');
     const canvasContainer = document.getElementById('canvas-container');
+    const tweakpaneSidebar = document.getElementById('tweakpane-sidebar');
+    const tweakpaneNav = document.getElementById('tweakpane-nav');
     
     // Filter UI
     const categoryFilter = document.getElementById('category-filter');
@@ -197,6 +231,40 @@ document.addEventListener('DOMContentLoaded', () => {
         // Setup UI
         setupFilters();
         setupEventListeners();
+        uiPanes = createUiPanes({
+            sidebarHost: tweakpaneSidebar,
+            navigationHost: tweakpaneNav,
+            params: uiPaneParams,
+            options: uiPaneOptions,
+            callbacks: {
+                filterChange: handleUiFilterChange,
+                clearFilters: clearFilters,
+                labelTextSize: (value) => setLegacyInput(labelSizeSlider, value, 'input'),
+                gridGap: (value) => setLegacyInput(gridGapSlider, value, 'input'),
+                gridColumns: (value) => setLegacyInput(gridColumnsInput, value, 'change'),
+                scatterScale: (value) => setLegacyInput(scatterScaleSlider, value, 'input'),
+                similarityThreshold: (value) => setLegacyInput(
+                    similarityThresholdSlider,
+                    value,
+                    'input',
+                ),
+                similarityDim: (value) => setLegacyInput(similarityDimSlider, value, 'input'),
+                zoomChange: (value) => setLegacyInput(
+                    zoomPercentageInput,
+                    value,
+                    'change',
+                ),
+                panStepChange: (value) => setLegacyInput(panStepInput, value, 'change'),
+                zoomOut: () => setZoomPercentage(uiPaneParams.zoomPercentage - navigationSettings.zoomStep),
+                zoomIn: () => setZoomPercentage(uiPaneParams.zoomPercentage + navigationSettings.zoomStep),
+                pan: panCamera,
+                fit: () => fitView(),
+                crosshairChange: (value) => {
+                    uiPaneParams.crosshair = Boolean(value);
+                },
+            },
+        });
+        refreshUiPaneState();
         updateVideoCount();
 
         // Create the active representation's objects
@@ -495,6 +563,87 @@ document.addEventListener('DOMContentLoaded', () => {
         const noun = viewState.representation === 'video' ? 'videos' : 'labels';
         videoCountEl.textContent = `${total} ${noun}`;
         filteredCountEl.textContent = `${visible} visible`;
+        uiPaneParams.stats.total = total;
+        uiPaneParams.stats.visible = visible;
+        uiPanes?.refreshValues();
+    }
+
+    function setLegacyInput(input, value, eventName) {
+        input.value = String(value);
+        input.dispatchEvent(new Event(eventName, { bubbles: true }));
+    }
+
+    function selectedOptionsFor(select) {
+        return Array.from(select.options).map((option) => ({
+            value: option.value,
+            label: option.textContent,
+        }));
+    }
+
+    function selectedLabelOptions() {
+        return Array.from(labelFilter.options).map((option) => {
+            const label = labels.find((item) => item.text === option.value);
+            return {
+                value: option.value,
+                label: option.textContent,
+                group: label?.categoryCode,
+            };
+        });
+    }
+
+    function refreshUiPaneState() {
+        uiPaneOptions.representation = viewState.representation;
+        uiPaneOptions.layout = viewState.layout;
+        uiPaneOptions.hasSimilarityEdges = similarityEdges.length > 0;
+        uiPaneOptions.filters.category = selectedOptionsFor(categoryFilter);
+        uiPaneOptions.filters.label = selectedLabelOptions();
+        uiPaneOptions.filters.source = selectedOptionsFor(sourceFilter);
+        uiPaneParams.filters.category = [...activeFilters.category];
+        uiPaneParams.filters.label = [...activeFilters.label];
+        uiPaneParams.filters.source = [...activeFilters.source];
+        uiPaneParams.labelTextSize = labelTextSize;
+        uiPaneParams.gridGap = visualizationSettings.gridGap;
+        uiPaneParams.gridColumns = visualizationSettings.gridColumns;
+        uiPaneParams.scatterScale = visualizationSettings.scatterScale;
+        uiPaneParams.similarityThreshold = Number(similarityThresholdSlider.value);
+        uiPaneParams.similarityDim = Number(similarityDimSlider.value);
+        uiPaneParams.zoomPercentage = Number(zoomPercentageInput.value);
+        uiPaneParams.panStep = Number(panStepInput.value);
+        uiPanes?.refresh();
+    }
+
+    function syncSelectSelection(select, values) {
+        const selected = new Set(values);
+        Array.from(select.options).forEach((option) => {
+            option.selected = selected.has(option.value);
+        });
+    }
+
+    function handleUiFilterChange(filterKey, values) {
+        activeFilters[filterKey] = values;
+        const select = {
+            category: categoryFilter,
+            label: labelFilter,
+            source: sourceFilter,
+        }[filterKey];
+        syncSelectSelection(select, values);
+        if (filterKey === 'category') updateLabelFilter();
+        applyFilters();
+        refreshUiPaneState();
+    }
+
+    function clearFilters() {
+        const currentMode = viewState.layout;
+        activeFilters.category = [];
+        activeFilters.label = [];
+        activeFilters.source = [];
+        syncSelectSelection(categoryFilter, []);
+        syncSelectSelection(labelFilter, []);
+        syncSelectSelection(sourceFilter, []);
+        updateLabelFilter();
+        applyFilters();
+        refreshUiPaneState();
+        debugLog(`Current layout preserved: ${currentMode}`);
     }
 
     function syncGridColumnsControl() {
@@ -519,6 +668,7 @@ document.addEventListener('DOMContentLoaded', () => {
         similaritySettingsGroup.hidden = (
             !visibility.showSimilarityThreshold || similarityEdges.length === 0
         );
+        if (uiPanes) refreshUiPaneState();
     }
 
     function clearSimilarityLines() {
@@ -876,6 +1026,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (Number.isFinite(value) && value >= 0) {
                 navigationSettings.panStep = value;
                 panStepInput.value = String(value);
+                uiPaneParams.panStep = value;
+                uiPanes?.refreshValues();
             }
         });
         Object.entries(panButtons).forEach(([direction, button]) => {
@@ -889,27 +1041,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sourceFilter.addEventListener('change', () => handleFilterChange('source', sourceFilter));
 
         // Clear filters
-        document.getElementById('clear-filters').addEventListener('click', () => {
-            // Get current visualization mode
-            const currentMode = document.querySelector('input[name="visualization"]:checked').value;
-            
-            // Clear all selections
-            categoryFilter.querySelectorAll('option').forEach(opt => opt.selected = false);
-            labelFilter.querySelectorAll('option').forEach(opt => opt.selected = false);
-            sourceFilter.querySelectorAll('option').forEach(opt => opt.selected = false);
-            
-            // Reset active filters
-            activeFilters.category = [];
-            activeFilters.label = [];
-            activeFilters.source = [];
-            
-            // Update label filter and apply changes
-            updateLabelFilter();
-            applyFilters();
-            
-            // applyFilters reapplies the current layout after rebuilding meshes.
-            debugLog(`Current layout preserved: ${currentMode}`);
-        });
+        document.getElementById('clear-filters').addEventListener('click', clearFilters);
 
         // Mouse interaction
         window.addEventListener('mousemove', onMouseMove);
@@ -977,6 +1109,7 @@ document.addEventListener('DOMContentLoaded', () => {
         syncGridColumnsControl();
         updateFilterVisibility();
         applyFilters();
+        refreshUiPaneState();
     }
 
     function applyFilters() {
@@ -1295,6 +1428,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const max = Number(zoomPercentageInput.max);
         const displayed = Math.min(max, Math.max(min, percentage));
         zoomPercentageInput.value = String(Math.round(displayed));
+        uiPaneParams.zoomPercentage = Math.round(displayed);
+        uiPanes?.refreshValues();
     }
 
     function setZoomPercentage(value) {
@@ -1319,6 +1454,8 @@ document.addEventListener('DOMContentLoaded', () => {
         camera.position.copy(controls.target).add(direction.multiplyScalar(distance));
         controls.update();
         zoomPercentageInput.value = String(Math.round(percentage));
+        uiPaneParams.zoomPercentage = Math.round(percentage);
+        uiPanes?.refreshValues();
     }
 
     function panCamera(direction) {
@@ -1393,6 +1530,7 @@ document.addEventListener('DOMContentLoaded', () => {
             controls.update();
         }
         if (previousZoom !== null) setZoomPercentage(previousZoom);
+        uiPaneParams.zoomPercentage = 100;
         return true;
     }
 

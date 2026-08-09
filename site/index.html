@@ -6,6 +6,8 @@
     <meta name="description" content="Réel 香港：油麻地 AI 遊的生成影像潛在空間探索。">
     <title>Réel 香港：油麻地 AI 遊</title>
     <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@3.10.0/styles/themes/default.css">
+    <script type="module" src="https://ka-f.webawesome.com/webawesome@3.10.0/webawesome.loader.js"></script>
 </head>
 <body>
     <!-- Preloader Modal -->
@@ -50,7 +52,8 @@
     </div>
 
     <!-- Filter Controls -->
-    <div id="filter-controls">
+    <div id="tweakpane-sidebar" aria-label="Explorer controls"></div>
+    <div id="filter-controls" class="legacy-ui-state" aria-hidden="true">
         <div class="filter-group">
             <label for="category-filter">Category:</label>
             <select id="category-filter" multiple></select>
@@ -151,7 +154,8 @@
         </div>
     </div>
 
-    <div id="navigation-controls" aria-label="Camera navigation controls">
+    <div id="tweakpane-nav" aria-label="Camera navigation controls"></div>
+    <div id="navigation-controls" class="legacy-ui-state" aria-hidden="true">
         <div class="navigation-row">
             <button id="zoom-out-button" type="button" aria-label="Zoom out">−</button>
             <label for="zoom-percentage-input">Zoom

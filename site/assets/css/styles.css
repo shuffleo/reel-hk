@@ -7,6 +7,72 @@ body {
     overflow: hidden;
 }
 
+:root {
+    --ui-bg: rgba(28, 30, 34, 0.96);
+    --ui-bg-soft: rgba(40, 42, 47, 0.94);
+    --ui-fg: #e7e9ed;
+    --ui-fg-muted: #9da3ad;
+    --ui-accent: #79c7ff;
+    --ui-border: rgba(255, 255, 255, 0.14);
+    --ui-radius: 6px;
+    --ui-font-size: 12px;
+}
+
+.legacy-ui-state {
+    display: none !important;
+}
+
+#tweakpane-sidebar,
+#tweakpane-nav {
+    position: fixed;
+    z-index: 100;
+    color: var(--ui-fg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: var(--ui-font-size);
+}
+
+#tweakpane-sidebar {
+    top: 20px;
+    right: 20px;
+    width: min(320px, calc(100vw - 40px));
+    max-height: calc(100vh - 40px);
+}
+
+#tweakpane-nav {
+    right: 20px;
+    bottom: 20px;
+    width: min(220px, calc(100vw - 40px));
+}
+
+#tweakpane-sidebar .tp-dfwv,
+#tweakpane-nav .tp-dfwv {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-bg);
+    color: var(--ui-fg);
+    font-family: inherit;
+    font-size: inherit;
+    --tp-base-background-color: var(--ui-bg);
+    --tp-base-shadow-color: transparent;
+    --tp-button-background-color: var(--ui-bg-soft);
+    --tp-button-background-color-active: var(--ui-accent);
+    --tp-button-foreground-color: var(--ui-fg);
+    --tp-container-background-color: var(--ui-bg-soft);
+    --tp-container-foreground-color: var(--ui-fg);
+    --tp-input-background-color: rgba(0, 0, 0, 0.24);
+    --tp-input-foreground-color: var(--ui-fg);
+    --tp-label-foreground-color: var(--ui-fg-muted);
+    --tp-monitor-foreground-color: var(--ui-accent);
+}
+
+#tweakpane-sidebar .tp-rotv,
+#tweakpane-nav .tp-rotv {
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+}
+
 /* Preloader */
 #preloader-modal {
     position: fixed;
@@ -291,6 +357,8 @@ body.modal-open {
 body.modal-open .view-controls,
 body.modal-open #filter-controls,
 body.modal-open #navigation-controls,
+body.modal-open #tweakpane-sidebar,
+body.modal-open #tweakpane-nav,
 body.modal-open #canvas-container,
 body.modal-open #debug-panel,
 body.modal-open #debug-open-btn {
