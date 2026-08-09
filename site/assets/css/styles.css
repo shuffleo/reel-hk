@@ -5,7 +5,8 @@
     --ui-bg-soft: rgba(40, 42, 47, 0.94);
     --ui-fg: #e7e9ed;
     --ui-fg-muted: #9da3ad;
-    --ui-accent: #79c7ff;
+    --ui-accent: #d8dbe0;
+    --ui-accent-ink: #101114;
     --ui-crosshair: #d8dbe0;
     --ui-border: rgba(255, 255, 255, 0.14);
     --ui-radius: 6px;
@@ -18,6 +19,7 @@ body {
     background-color: #121212;
     color: var(--ui-fg);
     overflow: hidden;
+    accent-color: var(--ui-accent);
 }
 
 /* Preloader */
@@ -66,7 +68,7 @@ body {
 }
 #guided-tour-button {
     background: var(--ui-accent);
-    color: #101114;
+    color: var(--ui-accent-ink);
     border-color: transparent;
 }
 #start-button:hover,
@@ -106,7 +108,7 @@ body {
 .visualization-toggle input[type="radio"]:checked + label,
 .representation-toggle input[type="radio"]:checked + label {
     background-color: var(--ui-accent);
-    color: #101114;
+    color: var(--ui-accent-ink);
 }
 #beams-layout-option[hidden] {
     display: none;
@@ -124,8 +126,8 @@ body {
     display: none;
 }
 .toggle-switch .toggle-input:checked + .toggle-label {
-    background-color: #3d7a57;
-    color: white;
+    background-color: var(--ui-accent);
+    color: var(--ui-accent-ink);
 }
 .toggle-switch[hidden] {
     display: none;
@@ -154,7 +156,7 @@ body {
     padding: 12px;
     border-radius: var(--ui-radius);
     z-index: 100;
-    width: min(300px, calc(100vw - 40px));
+    width: min(420px, calc(100vw - 40px));
     max-height: calc(100vh - 40px);
     overflow-y: auto;
     font-size: var(--ui-font-size);
@@ -313,7 +315,7 @@ body {
     max-height: 220px;
 }
 #debug-stats {
-    color: var(--ui-accent);
+    color: var(--ui-fg-muted);
     font-size: 11px;
     white-space: nowrap;
 }
@@ -572,4 +574,16 @@ body.modal-open #crosshair-overlay {
     --driver-popover-font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --driver-popover-border-radius: var(--ui-radius);
     --driver-popover-close-btn-color: var(--ui-fg-muted);
+}
+.driver-popover.tour-coach .driver-popover-next-btn {
+    background: var(--ui-accent);
+    color: var(--ui-accent-ink);
+    border: 1px solid transparent;
+    text-shadow: none;
+}
+.driver-popover.tour-coach .driver-popover-prev-btn {
+    background: var(--ui-bg-soft);
+    color: var(--ui-fg);
+    border: 1px solid var(--ui-border);
+    text-shadow: none;
 }

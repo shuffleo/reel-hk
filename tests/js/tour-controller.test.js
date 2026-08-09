@@ -49,6 +49,11 @@ test('tour controller delegates scene steps and anchors Driver.js at bottom left
   assert.equal(driverConfig.steps[0].popover.nextBtnText, 'Next');
   assert.equal(driverConfig.steps[1].popover.nextBtnText, 'Done');
   assert.deepEqual(driverConfig.steps[1].popover.disableButtons, []);
+  assert.equal(typeof driverConfig.steps[0].popover.onNextClick, 'function');
+  assert.equal(typeof driverConfig.steps[0].onNextClick, 'undefined');
+
+  await driverConfig.steps[0].popover.onNextClick();
+  assert.deepEqual(appliedSteps, ['welcome', 'cluster']);
 });
 
 test('tour controller complete and exit clear highlights and persist state', async () => {

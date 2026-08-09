@@ -21,6 +21,7 @@ import {
 } from './interaction-utils.js';
 import { SITE_CONFIG } from './site-config.js';
 import { createTourController } from './tour-controller.js';
+import { applyTourStepActions } from './tour-step-runner.js';
 import { DUMMY_TOUR_STEPS } from './tour-steps.js';
 import {
     cameraDistanceForZoom,
@@ -70,6 +71,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let hoverHighlight = null;
     let tourHighlight = null;
     let tourController = null;
+    let tourOrbitWasEnabled = false;
+    let lastTourFitMode = 'scene';
+    let lastTourFocusIds = [];
     const meshHalfWidth = 16;
     const meshHalfHeight = meshHalfWidth * (455 / 256);
     const defaultLabelFontSize = 56;
@@ -284,6 +288,127 @@ document.addEventListener('DOMContentLoaded', () => {
     function endTour() {
         clearTourHighlight();
         document.body.classList.remove('tour-active');
+        if (autoRotateToggle) {
+            autoRotateToggle.checked = tourOrbitWasEnabled;
+        }
+        applyControlPolicy(viewState.layout);
+        lastTourFitMode = 'scene';
+        lastTourFocusIds = [];
+    }
+
+    function beginTourCameraLock() {
+        tourOrbitWasEnabled = Boolean(autoRotateToggle?.checked);
+        if (autoRotateToggle) autoRotateToggle.checked = false;
+        if (controls) controls.autoRotate = false;
+        document.body.classList.add('tour-active');
+    }
+
+    function getTourSceneSnapshot() {
+        const objects = activeObjects().filter((object) => object.visible);
+        const visibleIds = objects.map((object) => object.userData.id);
+        const focusIds = lastTourFocusIds;
+        const focusObjects = objects.filter((object) => focusIds.includes(object.userData.id));
+        let focusContained = lastTourFitMode !== 'focus';
+        if (lastTourFitMode === 'focus' && focusObjects.length > 0 && controls) {
+            const center = focusObjects.reduce(
+                (accumulator, object) => {
+                    accumulator.x += object.position.x;
+                    accumulator.y += object.position.y;
+                    accumulator.z += object.position.z;
+                    return accumulator;
+                },
+                { x: 0, y: 0, z: 0 },
+            );
+            center.x /= focusObjects.length;
+            center.y /= focusObjects.length;
+            center.z /= focusObjects.length;
+            const targetDrift = Math.hypot(
+                controls.target.x - center.x,
+                controls.target.y - center.y,
+                controls.target.z - center.z,
+            );
+            const focusRadius = Math.max(
+                ...focusObjects.map((object) => Math.hypot(
+                    object.position.x - center.x,
+                    object.position.y - center.y,
+                    object.position.z - center.z,
+                )),
+                1,
+            );
+            focusContained = targetDrift <= focusRadius + 8;
+        }
+        const zoomPercentage = navigationSettings.fitDistance && camera && controls
+            ? zoomPercentageForDistance(
+                navigationSettings.fitDistance,
+                camera.position.distanceTo(controls.target),
+            )
+            : Number(zoomPercentageInput.value);
+        return {
+            representation: viewState.representation,
+            layout: viewState.layout,
+            visibleIds,
+            lastFitMode: lastTourFitMode,
+            focusContained,
+            zoomPercentage,
+            cameraTarget: controls
+                ? {
+                    x: controls.target.x,
+                    y: controls.target.y,
+                    z: controls.target.z,
+                }
+                : null,
+            cameraDistance: camera && controls
+                ? camera.position.distanceTo(controls.target)
+                : null,
+        };
+    }
+
+    async function applyTourSceneAction(action) {
+        switch (action.type) {
+            case 'setRepresentation':
+                setRepresentation(action.representation);
+                return;
+            case 'transformView':
+                if (!transformView(action.layout, {
+                    animate: false,
+                    fitAnimate: false,
+                })) {
+                    throw new Error(`tour could not enter ${action.layout}`);
+                }
+                return;
+            case 'setTourHighlight':
+                setTourHighlight(action.step);
+                return;
+            case 'fitFocus':
+                lastTourFocusIds = [...(action.focusIds ?? [])];
+                if (!fitFocus(action.focusIds)) {
+                    throw new Error('tour focus fit found no visible nodes');
+                }
+                lastTourFitMode = 'focus';
+                return;
+            case 'fitView':
+                lastTourFocusIds = [];
+                if (!fitView({ animate: false })) {
+                    throw new Error('tour scene fit failed');
+                }
+                lastTourFitMode = 'scene';
+                return;
+            case 'setZoomPercentage':
+                setZoomPercentage(action.zoomPercentage);
+                return;
+            case 'pan': {
+                const panDirection = (direction, amount) => {
+                    if (amount <= 0) return;
+                    panStepInput.value = String(amount);
+                    panCamera(direction);
+                };
+                panDirection(action.x >= 0 ? 'right' : 'left', Math.abs(action.x));
+                panDirection(action.y >= 0 ? 'up' : 'down', Math.abs(action.y));
+                return;
+            }
+            default:
+                throw new Error(`unsupported tour action: ${action.type}`);
+        }
     }
 
     function setupPanelToggle(panel, content, toggle, label) {
@@ -311,7 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (document.body.classList.contains('tour-active')) {
             tourController.exit();
         }
-        document.body.classList.add('tour-active');
+        beginTourCameraLock();
         try {
             await tourController.start();
         } catch (error) {
@@ -394,10 +519,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 applyStep: applyTourStep,
                 clearTourHighlight,
                 onTourEnd: endTour,
-                onTourPopoverRender: () => fitView({
-                    animate: false,
-                    preserveZoom: true,
-                }),
+                // Popover re-renders must NOT re-fit the scene; that undoes focus/zoom.
+                onTourPopoverRender: () => {},
             },
         });
         
@@ -945,7 +1068,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const line = new THREE.Line(
                 geometry,
                 new THREE.LineBasicMaterial({
-                    color: 0x79c7ff,
+                    color: new THREE.Color(
+                        getComputedStyle(document.documentElement)
+                            .getPropertyValue('--ui-crosshair')
+                            .trim() || '#d8dbe0',
+                    ),
                     transparent: true,
                     opacity: 0.78,
                     depthTest: false,
@@ -1779,13 +1906,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function applyControlPolicy(layout) {
         if (!controls) return;
-        const policy = getControlPolicy(layout, autoRotateToggle.checked);
+        const tourLocked = document.body.classList.contains('tour-active');
+        const policy = getControlPolicy(
+            layout,
+            tourLocked ? false : autoRotateToggle.checked,
+        );
         orbitControlGroup.hidden = !policy.showOrbit;
         controls.enableRotate = policy.enableRotate;
         controls.enablePan = policy.enablePan;
         controls.enableZoom = policy.enableZoom;
         controls.screenSpacePanning = policy.screenSpacePanning;
-        controls.autoRotate = policy.autoRotate;
+        controls.autoRotate = policy.autoRotate && !tourLocked;
         controls.mouseButtons.LEFT = policy.primaryMouseAction === 'pan'
             ? THREE.MOUSE.PAN
             : THREE.MOUSE.ROTATE;
@@ -1970,38 +2101,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function applyTourStep(step) {
-        if (step.view?.representation !== viewState.representation) {
-            setRepresentation(step.view.representation);
-        }
-        if (step.view?.layout !== viewState.layout) {
-            if (!transformView(step.view.layout, {
-                animate: false,
-                fitAnimate: false,
-            })) {
-                throw new Error(`tour could not enter ${step.view.layout}`);
-            }
-        }
-        setTourHighlight(step);
-        if (step.camera?.fit === 'focus') {
-            fitFocus(step.focusIds);
-        } else {
-            fitView({ animate: false });
-        }
-        if (Number.isFinite(step.camera?.zoomPercentage)) {
-            setZoomPercentage(step.camera.zoomPercentage);
-        }
-        const pan = step.camera?.pan;
-        if (pan) {
-            const horizontal = Number(pan.x) || 0;
-            const vertical = Number(pan.y) || 0;
-            const panDirection = (direction, amount) => {
-                if (amount <= 0) return;
-                panStepInput.value = String(amount);
-                panCamera(direction);
-            };
-            panDirection(horizontal >= 0 ? 'right' : 'left', Math.abs(horizontal));
-            panDirection(vertical >= 0 ? 'up' : 'down', Math.abs(vertical));
-        }
+        await applyTourStepActions(step, {
+            getViewState: () => ({ ...viewState }),
+            applyAction: applyTourSceneAction,
+            getSnapshot: getTourSceneSnapshot,
+        });
+        selectRadio('representation', viewState.representation);
+        selectRadio('visualization', viewState.layout);
+        applyControlPolicy(viewState.layout);
+        syncNavigationZoom();
+        const snapshot = getTourSceneSnapshot();
+        document.body.dataset.tourStep = step.id ?? '';
+        document.body.dataset.tourRepresentation = snapshot.representation;
+        document.body.dataset.tourLayout = snapshot.layout;
+        document.body.dataset.tourFit = snapshot.lastFitMode;
+        document.body.dataset.tourZoom = String(Math.round(snapshot.zoomPercentage));
+        document.body.dataset.tourFocusOk = snapshot.focusContained ? '1' : '0';
     }
 
     // --- UTILITIES ---

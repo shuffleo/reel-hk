@@ -49,25 +49,28 @@ export function createTourController({
   }
 
   function makeDriverSteps() {
+    // Driver.js 1.x only honors next/prev/close hooks on popover.*, not step root.
     return steps.map((step, index) => ({
       element: '#tour-anchor',
-      popover: popoverForStep(
-        step,
-        index === 0,
-        index === steps.length - 1,
-      ),
-      onNextClick: async () => {
-        if (index >= steps.length - 1) {
-          finish('completed');
-          return;
-        }
-        if (await applyStep(index + 1)) driver?.moveNext();
-      },
-      onPrevClick: async () => {
-        if (await applyStep(index - 1)) driver?.movePrevious();
-      },
-      onCloseClick: () => {
-        finish('skipped');
+      popover: {
+        ...popoverForStep(
+          step,
+          index === 0,
+          index === steps.length - 1,
+        ),
+        onNextClick: async () => {
+          if (index >= steps.length - 1) {
+            finish('completed');
+            return;
+          }
+          if (await applyStep(index + 1)) driver?.moveNext();
+        },
+        onPrevClick: async () => {
+          if (await applyStep(index - 1)) driver?.movePrevious();
+        },
+        onCloseClick: () => {
+          finish('skipped');
+        },
       },
     }));
   }
