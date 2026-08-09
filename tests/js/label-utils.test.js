@@ -55,3 +55,4 @@ test('Label mode keeps category filtering and hides label/source filters', () =>
     showSimilarityThreshold: true,
   });
 });
+

@@ -1,15 +1,16 @@
 export const DUMMY_TOUR_STEPS = Object.freeze([
   {
-    id: 'welcome',
+    id: 'welcome-video-space',
     view: { representation: 'video', layout: '3d' },
     focusIds: [],
+    camera: { fit: 'scene' },
     copy: {
-      title: 'Start with the video space',
-      body: 'This tour introduces the visual language before handing control back to you.',
+      title: 'Start in the video space',
+      body: 'This tour demonstrates the explorer’s capabilities: switching spaces, focusing neighborhoods, and reading BEAMS.',
     },
   },
   {
-    id: 'video-cluster',
+    id: 'video-neighborhood',
     view: { representation: 'video', layout: '3d' },
     focusIds: ['gai0001', 'gai0002', 'gai0003'],
     highlight: {
@@ -23,38 +24,59 @@ export const DUMMY_TOUR_STEPS = Object.freeze([
       pan: { x: 0, y: 0 },
     },
     copy: {
-      title: 'A small cluster',
-      body: 'A few nearby videos become a starting point for reading the image space.',
+      title: 'Hover reveals related videos',
+      body: 'A focused cluster shows how similarity neighborhoods connect nearby clips without leaving the scene.',
     },
   },
   {
-    id: 'video-scatter',
+    id: 'video-scatter-overview',
     view: { representation: 'video', layout: '2d-scatter' },
     focusIds: [],
     camera: { fit: 'scene' },
     copy: {
-      title: 'Spread the projection',
-      body: 'The separately reduced two-dimensional projection makes the larger neighbourhood structure visible.',
+      title: 'Zoom out to the projection',
+      body: 'The 2D scatter uses a separately reduced projection so larger neighborhood structure stays readable.',
     },
   },
   {
-    id: 'label-space',
+    id: 'cross-to-labels',
     view: { representation: 'label', layout: '3d' },
-    focusIds: [],
-    camera: { fit: 'scene' },
+    focusIds: ['lbl3e2b0c578db1', 'lbl633dbd824de2', 'lbl94f2a4f6f3eb'],
+    highlight: {
+      mode: 'forced',
+      threshold: 0.54,
+      dimStrength: 0.7,
+    },
+    camera: {
+      fit: 'focus',
+      zoomPercentage: 130,
+    },
     copy: {
-      title: 'Read the labels',
-      body: 'The Label space is a separate multilingual text embedding space.',
+      title: 'Cross into Label space',
+      body: 'Labels live in their own multilingual embedding space. Focusing a few keywords shows related text neighborhoods.',
     },
   },
   {
     id: 'beams-taxonomy',
     view: { representation: 'label', layout: 'beams' },
-    focusIds: [],
-    camera: { fit: 'scene' },
+    focusIds: [
+      'lbl3e2b0c578db1',
+      'lbl94f2a4f6f3eb',
+      'lbled0e10b0f7e5',
+      'lble8e37e362181',
+    ],
+    highlight: {
+      mode: 'forced',
+      threshold: 0.5,
+      dimStrength: 0.75,
+    },
+    camera: {
+      fit: 'focus',
+      zoomPercentage: 110,
+    },
     copy: {
-      title: 'The BEAMS lens',
-      body: 'BEAMS groups labels into five curatorial domains: Belief, Everyday life, Arts, Memories, and Subjective experience.',
+      title: 'Read with the BEAMS lens',
+      body: 'BEAMS arranges every keyword into five side-by-side grids. This step focuses a Belief cluster so the taxonomy layout stays readable while neighborhoods stay visible.',
     },
   },
   {
@@ -64,7 +86,7 @@ export const DUMMY_TOUR_STEPS = Object.freeze([
     camera: { fit: 'scene' },
     copy: {
       title: 'Your turn',
-      body: 'Change the controls, hover a node, and follow the relationships that interest you.',
+      body: 'Change representation or layout, hover a node, and follow the relationships that interest you.',
     },
   },
 ]);

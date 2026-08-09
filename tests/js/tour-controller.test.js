@@ -28,6 +28,8 @@ test('tour controller delegates scene steps and anchors Driver.js at bottom left
       return {
         drive: (index) => drivenIndices.push(index),
         destroy: () => {},
+        moveNext: () => {},
+        movePrevious: () => {},
       };
     },
     sceneAdapter: {
@@ -43,5 +45,68 @@ test('tour controller delegates scene steps and anchors Driver.js at bottom left
   assert.equal(driverConfig.steps[0].element, '#tour-anchor');
   assert.equal(driverConfig.steps[0].popover.side, 'top');
   assert.equal(driverConfig.steps[0].popover.align, 'start');
-  assert.equal(driverConfig.steps[0].popover.popoverClass, 'tour-tweakpane');
+  assert.equal(driverConfig.steps[0].popover.popoverClass, 'tour-coach');
+  assert.equal(driverConfig.steps[0].popover.nextBtnText, 'Next');
+  assert.equal(driverConfig.steps[1].popover.nextBtnText, 'Done');
+  assert.deepEqual(driverConfig.steps[1].popover.disableButtons, []);
+});
+
+test('tour controller complete and exit clear highlights and persist state', async () => {
+  const storage = new Map();
+  const cleared = [];
+  const ended = [];
+  const destroyed = [];
+  const steps = [
+    {
+      id: 'one',
+      view: { representation: 'video', layout: '3d' },
+      focusIds: [],
+      copy: { title: 'One', body: 'First' },
+    },
+    {
+      id: 'two',
+      view: { representation: 'label', layout: '3d' },
+      focusIds: ['lbl3e2b0c578db1'],
+      copy: { title: 'Two', body: 'Second' },
+    },
+  ];
+  const controller = createTourController({
+    steps,
+    driverFactory: () => ({
+      drive: () => {},
+      destroy: () => destroyed.push(true),
+      moveNext: () => {},
+      movePrevious: () => {},
+    }),
+    storage: {
+      setItem: (key, value) => storage.set(key, value),
+      getItem: (key) => storage.get(key) ?? null,
+    },
+    sceneAdapter: {
+      applyStep: async () => {},
+      clearTourHighlight: () => cleared.push('clear'),
+      onTourEnd: () => ended.push('end'),
+    },
+  });
+
+  await controller.start();
+  await controller.next();
+  assert.equal(controller.currentStep().id, 'two');
+
+  await controller.next();
+  assert.equal(storage.get('tour.completed'), 'true');
+  assert.deepEqual(cleared, ['clear']);
+  assert.deepEqual(ended, ['end']);
+  assert.equal(destroyed.length, 1);
+
+  storage.clear();
+  cleared.length = 0;
+  ended.length = 0;
+  destroyed.length = 0;
+
+  await controller.start();
+  controller.exit();
+  assert.equal(storage.get('tour.skipped'), 'true');
+  assert.equal(ended.length, 1);
+  assert.equal(destroyed.length, 1);
 });

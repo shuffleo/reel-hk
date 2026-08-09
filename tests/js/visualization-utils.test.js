@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  BEAMS_CODES,
+  LAYOUTS,
   calculateBounds,
   cameraDistanceForZoom,
   calculateRobustBounds,
@@ -11,14 +13,11 @@ import {
   fitCameraLimits,
   gridCellAssignments,
   getControlPolicy,
-  LAYOUTS,
+  isLayoutCompatibleWithRepresentation,
   layoutBeams,
   layoutNodes,
-  layoutSupportsRepresentation,
   panDeltaForDirection,
   planViewTransition,
-  fitTargetOffsetForSafeViewport,
-  safeViewportForInsets,
   zoomPercentageForDistance,
 } from '../../site/assets/js/visualization-utils.js';
 
@@ -65,8 +64,13 @@ test('createViewState rejects unsupported representation or layout', () => {
 
 test('BEAMS is a Label-only layout', () => {
   assert.ok(LAYOUTS.includes('beams'));
-  assert.equal(layoutSupportsRepresentation('label', 'beams'), true);
-  assert.equal(layoutSupportsRepresentation('video', 'beams'), false);
+  assert.deepEqual(BEAMS_CODES, ['B', 'E', 'A', 'M', 'S']);
+  assert.equal(isLayoutCompatibleWithRepresentation('beams', 'label'), true);
+  assert.equal(isLayoutCompatibleWithRepresentation('beams', 'video'), false);
+  assert.throws(
+    () => createViewState({ representation: 'video', layout: 'beams' }),
+    /only available for label/,
+  );
 });
 
 test('BEAMS layout preserves taxonomy order and wraps at three labels per row', () => {
@@ -80,17 +84,22 @@ test('BEAMS layout preserves taxonomy order and wraps at three labels per row', 
     taxonomy: {
       B: {
         nameZh: '信念和價值觀',
+        nameEn: 'Belief',
         labels: ['同鄉', '種族', '信仰', '校園'],
       },
       E: {
         nameZh: '日常生活風格',
+        nameEn: 'Everyday life',
         labels: ['甜品'],
       },
-      A: { nameZh: '藝術和創造', labels: [] },
-      M: { nameZh: '記憶', labels: [] },
-      S: { nameZh: '主觀體驗概念', labels: [] },
+      A: { nameZh: '藝術和創造', nameEn: 'Arts', labels: [] },
+      M: { nameZh: '記憶', nameEn: 'Memories', labels: [] },
+      S: { nameZh: '主觀體驗概念', nameEn: 'Subjective', labels: [] },
     },
     columns: 3,
+    horizontalSpacing: 8,
+    verticalSpacing: 8,
+    interGridGap: 24,
   });
 
   assert.deepEqual(result.items.map((item) => item.id), ['b2', 'b4', 'b1', 'b3', 'e1']);
@@ -98,6 +107,49 @@ test('BEAMS layout preserves taxonomy order and wraps at three labels per row', 
   assert.deepEqual(
     result.items.filter((item) => item.categoryCode === 'B').map((item) => item.row),
     [0, 0, 0, 1],
+  );
+  assert.equal(result.items.length, 5);
+});
+
+test('BEAMS arranges five category grids horizontally left to right', () => {
+  const taxonomy = Object.fromEntries(BEAMS_CODES.map((code) => [code, {
+    nameZh: code,
+    nameEn: code,
+    labels: [`${code}-1`, `${code}-2`],
+  }]));
+  const nodes = BEAMS_CODES.flatMap((code) => ([
+    { id: `${code}-1`, text: `${code}-1`, categoryCode: code },
+    { id: `${code}-2`, text: `${code}-2`, categoryCode: code },
+  ]));
+  const result = layoutBeams(nodes, {
+    taxonomy,
+    columns: 3,
+    horizontalSpacing: 4,
+    verticalSpacing: 4,
+    interGridGap: 20,
+    itemSizes: Object.fromEntries(nodes.map((node) => [
+      node.id,
+      { width: 10, height: 10 },
+    ])),
+  });
+
+  assert.equal(result.items.length, nodes.length);
+  const headerXs = result.headers.map((header) => header.position.x);
+  assert.deepEqual(
+    headerXs,
+    [...headerXs].sort((left, right) => left - right),
+  );
+  const categoryXs = BEAMS_CODES.map((code) => (
+    result.items.find((item) => item.categoryCode === code).position.x
+  ));
+  assert.deepEqual(
+    categoryXs,
+    [...categoryXs].sort((left, right) => left - right),
+  );
+  assert.ok(
+    result.headers.every((header, index) => (
+      index === 0 || header.position.x > result.headers[index - 1].position.x
+    )),
   );
 });
 
@@ -110,40 +162,20 @@ test('BEAMS layout rejects an unknown category code', () => {
   );
 });
 
-test('safe viewport insets expose the uncovered center and dimensions', () => {
-  assert.deepEqual(
-    safeViewportForInsets(
-      { width: 1000, height: 800 },
-      { left: 100, right: 200, top: 50, bottom: 100 },
-    ),
-    {
-      left: 100,
-      top: 50,
-      width: 700,
-      height: 650,
-      centerX: 450,
-      centerY: 375,
-    },
+test('planViewTransition exposes BEAMS headers', () => {
+  const taxonomy = Object.fromEntries(BEAMS_CODES.map((code) => [code, {
+    nameZh: code,
+    nameEn: code,
+    labels: [],
+  }]));
+  const transition = planViewTransition(
+    { representation: 'label', layout: '3d' },
+    'beams',
+    [{ id: 'b1', text: '信仰', categoryCode: 'B' }],
+    { taxonomy },
   );
-});
-
-test('safe viewport target offset moves the fit center into uncovered space', () => {
-  const offset = fitTargetOffsetForSafeViewport(
-    {
-      width: 700,
-      height: 650,
-      centerX: 450,
-      centerY: 375,
-    },
-    { width: 1000, height: 800 },
-    100,
-    Math.PI / 3,
-    { x: 1, y: 0, z: 0 },
-    { x: 0, y: 1, z: 0 },
-  );
-  assert.ok(offset.x > 0);
-  assert.ok(offset.y < 0);
-  assert.equal(offset.z, 0);
+  assert.equal(transition.headers.length, 5);
+  assert.equal(transition.positions[0].id, 'b1');
 });
 
 test('filterVisualizationNodes matches arrays and scalar compatibility fields', () => {
@@ -362,6 +394,15 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
     autoRotate: false,
   });
   assert.deepEqual(getControlPolicy('2d-scatter', false), {
+    showOrbit: false,
+    enableRotate: false,
+    enablePan: true,
+    enableZoom: true,
+    screenSpacePanning: true,
+    primaryMouseAction: 'pan',
+    autoRotate: false,
+  });
+  assert.deepEqual(getControlPolicy('beams', true), {
     showOrbit: false,
     enableRotate: false,
     enablePan: true,

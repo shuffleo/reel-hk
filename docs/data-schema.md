@@ -81,7 +81,7 @@ instead of falling back to an empty or partially joined scene. Both projections
 are required for a served staged or promoted runtime; there is no axis-slice
 fallback.
 
-## Similarity edge artifacts
+## Label similarity edges
 
 `site/assets/data/label-similarity-edges.v1.json` stores the complete pairwise
 graph for the selected Label vector space, not the private embeddings. It
@@ -94,57 +94,52 @@ writes a staging artifact first:
 npm run build:label-edges
 ```
 
-`site/assets/data/video-similarity-edges.v1.json` uses the same schema-neutral
-builder for the `video-v2` embedding space:
+## Video similarity edges
+
+`site/assets/data/video-similarity-edges.v1.json` is the Video-space counterpart.
+It uses `edgeVersion` `video-cosine-edges-v1`, `vectorSpaceVersion` `video-v2`,
+and the Video embedding-manifest hash. Build it with:
 
 ```bash
 npm run build:video-edges
 ```
 
-The two artifacts must remain separate. Their edge versions, vector-space
-versions, source hashes, and manifest keys (`labelEdges` / `videoEdges`) prevent
-cosine scores from crossing between Video and Label spaces.
+Video and Label edge artifacts must never be mixed: each graph stays inside its
+own vector space. Shared cosine construction lives in
+`scripts/similarity_edges.py`.
 
-At runtime the sidebar threshold is a display filter. Each representation
-initializes its threshold from its artifact's upper-tail distribution and
-preserves its setting when switching modes; changing it does not recompute
-similarity. The separate dim-strength control maps `0%` to no dimming and
-`100%` to fully transparent unrelated nodes. Hovering either a Video thumbnail
-or Label keeps qualifying neighbors bright, draws links between their live
-scene positions, and restores all opacity when the highlight is cleared.
+## Public BEAMS taxonomy
 
-## BEAMS taxonomy and layout
+`site/assets/data/beams-taxonomy.v1.json` is the hashed public taxonomy used by
+the Label-only BEAMS layout (category codes, Chinese/English names, and
+canonical label lists). Runtime never reads private `data/beams-taxonomy.json`
+directly.
 
-`site/assets/data/beams-taxonomy.v1.json` is the public, hashed copy of the
-five-group taxonomy needed by the runtime. It contains only the approved B/E/A/M/S
-names and official label order; private source data remains under `data/`.
+## Neighborhood display controls
 
-BEAMS is a Label-only layout. It assigns labels by `categoryCode` in canonical
-B/E/A/M/S order, places at most three labels per row, and renders dimmed
-Chinese/English group headers as scene sprites. Unknown category codes fail
-validation rather than silently entering an unlabelled group.
+At runtime the sidebar threshold is a display filter. Its initial value for
+each representation is derived from that graph's upper-tail distribution
+(currently around the artifact `p90`), and it can be lowered or raised live; it
+does not recompute semantic similarity. The separate dim-strength control maps
+`0%` to no dimming and `100%` to fully transparent unrelated nodes. Hovering a
+Video or Label node keeps qualifying visible neighbors bright, draws links
+between their live scene positions, and dims other visible nodes in the active
+representation. Guided-tour focus uses the same edge artifacts with a separate
+highlight context so clearing hover does not clear tour focus.
 
 ## Runtime navigation and display controls
 
-Tweakpane owns the sidebar and bottom-right navigation controls. Its generated
-boolean filter bindings map back to the existing category/label/source arrays.
-Display parameters include label size (`6–96px`), Grid gap (`4–96`), Grid items
-per row, Scatter spread (`0.5–30x`), crosshair, per-space edge threshold,
-dimming strength, numeric zoom, and pan step. Web Awesome owns the top toolbar,
-welcome/detail/debug dialogs, and shared floating styling.
-
-Grid assignment consumes selected `coordinates2d` records through a
-deterministic recursive partition before applying collision-aware cell
-measurements. `100%` zoom is the distance from the latest successful Fit; larger
-percentages move closer and smaller percentages move farther away. Fit measures
-the visible floating chrome and uses the uncovered viewport for camera distance
-and target offset. Model, frame, embedding, and reducer settings are offline
-artifact choices, not live sliders.
-
-The optional crosshair is a dependency-free two-line overlay controlled by the
-sidebar and persisted under `ui.crosshair`. The guided tour uses Driver.js for
-overlay/popover/keyboard behavior and existing stable node IDs for scene focus;
-Three.js camera movement and semantic lines remain project-owned.
+Label size, Grid gap, BEAMS inter-grid/within-grid gaps, Grid items per row,
+Scatter spread, edge threshold, dimming strength, crosshair preference, numeric
+zoom, and pan step are display parameters and can change live. Grid assignment
+consumes the selected `coordinates2d` records through a deterministic recursive
+partition before applying collision-aware cell measurements. BEAMS assignment
+follows taxonomy order inside each of five horizontal category grids (max three
+labels per row). `100%` zoom is the distance from the latest successful Fit;
+larger percentages move closer and smaller percentages move farther away. Fit
+and layout changes reset that baseline, while resize preserves the current
+percentage when possible. Model, frame, embedding, and reducer settings are
+offline artifact choices, not live sliders.
 
 ## Editing rules
 

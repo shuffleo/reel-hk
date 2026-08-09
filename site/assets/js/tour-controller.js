@@ -9,11 +9,11 @@ function popoverForStep(step, isFirst, isLast) {
     align: 'start',
     showProgress: true,
     showButtons: ['previous', 'next', 'close'],
+    nextBtnText: isLast ? 'Done' : 'Next',
     disableButtons: [
       ...(isFirst ? ['previous'] : []),
-      ...(isLast ? ['next'] : []),
     ],
-    popoverClass: 'tour-tweakpane',
+    popoverClass: 'tour-coach',
   };
 }
 
@@ -57,18 +57,27 @@ export function createTourController({
         index === steps.length - 1,
       ),
       onNextClick: async () => {
+        if (index >= steps.length - 1) {
+          finish('completed');
+          return;
+        }
         if (await applyStep(index + 1)) driver?.moveNext();
       },
       onPrevClick: async () => {
         if (await applyStep(index - 1)) driver?.movePrevious();
       },
       onCloseClick: () => {
-        sceneAdapter.clearTourHighlight?.();
-        persist(TOUR_SKIPPED_KEY);
-        sceneAdapter.onTourEnd?.();
-        driver?.destroy();
+        finish('skipped');
       },
     }));
+  }
+
+  function finish(outcome) {
+    sceneAdapter.clearTourHighlight?.();
+    persist(outcome === 'completed' ? TOUR_COMPLETED_KEY : TOUR_SKIPPED_KEY);
+    sceneAdapter.onTourEnd?.();
+    driver?.destroy();
+    driver = null;
   }
 
   return {
@@ -86,6 +95,10 @@ export function createTourController({
       driver.drive(0);
     },
     async next() {
+      if (currentIndex >= steps.length - 1) {
+        finish('completed');
+        return true;
+      }
       if (!await applyStep(currentIndex + 1)) return false;
       driver?.moveNext();
       return true;
@@ -96,18 +109,10 @@ export function createTourController({
       return true;
     },
     exit() {
-      sceneAdapter.clearTourHighlight?.();
-      persist(TOUR_SKIPPED_KEY);
-      sceneAdapter.onTourEnd?.();
-      driver?.destroy();
-      driver = null;
+      finish('skipped');
     },
     complete() {
-      sceneAdapter.clearTourHighlight?.();
-      persist(TOUR_COMPLETED_KEY);
-      sceneAdapter.onTourEnd?.();
-      driver?.destroy();
-      driver = null;
+      finish('completed');
     },
     currentStep() {
       return steps[currentIndex];

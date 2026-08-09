@@ -36,7 +36,7 @@ Before promoting a new semantic bundle:
    `projection-benchmark-v1.json`, and
    `semantic-tuning-report-v1.json`. The current CLIP/BGE-M3 spaces remain
    active unless a candidate is explicitly selected.
-3. Build or refresh the staged Video and Label cosine edges:
+3. Build or refresh the staged Label and Video cosine edges:
 
    ```bash
    npm run build:label-edges
@@ -53,11 +53,12 @@ Before promoting a new semantic bundle:
    ```
 
 5. After human review, repeat with `--promote`. The publisher validates
-   projection joins, source hashes, Video/Label edge lineage, taxonomy data,
-   manifest hashes, and atomically replaces `site/assets/data`. A failed
-   promotion leaves the previous runtime bundle untouched.
+   projection joins, source hashes, Label and Video edge lineage, the public
+   BEAMS taxonomy hash, manifest hashes, and atomically replaces
+   `site/assets/data`. A failed promotion leaves the previous runtime bundle
+   untouched.
 6. Serve the staged/active `site/` locally and check Video and Label 3D, Grid,
-   Scatter, and Label-only BEAMS views before committing or deploying.
+   2D Scatter, and Label BEAMS views before committing or deploying.
 
 Do not copy candidate files directly into `site/assets/data`. Do not select a
 new Video encoder or Label model by “first passing” status; any selected model
@@ -78,21 +79,19 @@ Open <http://127.0.0.1:8000> and verify:
   active;
 - 2D Grid follows the selected projection, respects the items-per-row control,
   and keeps variable-size objects separated;
-- Video and Label hover thresholds, links, configurable dimming, filters, and
-  scene rebuilds restore correctly;
-- BEAMS groups labels in canonical B/E/A/M/S order, wraps at three per row,
-  shows dimmed taxonomy headers, and falls back safely when switching to Video;
+- Label BEAMS shows five horizontal category grids with all keywords visible
+  and responds to inter-grid / within-grid spacing;
+- Video and Label neighborhood threshold, links, configurable dimming,
+  filters, and scene rebuilds restore correctly;
+- sidebar Debug expands in-place (no floating bottom-left Debug button) and
+  shows live FPS / frame ms / renderer memory;
+- welcome Free explore vs Guided tour works; the tour coach docks bottom-left
+  and demonstrates cross-view focus without covering Debug;
 - Video thumbnails remain camera-facing through orbit, pan, and zoom; Fit
   centers the dominant cluster while keeping outliers visible;
-- Fit leaves the visible scene clear of the toolbar, sidebar, navigation,
-  debug, and Driver.js tour bubble;
-- Tweakpane ranges, generated filter folders, crosshair persistence, Web
-  Awesome dialogs, and debug FPS/MS/memory stats work;
-- the first-visit welcome dialog can start free exploration or the six-step
-  Driver.js tour, including next/previous/close and bottom-left positioning;
 - Drag/pan release does not open a popover, and overlay-background dismissal
   does not reopen the last hovered object;
-- Fit, wheel zoom, numeric zoom, pan steppers, resize, and 2D/3D control
+- Fit, wheel zoom, numeric zoom, pan steppers, resize, and 2D/3D/BEAMS control
   policies stay synchronized.
 
 ## Adding or changing media

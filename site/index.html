@@ -6,25 +6,27 @@
     <meta name="description" content="Réel 香港：油麻地 AI 遊的生成影像潛在空間探索。">
     <title>Réel 香港：油麻地 AI 遊</title>
     <link rel="stylesheet" href="assets/css/styles.css">
-    <link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@3.10.0/styles/themes/default.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.8.0/dist/driver.css">
-    <script type="module" src="https://ka-f.webawesome.com/webawesome@3.10.0/webawesome.loader.js"></script>
 </head>
 <body>
-    <!-- Welcome dialog -->
-    <wa-dialog id="preloader-modal" label="Réel 香港：油麻地 AI 遊" open>
+    <!-- Welcome Modal -->
+    <div id="preloader-modal">
+        <h2>Réel 香港：油麻地 AI 遊</h2>
         <p id="description">
             以 BEAM(S) 關鍵詞探索油麻地的生成影像。影片按照 CLIP 語義相似度和 t-SNE 座標排列成潛在空間。
             <br><br>使用滑鼠探索，或切換 Orbit 自動旋轉模式。
         </p>
         <div id="preloader-interactive-area">
-            <wa-button id="start-button" variant="neutral">Free explore</wa-button>
-            <wa-button id="guided-tour-button" variant="primary">Guided tour</wa-button>
+            <div id="loading-bar-container" style="display: none;">
+                <div id="loading-bar-fill"></div>
+            </div>
+            <button id="start-button" type="button">Free explore</button>
+            <button id="guided-tour-button" type="button">Guided tour</button>
         </div>
-    </wa-dialog>
+    </div>
 
     <!-- Main UI Controls -->
-    <div class="view-controls legacy-ui-state" aria-hidden="true">
+    <div class="view-controls">
         <!-- Content Representation (Video or Label) -->
         <div class="representation-toggle">
             <input type="radio" id="mode-video" name="representation" value="video" checked>
@@ -40,8 +42,10 @@
             <label for="viz-2d-grid">2D Grid</label>
             <input type="radio" id="viz-2d-scatter" name="visualization" value="2d-scatter">
             <label for="viz-2d-scatter">2D Scatter</label>
-            <input type="radio" id="viz-beams" name="visualization" value="beams">
-            <label for="viz-beams">BEAMS</label>
+            <span id="beams-layout-option" hidden>
+                <input type="radio" id="viz-beams" name="visualization" value="beams">
+                <label for="viz-beams">BEAMS</label>
+            </span>
         </div>
         <!-- Auto-Rotate Toggle -->
         <div class="toggle-switch" id="orbit-control-group">
@@ -50,24 +54,9 @@
         </div>
         <button id="fit-view-button" type="button">Fit</button>
     </div>
-    <div id="view-toolbar" aria-label="Visualization controls">
-        <wa-button-group label="Representation">
-            <wa-button id="toolbar-video-button" size="small" variant="primary">Video</wa-button>
-            <wa-button id="toolbar-label-button" size="small">Label</wa-button>
-        </wa-button-group>
-        <wa-button-group label="Layout">
-            <wa-button id="toolbar-3d-button" size="small" variant="primary">3D</wa-button>
-            <wa-button id="toolbar-grid-button" size="small">2D Grid</wa-button>
-            <wa-button id="toolbar-scatter-button" size="small">2D Scatter</wa-button>
-            <wa-button id="toolbar-beams-button" size="small" hidden>BEAMS</wa-button>
-        </wa-button-group>
-        <wa-switch id="toolbar-orbit-switch" checked>Orbit</wa-switch>
-        <wa-button id="toolbar-fit-button" size="small">Fit</wa-button>
-    </div>
 
     <!-- Filter Controls -->
-    <div id="tweakpane-sidebar" aria-label="Explorer controls"></div>
-    <div id="filter-controls" class="legacy-ui-state" aria-hidden="true">
+    <div id="filter-controls">
         <div class="filter-group">
             <label for="category-filter">Category:</label>
             <select id="category-filter" multiple></select>
@@ -135,10 +124,36 @@
                 value="2.5"
             >
         </div>
+        <div class="filter-group" id="beams-settings-group" hidden>
+            <label for="beams-inter-gap-slider">
+                BEAMS inter-grid gap:
+                <output id="beams-inter-gap-value" for="beams-inter-gap-slider">24</output>
+            </label>
+            <input
+                id="beams-inter-gap-slider"
+                type="range"
+                min="4"
+                max="96"
+                step="1"
+                value="24"
+            >
+            <label for="beams-within-gap-slider">
+                BEAMS within-grid gap:
+                <output id="beams-within-gap-value" for="beams-within-gap-slider">8</output>
+            </label>
+            <input
+                id="beams-within-gap-slider"
+                type="range"
+                min="4"
+                max="96"
+                step="1"
+                value="8"
+            >
+        </div>
         <div class="filter-group" id="similarity-settings-group" hidden>
             <label for="similarity-threshold-slider">
-                Related-label threshold:
-                <output id="similarity-threshold-value" for="similarity-threshold-slider">0.70</output>
+                Related threshold:
+                <output id="similarity-threshold-value" for="similarity-threshold-slider">0.54</output>
             </label>
             <input
                 id="similarity-threshold-slider"
@@ -149,7 +164,7 @@
                 value="0.54"
             >
             <label for="similarity-dim-slider">
-                Dim unrelated labels:
+                Dim unrelated:
                 <output id="similarity-dim-value" for="similarity-dim-slider">65%</output>
             </label>
             <input
@@ -161,15 +176,27 @@
                 value="0.65"
             >
         </div>
-        <button id="clear-filters">Show All</button>
+        <div class="filter-group" id="crosshair-group">
+            <label class="checkbox-label" for="crosshair-toggle">
+                <input id="crosshair-toggle" type="checkbox">
+                Crosshair
+            </label>
+        </div>
+        <button id="clear-filters" type="button">Show All</button>
         <div class="stats">
             <span id="video-count">0 videos</span>
             <span id="filtered-count">0 visible</span>
         </div>
+        <details id="debug-section">
+            <summary>Debug</summary>
+            <div id="debug-panel">
+                <div id="debug-stats" aria-live="polite"></div>
+                <div id="debug-content"></div>
+            </div>
+        </details>
     </div>
 
-    <div id="tweakpane-nav" aria-label="Camera navigation controls"></div>
-    <div id="navigation-controls" class="legacy-ui-state" aria-hidden="true">
+    <div id="navigation-controls" aria-label="Camera navigation controls">
         <div class="navigation-row">
             <button id="zoom-out-button" type="button" aria-label="Zoom out">−</button>
             <label for="zoom-percentage-input">Zoom
@@ -211,13 +238,14 @@
         <div id="crosshair-horizontal"></div>
         <div id="crosshair-vertical"></div>
     </div>
+    <div id="tour-anchor" aria-hidden="true"></div>
 
-    <!-- Video/Label detail dialog -->
-    <wa-dialog id="video-overlay" label="Details">
+    <!-- Video Overlay (hidden by default) -->
+    <div id="video-overlay">
          <div class="overlay-content">
             <div class="overlay-header">
                 <h3 id="overlay-title"></h3>
-                <wa-button id="overlay-close" size="small">Close</wa-button>
+                <span id="overlay-close">&times;</span>
             </div>
             <video id="overlay-video" controls autoplay muted loop></video>
             <div class="overlay-info">
@@ -231,18 +259,7 @@
                 <div id="matching-video-list"></div>
             </div>
         </div>
-    </wa-dialog>
-
-    <!-- Debug Panel -->
-    <wa-dialog id="debug-panel" label="Debug Info">
-        <div class="debug-header">
-            <wa-button id="debug-toggle-btn" size="small">Close</wa-button>
-        </div>
-        <div id="debug-stats" aria-live="polite"></div>
-        <div id="debug-content"></div>
-    </wa-dialog>
-    <wa-button id="debug-open-btn" size="small">Debug</wa-button>
-    <div id="tour-anchor" aria-hidden="true"></div>
+    </div>
 
     <!-- JS Libraries and main script -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -251,4 +268,4 @@
     <script src="https://cdn.jsdelivr.net/npm/driver.js@1.8.0/dist/driver.js.iife.js"></script>
     <script type="module" src="assets/js/main.js"></script>
 </body>
-</html> 
+</html>

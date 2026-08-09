@@ -20,7 +20,6 @@ import {
     syncBillboardQuaternions,
 } from './interaction-utils.js';
 import { SITE_CONFIG } from './site-config.js';
-import { createUiPanes } from './ui-pane.js';
 import { createTourController } from './tour-controller.js';
 import { DUMMY_TOUR_STEPS } from './tour-steps.js';
 import {
@@ -29,14 +28,12 @@ import {
     computeFitDistance,
     createViewState,
     filterVisualizationNodes,
-    fitTargetOffsetForSafeViewport,
     fitCameraLimits,
     getControlPolicy,
     layoutBeams,
     layoutNodes,
     panDeltaForDirection,
     planViewTransition,
-    safeViewportForInsets,
     zoomPercentageForDistance,
 } from './visualization-utils.js';
 
@@ -67,7 +64,6 @@ document.addEventListener('DOMContentLoaded', () => {
         label: 0.65,
     };
     let runtimeManifest = null;
-    let uiPanes = null;
     let viewState = createViewState();
     const mouse = new THREE.Vector2();
     let highlightedMesh = null;
@@ -86,6 +82,8 @@ document.addEventListener('DOMContentLoaded', () => {
         scatterScale: 2.5,
         gridGap: 8,
         gridColumns: 15,
+        beamsInterGridGap: 24,
+        beamsWithinGridGap: 8,
     };
     const navigationSettings = {
         fitDistance: null,
@@ -101,36 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
         label: [],
         source: []
     };
-    const uiPaneParams = {
-        filters: {
-            category: [],
-            label: [],
-            source: [],
-        },
-        stats: {
-            total: 0,
-            visible: 0,
-        },
-        labelTextSize: defaultLabelFontSize,
-        gridGap: visualizationSettings.gridGap,
-        gridColumns: visualizationSettings.gridColumns,
-        scatterScale: visualizationSettings.scatterScale,
-        similarityThreshold: 0.54,
-        similarityDim: 0.65,
-        zoomPercentage: 100,
-        panStep: navigationSettings.panStep,
-        crosshair: false,
-    };
-    const uiPaneOptions = {
-        representation: 'video',
-        layout: '3d',
-        hasSimilarityEdges: false,
-        filters: {
-            category: [],
-            label: [],
-            source: [],
-        },
-    };
+    let crosshairEnabled = false;
     const pointerGesture = {
         pointerId: null,
         start: null,
@@ -142,20 +111,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const startButton = document.getElementById('start-button');
     const guidedTourButton = document.getElementById('guided-tour-button');
     const canvasContainer = document.getElementById('canvas-container');
-    const viewToolbar = document.getElementById('view-toolbar');
-    const tweakpaneSidebar = document.getElementById('tweakpane-sidebar');
-    const tweakpaneNav = document.getElementById('tweakpane-nav');
     const crosshairOverlay = document.getElementById('crosshair-overlay');
     const crosshairHorizontal = document.getElementById('crosshair-horizontal');
     const crosshairVertical = document.getElementById('crosshair-vertical');
-    const toolbarVideoButton = document.getElementById('toolbar-video-button');
-    const toolbarLabelButton = document.getElementById('toolbar-label-button');
-    const toolbar3dButton = document.getElementById('toolbar-3d-button');
-    const toolbarGridButton = document.getElementById('toolbar-grid-button');
-    const toolbarScatterButton = document.getElementById('toolbar-scatter-button');
-    const toolbarBeamsButton = document.getElementById('toolbar-beams-button');
-    const toolbarOrbitSwitch = document.getElementById('toolbar-orbit-switch');
-    const toolbarFitButton = document.getElementById('toolbar-fit-button');
+    const crosshairToggle = document.getElementById('crosshair-toggle');
+    const beamsLayoutOption = document.getElementById('beams-layout-option');
+    const beamsSettingsGroup = document.getElementById('beams-settings-group');
+    const beamsInterGapSlider = document.getElementById('beams-inter-gap-slider');
+    const beamsInterGapValue = document.getElementById('beams-inter-gap-value');
+    const beamsWithinGapSlider = document.getElementById('beams-within-gap-slider');
+    const beamsWithinGapValue = document.getElementById('beams-within-gap-value');
+    const debugSection = document.getElementById('debug-section');
     
     // Filter UI
     const categoryFilter = document.getElementById('category-filter');
@@ -214,8 +180,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const debugPanel = document.getElementById('debug-panel');
     const debugStats = document.getElementById('debug-stats');
     const debugContent = document.getElementById('debug-content');
-    const debugOpenBtn = document.getElementById('debug-open-btn');
-    const debugToggleBtn = document.getElementById('debug-toggle-btn');
     let appStarted = false;
     const performanceStats = {
         lastFrameAt: null,
@@ -276,57 +240,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function hasSeenTourOnboarding() {
-        try {
-            return getBrowserStorage()?.getItem('tour.onboardingSeen') === 'true';
-        } catch {
-            return false;
-        }
-    }
-
     function setCrosshairEnabled(enabled) {
-        uiPaneParams.crosshair = Boolean(enabled);
-        setCrosshairPreference(getBrowserStorage(), uiPaneParams.crosshair);
+        crosshairEnabled = Boolean(enabled);
+        if (crosshairToggle) crosshairToggle.checked = crosshairEnabled;
+        setCrosshairPreference(getBrowserStorage(), crosshairEnabled);
         updateCrosshairVisibility();
-        uiPanes?.refreshValues();
     }
 
     function updateCrosshairVisibility() {
         if (!crosshairOverlay) return;
         const coarsePointer = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
         const visible = crosshairVisibleForState({
-            enabled: uiPaneParams.crosshair,
+            enabled: crosshairEnabled,
             modalOpen: document.body.classList.contains('modal-open'),
-            welcomeOpen: preloader.open !== false,
+            welcomeOpen: preloader.style.display !== 'none',
             coarsePointer,
         });
         crosshairOverlay.hidden = !visible;
         document.body.classList.toggle('crosshair-enabled', visible);
-    }
-
-    function selectLegacyRadio(name, value) {
-        const radio = document.querySelector(
-            `input[name="${name}"][value="${value}"]`,
-        );
-        if (!radio) return;
-        radio.checked = true;
-        radio.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-
-    function setToolbarButtonState(button, active) {
-        if (!button) return;
-        button.variant = active ? 'primary' : 'neutral';
-    }
-
-    function syncToolbarState() {
-        setToolbarButtonState(toolbarVideoButton, viewState.representation === 'video');
-        setToolbarButtonState(toolbarLabelButton, viewState.representation === 'label');
-        setToolbarButtonState(toolbar3dButton, viewState.layout === '3d');
-        setToolbarButtonState(toolbarGridButton, viewState.layout === '2d-grid');
-        setToolbarButtonState(toolbarScatterButton, viewState.layout === '2d-scatter');
-        setToolbarButtonState(toolbarBeamsButton, viewState.layout === 'beams');
-        if (toolbarBeamsButton) toolbarBeamsButton.hidden = viewState.representation !== 'label';
-        if (toolbarOrbitSwitch) toolbarOrbitSwitch.checked = autoRotateToggle.checked;
     }
 
     function createDriver(config) {
@@ -337,10 +268,15 @@ document.addEventListener('DOMContentLoaded', () => {
         return driverFactory(config);
     }
 
+
+    function selectRadio(name, value) {
+        const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
+        if (radio) radio.checked = true;
+    }
+
     function endTour() {
         clearTourHighlight();
         document.body.classList.remove('tour-active');
-        debugOpenBtn.hidden = false;
     }
 
     // --- INITIALIZATION ---
@@ -353,7 +289,8 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch {
             // Onboarding can still continue when storage is unavailable.
         }
-        preloader.open = false;
+        preloader.style.opacity = '0';
+        preloader.style.display = 'none';
         updateCrosshairVisibility();
         await init();
         animate();
@@ -365,9 +302,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     startButton.addEventListener('click', () => startApplication('free'));
     guidedTourButton.addEventListener('click', () => startApplication('guided'));
-    if (hasSeenTourOnboarding()) {
-        startApplication('free');
-    }
 
     async function init() {
         debugLog('Application starting...');
@@ -398,44 +332,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Load data
         await loadVideoData();
-        uiPaneParams.crosshair = getCrosshairPreference(getBrowserStorage(), false);
+        crosshairEnabled = getCrosshairPreference(getBrowserStorage(), false);
+        if (crosshairToggle) crosshairToggle.checked = crosshairEnabled;
         updateCrosshairVisibility();
 
         // Setup UI
         setupFilters();
         setupEventListeners();
-        uiPanes = createUiPanes({
-            sidebarHost: tweakpaneSidebar,
-            navigationHost: tweakpaneNav,
-            params: uiPaneParams,
-            options: uiPaneOptions,
-            callbacks: {
-                filterChange: handleUiFilterChange,
-                clearFilters: clearFilters,
-                labelTextSize: (value) => setLegacyInput(labelSizeSlider, value, 'input'),
-                gridGap: (value) => setLegacyInput(gridGapSlider, value, 'input'),
-                gridColumns: (value) => setLegacyInput(gridColumnsInput, value, 'change'),
-                scatterScale: (value) => setLegacyInput(scatterScaleSlider, value, 'input'),
-                similarityThreshold: (value) => setLegacyInput(
-                    similarityThresholdSlider,
-                    value,
-                    'input',
-                ),
-                similarityDim: (value) => setLegacyInput(similarityDimSlider, value, 'input'),
-                zoomChange: (value) => setLegacyInput(
-                    zoomPercentageInput,
-                    value,
-                    'change',
-                ),
-                panStepChange: (value) => setLegacyInput(panStepInput, value, 'change'),
-                zoomOut: () => setZoomPercentage(uiPaneParams.zoomPercentage - navigationSettings.zoomStep),
-                zoomIn: () => setZoomPercentage(uiPaneParams.zoomPercentage + navigationSettings.zoomStep),
-                pan: panCamera,
-                fit: () => fitView(),
-                crosshairChange: setCrosshairEnabled,
-            },
-        });
-        refreshUiPaneState();
         updateVideoCount();
 
         // Create the active representation's objects
@@ -810,9 +713,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const noun = viewState.representation === 'video' ? 'videos' : 'labels';
         videoCountEl.textContent = `${total} ${noun}`;
         filteredCountEl.textContent = `${visible} visible`;
-        uiPaneParams.stats.total = total;
-        uiPaneParams.stats.visible = visible;
-        uiPanes?.refreshValues();
     }
 
     function activeSimilarityEdges() {
@@ -851,30 +751,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function refreshUiPaneState() {
-        uiPaneOptions.representation = viewState.representation;
-        uiPaneOptions.layout = viewState.layout;
-        uiPaneOptions.hasSimilarityEdges = activeSimilarityEdges().length > 0;
-        uiPaneOptions.filters.category = selectedOptionsFor(categoryFilter);
-        uiPaneOptions.filters.label = selectedLabelOptions();
-        uiPaneOptions.filters.source = selectedOptionsFor(sourceFilter);
-        uiPaneParams.filters.category = [...activeFilters.category];
-        uiPaneParams.filters.label = [...activeFilters.label];
-        uiPaneParams.filters.source = [...activeFilters.source];
-        uiPaneParams.labelTextSize = labelTextSize;
-        uiPaneParams.gridGap = visualizationSettings.gridGap;
-        uiPaneParams.gridColumns = visualizationSettings.gridColumns;
-        uiPaneParams.scatterScale = visualizationSettings.scatterScale;
-        uiPaneParams.similarityThreshold = (
-            similarityThresholdByRepresentation[viewState.representation]
-        );
-        uiPaneParams.similarityDim = similarityDimByRepresentation[viewState.representation];
-        uiPaneParams.zoomPercentage = Number(zoomPercentageInput.value);
-        uiPaneParams.panStep = Number(panStepInput.value);
-        syncToolbarState();
-        uiPanes?.refresh();
-    }
-
     function syncSelectSelection(select, values) {
         const selected = new Set(values);
         Array.from(select.options).forEach((option) => {
@@ -892,7 +768,6 @@ document.addEventListener('DOMContentLoaded', () => {
         syncSelectSelection(select, values);
         if (filterKey === 'category') updateLabelFilter();
         applyFilters();
-        refreshUiPaneState();
     }
 
     function clearFilters() {
@@ -905,7 +780,6 @@ document.addEventListener('DOMContentLoaded', () => {
         syncSelectSelection(sourceFilter, []);
         updateLabelFilter();
         applyFilters();
-        refreshUiPaneState();
         debugLog(`Current layout preserved: ${currentMode}`);
     }
 
@@ -928,10 +802,15 @@ document.addEventListener('DOMContentLoaded', () => {
         labelSizeGroup.hidden = !visibility.showLabelSize;
         gridSettingsGroup.hidden = viewState.layout !== '2d-grid';
         scatterSettingsGroup.hidden = viewState.layout !== '2d-scatter';
+        if (beamsSettingsGroup) {
+            beamsSettingsGroup.hidden = viewState.layout !== 'beams';
+        }
+        if (beamsLayoutOption) {
+            beamsLayoutOption.hidden = viewState.representation !== 'label';
+        }
         similaritySettingsGroup.hidden = (
             !visibility.showSimilarityThreshold || activeSimilarityEdges().length === 0
         );
-        if (uiPanes) refreshUiPaneState();
     }
 
     function clearSimilarityLines() {
@@ -1354,31 +1233,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- EVENT LISTENERS ---
     function setupEventListeners() {
         // View controls
-        toolbarVideoButton.addEventListener('click', () => {
-            selectLegacyRadio('representation', 'video');
-        });
-        toolbarLabelButton.addEventListener('click', () => {
-            selectLegacyRadio('representation', 'label');
-        });
-        toolbar3dButton.addEventListener('click', () => {
-            selectLegacyRadio('visualization', '3d');
-        });
-        toolbarGridButton.addEventListener('click', () => {
-            selectLegacyRadio('visualization', '2d-grid');
-        });
-        toolbarScatterButton.addEventListener('click', () => {
-            selectLegacyRadio('visualization', '2d-scatter');
-        });
-        toolbarBeamsButton.addEventListener('click', () => {
-            if (viewState.representation === 'label') {
-                selectLegacyRadio('visualization', 'beams');
-            }
-        });
-        toolbarOrbitSwitch.addEventListener('wa-change', (event) => {
-            autoRotateToggle.checked = event.target.checked;
-            autoRotateToggle.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-        toolbarFitButton.addEventListener('click', () => fitView());
         document.querySelectorAll('input[name="representation"]').forEach((radio) => {
             radio.addEventListener('change', (event) => {
                 setRepresentation(event.target.value);
@@ -1462,8 +1316,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (Number.isFinite(value) && value >= 0) {
                 navigationSettings.panStep = value;
                 panStepInput.value = String(value);
-                uiPaneParams.panStep = value;
-                uiPanes?.refreshValues();
             }
         });
         Object.entries(panButtons).forEach(([direction, button]) => {
@@ -1492,31 +1344,46 @@ document.addEventListener('DOMContentLoaded', () => {
         // Overlay close
         overlayClose.addEventListener('click', closeVideoOverlay);
         
-        // Debug panel
-        debugOpenBtn.addEventListener('click', () => {
-            debugPanel.open = true;
-            debugOpenBtn.hidden = true;
-        });
-        debugToggleBtn.addEventListener('click', () => {
-            debugPanel.open = false;
-            debugOpenBtn.hidden = false;
-        });
-        debugPanel.addEventListener('wa-after-hide', () => {
-            debugOpenBtn.hidden = false;
-        });
+        // Debug section lives in the sidebar <details>; no floating button.
 
         // Add escape key handler for closing modal
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && videoOverlay.open) {
+            if (e.key === 'Escape' && videoOverlay.style.display === 'flex') {
                 closeVideoOverlay();
             }
         });
 
-        videoOverlay.addEventListener('wa-after-hide', () => {
-            if (document.body.classList.contains('modal-open')) {
+        videoOverlay.addEventListener('click', (e) => {
+            if (e.target === videoOverlay) {
+                clearPointerGesture();
+                setHighlightedMesh(null);
                 closeVideoOverlay();
             }
         });
+
+        if (crosshairToggle) {
+            crosshairToggle.addEventListener('change', (event) => {
+                setCrosshairEnabled(event.target.checked);
+            });
+        }
+        if (beamsInterGapSlider) {
+            beamsInterGapSlider.addEventListener('input', (event) => {
+                visualizationSettings.beamsInterGridGap = Number(event.target.value);
+                beamsInterGapValue.textContent = String(visualizationSettings.beamsInterGridGap);
+                if (viewState.layout === 'beams') {
+                    transformView(viewState.layout, { animate: false, fitAnimate: false });
+                }
+            });
+        }
+        if (beamsWithinGapSlider) {
+            beamsWithinGapSlider.addEventListener('input', (event) => {
+                visualizationSettings.beamsWithinGridGap = Number(event.target.value);
+                beamsWithinGapValue.textContent = String(visualizationSettings.beamsWithinGridGap);
+                if (viewState.layout === 'beams') {
+                    transformView(viewState.layout, { animate: false, fitAnimate: false });
+                }
+            });
+        }
 
         // Add click handler for overlay background
         videoOverlay.addEventListener('click', (e) => {
@@ -1549,12 +1416,8 @@ document.addEventListener('DOMContentLoaded', () => {
             representation,
             layout: nextLayout,
         });
-        if (nextLayout !== previousLayout) {
-            const fallbackRadio = document.querySelector(
-                'input[name="visualization"][value="2d-grid"]',
-            );
-            if (fallbackRadio) fallbackRadio.checked = true;
-        }
+        selectRadio('representation', representation);
+        selectRadio('visualization', nextLayout);
         if (representation === 'label') {
             activeFilters.label = [];
             activeFilters.source = [];
@@ -1569,7 +1432,6 @@ document.addEventListener('DOMContentLoaded', () => {
         syncSimilarityControlsForRepresentation();
         updateFilterVisibility();
         applyFilters();
-        refreshUiPaneState();
     }
 
     function applyFilters() {
@@ -1677,7 +1539,7 @@ document.addEventListener('DOMContentLoaded', () => {
         overlayVideo.src = video.videoPath;
         labelOverlayDetails.hidden = true;
         matchingVideoList.innerHTML = '';
-        videoOverlay.open = true;
+        videoOverlay.style.display = 'flex';
         document.body.classList.add('modal-open');
         updateCrosshairVisibility();
         requestAnimationFrame(() => overlayClose.focus());
@@ -1704,7 +1566,7 @@ document.addEventListener('DOMContentLoaded', () => {
             matchingVideoList.appendChild(button);
         });
         labelOverlayDetails.hidden = false;
-        videoOverlay.open = true;
+        videoOverlay.style.display = 'flex';
         document.body.classList.add('modal-open');
         updateCrosshairVisibility();
         requestAnimationFrame(() => overlayClose.focus());
@@ -1713,7 +1575,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeVideoOverlay() {
         clearPointerGesture();
         setHighlightedMesh(null);
-        videoOverlay.open = false;
+        videoOverlay.style.display = 'none';
         overlayVideo.pause();
         overlayVideo.src = '';
         overlayVideo.hidden = false;
@@ -1735,9 +1597,7 @@ document.addEventListener('DOMContentLoaded', () => {
         highlightedMesh = nextMesh;
         if (highlightedMesh) {
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale).multiplyScalar(1.2);
-            if (highlightedMesh.userData.kind === 'label') {
-                applyLabelHoverState(highlightedMesh);
-            }
+            applyLabelHoverState(highlightedMesh);
         }
     }
 
@@ -1755,8 +1615,8 @@ document.addEventListener('DOMContentLoaded', () => {
             horizontalSpacing: 40,
             verticalSpacing: 80,
         };
-        if (layout === '2d-grid' || layout === 'beams') {
-            options.columns = layout === 'beams' ? 3 : visualizationSettings.gridColumns;
+        if (layout === '2d-grid') {
+            options.columns = visualizationSettings.gridColumns;
             options.horizontalSpacing = visualizationSettings.gridGap;
             options.verticalSpacing = visualizationSettings.gridGap;
             options.itemSizes = new Map(
@@ -1768,7 +1628,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                 ]),
             );
-            if (layout === 'beams') options.taxonomy = beamsTaxonomy;
+        }
+        if (layout === 'beams') {
+            options.columns = 3;
+            options.horizontalSpacing = visualizationSettings.beamsWithinGridGap;
+            options.verticalSpacing = visualizationSettings.beamsWithinGridGap;
+            options.interGridGap = visualizationSettings.beamsInterGridGap;
+            options.taxonomy = beamsTaxonomy;
+            options.itemSizes = new Map(
+                activeObjects().map((object) => [
+                    object.userData.id,
+                    {
+                        width: object.userData.fitHalfWidth * 2,
+                        height: object.userData.fitHalfHeight * 2,
+                    },
+                ]),
+            );
         }
         return options;
     }
@@ -1815,6 +1690,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         viewState = transition.viewState;
+        selectRadio('visualization', type);
         applyControlPolicy(type);
         updateFilterVisibility();
         debugLog(`Transforming to ${type} view`);
@@ -1893,47 +1769,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return calculateRobustBounds(points);
     }
 
-    function safeViewportForFloatingChrome() {
-        const viewport = {
-            width: window.innerWidth,
-            height: window.innerHeight,
-        };
-        const margin = 16;
-        const visibleRect = (element) => {
-            if (!element || element.hidden || element.open === false) return null;
-            const rect = element.getBoundingClientRect();
-            return rect.width > 0 && rect.height > 0 ? rect : null;
-        };
-        const toolbarRect = visibleRect(viewToolbar);
-        const sidebarRect = visibleRect(tweakpaneSidebar);
-        const navigationRect = visibleRect(tweakpaneNav);
-        const debugRect = visibleRect(debugPanel);
-        const tourRect = visibleRect(document.querySelector('.driver-popover'));
-        const rects = (...values) => values.filter(Boolean);
-        const topRects = rects(toolbarRect, sidebarRect);
-        const leftRects = rects(toolbarRect, debugRect, tourRect);
-        const rightRects = rects(sidebarRect, navigationRect);
-        const bottomRects = rects(navigationRect, debugRect, tourRect);
-        return safeViewportForInsets(viewport, {
-            left: Math.max(
-                margin,
-                ...leftRects.map((rect) => rect.right + margin),
-            ),
-            right: Math.max(
-                margin,
-                ...rightRects.map((rect) => viewport.width - rect.left + margin),
-            ),
-            top: Math.max(
-                margin,
-                ...topRects.map((rect) => rect.bottom + margin),
-            ),
-            bottom: Math.max(
-                margin,
-                ...bottomRects.map((rect) => viewport.height - rect.top + margin),
-            ),
-        });
-    }
-
     function syncNavigationZoom() {
         if (!navigationSettings.fitDistance || !camera || !controls) return;
         const distance = camera.position.distanceTo(controls.target);
@@ -1945,8 +1780,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const max = Number(zoomPercentageInput.max);
         const displayed = Math.min(max, Math.max(min, percentage));
         zoomPercentageInput.value = String(Math.round(displayed));
-        uiPaneParams.zoomPercentage = Math.round(displayed);
-        uiPanes?.refreshValues();
     }
 
     function setZoomPercentage(value) {
@@ -1971,8 +1804,6 @@ document.addEventListener('DOMContentLoaded', () => {
         camera.position.copy(controls.target).add(direction.multiplyScalar(distance));
         controls.update();
         zoomPercentageInput.value = String(Math.round(percentage));
-        uiPaneParams.zoomPercentage = Math.round(percentage);
-        uiPanes?.refreshValues();
     }
 
     function panCamera(direction) {
@@ -2000,12 +1831,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function fitCameraToPositions(
         positions,
-        {
-            animate = true,
-            duration = 500,
-            preserveZoom = false,
-            safeViewport = null,
-        } = {},
+        { animate = true, duration = 500, preserveZoom = false } = {},
     ) {
         if (!camera || !controls || positions.length === 0) return false;
         const bounds = expandedBoundsForPositions(positions);
@@ -2018,34 +1844,12 @@ document.addEventListener('DOMContentLoaded', () => {
             : null;
 
         const fov = camera.fov * (Math.PI / 180);
-        const viewport = {
-            width: window.innerWidth,
-            height: window.innerHeight,
-        };
-        const uncoveredViewport = safeViewport || safeViewportForFloatingChrome();
-        const distance = computeFitDistance(
-            bounds,
-            fov,
-            uncoveredViewport.width / uncoveredViewport.height,
-            1.15,
-        );
-        const targetOffset = fitTargetOffsetForSafeViewport(
-            uncoveredViewport,
-            viewport,
-            distance,
-            fov,
-            { x: 1, y: 0, z: 0 },
-            { x: 0, y: 1, z: 0 },
-        );
+        const distance = computeFitDistance(bounds, fov, camera.aspect, 1.15);
         const center = new THREE.Vector3(
             bounds.center.x,
             bounds.center.y,
             bounds.center.z,
-        ).add(new THREE.Vector3(
-            targetOffset.x,
-            targetOffset.y,
-            targetOffset.z,
-        ));
+        );
         const targetPosition = {
             x: center.x,
             y: center.y,
@@ -2074,7 +1878,6 @@ document.addEventListener('DOMContentLoaded', () => {
             controls.update();
         }
         if (previousZoom !== null) setZoomPercentage(previousZoom);
-        uiPaneParams.zoomPercentage = 100;
         return true;
     }
 

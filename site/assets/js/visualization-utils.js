@@ -14,22 +14,22 @@ function assertSupported(value, values, name) {
   }
 }
 
+export function isLayoutCompatibleWithRepresentation(layout, representation) {
+  assertSupported(representation, REPRESENTATIONS, 'representation');
+  assertSupported(layout, LAYOUTS, 'layout');
+  return layout !== 'beams' || representation === 'label';
+}
+
 export function createViewState({
   representation = 'video',
   layout = '3d',
 } = {}) {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
-  if (!layoutSupportsRepresentation(representation, layout)) {
-    throw new Error(`layout ${layout} is only available for ${representation}`);
+  if (!isLayoutCompatibleWithRepresentation(layout, representation)) {
+    throw new Error(`layout ${layout} is only available for label`);
   }
   return { representation, layout };
-}
-
-export function layoutSupportsRepresentation(representation, layout) {
-  assertSupported(representation, REPRESENTATIONS, 'representation');
-  assertSupported(layout, LAYOUTS, 'layout');
-  return layout !== 'beams' || representation === 'label';
 }
 
 export function planViewTransition(currentState, layout, nodes, options = {}) {
@@ -213,6 +213,11 @@ export function layoutBeams(nodes, options = {}) {
   if (!taxonomy || typeof taxonomy !== 'object') {
     throw new Error('BEAMS taxonomy is required');
   }
+  const unsupported = nodes.find((node) => !BEAMS_CODES.includes(node.categoryCode));
+  if (unsupported) {
+    throw new Error(`unsupported BEAMS category: ${unsupported.categoryCode}`);
+  }
+
   const columns = Math.max(1, Math.min(3, Math.floor(options.columns ?? 3)));
   const horizontalSpacing = Number.isFinite(options.horizontalSpacing)
     ? options.horizontalSpacing
@@ -220,11 +225,14 @@ export function layoutBeams(nodes, options = {}) {
   const verticalSpacing = Number.isFinite(options.verticalSpacing)
     ? options.verticalSpacing
     : 8;
+  const interGridGap = Number.isFinite(options.interGridGap)
+    ? options.interGridGap
+    : horizontalSpacing * 3;
   const headerHeight = Number.isFinite(options.headerHeight)
     ? options.headerHeight
     : 44;
-  const bandGap = verticalSpacing * 2;
-  const bandPlans = BEAMS_CODES.map((code) => {
+
+  const gridPlans = BEAMS_CODES.map((code) => {
     const group = nodes
       .filter((node) => node.categoryCode === code)
       .sort((left, right) => {
@@ -234,15 +242,7 @@ export function layoutBeams(nodes, options = {}) {
           || leftOrder[1].localeCompare(rightOrder[1])
           || leftOrder[2].localeCompare(rightOrder[2]);
       });
-    const unsupported = nodes.find((node) => (
-      node.categoryCode === code
-        ? false
-        : !BEAMS_CODES.includes(node.categoryCode)
-    ));
-    if (unsupported) {
-      throw new Error(`unsupported BEAMS category: ${unsupported.categoryCode}`);
-    }
-    const rows = Math.max(1, Math.ceil(group.length / columns));
+    const rows = Math.max(1, Math.ceil(Math.max(group.length, 1) / columns));
     const columnWidths = Array.from({ length: columns }, () => 0);
     const rowHeights = Array.from({ length: rows }, () => 0);
     group.forEach((node, index) => {
@@ -254,9 +254,9 @@ export function layoutBeams(nodes, options = {}) {
     });
     const width = columnWidths.reduce((total, value) => total + value, 0)
       + Math.max(0, columns - 1) * horizontalSpacing;
-    const height = headerHeight + verticalSpacing
-      + rowHeights.reduce((total, value) => total + value, 0)
+    const contentHeight = rowHeights.reduce((total, value) => total + value, 0)
       + Math.max(0, rows - 1) * verticalSpacing;
+    const height = headerHeight + verticalSpacing + contentHeight;
     return {
       code,
       group,
@@ -265,45 +265,60 @@ export function layoutBeams(nodes, options = {}) {
       rowHeights,
       width,
       height,
+      contentHeight,
     };
   });
-  const totalHeight = bandPlans.reduce((total, band) => total + band.height, 0)
-    + Math.max(0, bandPlans.length - 1) * bandGap;
-  let cursorY = totalHeight / 2;
+
+  const totalWidth = gridPlans.reduce((total, grid) => total + grid.width, 0)
+    + Math.max(0, gridPlans.length - 1) * interGridGap;
+  const totalHeight = Math.max(...gridPlans.map((grid) => grid.height));
+  let cursorX = -totalWidth / 2;
   let zIndex = 0;
   const items = [];
   const headers = [];
+  const topY = totalHeight / 2;
 
-  bandPlans.forEach((band) => {
-    const headerY = cursorY - headerHeight / 2;
+  gridPlans.forEach((grid) => {
+    const headerY = topY - headerHeight / 2;
     headers.push({
-      code: band.code,
-      nameZh: taxonomy[band.code].nameZh,
-      nameEn: taxonomy[band.code].nameEn,
-      position: { x: 0, y: headerY, z: 0 },
-      width: band.width,
+      code: grid.code,
+      nameZh: taxonomy[grid.code].nameZh,
+      nameEn: taxonomy[grid.code].nameEn,
+      position: {
+        x: cursorX + grid.width / 2,
+        y: headerY,
+        z: 0,
+      },
+      width: grid.width,
       height: headerHeight,
     });
-    cursorY -= headerHeight + verticalSpacing;
+
     const columnOffsets = [];
-    let cursorX = -band.width / 2;
-    band.columnWidths.forEach((width) => {
-      columnOffsets.push(cursorX);
-      cursorX += width + horizontalSpacing;
+    let columnCursor = cursorX;
+    grid.columnWidths.forEach((width) => {
+      columnOffsets.push(columnCursor);
+      columnCursor += width + horizontalSpacing;
     });
-    band.group.forEach((node, index) => {
+
+    let rowCursor = topY - headerHeight - verticalSpacing;
+    const rowCenters = grid.rowHeights.map((height) => {
+      const center = rowCursor - height / 2;
+      rowCursor -= height + verticalSpacing;
+      return center;
+    });
+
+    grid.group.forEach((node, index) => {
       const column = index % columns;
       const row = Math.floor(index / columns);
-      const rowCenter = cursorY - band.rowHeights[row] / 2;
       const size = sizeFor(node, options.itemSizes);
       items.push({
         id: node.id,
-        categoryCode: band.code,
+        categoryCode: grid.code,
         row,
         column,
         position: {
-          x: columnOffsets[column] + band.columnWidths[column] / 2,
-          y: rowCenter,
+          x: columnOffsets[column] + grid.columnWidths[column] / 2,
+          y: rowCenters[row],
           z: zIndex === 0 ? 0 : -zIndex * 0.01,
         },
         width: size.width,
@@ -311,9 +326,8 @@ export function layoutBeams(nodes, options = {}) {
       });
       zIndex += 1;
     });
-    cursorY -= band.rowHeights.reduce((total, value) => total + value, 0)
-      + Math.max(0, band.rows - 1) * verticalSpacing
-      + bandGap;
+
+    cursorX += grid.width + interGridGap;
   });
 
   return { items, headers };
@@ -425,75 +439,6 @@ export function layoutNodes(nodes, layout, options = {}) {
       z: positionsById.get(node.id).z,
     },
   }));
-}
-
-export function safeViewportForInsets(
-  viewport,
-  insets,
-) {
-  const left = Math.max(0, Number(insets.left) || 0);
-  const right = Math.max(0, Number(insets.right) || 0);
-  const top = Math.max(0, Number(insets.top) || 0);
-  const bottom = Math.max(0, Number(insets.bottom) || 0);
-  const width = viewport.width - left - right;
-  const height = viewport.height - top - bottom;
-  if (width <= 0 || height <= 0) {
-    throw new Error('safe viewport insets leave no visible area');
-  }
-  return {
-    left,
-    top,
-    width,
-    height,
-    centerX: left + width / 2,
-    centerY: top + height / 2,
-  };
-}
-
-export function fitTargetOffsetForSafeViewport(
-  safeViewport,
-  viewport,
-  distance,
-  verticalFovRadians,
-  right,
-  up,
-) {
-  if (!Number.isFinite(distance) || distance <= 0) {
-    throw new Error('fit distance must be positive');
-  }
-  if (!Number.isFinite(verticalFovRadians) || verticalFovRadians <= 0) {
-    throw new Error('vertical field of view must be positive');
-  }
-  if (
-    !safeViewport
-    || safeViewport.width <= 0
-    || safeViewport.height <= 0
-    || !viewport
-    || viewport.width <= 0
-    || viewport.height <= 0
-  ) {
-    throw new Error('safe viewport dimensions are required');
-  }
-  if (!right || !up) throw new Error('camera basis vectors are required');
-  const verticalHalfFov = verticalFovRadians / 2;
-  const horizontalHalfFov = Math.atan(
-    Math.tan(verticalHalfFov) * (safeViewport.width / safeViewport.height),
-  );
-  const worldPerPixelX = (
-    2 * distance * Math.tan(horizontalHalfFov)
-  ) / safeViewport.width;
-  const worldPerPixelY = (
-    2 * distance * Math.tan(verticalHalfFov)
-  ) / safeViewport.height;
-  const screenDeltaX = viewport.width / 2 - safeViewport.centerX;
-  const screenDeltaY = safeViewport.centerY - viewport.height / 2;
-  const rightOffset = screenDeltaX * worldPerPixelX;
-  const upOffset = screenDeltaY * worldPerPixelY;
-  return {
-    x: (right.x * rightOffset) + (up.x * upOffset) || 0,
-    y: (right.y * rightOffset) + (up.y * upOffset) || 0,
-    z: (right.z * rightOffset) + (up.z * upOffset) || 0,
-  };
 }
 
 export function calculateBounds(points) {

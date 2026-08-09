@@ -61,7 +61,7 @@ test('dimming strength maps to configurable non-hovered opacity', () => {
   assert.equal(opacityForDimStrength(2), 0);
 });
 
-test('hover and tour highlight contexts merge without losing either source', () => {
+test('mergeHighlightContexts unions hover and tour highlight sets', () => {
   const result = mergeHighlightContexts([
     {
       nodeIds: ['video-a', 'video-b'],
