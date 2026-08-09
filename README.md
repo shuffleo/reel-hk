@@ -251,9 +251,8 @@ embeddings or coordinates—not for hosting. The site sidebar exposes runtime
 display controls (label size, grid/BEAMS gaps, Grid items per row, scatter
 spread, cosine edge threshold, unrelated-node dim strength, crosshair, and
 camera navigation); changing the embedding model or reducer parameters
-requires an offline rebuild. Initial Video and Label edge thresholds are
-derived from each artifact's upper-tail score distribution rather than a
-hard-coded semantic cutoff.
+requires an offline rebuild. The default related thresholds are `0.80` for
+Video and `0.61` for Label/Text; both remain adjustable at runtime.
 
 Review-only semantic experiments use saved embeddings and never overwrite the
 active Pages bundle:

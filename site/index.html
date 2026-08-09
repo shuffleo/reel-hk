@@ -57,6 +57,18 @@
 
     <!-- Filter Controls -->
     <div id="filter-controls">
+        <div class="panel-header">
+            <span class="panel-title">Explore</span>
+            <button
+                id="filter-panel-toggle"
+                class="panel-minimize-button"
+                type="button"
+                aria-label="Minimize sidebar"
+                aria-expanded="true"
+                title="Minimize sidebar"
+            ><span aria-hidden="true">−</span></button>
+        </div>
+        <div id="filter-controls-content" class="panel-content">
         <div class="filter-group">
             <label for="category-filter">Category:</label>
             <select id="category-filter" multiple></select>
@@ -86,7 +98,7 @@
         <div class="filter-group" id="grid-settings-group" hidden>
             <label for="grid-gap-slider">
                 Grid gap:
-                <output id="grid-gap-value" for="grid-gap-slider">8</output>
+                <output id="grid-gap-value" for="grid-gap-slider">4</output>
             </label>
             <input
                 id="grid-gap-slider"
@@ -94,7 +106,7 @@
                 min="4"
                 max="96"
                 step="1"
-                value="8"
+                value="4"
             >
             <label for="grid-columns-input">
                 Items per row:
@@ -113,21 +125,21 @@
         <div class="filter-group" id="scatter-settings-group" hidden>
             <label for="scatter-scale-slider">
                 Scatter spread:
-                <output id="scatter-scale-value" for="scatter-scale-slider">2.5×</output>
+                <output id="scatter-scale-value" for="scatter-scale-slider">45×</output>
             </label>
             <input
                 id="scatter-scale-slider"
                 type="range"
                 min="0.5"
-                max="30"
+                max="60"
                 step="0.5"
-                value="2.5"
+                value="45"
             >
         </div>
         <div class="filter-group" id="beams-settings-group" hidden>
             <label for="beams-inter-gap-slider">
                 BEAMS inter-grid gap:
-                <output id="beams-inter-gap-value" for="beams-inter-gap-slider">24</output>
+                <output id="beams-inter-gap-value" for="beams-inter-gap-slider">12</output>
             </label>
             <input
                 id="beams-inter-gap-slider"
@@ -135,25 +147,25 @@
                 min="4"
                 max="96"
                 step="1"
-                value="24"
+                value="12"
             >
             <label for="beams-within-gap-slider">
                 BEAMS within-grid gap:
-                <output id="beams-within-gap-value" for="beams-within-gap-slider">8</output>
+                <output id="beams-within-gap-value" for="beams-within-gap-slider">2</output>
             </label>
             <input
                 id="beams-within-gap-slider"
                 type="range"
-                min="4"
+                min="2"
                 max="96"
                 step="1"
-                value="8"
+                value="2"
             >
         </div>
         <div class="filter-group" id="similarity-settings-group" hidden>
             <label for="similarity-threshold-slider">
                 Related threshold:
-                <output id="similarity-threshold-value" for="similarity-threshold-slider">0.54</output>
+                <output id="similarity-threshold-value" for="similarity-threshold-slider">0.80</output>
             </label>
             <input
                 id="similarity-threshold-slider"
@@ -161,7 +173,7 @@
                 min="0.25"
                 max="0.85"
                 step="0.01"
-                value="0.54"
+                value="0.80"
             >
             <label for="similarity-dim-slider">
                 Dim unrelated:
@@ -182,6 +194,7 @@
                 Crosshair
             </label>
         </div>
+        <button id="replay-tour-button" type="button">Replay guided tour</button>
         <button id="clear-filters" type="button">Show All</button>
         <div class="stats">
             <span id="video-count">0 videos</span>
@@ -194,9 +207,22 @@
                 <div id="debug-content"></div>
             </div>
         </details>
+        </div>
     </div>
 
     <div id="navigation-controls" aria-label="Camera navigation controls">
+        <div class="panel-header">
+            <span class="panel-title">Navigation</span>
+            <button
+                id="navigation-panel-toggle"
+                class="panel-minimize-button"
+                type="button"
+                aria-label="Minimize navigation controls"
+                aria-expanded="true"
+                title="Minimize navigation controls"
+            ><span aria-hidden="true">−</span></button>
+        </div>
+        <div id="navigation-controls-content" class="panel-content">
         <div class="navigation-row">
             <button id="zoom-out-button" type="button" aria-label="Zoom out">−</button>
             <label for="zoom-percentage-input">Zoom
@@ -230,6 +256,7 @@
             >
         </label>
         <button id="navigation-fit-button" type="button">Fit / Reset</button>
+        </div>
     </div>
     
     <!-- WebGL canvas will be inserted here by Three.js -->

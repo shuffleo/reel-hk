@@ -221,13 +221,13 @@ export function layoutBeams(nodes, options = {}) {
   const columns = Math.max(1, Math.min(3, Math.floor(options.columns ?? 3)));
   const horizontalSpacing = Number.isFinite(options.horizontalSpacing)
     ? options.horizontalSpacing
-    : 8;
+    : 2;
   const verticalSpacing = Number.isFinite(options.verticalSpacing)
     ? options.verticalSpacing
-    : 8;
+    : 2;
   const interGridGap = Number.isFinite(options.interGridGap)
     ? options.interGridGap
-    : horizontalSpacing * 3;
+    : 12;
   const headerHeight = Number.isFinite(options.headerHeight)
     ? options.headerHeight
     : 44;

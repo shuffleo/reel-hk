@@ -56,8 +56,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     let beamsTaxonomy = null;
     const similarityThresholdByRepresentation = {
-        video: 0.54,
-        label: 0.54,
+        video: 0.8,
+        label: 0.61,
     };
     const similarityDimByRepresentation = {
         video: 0.65,
@@ -79,11 +79,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let cameraPositionTween = null;
     let targetTween = null;
     const visualizationSettings = {
-        scatterScale: 2.5,
-        gridGap: 8,
+        scatterScale: 45,
+        gridGap: 4,
         gridColumns: 15,
-        beamsInterGridGap: 24,
-        beamsWithinGridGap: 8,
+        beamsInterGridGap: 12,
+        beamsWithinGridGap: 2,
     };
     const navigationSettings = {
         fitDistance: null,
@@ -121,6 +121,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const beamsInterGapValue = document.getElementById('beams-inter-gap-value');
     const beamsWithinGapSlider = document.getElementById('beams-within-gap-slider');
     const beamsWithinGapValue = document.getElementById('beams-within-gap-value');
+    const filterControls = document.getElementById('filter-controls');
+    const filterControlsContent = document.getElementById('filter-controls-content');
+    const filterPanelToggle = document.getElementById('filter-panel-toggle');
+    const replayTourButton = document.getElementById('replay-tour-button');
+    const navigationControls = document.getElementById('navigation-controls');
+    const navigationControlsContent = document.getElementById('navigation-controls-content');
+    const navigationPanelToggle = document.getElementById('navigation-panel-toggle');
     const debugSection = document.getElementById('debug-section');
     
     // Filter UI
@@ -279,6 +286,40 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.remove('tour-active');
     }
 
+    function setupPanelToggle(panel, content, toggle, label) {
+        if (!panel || !content || !toggle) return;
+        toggle.addEventListener('click', () => {
+            const minimized = !panel.classList.contains('panel-minimized');
+            panel.classList.toggle('panel-minimized', minimized);
+            content.hidden = minimized;
+            toggle.setAttribute('aria-expanded', String(!minimized));
+            toggle.setAttribute(
+                'aria-label',
+                `${minimized ? 'Restore' : 'Minimize'} ${label}`,
+            );
+            toggle.title = `${minimized ? 'Restore' : 'Minimize'} ${label}`;
+            const icon = toggle.querySelector('[aria-hidden="true"]');
+            if (icon) icon.textContent = minimized ? '+' : '−';
+        });
+    }
+
+    async function startGuidedTour() {
+        if (!tourController) return;
+        if (videoOverlay?.style.display === 'flex') {
+            closeVideoOverlay();
+        }
+        if (document.body.classList.contains('tour-active')) {
+            tourController.exit();
+        }
+        document.body.classList.add('tour-active');
+        try {
+            await tourController.start();
+        } catch (error) {
+            endTour();
+            debugLog('Unable to start guided tour', { message: error.message });
+        }
+    }
+
     // --- INITIALIZATION ---
     async function startApplication(mode) {
         if (appStarted) return;
@@ -295,8 +336,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await init();
         animate();
         if (mode === 'guided') {
-            document.body.classList.add('tour-active');
-            await tourController?.start();
+            await startGuidedTour();
         }
     }
 
@@ -518,17 +558,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ) {
             throw new Error(
                 `invalid ${space} similarity edges: ${edgeErrors.join(', ')}`,
-            );
-        }
-        const recommendedThreshold = Number(
-            edgeData.similarityDistribution?.p90,
-        );
-        if (Number.isFinite(recommendedThreshold)) {
-            const min = Number(similarityThresholdSlider.min);
-            const max = Number(similarityThresholdSlider.max);
-            similarityThresholdByRepresentation[space] = Math.min(
-                max,
-                Math.max(min, Math.round(recommendedThreshold * 100) / 100),
             );
         }
         return edgeData.edges;
@@ -1232,6 +1261,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- EVENT LISTENERS ---
     function setupEventListeners() {
+        setupPanelToggle(
+            filterControls,
+            filterControlsContent,
+            filterPanelToggle,
+            'sidebar',
+        );
+        setupPanelToggle(
+            navigationControls,
+            navigationControlsContent,
+            navigationPanelToggle,
+            'navigation controls',
+        );
+        replayTourButton?.addEventListener('click', startGuidedTour);
+
         // View controls
         document.querySelectorAll('input[name="representation"]').forEach((radio) => {
             radio.addEventListener('change', (event) => {

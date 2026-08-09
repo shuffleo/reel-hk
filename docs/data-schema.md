@@ -117,21 +117,21 @@ directly.
 
 ## Neighborhood display controls
 
-At runtime the sidebar threshold is a display filter. Its initial value for
-each representation is derived from that graph's upper-tail distribution
-(currently around the artifact `p90`), and it can be lowered or raised live; it
-does not recompute semantic similarity. The separate dim-strength control maps
-`0%` to no dimming and `100%` to fully transparent unrelated nodes. Hovering a
-Video or Label node keeps qualifying visible neighbors bright, draws links
-between their live scene positions, and dims other visible nodes in the active
+At runtime the sidebar threshold is a display filter. Its default is `0.80` for
+Video and `0.61` for Label/Text, and it can be lowered or raised live; it does
+not recompute semantic similarity. The separate dim-strength control maps `0%`
+to no dimming and `100%` to fully transparent unrelated nodes. Hovering a Video
+or Label node keeps qualifying visible neighbors bright, draws links between
+their live scene positions, and dims other visible nodes in the active
 representation. Guided-tour focus uses the same edge artifacts with a separate
 highlight context so clearing hover does not clear tour focus.
 
 ## Runtime navigation and display controls
 
-Label size, Grid gap, BEAMS inter-grid/within-grid gaps, Grid items per row,
-Scatter spread, edge threshold, dimming strength, crosshair preference, numeric
-zoom, and pan step are display parameters and can change live. Grid assignment
+Label size, Grid gap (default `4`), BEAMS inter-grid/within-grid gaps (defaults
+`12` / `2`), Grid items per row, Scatter spread (default `45×`, range up to
+`60×`), edge threshold, dimming strength, crosshair preference, numeric zoom,
+and pan step are display parameters and can change live. Grid assignment
 consumes the selected `coordinates2d` records through a deterministic recursive
 partition before applying collision-aware cell measurements. BEAMS assignment
 follows taxonomy order inside each of five horizontal category grids (max three

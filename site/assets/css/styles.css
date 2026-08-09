@@ -6,6 +6,7 @@
     --ui-fg: #e7e9ed;
     --ui-fg-muted: #9da3ad;
     --ui-accent: #79c7ff;
+    --ui-crosshair: #d8dbe0;
     --ui-border: rgba(255, 255, 255, 0.14);
     --ui-radius: 6px;
     --ui-font-size: 12px;
@@ -158,6 +159,57 @@ body {
     overflow-y: auto;
     font-size: var(--ui-font-size);
 }
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.panel-title {
+    color: var(--ui-fg);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.panel-minimize-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    border: 1px solid var(--ui-border);
+    border-radius: 4px;
+    background: var(--ui-bg-soft);
+    color: var(--ui-fg);
+    cursor: pointer;
+    font-size: 1.15rem;
+    line-height: 1;
+}
+.panel-minimize-button:hover,
+.panel-minimize-button:focus-visible {
+    background: #4a4d54;
+}
+#filter-controls.panel-minimized,
+#navigation-controls.panel-minimized {
+    width: auto;
+    min-width: 0;
+    max-height: none;
+    overflow: hidden;
+    padding: 4px;
+}
+#filter-controls.panel-minimized .panel-header,
+#navigation-controls.panel-minimized .panel-header {
+    margin-bottom: 0;
+}
+#filter-controls.panel-minimized .panel-title,
+#navigation-controls.panel-minimized .panel-title {
+    display: none;
+}
 .filter-group {
     margin-bottom: 10px;
 }
@@ -216,6 +268,7 @@ body {
     border: 1px solid var(--ui-border);
     border-radius: 4px;
 }
+#replay-tour-button,
 #clear-filters {
     width: 100%;
     margin: 10px 0;
@@ -227,6 +280,7 @@ body {
     cursor: pointer;
     transition: background-color 0.2s;
 }
+#replay-tour-button:hover,
 #clear-filters:hover {
     background: #4a4d54;
 }
@@ -284,6 +338,9 @@ body {
     color: var(--ui-fg);
     font-size: var(--ui-font-size);
 }
+#navigation-controls .panel-header {
+    margin-bottom: 8px;
+}
 #navigation-controls button,
 #navigation-controls input {
     min-height: 30px;
@@ -301,6 +358,11 @@ body {
 #navigation-controls button:hover,
 #navigation-controls button:focus {
     background: #4a4d54;
+}
+#navigation-controls .panel-minimize-button {
+    min-width: 28px;
+    width: 28px;
+    margin: 0;
 }
 #navigation-controls input {
     width: 64px;
@@ -354,7 +416,7 @@ body {
 #crosshair-horizontal,
 #crosshair-vertical {
     position: absolute;
-    background: var(--ui-accent);
+    background: var(--ui-crosshair);
     opacity: 0.45;
     transition: transform 120ms ease-out;
 }
