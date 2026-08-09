@@ -1,0 +1,101 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  MIN_VIDEO_READY_STATE_FOR_TEXTURE,
+  VIDEO_READY_STATES,
+  createPreviewSession,
+  formatHoverDetail,
+  shouldAttachVideoTexture,
+  shouldRestoreThumbnail,
+} from '../../site/assets/js/hover-preview.js';
+
+test('video texture attaches only for the active request after first frame', () => {
+  assert.equal(MIN_VIDEO_READY_STATE_FOR_TEXTURE, VIDEO_READY_STATES.HAVE_CURRENT_DATA);
+  assert.equal(shouldAttachVideoTexture({
+    requestId: 2,
+    activeRequestId: 2,
+    readyState: VIDEO_READY_STATES.HAVE_CURRENT_DATA,
+    kind: 'video',
+  }), true);
+  assert.equal(shouldAttachVideoTexture({
+    requestId: 2,
+    activeRequestId: 3,
+    readyState: VIDEO_READY_STATES.HAVE_ENOUGH_DATA,
+    kind: 'video',
+  }), false);
+  assert.equal(shouldAttachVideoTexture({
+    requestId: 2,
+    activeRequestId: 2,
+    readyState: VIDEO_READY_STATES.HAVE_METADATA,
+    kind: 'video',
+  }), false);
+  assert.equal(shouldAttachVideoTexture({
+    requestId: 2,
+    activeRequestId: 2,
+    readyState: VIDEO_READY_STATES.HAVE_ENOUGH_DATA,
+    kind: 'label',
+  }), false);
+});
+
+test('thumbnail restore only happens when leaving an attached preview', () => {
+  assert.equal(shouldRestoreThumbnail({ leaving: true, attached: true }), true);
+  assert.equal(shouldRestoreThumbnail({ leaving: true, attached: false }), false);
+  assert.equal(shouldRestoreThumbnail({ leaving: false, attached: true }), false);
+});
+
+test('preview session generation invalidates stale hover loads', () => {
+  const session = createPreviewSession(0);
+  assert.equal(session.currentId(), 0);
+  assert.equal(session.nextId(), 1);
+  assert.equal(session.nextId(), 2);
+  assert.equal(session.invalidate(), 3);
+  assert.equal(session.currentId(), 3);
+});
+
+test('hover detail formatting covers video and label metadata', () => {
+  assert.equal(formatHoverDetail(null), null);
+  assert.deepEqual(formatHoverDetail({
+    kind: 'video',
+    title: 'Clip A',
+    categories: ['Belief'],
+    labels: ['tag'],
+    source: 'AI',
+  }), {
+    kind: 'video',
+    title: 'Clip A',
+    lines: [
+      'Category: Belief',
+      'Label: tag',
+      'Source: AI',
+    ],
+  });
+  assert.deepEqual(formatHoverDetail({
+    kind: 'label',
+    text: '希望',
+    category: 'Belief',
+    matchingVideoCount: 2,
+    matchingVideos: [
+      { title: 'One' },
+      { title: 'Two' },
+      { title: 'Three' },
+      { title: 'Four' },
+      { title: 'Five' },
+      { title: 'Six' },
+      { title: 'Seven' },
+    ],
+  }), {
+    kind: 'label',
+    title: '希望',
+    lines: [
+      'Category: Belief',
+      'Matching videos: 2',
+      '• One',
+      '• Two',
+      '• Three',
+      '• Four',
+      '• Five',
+      '• Six',
+    ],
+  });
+});

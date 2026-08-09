@@ -1,0 +1,89 @@
+/**
+ * Pure helpers for seamless hover video preview and metadata HUD copy.
+ * Keeps first-frame / cancel-token rules out of main.js.
+ */
+
+export const VIDEO_READY_STATES = Object.freeze({
+  HAVE_NOTHING: 0,
+  HAVE_METADATA: 1,
+  HAVE_CURRENT_DATA: 2,
+  HAVE_FUTURE_DATA: 3,
+  HAVE_ENOUGH_DATA: 4,
+});
+
+/** First decoded frame is available once readyState >= HAVE_CURRENT_DATA. */
+export const MIN_VIDEO_READY_STATE_FOR_TEXTURE = VIDEO_READY_STATES.HAVE_CURRENT_DATA;
+
+export function createPreviewSession(initialRequestId = 0) {
+  let activeRequestId = Number.isFinite(initialRequestId) ? initialRequestId : 0;
+  return {
+    currentId() {
+      return activeRequestId;
+    },
+    nextId() {
+      activeRequestId += 1;
+      return activeRequestId;
+    },
+    invalidate() {
+      activeRequestId += 1;
+      return activeRequestId;
+    },
+  };
+}
+
+export function shouldAttachVideoTexture({
+  requestId,
+  activeRequestId,
+  readyState,
+  kind,
+}) {
+  if (kind !== 'video') return false;
+  if (requestId !== activeRequestId) return false;
+  return Number(readyState) >= MIN_VIDEO_READY_STATE_FOR_TEXTURE;
+}
+
+export function shouldRestoreThumbnail({ leaving, attached }) {
+  return Boolean(leaving && attached);
+}
+
+export function formatHoverDetail(node) {
+  if (!node || typeof node !== 'object') {
+    return null;
+  }
+  if (node.kind === 'label') {
+    const matching = Array.isArray(node.matchingVideos)
+      ? node.matchingVideos
+      : [];
+    const matchingTitles = matching
+      .map((video) => video?.title ?? video?.id)
+      .filter(Boolean)
+      .slice(0, 6);
+    return {
+      kind: 'label',
+      title: node.text ?? '',
+      lines: [
+        node.category ? `Category: ${node.category}` : null,
+        Number.isFinite(node.matchingVideoCount)
+          ? `Matching videos: ${node.matchingVideoCount}`
+          : null,
+        ...matchingTitles.map((title) => `• ${title}`),
+      ].filter(Boolean),
+    };
+  }
+
+  if (node.kind === 'video') {
+    const categories = node.categories ?? (node.category ? [node.category] : []);
+    const labels = node.labels ?? (node.label ? [node.label] : []);
+    return {
+      kind: 'video',
+      title: node.title ?? '',
+      lines: [
+        categories.length ? `Category: ${categories.join(', ')}` : null,
+        labels.length ? `Label: ${labels.join(', ')}` : null,
+        node.source ? `Source: ${node.source}` : null,
+      ].filter(Boolean),
+    };
+  }
+
+  return null;
+}

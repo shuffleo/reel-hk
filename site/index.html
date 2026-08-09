@@ -194,6 +194,12 @@
                 Crosshair
             </label>
         </div>
+        <div class="filter-group" id="detail-interaction-group">
+            <label class="checkbox-label" for="tap-details-toggle">
+                <input id="tap-details-toggle" type="checkbox">
+                Tap opens details
+            </label>
+        </div>
         <button id="replay-tour-button" type="button">Replay guided tour</button>
         <button id="clear-filters" type="button">Show All</button>
         <div class="stats">
@@ -266,6 +272,14 @@
         <div id="crosshair-vertical"></div>
     </div>
     <div id="tour-anchor" aria-hidden="true"></div>
+
+    <aside id="hover-detail" aria-live="polite" aria-hidden="true">
+        <div class="hover-detail-gradient" aria-hidden="true"></div>
+        <div class="hover-detail-content">
+            <h2 id="hover-detail-title"></h2>
+            <div id="hover-detail-lines"></div>
+        </div>
+    </aside>
 
     <!-- Video Overlay (hidden by default) -->
     <div id="video-overlay">

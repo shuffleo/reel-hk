@@ -15,10 +15,19 @@ import {
     canOpenPopover,
     crosshairVisibleForState,
     getCrosshairPreference,
+    getDetailInteractionPreference,
+    hoverDetailVisibleForState,
     isPointerDrag,
     setCrosshairPreference,
+    setDetailInteractionPreference,
     syncBillboardQuaternions,
 } from './interaction-utils.js';
+import {
+    createPreviewSession,
+    formatHoverDetail,
+    shouldAttachVideoTexture,
+    shouldRestoreThumbnail,
+} from './hover-preview.js';
 import { SITE_CONFIG } from './site-config.js';
 import { createTourController } from './tour-controller.js';
 import { applyTourStepActions } from './tour-step-runner.js';
@@ -104,6 +113,12 @@ document.addEventListener('DOMContentLoaded', () => {
         source: []
     };
     let crosshairEnabled = false;
+    let detailInteractionMode = getDetailInteractionPreference(null, 'hover');
+    const hoverPreviewSession = createPreviewSession();
+    let hoverPreviewVideo = null;
+    let hoverPreviewTexture = null;
+    let hoverPreviewMesh = null;
+    let hoverPreviewAttached = false;
     const pointerGesture = {
         pointerId: null,
         start: null,
@@ -119,6 +134,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const crosshairHorizontal = document.getElementById('crosshair-horizontal');
     const crosshairVertical = document.getElementById('crosshair-vertical');
     const crosshairToggle = document.getElementById('crosshair-toggle');
+    const tapDetailsToggle = document.getElementById('tap-details-toggle');
+    const hoverDetail = document.getElementById('hover-detail');
+    const hoverDetailTitle = document.getElementById('hover-detail-title');
+    const hoverDetailLines = document.getElementById('hover-detail-lines');
     const beamsLayoutOption = document.getElementById('beams-layout-option');
     const beamsSettingsGroup = document.getElementById('beams-settings-group');
     const beamsInterGapSlider = document.getElementById('beams-inter-gap-slider');
@@ -271,6 +290,157 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.toggle('crosshair-enabled', visible);
     }
 
+    function ensureHoverPreviewVideo() {
+        if (hoverPreviewVideo) return hoverPreviewVideo;
+        hoverPreviewVideo = document.createElement('video');
+        hoverPreviewVideo.muted = true;
+        hoverPreviewVideo.defaultMuted = true;
+        hoverPreviewVideo.loop = true;
+        hoverPreviewVideo.playsInline = true;
+        hoverPreviewVideo.setAttribute('playsinline', '');
+        hoverPreviewVideo.setAttribute('webkit-playsinline', '');
+        hoverPreviewVideo.crossOrigin = 'anonymous';
+        hoverPreviewVideo.preload = 'auto';
+        return hoverPreviewVideo;
+    }
+
+    function clearHoverVideoPreview() {
+        hoverPreviewSession.invalidate();
+        if (hoverPreviewVideo) {
+            hoverPreviewVideo.onloadeddata = null;
+            hoverPreviewVideo.onerror = null;
+            hoverPreviewVideo.pause();
+            hoverPreviewVideo.removeAttribute('src');
+            hoverPreviewVideo.load();
+        }
+        if (
+            shouldRestoreThumbnail({
+                leaving: true,
+                attached: hoverPreviewAttached,
+            })
+            && hoverPreviewMesh?.material
+            && hoverPreviewMesh.userData.thumbnailTexture
+        ) {
+            hoverPreviewMesh.material.map = hoverPreviewMesh.userData.thumbnailTexture;
+            hoverPreviewMesh.material.needsUpdate = true;
+        }
+        if (hoverPreviewTexture) {
+            hoverPreviewTexture.dispose();
+            hoverPreviewTexture = null;
+        }
+        hoverPreviewAttached = false;
+        hoverPreviewMesh = null;
+    }
+
+    function startHoverVideoPreview(mesh) {
+        clearHoverVideoPreview();
+        if (detailInteractionMode !== 'hover') return;
+        if (mesh?.userData?.kind !== 'video' || !mesh.userData.videoPath) return;
+
+        if (!mesh.userData.thumbnailTexture && mesh.material?.map) {
+            mesh.userData.thumbnailTexture = mesh.material.map;
+        }
+
+        hoverPreviewMesh = mesh;
+        const requestId = hoverPreviewSession.nextId();
+        const video = ensureHoverPreviewVideo();
+
+        const tryAttach = () => {
+            if (!shouldAttachVideoTexture({
+                requestId,
+                activeRequestId: hoverPreviewSession.currentId(),
+                readyState: video.readyState,
+                kind: 'video',
+            })) {
+                return;
+            }
+            if (hoverPreviewMesh !== mesh || !mesh.material) return;
+            if (hoverPreviewTexture) {
+                hoverPreviewTexture.dispose();
+                hoverPreviewTexture = null;
+            }
+            hoverPreviewTexture = new THREE.VideoTexture(video);
+            hoverPreviewTexture.minFilter = THREE.LinearFilter;
+            hoverPreviewTexture.magFilter = THREE.LinearFilter;
+            mesh.material.map = hoverPreviewTexture;
+            mesh.material.needsUpdate = true;
+            hoverPreviewAttached = true;
+            const playResult = video.play();
+            if (playResult?.catch) {
+                playResult.catch(() => {
+                    // Autoplay can fail; keep the first decoded frame still.
+                });
+            }
+        };
+
+        video.onloadeddata = tryAttach;
+        video.onerror = () => {
+            // Keep the thumbnail mapped when decode fails.
+        };
+        video.src = mesh.userData.videoPath;
+        video.load();
+    }
+
+    function updateHoverDetailHud(mesh) {
+        if (!hoverDetail || !hoverDetailTitle || !hoverDetailLines) return;
+        const visible = hoverDetailVisibleForState({
+            enabledByMode: detailInteractionMode === 'hover',
+            hasTarget: Boolean(mesh),
+            modalOpen: document.body.classList.contains('modal-open'),
+            welcomeOpen: preloader.style.display !== 'none',
+            tourActive: document.body.classList.contains('tour-active'),
+        });
+        if (!mesh || !visible) {
+            hoverDetail.classList.remove('is-visible');
+            hoverDetail.setAttribute('aria-hidden', 'true');
+            return;
+        }
+
+        const node = { ...mesh.userData };
+        if (node.kind === 'label') {
+            node.matchingVideos = matchingVideosForLabel(node, videos);
+        }
+        const detail = formatHoverDetail(node);
+        if (!detail) {
+            hoverDetail.classList.remove('is-visible');
+            hoverDetail.setAttribute('aria-hidden', 'true');
+            return;
+        }
+
+        hoverDetailTitle.textContent = detail.title;
+        hoverDetailLines.innerHTML = '';
+        detail.lines.forEach((line) => {
+            const paragraph = document.createElement('p');
+            paragraph.textContent = line;
+            hoverDetailLines.appendChild(paragraph);
+        });
+        hoverDetail.classList.add('is-visible');
+        hoverDetail.setAttribute('aria-hidden', 'false');
+    }
+
+    function setDetailInteractionMode(mode) {
+        detailInteractionMode = setDetailInteractionPreference(
+            getBrowserStorage(),
+            mode,
+        );
+        if (tapDetailsToggle) {
+            tapDetailsToggle.checked = detailInteractionMode === 'modal';
+        }
+        if (detailInteractionMode === 'modal') {
+            clearHoverVideoPreview();
+            updateHoverDetailHud(null);
+            return;
+        }
+        if (videoOverlay?.style.display === 'flex') {
+            closeVideoOverlay();
+            return;
+        }
+        updateHoverDetailHud(highlightedMesh);
+        if (highlightedMesh) {
+            startHoverVideoPreview(highlightedMesh);
+        }
+    }
+
     function createDriver(config) {
         const driverFactory = globalThis.driver?.js?.driver;
         if (typeof driverFactory !== 'function') {
@@ -294,6 +464,10 @@ document.addEventListener('DOMContentLoaded', () => {
         applyControlPolicy(viewState.layout);
         lastTourFitMode = 'scene';
         lastTourFocusIds = [];
+        updateHoverDetailHud(highlightedMesh);
+        if (highlightedMesh && detailInteractionMode === 'hover') {
+            startHoverVideoPreview(highlightedMesh);
+        }
     }
 
     function beginTourCameraLock() {
@@ -301,6 +475,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (autoRotateToggle) autoRotateToggle.checked = false;
         if (controls) controls.autoRotate = false;
         document.body.classList.add('tour-active');
+        clearHoverVideoPreview();
+        updateHoverDetailHud(null);
     }
 
     function getTourSceneSnapshot() {
@@ -499,6 +675,10 @@ document.addEventListener('DOMContentLoaded', () => {
         await loadVideoData();
         crosshairEnabled = getCrosshairPreference(getBrowserStorage(), false);
         if (crosshairToggle) crosshairToggle.checked = crosshairEnabled;
+        detailInteractionMode = getDetailInteractionPreference(getBrowserStorage(), 'hover');
+        if (tapDetailsToggle) {
+            tapDetailsToggle.checked = detailInteractionMode === 'modal';
+        }
         updateCrosshairVisibility();
 
         // Setup UI
@@ -1131,6 +1311,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- 3D MESH CREATION ---
     function clearSceneObjects() {
+        clearHoverVideoPreview();
+        updateHoverDetailHud(null);
         clearLabelHoverState();
         clearTourHighlight();
         clearBeamsHeaders();
@@ -1179,9 +1361,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const textureLoader = new THREE.TextureLoader();
             textureLoader.load(video.thumbnailPath,
                 (texture) => {
-                    mesh.material.map = texture;
-                    mesh.material.color.set(0xffffff);
-                    mesh.material.needsUpdate = true;
+                    mesh.userData.thumbnailTexture = texture;
+                    if (!hoverPreviewAttached || hoverPreviewMesh !== mesh) {
+                        mesh.material.map = texture;
+                        mesh.material.color.set(0xffffff);
+                        mesh.material.needsUpdate = true;
+                    }
                 },
                 undefined,
                 (err) => {
@@ -1536,6 +1721,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 setCrosshairEnabled(event.target.checked);
             });
         }
+        if (tapDetailsToggle) {
+            tapDetailsToggle.addEventListener('change', (event) => {
+                setDetailInteractionMode(event.target.checked ? 'modal' : 'hover');
+            });
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                clearHoverVideoPreview();
+            } else if (highlightedMesh && detailInteractionMode === 'hover') {
+                startHoverVideoPreview(highlightedMesh);
+            }
+        });
         if (beamsInterGapSlider) {
             beamsInterGapSlider.addEventListener('input', (event) => {
                 visualizationSettings.beamsInterGridGap = Number(event.target.value);
@@ -1690,7 +1887,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const isTap = !isPointerDrag(start, current);
         const targetIsCanvas = event.target === renderer.domElement;
         const modalOpen = document.body.classList.contains('modal-open');
-        if (canOpenPopover({ isTap, targetIsCanvas, modalOpen })) {
+        if (canOpenPopover({
+            isTap,
+            targetIsCanvas,
+            modalOpen,
+            detailMode: detailInteractionMode,
+        })) {
             const object = objectAtPointer(event);
             setHighlightedMesh(object);
             openObjectOverlay(object);
@@ -1699,6 +1901,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function openVideoOverlay(video) {
+        clearHoverVideoPreview();
+        updateHoverDetailHud(null);
         previousFocusedElement = document.activeElement;
         overlayTitle.textContent = video.title;
         overlayCategory.textContent = (video.categories ?? [video.category]).join(', ');
@@ -1716,6 +1920,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function openLabelOverlay(label) {
+        clearHoverVideoPreview();
+        updateHoverDetailHud(null);
         previousFocusedElement = document.activeElement;
         overlayTitle.textContent = label.text;
         overlayCategory.textContent = label.category;
@@ -1744,6 +1950,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function closeVideoOverlay() {
         clearPointerGesture();
+        clearHoverVideoPreview();
         setHighlightedMesh(null);
         videoOverlay.style.display = 'none';
         overlayVideo.pause();
@@ -1752,6 +1959,7 @@ document.addEventListener('DOMContentLoaded', () => {
         labelOverlayDetails.hidden = true;
         document.body.classList.remove('modal-open');
         updateCrosshairVisibility();
+        updateHoverDetailHud(null);
         if (previousFocusedElement && typeof previousFocusedElement.focus === 'function') {
             previousFocusedElement.focus();
         }
@@ -1764,11 +1972,16 @@ document.addEventListener('DOMContentLoaded', () => {
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
         }
         clearLabelHoverState();
+        clearHoverVideoPreview();
         highlightedMesh = nextMesh;
         if (highlightedMesh) {
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale).multiplyScalar(1.2);
             applyLabelHoverState(highlightedMesh);
+            if (detailInteractionMode === 'hover') {
+                startHoverVideoPreview(highlightedMesh);
+            }
         }
+        updateHoverDetailHud(highlightedMesh);
     }
 
     function checkIntersections() {
@@ -2135,6 +2348,9 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             TWEEN.update();
             controls.update();
+            if (hoverPreviewTexture) {
+                hoverPreviewTexture.needsUpdate = true;
+            }
             syncBillboardQuaternions(videoMeshes, camera);
 
             // Update active object sorting on each frame

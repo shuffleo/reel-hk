@@ -456,6 +456,71 @@ body:not(.tour-active) #tour-anchor {
     visibility: hidden;
 }
 
+/* Hover detail HUD (bottom-left metadata) */
+#hover-detail {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 90;
+    width: min(420px, 100vw);
+    padding: 0 24px 28px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+        opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#hover-detail.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+.hover-detail-gradient {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: min(220px, 36vh);
+    background: linear-gradient(
+        to top,
+        rgba(28, 30, 34, 0.88) 0%,
+        rgba(28, 30, 34, 0.45) 42%,
+        rgba(28, 30, 34, 0) 100%
+    );
+    pointer-events: none;
+    z-index: -1;
+}
+.hover-detail-content {
+    position: relative;
+    max-width: 380px;
+    color: #fff;
+    text-align: left;
+}
+#hover-detail-title {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: #fff;
+}
+#hover-detail-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.88);
+}
+#hover-detail-lines p {
+    margin: 0;
+}
+body.tour-active #hover-detail,
+body.modal-open #hover-detail {
+    opacity: 0;
+    transform: translateY(8px);
+    visibility: hidden;
+}
+
 /* Video Overlay */
 #video-overlay {
     position: fixed;
