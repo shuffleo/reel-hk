@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 
 import {
   canOpenPopover,
+  crosshairVisibleForState,
+  getCrosshairPreference,
   isPointerDrag,
   syncBillboardQuaternions,
 } from '../../site/assets/js/interaction-utils.js';
@@ -46,4 +48,45 @@ test('video billboards copy the camera quaternion', () => {
   syncBillboardQuaternions(objects, camera);
 
   assert.deepEqual(copied, [camera.quaternion, camera.quaternion]);
+});
+
+test('crosshair preference survives storage failures with a safe fallback', () => {
+  const storage = {
+    getItem: () => 'true',
+    setItem: () => {},
+  };
+  assert.equal(getCrosshairPreference(storage, false), true);
+  assert.equal(getCrosshairPreference(null, false), false);
+  assert.equal(getCrosshairPreference({
+    getItem: () => {
+      throw new Error('storage disabled');
+    },
+  }, true), true);
+});
+
+test('crosshair is hidden when modal, welcome, or coarse-pointer state is active', () => {
+  assert.equal(crosshairVisibleForState({
+    enabled: true,
+    modalOpen: false,
+    welcomeOpen: false,
+    coarsePointer: false,
+  }), true);
+  assert.equal(crosshairVisibleForState({
+    enabled: true,
+    modalOpen: true,
+    welcomeOpen: false,
+    coarsePointer: false,
+  }), false);
+  assert.equal(crosshairVisibleForState({
+    enabled: true,
+    modalOpen: false,
+    welcomeOpen: true,
+    coarsePointer: false,
+  }), false);
+  assert.equal(crosshairVisibleForState({
+    enabled: true,
+    modalOpen: false,
+    welcomeOpen: false,
+    coarsePointer: true,
+  }), false);
 });

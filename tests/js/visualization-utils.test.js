@@ -11,9 +11,13 @@ import {
   fitCameraLimits,
   gridCellAssignments,
   getControlPolicy,
+  LAYOUTS,
+  layoutBeams,
   layoutNodes,
+  layoutSupportsRepresentation,
   panDeltaForDirection,
   planViewTransition,
+  safeViewportForInsets,
   zoomPercentageForDistance,
 } from '../../site/assets/js/visualization-utils.js';
 
@@ -55,6 +59,70 @@ test('createViewState rejects unsupported representation or layout', () => {
   assert.throws(
     () => createViewState({ layout: '2d-plane' }),
     /unsupported layout/,
+  );
+});
+
+test('BEAMS is a Label-only layout', () => {
+  assert.ok(LAYOUTS.includes('beams'));
+  assert.equal(layoutSupportsRepresentation('label', 'beams'), true);
+  assert.equal(layoutSupportsRepresentation('video', 'beams'), false);
+});
+
+test('BEAMS layout preserves taxonomy order and wraps at three labels per row', () => {
+  const result = layoutBeams([
+    { id: 'b1', text: '信仰', categoryCode: 'B' },
+    { id: 'b2', text: '同鄉', categoryCode: 'B' },
+    { id: 'b3', text: '校園', categoryCode: 'B' },
+    { id: 'b4', text: '種族', categoryCode: 'B' },
+    { id: 'e1', text: '甜品', categoryCode: 'E' },
+  ], {
+    taxonomy: {
+      B: {
+        nameZh: '信念和價值觀',
+        labels: ['同鄉', '種族', '信仰', '校園'],
+      },
+      E: {
+        nameZh: '日常生活風格',
+        labels: ['甜品'],
+      },
+      A: { nameZh: '藝術和創造', labels: [] },
+      M: { nameZh: '記憶', labels: [] },
+      S: { nameZh: '主觀體驗概念', labels: [] },
+    },
+    columns: 3,
+  });
+
+  assert.deepEqual(result.items.map((item) => item.id), ['b2', 'b4', 'b1', 'b3', 'e1']);
+  assert.equal(result.headers.map((header) => header.code).join(''), 'BEAMS');
+  assert.deepEqual(
+    result.items.filter((item) => item.categoryCode === 'B').map((item) => item.row),
+    [0, 0, 0, 1],
+  );
+});
+
+test('BEAMS layout rejects an unknown category code', () => {
+  assert.throws(
+    () => layoutBeams([
+      { id: 'unknown', text: 'unknown', categoryCode: 'X' },
+    ], { taxonomy: {} }),
+    /unsupported BEAMS category/,
+  );
+});
+
+test('safe viewport insets expose the uncovered center and dimensions', () => {
+  assert.deepEqual(
+    safeViewportForInsets(
+      { width: 1000, height: 800 },
+      { left: 100, right: 200, top: 50, bottom: 100 },
+    ),
+    {
+      left: 100,
+      top: 50,
+      width: 700,
+      height: 650,
+      centerX: 450,
+      centerY: 375,
+    },
   );
 });
 

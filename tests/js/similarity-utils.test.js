@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   edgesForThreshold,
+  mergeHighlightContexts,
   opacityForDimStrength,
   relatedNodeIds,
   validateSimilarityEdges,
@@ -58,4 +59,20 @@ test('dimming strength maps to configurable non-hovered opacity', () => {
   assert.equal(opacityForDimStrength(0.5), 0.5);
   assert.equal(opacityForDimStrength(1), 0);
   assert.equal(opacityForDimStrength(2), 0);
+});
+
+test('hover and tour highlight contexts merge without losing either source', () => {
+  const result = mergeHighlightContexts([
+    {
+      nodeIds: ['video-a', 'video-b'],
+      edges: [edges[0]],
+    },
+    {
+      nodeIds: ['video-b', 'video-c'],
+      edges: [edges[1]],
+    },
+  ]);
+
+  assert.deepEqual([...result.nodeIds], ['video-a', 'video-b', 'video-c']);
+  assert.deepEqual(result.edges, [edges[0], edges[1]]);
 });
