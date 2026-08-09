@@ -74,7 +74,7 @@
             <input
                 id="label-size-slider"
                 type="range"
-                min="14"
+                min="6"
                 max="96"
                 step="1"
                 value="56"
@@ -88,7 +88,7 @@
             <input
                 id="grid-gap-slider"
                 type="range"
-                min="8"
+                min="4"
                 max="96"
                 step="1"
                 value="8"
@@ -116,7 +116,7 @@
                 id="scatter-scale-slider"
                 type="range"
                 min="0.5"
-                max="12"
+                max="30"
                 step="0.5"
                 value="2.5"
             >
@@ -193,6 +193,10 @@
     
     <!-- WebGL canvas will be inserted here by Three.js -->
     <div id="canvas-container"></div>
+    <div id="crosshair-overlay" aria-hidden="true" hidden>
+        <div id="crosshair-horizontal"></div>
+        <div id="crosshair-vertical"></div>
+    </div>
 
     <!-- Video Overlay (hidden by default) -->
     <div id="video-overlay">

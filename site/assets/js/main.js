@@ -12,7 +12,10 @@ import {
 } from './similarity-utils.js';
 import {
     canOpenPopover,
+    crosshairVisibleForState,
+    getCrosshairPreference,
     isPointerDrag,
+    setCrosshairPreference,
     syncBillboardQuaternions,
 } from './interaction-utils.js';
 import { SITE_CONFIG } from './site-config.js';
@@ -117,6 +120,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const canvasContainer = document.getElementById('canvas-container');
     const tweakpaneSidebar = document.getElementById('tweakpane-sidebar');
     const tweakpaneNav = document.getElementById('tweakpane-nav');
+    const crosshairOverlay = document.getElementById('crosshair-overlay');
+    const crosshairHorizontal = document.getElementById('crosshair-horizontal');
+    const crosshairVertical = document.getElementById('crosshair-vertical');
     
     // Filter UI
     const categoryFilter = document.getElementById('category-filter');
@@ -191,10 +197,41 @@ document.addEventListener('DOMContentLoaded', () => {
         debugContent.scrollTop = debugContent.scrollHeight;
     }
 
+    function getBrowserStorage() {
+        try {
+            return globalThis.localStorage;
+        } catch {
+            return null;
+        }
+    }
+
+    function setCrosshairEnabled(enabled) {
+        uiPaneParams.crosshair = Boolean(enabled);
+        setCrosshairPreference(getBrowserStorage(), uiPaneParams.crosshair);
+        updateCrosshairVisibility();
+        uiPanes?.refreshValues();
+    }
+
+    function updateCrosshairVisibility() {
+        if (!crosshairOverlay) return;
+        const coarsePointer = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
+        const visible = crosshairVisibleForState({
+            enabled: uiPaneParams.crosshair,
+            modalOpen: document.body.classList.contains('modal-open'),
+            welcomeOpen: preloader.style.display !== 'none',
+            coarsePointer,
+        });
+        crosshairOverlay.hidden = !visible;
+        document.body.classList.toggle('crosshair-enabled', visible);
+    }
+
     // --- INITIALIZATION ---
     startButton.addEventListener('click', async () => {
         preloader.style.opacity = 0;
-        setTimeout(() => preloader.style.display = 'none', 500);
+        setTimeout(() => {
+            preloader.style.display = 'none';
+            updateCrosshairVisibility();
+        }, 500);
         
         await init();
         animate();
@@ -227,6 +264,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Load data
         await loadVideoData();
+        uiPaneParams.crosshair = getCrosshairPreference(getBrowserStorage(), false);
+        updateCrosshairVisibility();
 
         // Setup UI
         setupFilters();
@@ -259,9 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 zoomIn: () => setZoomPercentage(uiPaneParams.zoomPercentage + navigationSettings.zoomStep),
                 pan: panCamera,
                 fit: () => fitView(),
-                crosshairChange: (value) => {
-                    uiPaneParams.crosshair = Boolean(value);
-                },
+                crosshairChange: setCrosshairEnabled,
             },
         });
         refreshUiPaneState();
@@ -1141,6 +1178,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function onMouseMove(event) {
         mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
         mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+        if (crosshairHorizontal && crosshairVertical) {
+            crosshairHorizontal.style.transform = `translate3d(0, ${event.clientY}px, 0)`;
+            crosshairVertical.style.transform = `translate3d(${event.clientX}px, 0, 0)`;
+        }
     }
 
     function onPointerDown(event) {
@@ -1215,6 +1256,7 @@ document.addEventListener('DOMContentLoaded', () => {
         matchingVideoList.innerHTML = '';
         videoOverlay.style.display = 'flex';
         document.body.classList.add('modal-open');
+        updateCrosshairVisibility();
         requestAnimationFrame(() => overlayClose.focus());
     }
 
@@ -1241,6 +1283,7 @@ document.addEventListener('DOMContentLoaded', () => {
         labelOverlayDetails.hidden = false;
         videoOverlay.style.display = 'flex';
         document.body.classList.add('modal-open');
+        updateCrosshairVisibility();
         requestAnimationFrame(() => overlayClose.focus());
     }
 
@@ -1253,6 +1296,7 @@ document.addEventListener('DOMContentLoaded', () => {
         overlayVideo.hidden = false;
         labelOverlayDetails.hidden = true;
         document.body.classList.remove('modal-open');
+        updateCrosshairVisibility();
         if (previousFocusedElement && typeof previousFocusedElement.focus === 'function') {
             previousFocusedElement.focus();
         }
