@@ -206,10 +206,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Debug Panel UI
     const debugPanel = document.getElementById('debug-panel');
+    const debugStats = document.getElementById('debug-stats');
     const debugContent = document.getElementById('debug-content');
     const debugOpenBtn = document.getElementById('debug-open-btn');
     const debugToggleBtn = document.getElementById('debug-toggle-btn');
     let appStarted = false;
+    const performanceStats = {
+        lastFrameAt: null,
+        lastReportAt: null,
+        frameMs: 0,
+        fps: 0,
+    };
     
     // --- DEBUG LOGGING ---
     function debugLog(message, data = null) {
@@ -223,6 +230,36 @@ document.addEventListener('DOMContentLoaded', () => {
         logEntry.textContent = logMessage;
         debugContent.appendChild(logEntry);
         debugContent.scrollTop = debugContent.scrollHeight;
+    }
+
+    function performanceNow() {
+        return globalThis.performance?.now?.() ?? Date.now();
+    }
+
+    function updateDebugPerformanceStats(now) {
+        if (!debugStats || !renderer) return;
+        if (performanceStats.lastFrameAt !== null) {
+            const frameMs = Math.max(0, now - performanceStats.lastFrameAt);
+            performanceStats.frameMs = frameMs;
+            const instantFps = frameMs > 0 ? 1000 / frameMs : 0;
+            performanceStats.fps = performanceStats.fps === 0
+                ? instantFps
+                : (performanceStats.fps * 0.9) + (instantFps * 0.1);
+        }
+        performanceStats.lastFrameAt = now;
+        if (
+            performanceStats.lastReportAt !== null
+            && now - performanceStats.lastReportAt < 1000
+        ) {
+            return;
+        }
+        performanceStats.lastReportAt = now;
+        const memory = renderer.info?.memory ?? {};
+        debugStats.textContent = [
+            `FPS ${performanceStats.fps.toFixed(1)}`,
+            `MS ${performanceStats.frameMs.toFixed(1)}`,
+            `MEM geoms ${memory.geometries ?? 0} / textures ${memory.textures ?? 0}`,
+        ].join('  ·  ');
     }
 
     function getBrowserStorage() {
@@ -1974,6 +2011,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             checkIntersections();
             renderer.render(scene, camera);
+            updateDebugPerformanceStats(performanceNow());
         } catch (error) {
             debugLog('ERROR in animate loop', { message: error.message, stack: error.stack });
             // To prevent crashing the browser with continuous errors, we stop the loop
