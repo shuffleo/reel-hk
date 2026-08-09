@@ -22,6 +22,41 @@ body {
     display: none !important;
 }
 
+#view-toolbar {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-bg);
+    color: var(--ui-fg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: var(--ui-font-size);
+    --wa-color-neutral-0: var(--ui-bg-soft);
+    --wa-color-neutral-1000: var(--ui-fg);
+    --wa-color-primary-600: var(--ui-accent);
+    --wa-border-radius-medium: var(--ui-radius);
+}
+
+#view-toolbar wa-button-group {
+    --wa-button-group-spacing: 2px;
+}
+
+#view-toolbar wa-button,
+#view-toolbar wa-switch {
+    --wa-font-size-small: var(--ui-font-size);
+    --wa-spacing-small: 6px;
+}
+
+#view-toolbar wa-switch {
+    margin-inline: 4px;
+}
+
 #tweakpane-sidebar,
 #tweakpane-nav {
     position: fixed;
@@ -388,6 +423,7 @@ body.modal-open {
 }
 
 body.modal-open .view-controls,
+body.modal-open #view-toolbar,
 body.modal-open #filter-controls,
 body.modal-open #navigation-controls,
 body.modal-open #tweakpane-sidebar,

@@ -26,7 +26,7 @@
     </div>
 
     <!-- Main UI Controls -->
-    <div class="view-controls">
+    <div class="view-controls legacy-ui-state" aria-hidden="true">
         <!-- Content Representation (Video or Label) -->
         <div class="representation-toggle">
             <input type="radio" id="mode-video" name="representation" value="video" checked>
@@ -49,6 +49,19 @@
             <label for="auto-rotate-toggle" class="toggle-label">Orbit</label>
         </div>
         <button id="fit-view-button" type="button">Fit</button>
+    </div>
+    <div id="view-toolbar" aria-label="Visualization controls">
+        <wa-button-group label="Representation">
+            <wa-button id="toolbar-video-button" size="small" variant="primary">Video</wa-button>
+            <wa-button id="toolbar-label-button" size="small">Label</wa-button>
+        </wa-button-group>
+        <wa-button-group label="Layout">
+            <wa-button id="toolbar-3d-button" size="small" variant="primary">3D</wa-button>
+            <wa-button id="toolbar-grid-button" size="small">2D Grid</wa-button>
+            <wa-button id="toolbar-scatter-button" size="small">2D Scatter</wa-button>
+        </wa-button-group>
+        <wa-switch id="toolbar-orbit-switch" checked>Orbit</wa-switch>
+        <wa-button id="toolbar-fit-button" size="small">Fit</wa-button>
     </div>
 
     <!-- Filter Controls -->

@@ -123,6 +123,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const crosshairOverlay = document.getElementById('crosshair-overlay');
     const crosshairHorizontal = document.getElementById('crosshair-horizontal');
     const crosshairVertical = document.getElementById('crosshair-vertical');
+    const toolbarVideoButton = document.getElementById('toolbar-video-button');
+    const toolbarLabelButton = document.getElementById('toolbar-label-button');
+    const toolbar3dButton = document.getElementById('toolbar-3d-button');
+    const toolbarGridButton = document.getElementById('toolbar-grid-button');
+    const toolbarScatterButton = document.getElementById('toolbar-scatter-button');
+    const toolbarOrbitSwitch = document.getElementById('toolbar-orbit-switch');
+    const toolbarFitButton = document.getElementById('toolbar-fit-button');
     
     // Filter UI
     const categoryFilter = document.getElementById('category-filter');
@@ -223,6 +230,29 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         crosshairOverlay.hidden = !visible;
         document.body.classList.toggle('crosshair-enabled', visible);
+    }
+
+    function selectLegacyRadio(name, value) {
+        const radio = document.querySelector(
+            `input[name="${name}"][value="${value}"]`,
+        );
+        if (!radio) return;
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function setToolbarButtonState(button, active) {
+        if (!button) return;
+        button.variant = active ? 'primary' : 'neutral';
+    }
+
+    function syncToolbarState() {
+        setToolbarButtonState(toolbarVideoButton, viewState.representation === 'video');
+        setToolbarButtonState(toolbarLabelButton, viewState.representation === 'label');
+        setToolbarButtonState(toolbar3dButton, viewState.layout === '3d');
+        setToolbarButtonState(toolbarGridButton, viewState.layout === '2d-grid');
+        setToolbarButtonState(toolbarScatterButton, viewState.layout === '2d-scatter');
+        if (toolbarOrbitSwitch) toolbarOrbitSwitch.checked = autoRotateToggle.checked;
     }
 
     // --- INITIALIZATION ---
@@ -646,6 +676,7 @@ document.addEventListener('DOMContentLoaded', () => {
         uiPaneParams.similarityDim = Number(similarityDimSlider.value);
         uiPaneParams.zoomPercentage = Number(zoomPercentageInput.value);
         uiPaneParams.panStep = Number(panStepInput.value);
+        syncToolbarState();
         uiPanes?.refresh();
     }
 
@@ -988,6 +1019,26 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- EVENT LISTENERS ---
     function setupEventListeners() {
         // View controls
+        toolbarVideoButton.addEventListener('click', () => {
+            selectLegacyRadio('representation', 'video');
+        });
+        toolbarLabelButton.addEventListener('click', () => {
+            selectLegacyRadio('representation', 'label');
+        });
+        toolbar3dButton.addEventListener('click', () => {
+            selectLegacyRadio('visualization', '3d');
+        });
+        toolbarGridButton.addEventListener('click', () => {
+            selectLegacyRadio('visualization', '2d-grid');
+        });
+        toolbarScatterButton.addEventListener('click', () => {
+            selectLegacyRadio('visualization', '2d-scatter');
+        });
+        toolbarOrbitSwitch.addEventListener('wa-change', (event) => {
+            autoRotateToggle.checked = event.target.checked;
+            autoRotateToggle.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        toolbarFitButton.addEventListener('click', () => fitView());
         document.querySelectorAll('input[name="representation"]').forEach((radio) => {
             radio.addEventListener('change', (event) => {
                 setRepresentation(event.target.value);
