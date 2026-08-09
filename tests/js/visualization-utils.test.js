@@ -3,12 +3,18 @@ import assert from 'node:assert/strict';
 
 import {
   calculateBounds,
+  cameraDistanceForZoom,
+  calculateRobustBounds,
   computeFitDistance,
   createViewState,
   filterVisualizationNodes,
   fitCameraLimits,
+  gridCellAssignments,
   getControlPolicy,
   layoutNodes,
+  panDeltaForDirection,
+  planViewTransition,
+  zoomPercentageForDistance,
 } from '../../site/assets/js/visualization-utils.js';
 
 const nodes = [
@@ -86,23 +92,24 @@ test('layoutNodes creates centered grid positions and preserves 3D coordinates',
   assert.deepEqual(threeD[1].position, { x: -5, y: 10, z: 0 });
 });
 
-test('layoutNodes keeps embedding coordinates for the 2D scatter layout', () => {
-  const scatter = layoutNodes(nodes, '2d-scatter', { scale: 10 });
-  assert.deepEqual(scatter.map((item) => item.position), [
-    { x: 10, y: 20, z: 0 },
-    { x: -20, y: 40, z: -0.01 },
-  ]);
-  const alternateAxes = layoutNodes(nodes, '2d-scatter', {
-    scale: 1,
-    scatterAxes: [2, 0],
-  });
-  assert.deepEqual(alternateAxes.map((item) => item.position), [
-    { x: 3, y: 1, z: 0 },
-    { x: 0, y: -2, z: -0.01 },
-  ]);
+test('layoutNodes requires separate 2D projection coordinates for scatter', () => {
   assert.throws(
-    () => layoutNodes(nodes, '2d-scatter', { scatterAxes: [0, 0] }),
-    /scatter axes must contain two distinct dimensions/,
+    () => layoutNodes(nodes, '2d-scatter', { scale: 10 }),
+    /requires a validated 2D projection/,
+  );
+});
+
+test('layoutNodes prefers separately reduced 2D coordinates when available', () => {
+  const projected = nodes.map((node, index) => ({
+    ...node,
+    coordinates2d: [index + 10, index + 20],
+  }));
+  assert.deepEqual(
+    layoutNodes(projected, '2d-scatter', { scale: 2 }).map((item) => item.position),
+    [
+      { x: 20, y: 40, z: 0 },
+      { x: 22, y: 42, z: -0.01 },
+    ],
   );
 });
 
@@ -121,6 +128,45 @@ test('layoutNodes separates variable-width grid items without collisions', () =>
   ]);
 });
 
+test('projection-aware grid keeps nearby projected nodes in nearby cells', () => {
+  const projected = [
+    { id: 'a', coordinates2d: [0, 0] },
+    { id: 'b', coordinates2d: [0.1, 0.1] },
+    { id: 'c', coordinates2d: [10, 10] },
+    { id: 'd', coordinates2d: [10.1, 10.1] },
+  ];
+  const assignments = gridCellAssignments(projected, 2);
+  const distance = (left, right) => (
+    Math.abs(left.row - right.row) + Math.abs(left.column - right.column)
+  );
+  assert.equal(distance(assignments.get('a'), assignments.get('b')), 1);
+  assert.equal(distance(assignments.get('c'), assignments.get('d')), 1);
+  assert.deepEqual(
+    layoutNodes(projected, '2d-grid', { columns: 2 }).map((item) => item.id),
+    ['a', 'b', 'c', 'd'],
+  );
+});
+
+test('custom grid columns determine the number of items in each row', () => {
+  const projected = Array.from({ length: 5 }, (_, index) => ({
+    id: `node${index}`,
+    coordinates2d: [index, 0],
+  }));
+  const layout = layoutNodes(projected, '2d-grid', {
+    columns: 3,
+    itemSizes: new Map(projected.map((node) => [
+      node.id,
+      { width: 10, height: 10 },
+    ])),
+    horizontalSpacing: 2,
+    verticalSpacing: 2,
+  });
+  assert.deepEqual(
+    layout.map((item) => item.position.y).sort((left, right) => right - left),
+    [6, 6, 6, -6, -6],
+  );
+});
+
 test('calculateBounds handles empty and populated point collections', () => {
   assert.equal(calculateBounds([]), null);
   assert.deepEqual(calculateBounds([
@@ -132,6 +178,29 @@ test('calculateBounds handles empty and populated point collections', () => {
     center: { x: 2, y: 3, z: 1 },
     size: { x: 8, y: 4, z: 6 },
   });
+});
+
+test('robust bounds use a majority-cluster center while retaining outlier extents', () => {
+  const bounds = calculateRobustBounds([
+    { x: 0, y: 0, z: 0 },
+    { x: 1, y: 1, z: 1 },
+    { x: 2, y: 2, z: 2 },
+    { x: 100, y: 100, z: 100 },
+  ]);
+  assert.deepEqual(bounds.center, { x: 1.5, y: 1.5, z: 1.5 });
+  assert.deepEqual(bounds.max, { x: 100, y: 100, z: 100 });
+  assert.equal(bounds.extent.x, 98.5);
+});
+
+test('view transition planning does not commit an invalid layout', () => {
+  const current = { representation: 'video', layout: '3d' };
+  assert.throws(
+    () => planViewTransition(current, '2d-scatter', [
+      { id: 'missing-projection', coordinates: [1, 2, 3] },
+    ]),
+    /requires a validated 2D projection/,
+  );
+  assert.deepEqual(current, { representation: 'video', layout: '3d' });
 });
 
 test('computeFitDistance accounts for vertical and horizontal field of view', () => {
@@ -157,6 +226,32 @@ test('fitCameraLimits expands the camera range for large scatter layouts', () =>
     () => fitCameraLimits(0),
     /fit distance must be positive/,
   );
+});
+
+test('numeric zoom uses the latest fit as a 100 percent baseline', () => {
+  assert.equal(cameraDistanceForZoom(200, 100, 70, 1400), 200);
+  assert.equal(cameraDistanceForZoom(200, 200, 70, 1400), 100);
+  assert.equal(cameraDistanceForZoom(200, 10, 70, 1400), 1400);
+  assert.equal(zoomPercentageForDistance(200, 100), 200);
+  assert.throws(
+    () => cameraDistanceForZoom(0, 100),
+    /fit distance must be positive/,
+  );
+});
+
+test('pan steppers move along the camera screen basis', () => {
+  const right = { x: 1, y: 0, z: 0 };
+  const up = { x: 0, y: 1, z: 0 };
+  assert.deepEqual(panDeltaForDirection('right', 12, right, up), {
+    x: 12,
+    y: 0,
+    z: 0,
+  });
+  assert.deepEqual(panDeltaForDirection('down', 5, right, up), {
+    x: 0,
+    y: -5,
+    z: 0,
+  });
 });
 
 test('getControlPolicy disables orbit rotation in both 2D layouts', () => {

@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "projectionVersion": "projection-2d-v1",
+  "candidates": [
+    {
+      "space": "video",
+      "method": "t-SNE",
+      "path": "data/manifests/staging/projections/video-t-sne-2d-v1.json",
+      "sha256": "bd6278b9962423eb8bc7d268bac64e9353155a91ec7941a05ecc72da96a4e226",
+      "metrics": {
+        "trustworthinessAt10": 0.8695962059620597,
+        "knnOverlapAt10": 0.4470000000000002
+      },
+      "sourceManifestSha256": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a"
+    },
+    {
+      "space": "video",
+      "method": "UMAP",
+      "path": "data/manifests/staging/projections/video-umap-2d-v1.json",
+      "sha256": "91ac2b88844b41ff6b188a3da7910d221f9e7a1efeb910a543f70276a3cf91f8",
+      "metrics": {
+        "trustworthinessAt10": 0.8598048780487805,
+        "knnOverlapAt10": 0.42849999999999994
+      },
+      "sourceManifestSha256": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a"
+    },
+    {
+      "space": "video",
+      "method": "PCA",
+      "path": "data/manifests/staging/projections/video-pca-2d-v1.json",
+      "sha256": "6b68bb1a2101971d1d3ecda362b19aba95e2aa725bad3c7567630d287866d70e",
+      "metrics": {
+        "trustworthinessAt10": 0.772,
+        "knnOverlapAt10": 0.23750000000000018
+      },
+      "sourceManifestSha256": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a"
+    },
+    {
+      "space": "label",
+      "method": "t-SNE",
+      "path": "data/manifests/staging/projections/label-t-sne-2d-v1.json",
+      "sha256": "ced231e9956ba904528fd666ba165625d439bccd83d7d52b958f9524d74c2f61",
+      "metrics": {
+        "trustworthinessAt10": 0.7541316180108857,
+        "knnOverlapAt10": 0.3883720930232557
+      },
+      "sourceManifestSha256": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
+    },
+    {
+      "space": "label",
+      "method": "UMAP",
+      "path": "data/manifests/staging/projections/label-umap-2d-v1.json",
+      "sha256": "65ddac171fdc4a6c63bb4f3c6404ad7f2fd184f28267c6881cd9dc63e4024a62",
+      "metrics": {
+        "trustworthinessAt10": 0.7745010720765297,
+        "knnOverlapAt10": 0.43720930232558125
+      },
+      "sourceManifestSha256": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
+    },
+    {
+      "space": "label",
+      "method": "PCA",
+      "path": "data/manifests/staging/projections/label-pca-2d-v1.json",
+      "sha256": "8f3df5d5306a9270aeeacd13489e53b5d85e062a27405818341f2ac589580199",
+      "metrics": {
+        "trustworthinessAt10": 0.6723239320468415,
+        "knnOverlapAt10": 0.272093023255814
+      },
+      "sourceManifestSha256": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
+    }
+  ],
+  "selectionStatus": "pending-user-review"
+}

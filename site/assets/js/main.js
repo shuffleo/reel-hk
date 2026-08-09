@@ -4,15 +4,30 @@ import {
     validateLabelRecord,
 } from './asset-utils.js';
 import { getCategoryColor, getRepresentationFilterVisibility, matchingVideosForLabel } from './label-utils.js';
+import {
+    edgesForThreshold,
+    opacityForDimStrength,
+    relatedNodeIds,
+    validateSimilarityEdges,
+} from './similarity-utils.js';
+import {
+    canOpenPopover,
+    isPointerDrag,
+    syncBillboardQuaternions,
+} from './interaction-utils.js';
 import { SITE_CONFIG } from './site-config.js';
 import {
-    calculateBounds,
+    cameraDistanceForZoom,
+    calculateRobustBounds,
     computeFitDistance,
     createViewState,
     filterVisualizationNodes,
     fitCameraLimits,
     getControlPolicy,
     layoutNodes,
+    panDeltaForDirection,
+    planViewTransition,
+    zoomPercentageForDistance,
 } from './visualization-utils.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -24,12 +39,16 @@ document.addEventListener('DOMContentLoaded', () => {
     let filteredLabels = [];
     let videoMeshes = [];
     let labelSprites = [];
+    let similarityLineGroup = null;
+    let similarityLines = [];
+    let similarityEdges = [];
+    let runtimeManifest = null;
     let viewState = createViewState();
     const mouse = new THREE.Vector2();
     let highlightedMesh = null;
     const meshHalfWidth = 16;
     const meshHalfHeight = meshHalfWidth * (455 / 256);
-    const defaultLabelFontSize = 36;
+    const defaultLabelFontSize = 56;
     const defaultLabelSpriteHeight = 30;
     let labelTextSize = defaultLabelFontSize;
     let objectPositionTweens = [];
@@ -37,13 +56,27 @@ document.addEventListener('DOMContentLoaded', () => {
     let targetTween = null;
     const visualizationSettings = {
         scatterScale: 2.5,
-        gridGap: 40,
-        scatterAxes: [0, 1],
+        gridGap: 8,
+        gridColumns: 15,
+    };
+    const navigationSettings = {
+        fitDistance: null,
+        zoomStep: 10,
+        panStep: 20,
+    };
+    const gridColumnsByRepresentation = {
+        video: 15,
+        label: 10,
     };
     let activeFilters = {
         category: [],
         label: [],
         source: []
+    };
+    const pointerGesture = {
+        pointerId: null,
+        start: null,
+        current: null,
     };
 
     // DOM Elements
@@ -65,14 +98,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const gridSettingsGroup = document.getElementById('grid-settings-group');
     const gridGapSlider = document.getElementById('grid-gap-slider');
     const gridGapValue = document.getElementById('grid-gap-value');
+    const gridColumnsInput = document.getElementById('grid-columns-input');
+    const gridColumnsValue = document.getElementById('grid-columns-value');
     const scatterSettingsGroup = document.getElementById('scatter-settings-group');
     const scatterScaleSlider = document.getElementById('scatter-scale-slider');
     const scatterScaleValue = document.getElementById('scatter-scale-value');
-    const scatterXAxis = document.getElementById('scatter-x-axis');
-    const scatterYAxis = document.getElementById('scatter-y-axis');
+    const similaritySettingsGroup = document.getElementById('similarity-settings-group');
+    const similarityThresholdSlider = document.getElementById('similarity-threshold-slider');
+    const similarityThresholdValue = document.getElementById('similarity-threshold-value');
+    const similarityDimSlider = document.getElementById('similarity-dim-slider');
+    const similarityDimValue = document.getElementById('similarity-dim-value');
     const orbitControlGroup = document.getElementById('orbit-control-group');
     const autoRotateToggle = document.getElementById('auto-rotate-toggle');
     const fitViewButton = document.getElementById('fit-view-button');
+    const zoomOutButton = document.getElementById('zoom-out-button');
+    const zoomInButton = document.getElementById('zoom-in-button');
+    const zoomPercentageInput = document.getElementById('zoom-percentage-input');
+    const panStepInput = document.getElementById('pan-step-input');
+    const navigationFitButton = document.getElementById('navigation-fit-button');
+    const panButtons = {
+        up: document.getElementById('pan-up-button'),
+        down: document.getElementById('pan-down-button'),
+        left: document.getElementById('pan-left-button'),
+        right: document.getElementById('pan-right-button'),
+    };
 
     // Video Overlay UI
     const videoOverlay = document.getElementById('video-overlay');
@@ -122,6 +171,8 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Basic Scene Setup
         scene = new THREE.Scene();
+        similarityLineGroup = new THREE.Group();
+        scene.add(similarityLineGroup);
         camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
         camera.position.z = 280; // Reduced by 100% from 560
         
@@ -158,6 +209,104 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- DATA HANDLING ---
+    async function sha256Hex(buffer) {
+        if (!globalThis.crypto?.subtle) {
+            throw new Error('runtime requires Web Crypto for artifact validation');
+        }
+        const digest = await globalThis.crypto.subtle.digest('SHA-256', buffer);
+        return [...new Uint8Array(digest)]
+            .map((value) => value.toString(16).padStart(2, '0'))
+            .join('');
+    }
+
+    async function fetchJsonArtifact(path, expectedHash) {
+        if (
+            typeof path !== 'string'
+            || path.includes('..')
+            || !/^assets\/data\/[a-z0-9./-]+\.json$/.test(path)
+            || !/^[a-f0-9]{64}$/.test(expectedHash ?? '')
+        ) {
+            throw new Error(`invalid runtime artifact contract: ${path}`);
+        }
+        const response = await fetch(path);
+        if (!response.ok) {
+            throw new Error(`runtime artifact failed to load: ${path}`);
+        }
+        const bytes = await response.arrayBuffer();
+        const actualHash = await sha256Hex(bytes);
+        if (actualHash !== expectedHash) {
+            throw new Error(`runtime artifact hash mismatch: ${path}`);
+        }
+        return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function validateProjectionData(
+        artifact,
+        space,
+        expectedIds,
+        vectorVersion,
+        sourceManifestSha256,
+    ) {
+        if (
+            artifact?.schemaVersion !== 1
+            || artifact.projectionVersion !== 'projection-2d-v1'
+            || artifact.space !== space
+            || artifact.vectorSpaceVersion !== vectorVersion
+            || artifact.sourceManifestSha256 !== sourceManifestSha256
+            || artifact.assetCount !== expectedIds.length
+            || !Array.isArray(artifact.coordinates)
+        ) {
+            throw new Error(`${space} 2D projection metadata is invalid`);
+        }
+        const expected = new Set(expectedIds);
+        const seen = new Set();
+        const coordinates = new Map();
+        artifact.coordinates.forEach((item) => {
+            if (
+                !item
+                || typeof item.id !== 'string'
+                || seen.has(item.id)
+                || !expected.has(item.id)
+                || !Array.isArray(item.coordinates)
+                || item.coordinates.length !== 2
+                || item.coordinates.some((value) => !Number.isFinite(value))
+            ) {
+                throw new Error(`${space} 2D projection has an invalid ID join`);
+            }
+            seen.add(item.id);
+            coordinates.set(item.id, item.coordinates.map(Number));
+        });
+        if (seen.size !== expected.size) {
+            throw new Error(`${space} 2D projection is incomplete`);
+        }
+        return coordinates;
+    }
+
+    async function loadSelectedProjection(
+        spec,
+        space,
+        expectedIds,
+        vectorVersion,
+        sourceManifestSha256,
+    ) {
+        const expectedPath = `assets/data/projections/${space}-2d-v1.json`;
+        if (
+            !spec
+            || spec.path !== expectedPath
+            || spec.sourceManifestSha256 !== sourceManifestSha256
+        ) {
+            throw new Error(`${space} 2D projection selection is missing or unsafe`);
+        }
+        const artifact = await fetchJsonArtifact(spec.path, spec.sha256);
+        return validateProjectionData(
+            artifact,
+            space,
+            expectedIds,
+            vectorVersion,
+            sourceManifestSha256,
+        );
+    }
+
     async function loadVideoData() {
         try {
             debugLog('Loading runtime index manifest');
@@ -166,22 +315,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(`HTTP error! Status: ${manifestResponse.status}`);
             }
             const manifest = await manifestResponse.json();
-            const indexPath = (filename) => {
-                if (!/^[a-z0-9.-]+\.json$/.test(filename ?? '')) {
-                    throw new Error(`unsafe runtime index filename: ${filename}`);
-                }
-                return `assets/data/${filename}`;
-            };
-            const [videoResponse, labelResponse] = await Promise.all([
-                fetch(indexPath(manifest.videoIndex)),
-                fetch(indexPath(manifest.labelIndex)),
-            ]);
-            if (!videoResponse.ok || !labelResponse.ok) {
-                throw new Error('runtime index artifact failed to load');
+            if (
+                manifest.videoIndex !== 'video-index.v2.json'
+                || manifest.labelIndex !== 'label-index.v1.json'
+            ) {
+                throw new Error('runtime index selection is unsafe');
             }
+            const artifacts = manifest.artifacts;
+            const videoSpec = artifacts?.video;
+            const labelSpec = artifacts?.label;
             const [videoData, labelData] = await Promise.all([
-                videoResponse.json(),
-                labelResponse.json(),
+                fetchJsonArtifact(`assets/data/${manifest.videoIndex}`, videoSpec?.sha256),
+                fetchJsonArtifact(`assets/data/${manifest.labelIndex}`, labelSpec?.sha256),
             ]);
 
             videos = videoData.map(video => {
@@ -202,11 +347,88 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 return label;
             });
+            const selectedProjections = manifest.projections;
+            if (
+                !selectedProjections
+                || typeof selectedProjections !== 'object'
+                || !selectedProjections.video2d
+                || !selectedProjections.label2d
+                || typeof manifest.sourceManifests?.video !== 'string'
+                || typeof manifest.sourceManifests?.label !== 'string'
+            ) {
+                throw new Error('runtime requires both selected 2D projections');
+            }
+            const [videoCoordinates, labelCoordinates] = await Promise.all([
+                loadSelectedProjection(
+                    selectedProjections.video2d,
+                    'video',
+                    videos.map((video) => video.id),
+                    manifest.videoVectorSpaceVersion,
+                    manifest.sourceManifests.video,
+                ),
+                loadSelectedProjection(
+                    selectedProjections.label2d,
+                    'label',
+                    labels.map((label) => label.id),
+                    manifest.labelVectorSpaceVersion,
+                    manifest.sourceManifests.label,
+                ),
+            ]);
+            videos = videos.map((video) => ({
+                ...video,
+                coordinates2d: videoCoordinates.get(video.id),
+            }));
+            labels = labels.map((label) => ({
+                ...label,
+                coordinates2d: labelCoordinates.get(label.id),
+            }));
+            const edgeSpec = artifacts?.labelEdges;
+            if (edgeSpec) {
+                if (
+                    edgeSpec.path !== 'assets/data/label-similarity-edges.v1.json'
+                    || edgeSpec.sourceManifestSha256 !== manifest.sourceManifests?.label
+                ) {
+                    throw new Error('unsafe Label similarity edge path');
+                }
+                const edgeData = await fetchJsonArtifact(edgeSpec.path, edgeSpec.sha256);
+                const edgeErrors = validateSimilarityEdges(
+                    edgeData?.edges,
+                    labels.map((label) => label.id),
+                );
+                if (
+                    edgeData?.schemaVersion !== 1
+                    || edgeData.edgeVersion !== 'label-cosine-edges-v1'
+                    || edgeData.vectorSpaceVersion !== manifest.labelVectorSpaceVersion
+                    || edgeData.metric !== 'cosine'
+                    || edgeData.sourceManifestSha256 !== manifest.sourceManifests.label
+                    || edgeErrors.length > 0
+                ) {
+                    throw new Error(`invalid Label similarity edges: ${edgeErrors.join(', ')}`);
+                }
+                similarityEdges = edgeData.edges;
+                const recommendedThreshold = Number(
+                    edgeData.similarityDistribution?.p90,
+                );
+                if (Number.isFinite(recommendedThreshold)) {
+                    const min = Number(similarityThresholdSlider.min);
+                    const max = Number(similarityThresholdSlider.max);
+                    const threshold = Math.min(
+                        max,
+                        Math.max(min, Math.round(recommendedThreshold * 100) / 100),
+                    );
+                    similarityThresholdSlider.value = String(threshold);
+                    similarityThresholdValue.textContent = threshold.toFixed(2);
+                }
+            } else {
+                similarityEdges = [];
+            }
+            runtimeManifest = manifest;
             filteredVideos = [...videos];
             filteredLabels = [...labels];
             debugLog(`Loaded and processed ${videos.length} videos and ${labels.length} labels.`);
         } catch (error) {
             debugLog('ERROR loading video data', { message: error.message });
+            throw error;
         }
     }
 
@@ -223,6 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
         populateSelect(categoryFilter, categories);
         updateLabelFilter(); // Initial population of labels
         populateSelect(sourceFilter, sources);
+        syncGridColumnsControl();
         updateFilterVisibility();
         debugLog('Filters populated.');
     }
@@ -274,6 +497,18 @@ document.addEventListener('DOMContentLoaded', () => {
         filteredCountEl.textContent = `${visible} visible`;
     }
 
+    function syncGridColumnsControl() {
+        const count = viewState.representation === 'label'
+            ? labels.length
+            : videos.length;
+        const defaultColumns = Math.max(1, Math.ceil(Math.sqrt(count)));
+        const current = gridColumnsByRepresentation[viewState.representation]
+            || defaultColumns;
+        visualizationSettings.gridColumns = current;
+        gridColumnsInput.value = String(current);
+        gridColumnsValue.textContent = String(current);
+    }
+
     function updateFilterVisibility() {
         const visibility = getRepresentationFilterVisibility(viewState.representation);
         labelFilterGroup.hidden = !visibility.showLabel;
@@ -281,10 +516,111 @@ document.addEventListener('DOMContentLoaded', () => {
         labelSizeGroup.hidden = !visibility.showLabelSize;
         gridSettingsGroup.hidden = viewState.layout !== '2d-grid';
         scatterSettingsGroup.hidden = viewState.layout !== '2d-scatter';
+        similaritySettingsGroup.hidden = (
+            !visibility.showSimilarityThreshold || similarityEdges.length === 0
+        );
+    }
+
+    function clearSimilarityLines() {
+        similarityLines.forEach(({ line }) => {
+            line.geometry.dispose();
+            line.material.dispose();
+            similarityLineGroup?.remove(line);
+        });
+        similarityLines = [];
+    }
+
+    function clearLabelHoverState() {
+        labelSprites.forEach((sprite) => {
+            sprite.material.opacity = 1;
+        });
+        clearSimilarityLines();
+    }
+
+    function updateSimilarityLines() {
+        const objectsById = new Map(
+            labelSprites.map((sprite) => [sprite.userData.id, sprite]),
+        );
+        similarityLines.forEach(({ line, sourceId, targetId }) => {
+            const source = objectsById.get(sourceId);
+            const target = objectsById.get(targetId);
+            if (!source || !target) {
+                line.visible = false;
+                return;
+            }
+            const values = line.geometry.attributes.position.array;
+            values[0] = source.position.x;
+            values[1] = source.position.y;
+            values[2] = source.position.z;
+            values[3] = target.position.x;
+            values[4] = target.position.y;
+            values[5] = target.position.z;
+            line.geometry.attributes.position.needsUpdate = true;
+            line.visible = true;
+        });
+    }
+
+    function applyLabelHoverState(labelSprite) {
+        clearLabelHoverState();
+        if (!labelSprite || viewState.representation !== 'label') return;
+        const visibleIds = labelSprites
+            .filter((sprite) => sprite.visible)
+            .map((sprite) => sprite.userData.id);
+        const threshold = Number(similarityThresholdSlider.value);
+        const related = relatedNodeIds(
+            similarityEdges,
+            labelSprite.userData.id,
+            threshold,
+            visibleIds,
+        );
+        const objectsById = new Map(
+            labelSprites.map((sprite) => [sprite.userData.id, sprite]),
+        );
+        const dimOpacity = opacityForDimStrength(Number(similarityDimSlider.value));
+        labelSprites.forEach((sprite) => {
+            sprite.material.opacity = related.has(sprite.userData.id) ? 1 : dimOpacity;
+        });
+        edgesForThreshold(
+            similarityEdges,
+            labelSprite.userData.id,
+            threshold,
+            visibleIds,
+            200,
+        ).forEach((edge) => {
+            const source = objectsById.get(edge.sourceId);
+            const target = objectsById.get(edge.targetId);
+            if (!source || !target) return;
+            const geometry = new THREE.BufferGeometry().setFromPoints([
+                source.position.clone(),
+                target.position.clone(),
+            ]);
+            const line = new THREE.Line(
+                geometry,
+                new THREE.LineBasicMaterial({
+                    color: 0x79c7ff,
+                    transparent: true,
+                    opacity: 0.78,
+                    depthTest: false,
+                }),
+            );
+            line.renderOrder = -1;
+            similarityLines.push({
+                line,
+                sourceId: edge.sourceId,
+                targetId: edge.targetId,
+            });
+            similarityLineGroup.add(line);
+        });
+        updateSimilarityLines();
     }
 
     // --- 3D MESH CREATION ---
     function clearSceneObjects() {
+        clearLabelHoverState();
+        if (highlightedMesh) {
+            highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
+            highlightedMesh = null;
+        }
         videoMeshes.forEach(mesh => scene.remove(mesh));
         labelSprites.forEach((sprite) => {
             scene.remove(sprite);
@@ -414,6 +750,7 @@ document.addEventListener('DOMContentLoaded', () => {
         labelSizeValue.textContent = `${nextSize}px`;
         if (viewState.representation !== 'label') return;
 
+        clearLabelHoverState();
         if (highlightedMesh) {
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
             highlightedMesh = null;
@@ -482,6 +819,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 transformView(viewState.layout, { animate: false, fitAnimate: false });
             }
         });
+        gridColumnsInput.addEventListener('change', (event) => {
+            const min = Number(gridColumnsInput.min);
+            const max = Number(gridColumnsInput.max);
+            const requested = Number(event.target.value);
+            if (!Number.isFinite(requested)) {
+                syncGridColumnsControl();
+                return;
+            }
+            const value = Math.min(max, Math.max(min, Math.floor(requested)));
+            gridColumnsByRepresentation[viewState.representation] = value;
+            visualizationSettings.gridColumns = value;
+            gridColumnsInput.value = String(value);
+            gridColumnsValue.textContent = String(value);
+            if (viewState.layout === '2d-grid') {
+                transformView(viewState.layout, { animate: false, fitAnimate: false });
+            }
+        });
         scatterScaleSlider.addEventListener('input', (event) => {
             visualizationSettings.scatterScale = Number(event.target.value);
             scatterScaleValue.textContent = `${visualizationSettings.scatterScale}×`;
@@ -489,26 +843,45 @@ document.addEventListener('DOMContentLoaded', () => {
                 transformView(viewState.layout, { animate: false, fitAnimate: false });
             }
         });
-        const updateScatterAxes = () => {
-            let xAxis = Number(scatterXAxis.value);
-            let yAxis = Number(scatterYAxis.value);
-            if (xAxis === yAxis) {
-                yAxis = (xAxis + 1) % 3;
-                scatterYAxis.value = String(yAxis);
+        similarityThresholdSlider.addEventListener('input', (event) => {
+            similarityThresholdValue.textContent = Number(event.target.value).toFixed(2);
+            if (highlightedMesh?.userData.kind === 'label') {
+                applyLabelHoverState(highlightedMesh);
             }
-            visualizationSettings.scatterAxes = [xAxis, yAxis];
-            if (viewState.layout === '2d-scatter') {
-                transformView(viewState.layout, { animate: false, fitAnimate: false });
+        });
+        similarityDimSlider.addEventListener('input', (event) => {
+            similarityDimValue.textContent = `${Math.round(Number(event.target.value) * 100)}%`;
+            if (highlightedMesh?.userData.kind === 'label') {
+                applyLabelHoverState(highlightedMesh);
             }
-        };
-        scatterXAxis.addEventListener('change', updateScatterAxes);
-        scatterYAxis.addEventListener('change', updateScatterAxes);
+        });
 
         // Orbit toggle
         autoRotateToggle.addEventListener('change', (e) => {
             controls.autoRotate = viewState.layout === '3d' && e.target.checked;
         });
         fitViewButton.addEventListener('click', () => fitView());
+        navigationFitButton.addEventListener('click', () => fitView());
+        zoomOutButton.addEventListener('click', () => {
+            setZoomPercentage(Number(zoomPercentageInput.value) - navigationSettings.zoomStep);
+        });
+        zoomInButton.addEventListener('click', () => {
+            setZoomPercentage(Number(zoomPercentageInput.value) + navigationSettings.zoomStep);
+        });
+        zoomPercentageInput.addEventListener('change', (event) => {
+            setZoomPercentage(event.target.value);
+        });
+        panStepInput.addEventListener('change', (event) => {
+            const value = Number(event.target.value);
+            if (Number.isFinite(value) && value >= 0) {
+                navigationSettings.panStep = value;
+                panStepInput.value = String(value);
+            }
+        });
+        Object.entries(panButtons).forEach(([direction, button]) => {
+            button.addEventListener('click', () => panCamera(direction));
+        });
+        controls.addEventListener('change', syncNavigationZoom);
 
         // Filter changes
         categoryFilter.addEventListener('change', () => handleFilterChange('category', categoryFilter));
@@ -540,7 +913,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Mouse interaction
         window.addEventListener('mousemove', onMouseMove);
-        window.addEventListener('click', onMouseClick);
+        window.addEventListener('pointerdown', onPointerDown);
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+        window.addEventListener('pointercancel', clearPointerGesture);
         
         // Window resize
         window.addEventListener('resize', onWindowResize);
@@ -568,6 +944,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Add click handler for overlay background
         videoOverlay.addEventListener('click', (e) => {
             if (e.target === videoOverlay) {
+                clearPointerGesture();
+                setHighlightedMesh(null);
                 closeVideoOverlay();
             }
         });
@@ -596,6 +974,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 option.selected = false;
             });
         }
+        syncGridColumnsControl();
         updateFilterVisibility();
         applyFilters();
     }
@@ -629,6 +1008,65 @@ document.addEventListener('DOMContentLoaded', () => {
     function onMouseMove(event) {
         mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
         mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    }
+
+    function onPointerDown(event) {
+        if (
+            event.button !== 0
+            || event.target !== renderer.domElement
+            || document.body.classList.contains('modal-open')
+        ) {
+            return;
+        }
+        pointerGesture.pointerId = event.pointerId;
+        pointerGesture.start = { x: event.clientX, y: event.clientY };
+        pointerGesture.current = { x: event.clientX, y: event.clientY };
+    }
+
+    function onPointerMove(event) {
+        onMouseMove(event);
+        if (event.pointerId !== pointerGesture.pointerId) return;
+        pointerGesture.current = { x: event.clientX, y: event.clientY };
+    }
+
+    function clearPointerGesture() {
+        pointerGesture.pointerId = null;
+        pointerGesture.start = null;
+        pointerGesture.current = null;
+    }
+
+    function objectAtPointer(event) {
+        mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+        return raycaster.intersectObjects(activeObjects())[0]?.object ?? null;
+    }
+
+    function openObjectOverlay(object) {
+        if (!object) return;
+        if (object.userData.kind === 'label') {
+            openLabelOverlay(object.userData);
+        } else {
+            openVideoOverlay(object.userData);
+        }
+    }
+
+    function onPointerUp(event) {
+        if (event.pointerId !== pointerGesture.pointerId) return;
+        const start = pointerGesture.start;
+        const current = pointerGesture.current ?? {
+            x: event.clientX,
+            y: event.clientY,
+        };
+        const isTap = !isPointerDrag(start, current);
+        const targetIsCanvas = event.target === renderer.domElement;
+        const modalOpen = document.body.classList.contains('modal-open');
+        if (canOpenPopover({ isTap, targetIsCanvas, modalOpen })) {
+            const object = objectAtPointer(event);
+            setHighlightedMesh(object);
+            openObjectOverlay(object);
+        }
+        clearPointerGesture();
     }
 
     function openVideoOverlay(video) {
@@ -674,6 +1112,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function closeVideoOverlay() {
+        clearPointerGesture();
+        setHighlightedMesh(null);
         videoOverlay.style.display = 'none';
         overlayVideo.pause();
         overlayVideo.src = '';
@@ -686,34 +1126,26 @@ document.addEventListener('DOMContentLoaded', () => {
         previousFocusedElement = null;
     }
 
-    function onMouseClick(event) {
-        if (
-            event.target !== renderer.domElement
-            || !highlightedMesh
-            || document.body.classList.contains('modal-open')
-        ) {
-            return;
+    function setHighlightedMesh(nextMesh) {
+        if (nextMesh === highlightedMesh) return;
+        if (highlightedMesh) {
+            highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
         }
-        if (highlightedMesh.userData.kind === 'label') {
-            openLabelOverlay(highlightedMesh.userData);
-        } else {
-            openVideoOverlay(highlightedMesh.userData);
+        clearLabelHoverState();
+        highlightedMesh = nextMesh;
+        if (highlightedMesh) {
+            highlightedMesh.scale.copy(highlightedMesh.userData.baseScale).multiplyScalar(1.2);
+            if (highlightedMesh.userData.kind === 'label') {
+                applyLabelHoverState(highlightedMesh);
+            }
         }
     }
-    
+
     function checkIntersections() {
         raycaster.setFromCamera(mouse, camera);
         const intersects = raycaster.intersectObjects(activeObjects());
-
-        if (highlightedMesh) {
-            highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
-            highlightedMesh = null;
-        }
-
-        if (intersects.length > 0) {
-            highlightedMesh = intersects[0].object;
-            highlightedMesh.scale.copy(highlightedMesh.userData.baseScale).multiplyScalar(1.2);
-        }
+        const nextMesh = intersects.length > 0 ? intersects[0].object : null;
+        setHighlightedMesh(nextMesh);
     }
     
     // --- VIEW TRANSFORMATIONS ---
@@ -722,9 +1154,9 @@ document.addEventListener('DOMContentLoaded', () => {
             scale: layout === '2d-scatter' ? visualizationSettings.scatterScale : 2.5,
             horizontalSpacing: 40,
             verticalSpacing: 80,
-            scatterAxes: visualizationSettings.scatterAxes,
         };
         if (layout === '2d-grid') {
+            options.columns = visualizationSettings.gridColumns;
             options.horizontalSpacing = visualizationSettings.gridGap;
             options.verticalSpacing = visualizationSettings.gridGap;
             options.itemSizes = new Map(
@@ -757,14 +1189,35 @@ document.addEventListener('DOMContentLoaded', () => {
         type,
         { animate = true, fitAnimate = animate, duration = 1500 } = {},
     ) {
-        viewState = createViewState({ ...viewState, layout: type });
-        applyControlPolicy(type);
-        updateFilterVisibility();
-        debugLog(`Transforming to ${type} view`);
+        const currentLayout = viewState.layout;
         const nodes = viewState.representation === 'label' ? filteredLabels : filteredVideos;
         const objects = activeObjects();
         const objectsById = new Map(objects.map((object) => [object.userData.id, object]));
-        const positions = layoutNodes(nodes, type, layoutOptionsFor(type));
+        let transition;
+        try {
+            transition = planViewTransition(
+                viewState,
+                type,
+                nodes,
+                layoutOptionsFor(type),
+            );
+        } catch (error) {
+            debugLog('Unable to apply view transition', {
+                layout: type,
+                message: error.message,
+            });
+            const currentRadio = document.querySelector(
+                `input[name="visualization"][value="${currentLayout}"]`,
+            );
+            if (currentRadio) currentRadio.checked = true;
+            return false;
+        }
+
+        viewState = transition.viewState;
+        applyControlPolicy(type);
+        updateFilterVisibility();
+        debugLog(`Transforming to ${type} view`);
+        const positions = transition.positions;
         const positionsById = new Map(positions.map((item) => [item.id, item.position]));
 
         stopViewTweens();
@@ -793,6 +1246,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }),
             { animate: fitAnimate, duration },
         );
+        return true;
     }
 
     function applyControlPolicy(layout) {
@@ -827,13 +1281,82 @@ document.addEventListener('DOMContentLoaded', () => {
                 z: position.z,
             },
         ]));
-        return calculateBounds(points);
+        return calculateRobustBounds(points);
     }
 
-    function fitCameraToPositions(positions, { animate = true, duration = 500 } = {}) {
+    function syncNavigationZoom() {
+        if (!navigationSettings.fitDistance || !camera || !controls) return;
+        const distance = camera.position.distanceTo(controls.target);
+        const percentage = zoomPercentageForDistance(
+            navigationSettings.fitDistance,
+            distance,
+        );
+        const min = Number(zoomPercentageInput.min);
+        const max = Number(zoomPercentageInput.max);
+        const displayed = Math.min(max, Math.max(min, percentage));
+        zoomPercentageInput.value = String(Math.round(displayed));
+    }
+
+    function setZoomPercentage(value) {
+        const requested = Number(value);
+        if (!Number.isFinite(requested) || !navigationSettings.fitDistance) return;
+        const minPercentage = Number(zoomPercentageInput.min);
+        const maxPercentage = Number(zoomPercentageInput.max);
+        const percentage = Math.min(
+            maxPercentage,
+            Math.max(minPercentage, requested),
+        );
+        const direction = camera.position.clone().sub(controls.target);
+        if (direction.lengthSq() === 0) direction.set(0, 0, 1);
+        direction.normalize();
+        const distance = cameraDistanceForZoom(
+            navigationSettings.fitDistance,
+            percentage,
+            controls.minDistance,
+            controls.maxDistance,
+        );
+        stopCameraTweens();
+        camera.position.copy(controls.target).add(direction.multiplyScalar(distance));
+        controls.update();
+        zoomPercentageInput.value = String(Math.round(percentage));
+    }
+
+    function panCamera(direction) {
+        const step = Number(panStepInput.value);
+        if (!Number.isFinite(step) || step < 0) return;
+        camera.updateMatrixWorld();
+        const right = new THREE.Vector3()
+            .setFromMatrixColumn(camera.matrixWorld, 0)
+            .normalize();
+        const up = new THREE.Vector3()
+            .setFromMatrixColumn(camera.matrixWorld, 1)
+            .normalize();
+        const delta = panDeltaForDirection(
+            direction,
+            step,
+            right,
+            up,
+        );
+        stopCameraTweens();
+        const offset = new THREE.Vector3(delta.x, delta.y, delta.z);
+        camera.position.add(offset);
+        controls.target.add(offset);
+        controls.update();
+    }
+
+    function fitCameraToPositions(
+        positions,
+        { animate = true, duration = 500, preserveZoom = false } = {},
+    ) {
         if (!camera || !controls || positions.length === 0) return false;
         const bounds = expandedBoundsForPositions(positions);
         if (!bounds) return false;
+        const previousZoom = preserveZoom && navigationSettings.fitDistance
+            ? zoomPercentageForDistance(
+                navigationSettings.fitDistance,
+                camera.position.distanceTo(controls.target),
+            )
+            : null;
 
         const fov = camera.fov * (Math.PI / 180);
         const distance = computeFitDistance(bounds, fov, camera.aspect, 1.15);
@@ -851,6 +1374,8 @@ document.addEventListener('DOMContentLoaded', () => {
         controls.maxDistance = Math.max(controls.maxDistance, cameraLimits.maxDistance);
         camera.far = Math.max(camera.far, cameraLimits.far);
         camera.updateProjectionMatrix();
+        navigationSettings.fitDistance = distance;
+        zoomPercentageInput.value = '100';
         stopCameraTweens();
 
         if (animate) {
@@ -867,6 +1392,7 @@ document.addEventListener('DOMContentLoaded', () => {
             controls.target.set(center.x, center.y, center.z);
             controls.update();
         }
+        if (previousZoom !== null) setZoomPercentage(previousZoom);
         return true;
     }
 
@@ -900,7 +1426,7 @@ document.addEventListener('DOMContentLoaded', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
-        fitView({ animate: false });
+        fitView({ animate: false, preserveZoom: true });
     }
 
     // --- RENDER LOOP ---
@@ -910,9 +1436,11 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             TWEEN.update();
             controls.update();
+            syncBillboardQuaternions(videoMeshes, camera);
 
             // Update active object sorting on each frame
             sortActiveObjects();
+            updateSimilarityLines();
             
             checkIntersections();
             renderer.render(scene, camera);

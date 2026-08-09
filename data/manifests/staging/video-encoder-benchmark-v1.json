@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "benchmarkVersion": "video-encoder-benchmark-v1",
+  "sourceManifestPath": "data/manifests/video-embeddings-v2.json",
+  "sourceManifestSha256": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a",
+  "sourceVectorSpaceVersion": "video-v2",
+  "inputCount": 200,
+  "baseline": {
+    "candidateKey": "openai-clip-vit-l14",
+    "status": "active-baseline",
+    "model": {
+      "name": "ViT-L/14",
+      "package": "clip",
+      "packageVersion": "1.0",
+      "packageRevision": "unavailable",
+      "packageSourceSha256": "94c167dd6d0c9fa051b18c41f50c1fd3a83cbcd3b3441c26386224945751d880",
+      "weightsPath": "/Users/shuffleo/.cache/clip/ViT-L-14.pt",
+      "weightsSha256": "b8cca3fd41ae0c99ba7e8951adf17d267cdb84cd88be6f7c2e0eca1737a03836",
+      "embeddingDimensions": 768,
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "preprocessing": "OpenAI CLIP ViT-L/14 preprocess"
+    },
+    "framePolicy": [
+      "existing-ai-thumbnail-at-00:00:01",
+      "participant-first-decodable-frame-at-zero"
+    ],
+    "comparisonMetrics": {
+      "sameInputKnnOverlap": 1.0,
+      "repeatEncodingMaxAbsDelta": "not-measured-from-saved-manifest",
+      "runtimeSeconds": "not-measured-from-saved-manifest"
+    }
+  },
+  "encoderCandidates": [
+    {
+      "candidateKey": "openclip-vit-large-patch14",
+      "adapter": "open_clip.create_model_and_transforms + encode_image",
+      "package": "open_clip_torch",
+      "packageImport": "open_clip",
+      "modelId": "ViT-L-14",
+      "pretrained": "openai",
+      "licenseReview": "required-per-weight",
+      "status": "adapter-unavailable",
+      "installedVersion": null,
+      "weightsDownloaded": false,
+      "selectionEligible": false,
+      "reason": "weight download and inference are opt-in; no candidate can become canonical without a full semantic/reproducibility benchmark"
+    },
+    {
+      "candidateKey": "siglip2-base-patch16-224",
+      "adapter": "transformers.Siglip2VisionModel + pixel_values",
+      "package": "transformers",
+      "packageImport": "transformers",
+      "modelId": "google/siglip2-base-patch16-224",
+      "pretrained": "huggingface-revision-required",
+      "licenseReview": "required-per-weight",
+      "status": "adapter-available-not-run",
+      "installedVersion": "5.14.1",
+      "weightsDownloaded": false,
+      "selectionEligible": false,
+      "reason": "weight download and inference are opt-in; no candidate can become canonical without a full semantic/reproducibility benchmark"
+    }
+  ],
+  "frameAggregationCandidates": [
+    {
+      "strategy": "existing-single-frame",
+      "status": "baseline",
+      "description": "Use the committed thumbnail/frame already consumed by Video v2."
+    },
+    {
+      "strategy": "uniform-eight-frame-mean",
+      "status": "not-run",
+      "description": "Encode eight uniform frames and L2-normalize their mean."
+    },
+    {
+      "strategy": "uniform-eight-frame-attention-free-mean",
+      "status": "not-run",
+      "description": "Same frame set with mean pooling; compare against max/median pooling."
+    },
+    {
+      "strategy": "portrait-safe-letterbox",
+      "status": "not-run",
+      "description": "Preserve portrait content with letterbox preprocessing."
+    }
+  ],
+  "requiredMetrics": [
+    "curated-semantic-pair-score",
+    "original-space-knn-preservation",
+    "repeat-encoding-delta",
+    "runtime-and-peak-memory",
+    "license-and-weight-reproducibility"
+  ],
+  "selection": null,
+  "selectionStatus": "pending-user-review"
+}

@@ -1,0 +1,5 @@
+# Optional, review-only image encoder benchmark environment.
+# Keep this separate from the active CLIP pipeline so candidate downloads
+# cannot change the canonical Video vector space implicitly.
+open_clip_torch==2.31.0
+transformers==5.14.1

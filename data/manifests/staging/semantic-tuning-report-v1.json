@@ -1,0 +1,381 @@
+{
+  "schemaVersion": 1,
+  "tuningVersion": "semantic-tuning-v1",
+  "sourceManifestSha256": {
+    "video": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a",
+    "label": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
+  },
+  "video": {
+    "semanticDiagnostics": {
+      "withinCategoryPairs": 3930,
+      "acrossCategoryPairs": 15970,
+      "meanWithinCategoryCosine": 0.6307605259931426,
+      "meanAcrossCategoryCosine": 0.6219082711784183,
+      "withinMinusAcrossMargin": 0.008852254814724292,
+      "interpretation": "category separation is a diagnostic, not proof of human semantic quality"
+    },
+    "reducers": {
+      "t-SNE": {
+        "runs": [
+          {
+            "seed": 13,
+            "reducer": {
+              "method": "t-SNE",
+              "components": 2,
+              "metric": "cosine",
+              "randomState": 13,
+              "perplexity": 30,
+              "maxIter": 1000,
+              "learningRate": 200,
+              "init": "random",
+              "dependencyVersion": "1.6.1"
+            },
+            "trustworthinessAt10": 0.8599945799457995,
+            "knnOverlapAt10": 0.442
+          },
+          {
+            "seed": 42,
+            "reducer": {
+              "method": "t-SNE",
+              "components": 2,
+              "metric": "cosine",
+              "randomState": 42,
+              "perplexity": 30,
+              "maxIter": 1000,
+              "learningRate": 200,
+              "init": "random",
+              "dependencyVersion": "1.6.1"
+            },
+            "trustworthinessAt10": 0.8695962059620597,
+            "knnOverlapAt10": 0.4470000000000002
+          },
+          {
+            "seed": 97,
+            "reducer": {
+              "method": "t-SNE",
+              "components": 2,
+              "metric": "cosine",
+              "randomState": 97,
+              "perplexity": 30,
+              "maxIter": 1000,
+              "learningRate": 200,
+              "init": "random",
+              "dependencyVersion": "1.6.1"
+            },
+            "trustworthinessAt10": 0.8576585365853658,
+            "knnOverlapAt10": 0.43999999999999995
+          }
+        ],
+        "meanTrustworthinessAt10": 0.8624164408310749,
+        "meanKnnOverlapAt10": 0.44300000000000006,
+        "meanCrossSeedKnnStabilityAt10": 0.30116666666666675
+      },
+      "UMAP": {
+        "runs": [
+          {
+            "seed": 13,
+            "reducer": {
+              "method": "UMAP",
+              "components": 2,
+              "metric": "cosine",
+              "nNeighbors": 15,
+              "minDist": 0.1,
+              "randomState": 13,
+              "dependencyVersion": "0.5.7"
+            },
+            "trustworthinessAt10": 0.8577371273712737,
+            "knnOverlapAt10": 0.428
+          },
+          {
+            "seed": 42,
+            "reducer": {
+              "method": "UMAP",
+              "components": 2,
+              "metric": "cosine",
+              "nNeighbors": 15,
+              "minDist": 0.1,
+              "randomState": 42,
+              "dependencyVersion": "0.5.7"
+            },
+            "trustworthinessAt10": 0.8598048780487805,
+            "knnOverlapAt10": 0.42849999999999994
+          },
+          {
+            "seed": 97,
+            "reducer": {
+              "method": "UMAP",
+              "components": 2,
+              "metric": "cosine",
+              "nNeighbors": 15,
+              "minDist": 0.1,
+              "randomState": 97,
+              "dependencyVersion": "0.5.7"
+            },
+            "trustworthinessAt10": 0.84820054200542,
+            "knnOverlapAt10": 0.413
+          }
+        ],
+        "meanTrustworthinessAt10": 0.8552475158084913,
+        "meanKnnOverlapAt10": 0.42316666666666664,
+        "meanCrossSeedKnnStabilityAt10": 0.30250000000000005
+      },
+      "PCA": {
+        "runs": [
+          {
+            "seed": 13,
+            "reducer": {
+              "method": "PCA",
+              "components": 2,
+              "randomState": null,
+              "metric": "euclidean",
+              "dependencyVersion": "1.6.1"
+            },
+            "trustworthinessAt10": 0.772,
+            "knnOverlapAt10": 0.23750000000000018
+          },
+          {
+            "seed": 42,
+            "reducer": {
+              "method": "PCA",
+              "components": 2,
+              "randomState": null,
+              "metric": "euclidean",
+              "dependencyVersion": "1.6.1"
+            },
+            "trustworthinessAt10": 0.772,
+            "knnOverlapAt10": 0.23750000000000018
+          },
+          {
+            "seed": 97,
+            "reducer": {
+              "method": "PCA",
+              "components": 2,
+              "randomState": null,
+              "metric": "euclidean",
+              "dependencyVersion": "1.6.1"
+            },
+            "trustworthinessAt10": 0.772,
+            "knnOverlapAt10": 0.23750000000000018
+          }
+        ],
+        "meanTrustworthinessAt10": 0.7719999999999999,
+        "meanKnnOverlapAt10": 0.23750000000000018,
+        "meanCrossSeedKnnStabilityAt10": 0.5113333333333331
+      }
+    }
+  },
+  "label": {
+    "textModelBenchmark": {
+      "selectedModel": "bge-m3",
+      "candidates": [
+        {
+          "modelId": "BAAI/bge-m3",
+          "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+          "license": "mit",
+          "languages": "100+",
+          "backend": "FlagEmbedding",
+          "maxTokens": 8192,
+          "loadSeconds": 6.69,
+          "modelKey": "bge-m3",
+          "status": "passed",
+          "embeddingDimensions": 1024,
+          "meanPositiveSimilarity": 0.7601121639537425,
+          "meanNegativeSimilarity": 0.4130107655413359,
+          "sameRelationMargin": 0.34710139841240656,
+          "repeatMaxAbsDelta": 1.5727763932882333e-07,
+          "encodeSeconds": 4.096,
+          "fixtureCount": 3
+        },
+        {
+          "modelId": "Alibaba-NLP/gte-multilingual-base",
+          "revision": "9bbca17d9273fd0d03d5725c7a4b0f6b45142062",
+          "license": "apache-2.0",
+          "languages": "70+",
+          "backend": "SentenceTransformers",
+          "maxTokens": 8192,
+          "trustRemoteCode": true,
+          "loadSeconds": 2.966,
+          "modelKey": "gte-multilingual-base",
+          "status": "failed-quality-gate",
+          "embeddingDimensions": 768,
+          "meanPositiveSimilarity": 0.7627982447368999,
+          "meanNegativeSimilarity": 0.6205540684971754,
+          "sameRelationMargin": 0.14224417623972452,
+          "repeatMaxAbsDelta": 0.00039863116632388174,
+          "encodeSeconds": 0.707,
+          "fixtureCount": 3
+        },
+        {
+          "modelId": "intfloat/multilingual-e5-large-instruct",
+          "revision": "274baa43b0e13e37fafa6428dbc7938e62e5c439",
+          "license": "mit",
+          "languages": "approximately 100",
+          "backend": "SentenceTransformers",
+          "maxTokens": 512,
+          "prefix": "Instruct: Represent this label for semantic clustering\nQuery: ",
+          "loadSeconds": 1.899,
+          "modelKey": "multilingual-e5-large-instruct",
+          "status": "failed-quality-gate",
+          "embeddingDimensions": 1024,
+          "meanPositiveSimilarity": 0.9422066431758709,
+          "meanNegativeSimilarity": 0.8340127632018494,
+          "sameRelationMargin": 0.10819387997402152,
+          "repeatMaxAbsDelta": 0.00015092688940532978,
+          "encodeSeconds": 0.468,
+          "fixtureCount": 3
+        }
+      ]
+    },
+    "reducers": {
+      "t-SNE": {
+        "runs": [
+          {
+            "seed": 13,
+            "reducer": {
+              "method": "t-SNE",
+              "components": 2,
+              "metric": "cosine",
+              "randomState": 13,
+              "perplexity": 15,
+              "maxIter": 1000,
+              "learningRate": 200,
+              "init": "random",
+              "dependencyVersion": "1.6.1"
+            },
+            "trustworthinessAt10": 0.7378195612732971,
+            "knnOverlapAt10": 0.3767441860465116
+          },
+          {
+            "seed": 42,
+            "reducer": {
+              "method": "t-SNE",
+              "components": 2,
+              "metric": "cosine",
+              "randomState": 42,
+              "perplexity": 15,
+              "maxIter": 1000,
+              "learningRate": 200,
+              "init": "random",
+              "dependencyVersion": "1.6.1"
+            },
+            "trustworthinessAt10": 0.7541316180108857,
+            "knnOverlapAt10": 0.3883720930232557
+          },
+          {
+            "seed": 97,
+            "reducer": {
+              "method": "t-SNE",
+              "components": 2,
+              "metric": "cosine",
+              "randomState": 97,
+              "perplexity": 15,
+              "maxIter": 1000,
+              "learningRate": 200,
+              "init": "random",
+              "dependencyVersion": "1.6.1"
+            },
+            "trustworthinessAt10": 0.744812798944417,
+            "knnOverlapAt10": 0.39418604651162786
+          }
+        ],
+        "meanTrustworthinessAt10": 0.7455879927428666,
+        "meanKnnOverlapAt10": 0.3864341085271317,
+        "meanCrossSeedKnnStabilityAt10": 0.36589147286821716
+      },
+      "UMAP": {
+        "runs": [
+          {
+            "seed": 13,
+            "reducer": {
+              "method": "UMAP",
+              "components": 2,
+              "metric": "cosine",
+              "nNeighbors": 15,
+              "minDist": 0.1,
+              "randomState": 13,
+              "dependencyVersion": "0.5.7"
+            },
+            "trustworthinessAt10": 0.7535873330034637,
+            "knnOverlapAt10": 0.4127906976744186
+          },
+          {
+            "seed": 42,
+            "reducer": {
+              "method": "UMAP",
+              "components": 2,
+              "metric": "cosine",
+              "nNeighbors": 15,
+              "minDist": 0.1,
+              "randomState": 42,
+              "dependencyVersion": "0.5.7"
+            },
+            "trustworthinessAt10": 0.7661553686293914,
+            "knnOverlapAt10": 0.4360465116279071
+          },
+          {
+            "seed": 97,
+            "reducer": {
+              "method": "UMAP",
+              "components": 2,
+              "metric": "cosine",
+              "nNeighbors": 15,
+              "minDist": 0.1,
+              "randomState": 97,
+              "dependencyVersion": "0.5.7"
+            },
+            "trustworthinessAt10": 0.7560283687943262,
+            "knnOverlapAt10": 0.41046511627906984
+          }
+        ],
+        "meanTrustworthinessAt10": 0.7585903568090604,
+        "meanKnnOverlapAt10": 0.41976744186046516,
+        "meanCrossSeedKnnStabilityAt10": 0.3275193798449612
+      },
+      "PCA": {
+        "runs": [
+          {
+            "seed": 13,
+            "reducer": {
+              "method": "PCA",
+              "components": 2,
+              "randomState": null,
+              "metric": "euclidean",
+              "dependencyVersion": "1.6.1"
+            },
+            "trustworthinessAt10": 0.6719445818901535,
+            "knnOverlapAt10": 0.27209302325581397
+          },
+          {
+            "seed": 42,
+            "reducer": {
+              "method": "PCA",
+              "components": 2,
+              "randomState": null,
+              "metric": "euclidean",
+              "dependencyVersion": "1.6.1"
+            },
+            "trustworthinessAt10": 0.6737423717631537,
+            "knnOverlapAt10": 0.2709302325581395
+          },
+          {
+            "seed": 97,
+            "reducer": {
+              "method": "PCA",
+              "components": 2,
+              "randomState": null,
+              "metric": "euclidean",
+              "dependencyVersion": "1.6.1"
+            },
+            "trustworthinessAt10": 0.6720435428005938,
+            "knnOverlapAt10": 0.2709302325581396
+          }
+        ],
+        "meanTrustworthinessAt10": 0.6725768321513003,
+        "meanKnnOverlapAt10": 0.2713178294573644,
+        "meanCrossSeedKnnStabilityAt10": 0.5713178294573645
+      }
+    }
+  },
+  "selectionStatus": "review-only",
+  "selection": null
+}

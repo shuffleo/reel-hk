@@ -24,6 +24,7 @@ SAFE_ID = r"^[a-z0-9]+$"
 REDUCER_SETTINGS = {
     "method": "t-SNE",
     "components": 3,
+    "metric": "euclidean",
     "randomState": 42,
     "perplexity": 30,
     "maxIter": 1000,
@@ -374,6 +375,7 @@ def compute_image_embeddings(
 
 def reduce_embeddings(
     embedding_rows: list[dict[str, Any]],
+    settings: dict[str, Any] | None = None,
 ) -> tuple[dict[str, list[float]], dict[str, Any]]:
     try:
         import numpy as np  # type: ignore
@@ -383,16 +385,27 @@ def reduce_embeddings(
             "visual index generation requires numpy and scikit-learn"
         ) from error
 
+    reducer_settings = {**REDUCER_SETTINGS, **(settings or {})}
+    if reducer_settings.get("method") != "t-SNE":
+        raise ValueError("reduce_embeddings only supports t-SNE")
+    components = reducer_settings["components"]
+    if not isinstance(components, int) or components not in {2, 3}:
+        raise ValueError("t-SNE components must be 2 or 3")
+    metric = reducer_settings.get("metric", "euclidean")
+    if not isinstance(metric, str) or not metric:
+        raise ValueError("t-SNE metric must be a non-empty string")
+
     ordered = sorted(embedding_rows, key=lambda row: row["id"])
     values = np.asarray([row["embedding"] for row in ordered], dtype=np.float32)
-    perplexity = min(REDUCER_SETTINGS["perplexity"], len(ordered) - 1)
+    perplexity = min(reducer_settings["perplexity"], len(ordered) - 1)
     reducer = TSNE(
-        n_components=REDUCER_SETTINGS["components"],
-        random_state=REDUCER_SETTINGS["randomState"],
+        n_components=components,
+        random_state=reducer_settings["randomState"],
         perplexity=perplexity,
-        max_iter=REDUCER_SETTINGS["maxIter"],
-        learning_rate=REDUCER_SETTINGS["learningRate"],
-        init=REDUCER_SETTINGS["init"],
+        max_iter=reducer_settings["maxIter"],
+        learning_rate=reducer_settings["learningRate"],
+        init=reducer_settings["init"],
+        metric=metric,
     )
     reduced = reducer.fit_transform(values)
     coordinates = {
@@ -400,7 +413,7 @@ def reduce_embeddings(
         for row, point in zip(ordered, reduced, strict=True)
     }
     reducer_info = {
-        **REDUCER_SETTINGS,
+        **reducer_settings,
         "perplexity": perplexity,
         "dependencyVersion": importlib.metadata.version("scikit-learn"),
     }

@@ -46,6 +46,75 @@ participant vocabulary remains private for provenance and audit.
 - `data/manifests/`: old-to-new path, conversion, delivery, and validation
   evidence
 
+## Vector spaces and projections
+
+`data/manifests/video-embeddings-v2.json` and
+`data/manifests/label-embeddings-v1.json` are the canonical, private embedding
+manifests. Their `vectorSpaceVersion`, model/input metadata, dimensions, sorted
+IDs, and actual source hashes define the lineage of every derived artifact.
+Video uses the current CLIP image/frame pipeline; Label uses the selected
+multilingual text model. These spaces must not be joined by cosine similarity.
+
+Review-only 2D candidates are written under
+`data/manifests/staging/projections/` by:
+
+```bash
+npm run benchmark:2d-projections
+```
+
+Each `projection-2d-v1` artifact contains exactly one finite two-coordinate
+record per source ID, the source embedding-manifest SHA-256, vector-space
+version, reducer, parameters, and neighborhood diagnostics. The active
+`site/assets/data/projections/` files are created only by an explicit,
+validated selection:
+
+```bash
+python3 scripts/publish_runtime_bundle.py \
+  --video-method t-SNE \
+  --label-method UMAP \
+  --promote
+```
+
+The runtime manifest is closed over both selected projections. Missing,
+unknown, duplicate, stale, or hash-mismatched coordinates fail validation
+instead of falling back to an empty or partially joined scene. Both projections
+are required for a served staged or promoted runtime; there is no axis-slice
+fallback.
+
+## Label similarity edges
+
+`site/assets/data/label-similarity-edges.v1.json` stores the complete pairwise
+graph for the selected Label vector space, not the private embeddings. It
+contains one canonical undirected pair per edge (`sourceId < targetId`),
+normalized cosine similarity, the source embedding-manifest hash, the
+label-ID/text-set hash, and a deterministic score distribution. The builder
+writes a staging artifact first:
+
+```bash
+npm run build:label-edges
+```
+
+At runtime the sidebar threshold is a display filter. Its initial value is
+derived from the edge artifact's upper-tail distribution (currently around
+`0.54` for the active bundle), and it can be lowered or raised live; it does
+not recompute semantic similarity. The separate dim-strength control maps
+`0%` to no dimming and `100%` to fully transparent unrelated Labels. Hovering
+a Label keeps qualifying visible neighbors bright, draws links between their
+live scene positions, and dims other visible Labels. Video nodes are never
+included in this graph.
+
+## Runtime navigation and display controls
+
+Label size, Grid gap, Grid items per row, Scatter spread, edge threshold,
+dimming strength, numeric zoom, and pan step are display parameters and can
+change live. Grid assignment consumes the selected `coordinates2d` records
+through a deterministic recursive partition before applying collision-aware
+cell measurements. `100%` zoom is the distance from the latest successful Fit;
+larger percentages move closer and smaller percentages move farther away. Fit
+and layout changes reset that baseline, while resize preserves the current
+percentage when possible. Model, frame, embedding, and reducer settings are
+offline artifact choices, not live sliders.
+
 ## Editing rules
 
 1. Do not change or recycle an existing `id`.
@@ -55,5 +124,7 @@ participant vocabulary remains private for provenance and audit.
 5. Keep inferred BEAM(S) mappings marked `review` until a curator approves
    them.
 6. Keep public tag projection consistent between the Video and Label indexes.
-7. Run `npm test`, `npm run validate:committed`, and `npm run validate` after
+7. Keep every projection and edge artifact tied to the exact source manifest
+   hash from which it was built.
+8. Run `npm test`, `npm run validate:committed`, and `npm run validate` after
    edits.

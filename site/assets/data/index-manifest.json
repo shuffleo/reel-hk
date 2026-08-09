@@ -13,6 +13,27 @@
     "label": {
       "path": "assets/data/label-index.v1.json",
       "sha256": "f27eabeceb5a572beac066e047bcab40cdfdab3b5d406adaaed4ec3446f41998"
+    },
+    "labelEdges": {
+      "path": "assets/data/label-similarity-edges.v1.json",
+      "sha256": "c072c240ba96591c00c163aaabf235e9a280ad2dc6404ff190f186a43622c17a",
+      "sourceManifestSha256": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
+    }
+  },
+  "sourceManifests": {
+    "video": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a",
+    "label": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
+  },
+  "projections": {
+    "video2d": {
+      "path": "assets/data/projections/video-2d-v1.json",
+      "sha256": "bd6278b9962423eb8bc7d268bac64e9353155a91ec7941a05ecc72da96a4e226",
+      "sourceManifestSha256": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a"
+    },
+    "label2d": {
+      "path": "assets/data/projections/label-2d-v1.json",
+      "sha256": "65ddac171fdc4a6c63bb4f3c6404ad7f2fd184f28267c6881cd9dc63e4024a62",
+      "sourceManifestSha256": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
     }
   }
 }

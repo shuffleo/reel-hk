@@ -415,11 +415,191 @@ def validate_label_embedding_manifest(
     return errors
 
 
+def validate_projection_artifact(
+    artifact: dict[str, Any],
+    expected_ids: set[str],
+    expected_vector_space_version: str,
+    source_manifest_sha256: str | None = None,
+) -> list[str]:
+    errors: list[str] = []
+    if artifact.get("schemaVersion") != 1:
+        errors.append("projection artifact must use schemaVersion 1")
+    if artifact.get("projectionVersion") != "projection-2d-v1":
+        errors.append("projection artifact must use projection-2d-v1")
+    if artifact.get("vectorSpaceVersion") != expected_vector_space_version:
+        errors.append("projection vector-space version mismatch")
+    if source_manifest_sha256 is not None and artifact.get(
+        "sourceManifestSha256"
+    ) != source_manifest_sha256:
+        errors.append("projection source manifest hash mismatch")
+    source_hash = artifact.get("sourceManifestSha256")
+    if not isinstance(source_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", source_hash):
+        errors.append("projection source manifest hash is invalid")
+    if artifact.get("assetCount") != len(expected_ids):
+        errors.append("projection asset count mismatch")
+    if artifact.get("embeddingDimensions") is not None and (
+        not isinstance(artifact["embeddingDimensions"], int)
+        or artifact["embeddingDimensions"] <= 0
+    ):
+        errors.append("projection embedding dimensions must be positive")
+
+    coordinates = artifact.get("coordinates")
+    if not isinstance(coordinates, list):
+        return errors + ["projection coordinates must be a list"]
+    seen: set[str] = set()
+    for index, item in enumerate(coordinates):
+        prefix = f"projection coordinate {index}"
+        if not isinstance(item, dict):
+            errors.append(f"{prefix}: must be an object")
+            continue
+        asset_id = item.get("id")
+        if not isinstance(asset_id, str) or not SAFE_ID.fullmatch(asset_id):
+            errors.append(f"{prefix}: unsafe id")
+            continue
+        if asset_id in seen:
+            errors.append(f"{prefix}: duplicate id")
+        seen.add(asset_id)
+        values = item.get("coordinates")
+        if (
+            not isinstance(values, list)
+            or len(values) != 2
+            or any(
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                for value in values
+            )
+        ):
+            errors.append(f"{prefix}: must contain two finite values")
+    errors.extend(
+        f"projection missing coordinate for {asset_id}"
+        for asset_id in sorted(expected_ids - seen)
+    )
+    errors.extend(
+        f"projection contains unknown coordinate for {asset_id}"
+        for asset_id in sorted(seen - expected_ids)
+    )
+    return errors
+
+
+def validate_similarity_edge_artifact(
+    artifact: dict[str, Any],
+    expected_label_ids: set[str],
+    source_manifest_sha256: str | None = None,
+) -> list[str]:
+    errors: list[str] = []
+    if artifact.get("schemaVersion") != 1:
+        errors.append("similarity edge artifact must use schemaVersion 1")
+    if artifact.get("edgeVersion") != "label-cosine-edges-v1":
+        errors.append("similarity edge artifact must use label-cosine-edges-v1")
+    if artifact.get("vectorSpaceVersion") != "label-v1":
+        errors.append("similarity edge vector-space version mismatch")
+    if artifact.get("metric") != "cosine":
+        errors.append("similarity edge metric must be cosine")
+    if source_manifest_sha256 is not None and artifact.get(
+        "sourceManifestSha256"
+    ) != source_manifest_sha256:
+        errors.append("similarity edge source manifest hash mismatch")
+    source_hash = artifact.get("sourceManifestSha256")
+    if not isinstance(source_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", source_hash):
+        errors.append("similarity edge source manifest hash is invalid")
+    edges = artifact.get("edges")
+    if not isinstance(edges, list):
+        return errors + ["similarity edges must be a list"]
+    seen: set[tuple[str, str]] = set()
+    for index, edge in enumerate(edges):
+        prefix = f"similarity edge {index}"
+        if not isinstance(edge, dict):
+            errors.append(f"{prefix}: must be an object")
+            continue
+        source_id = edge.get("sourceId")
+        target_id = edge.get("targetId")
+        if (
+            not isinstance(source_id, str)
+            or not isinstance(target_id, str)
+            or not SAFE_ID.fullmatch(source_id or "")
+            or not SAFE_ID.fullmatch(target_id or "")
+        ):
+            errors.append(f"{prefix}: endpoints must be safe IDs")
+            continue
+        if source_id >= target_id:
+            errors.append(f"{prefix}: endpoints must be canonical and distinct")
+        if source_id not in expected_label_ids or target_id not in expected_label_ids:
+            errors.append(f"{prefix}: endpoint is not a known label")
+        pair = (source_id, target_id)
+        if pair in seen:
+            errors.append(f"{prefix}: duplicate pair")
+        seen.add(pair)
+        similarity = edge.get("similarity")
+        if (
+            isinstance(similarity, bool)
+            or not isinstance(similarity, (int, float))
+            or not math.isfinite(similarity)
+            or not -1 <= similarity <= 1
+        ):
+            errors.append(f"{prefix}: similarity must be between -1 and 1")
+    if artifact.get("edgeCount") != len(edges):
+        errors.append("similarity edge count mismatch")
+    return errors
+
+
+def validate_runtime_selection(
+    selection: dict[str, Any],
+    source_manifest_hashes: dict[str, str],
+    artifact_hashes: dict[str, str],
+) -> list[str]:
+    """Validate the reviewed, closed-over runtime selection before promotion."""
+    errors: list[str] = []
+    if selection.get("schemaVersion") != 1:
+        errors.append("runtime selection must use schemaVersion 1")
+    if selection.get("selectionVersion") != "runtime-selection-v1":
+        errors.append("runtime selection must use runtime-selection-v1")
+    if selection.get("status") != "approved":
+        errors.append("runtime selection must be approved")
+
+    expected_sources = {
+        "video": source_manifest_hashes.get("video"),
+        "label": source_manifest_hashes.get("label"),
+    }
+    if selection.get("sourceManifests") != expected_sources:
+        errors.append("runtime selection source manifests are stale or incomplete")
+
+    expected_paths = {
+        "video2d": "assets/data/projections/video-2d-v1.json",
+        "label2d": "assets/data/projections/label-2d-v1.json",
+        "labelEdges": "assets/data/label-similarity-edges.v1.json",
+    }
+    selected = selection.get("artifacts")
+    if not isinstance(selected, dict):
+        return errors + ["runtime selection artifacts must be an object"]
+    for name, expected_path in expected_paths.items():
+        item = selected.get(name)
+        if not isinstance(item, dict):
+            errors.append(f"runtime selection missing {name}")
+            continue
+        if item.get("path") != expected_path:
+            errors.append(f"runtime selection has unsafe {name} path")
+        expected_hash = artifact_hashes.get(expected_path)
+        if item.get("sha256") != expected_hash:
+            errors.append(f"runtime selection {name} is stale or hash-mismatched")
+        if name in {"video2d", "label2d"} and item.get(
+            "sourceManifestSha256"
+        ) != expected_sources["video" if name == "video2d" else "label"]:
+            errors.append(f"runtime selection {name} has stale source lineage")
+        if name == "labelEdges" and item.get(
+            "sourceManifestSha256"
+        ) != expected_sources["label"]:
+            errors.append("runtime selection labelEdges has stale source lineage")
+    return errors
+
+
 def validate_index_manifest(
     manifest: dict[str, Any],
     root: Path = ROOT,
+    site_root: Path | None = None,
 ) -> list[str]:
     errors: list[str] = []
+    asset_root = site_root or (root / "site")
     if manifest.get("schemaVersion") != 1:
         errors.append("runtime index manifest must use schemaVersion 1")
     if manifest.get("videoIndex") != "video-index.v2.json":
@@ -434,10 +614,23 @@ def validate_index_manifest(
         "selectedTextModel"
     ]:
         errors.append("runtime index manifest requires selectedTextModel")
+    source_manifests = manifest.get("sourceManifests")
+    if source_manifests is not None:
+        if not isinstance(source_manifests, dict):
+            errors.append("runtime index manifest sourceManifests must be an object")
+        else:
+            for name, source_hash in source_manifests.items():
+                if name not in {"video", "label"} or not isinstance(
+                    source_hash, str
+                ) or not re.fullmatch(r"[a-f0-9]{64}", source_hash):
+                    errors.append(f"runtime index manifest has invalid {name} source hash")
 
     expected_paths = {
         "video": "assets/data/video-index.v2.json",
         "label": "assets/data/label-index.v1.json",
+    }
+    optional_paths = {
+        "labelEdges": "assets/data/label-similarity-edges.v1.json",
     }
     artifacts = manifest.get("artifacts")
     if not isinstance(artifacts, dict):
@@ -456,13 +649,70 @@ def validate_index_manifest(
         ):
             errors.append(f"runtime index manifest has invalid {name} hash")
             continue
-        path = root / "site" / expected_path
+        if name == "labelEdges" and artifact.get("sourceManifestSha256") != (
+            source_manifests.get("label") if isinstance(source_manifests, dict) else None
+        ):
+            errors.append("runtime index manifest labelEdges source hash mismatch")
+        path = asset_root / expected_path
         if not path.is_file():
             errors.append(f"runtime index manifest missing {name} file")
         else:
             actual_hash = hashlib.sha256(path.read_bytes()).hexdigest()
             if actual_hash != expected_hash:
                 errors.append(f"runtime index manifest {name} hash mismatch")
+    for name, expected_path in optional_paths.items():
+        artifact = artifacts.get(name)
+        if artifact is None:
+            continue
+        if not isinstance(artifact, dict):
+            errors.append(f"runtime index manifest {name} artifact must be an object")
+            continue
+        if artifact.get("path") != expected_path:
+            errors.append(f"runtime index manifest has unsafe {name} path")
+            continue
+        expected_hash = artifact.get("sha256")
+        if not isinstance(expected_hash, str) or not re.fullmatch(
+            r"[a-f0-9]{64}", expected_hash
+        ):
+            errors.append(f"runtime index manifest has invalid {name} hash")
+            continue
+        path = asset_root / expected_path
+        if not path.is_file():
+            errors.append(f"runtime index manifest missing {name} file")
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash:
+            errors.append(f"runtime index manifest {name} hash mismatch")
+    projections = manifest.get("projections")
+    if projections is not None:
+        if not isinstance(projections, dict):
+            return errors + ["runtime index manifest projections must be an object"]
+        if not isinstance(source_manifests, dict) or not all(
+            isinstance(source_manifests.get(name), str)
+            for name in ("video", "label")
+        ):
+            errors.append("runtime projections require both source manifest hashes")
+        projection_paths = {
+            "video2d": "assets/data/projections/video-2d-v1.json",
+            "label2d": "assets/data/projections/label-2d-v1.json",
+        }
+        for name, expected_path in projection_paths.items():
+            item = projections.get(name)
+            if not isinstance(item, dict):
+                errors.append(f"runtime index manifest missing {name} projection")
+                continue
+            if item.get("path") != expected_path:
+                errors.append(f"runtime index manifest has unsafe {name} projection path")
+                continue
+            expected_hash = item.get("sha256")
+            if not isinstance(expected_hash, str) or not re.fullmatch(
+                r"[a-f0-9]{64}", expected_hash
+            ):
+                errors.append(f"runtime index manifest has invalid {name} projection hash")
+                continue
+            path = asset_root / expected_path
+            if not path.is_file():
+                errors.append(f"runtime index manifest missing {name} projection file")
+            elif hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash:
+                errors.append(f"runtime index manifest {name} projection hash mismatch")
     return errors
 
 
@@ -727,14 +977,69 @@ def collect_errors(root: Path = ROOT) -> list[str]:
                     label_ids,
                 )
             )
+        label_edges_path = root / "site/assets/data/label-similarity-edges.v1.json"
+        if label_edges_path.exists() and label_embedding_path.exists():
+            source_hash = hashlib.sha256(label_embedding_path.read_bytes()).hexdigest()
+            errors.extend(
+                validate_similarity_edge_artifact(
+                    load("site/assets/data/label-similarity-edges.v1.json", root),
+                    label_ids,
+                    source_hash,
+                )
+            )
     index_manifest_path = root / "site/assets/data/index-manifest.json"
     if index_manifest_path.exists():
+        runtime_manifest = load("site/assets/data/index-manifest.json", root)
         errors.extend(
             validate_index_manifest(
-                load("site/assets/data/index-manifest.json", root),
+                runtime_manifest,
                 root,
             )
         )
+        projections = runtime_manifest.get("projections")
+        if projections and embedding_manifest_path.exists():
+            label_embedding_path = root / "data/manifests/label-embeddings-v1.json"
+            video_source_hash = hashlib.sha256(
+                embedding_manifest_path.read_bytes()
+            ).hexdigest()
+            label_source_hash = (
+                hashlib.sha256(label_embedding_path.read_bytes()).hexdigest()
+                if label_embedding_path.exists()
+                else None
+            )
+            video_source = load("data/manifests/video-embeddings-v2.json", root)
+            label_source = (
+                load("data/manifests/label-embeddings-v1.json", root)
+                if label_embedding_path.exists()
+                else None
+            )
+            projection_sources = {
+                "video2d": (
+                    video_source,
+                    video_source_hash,
+                ),
+                "label2d": (
+                    label_source,
+                    label_source_hash,
+                ),
+            }
+            for name, (source, source_hash) in projection_sources.items():
+                spec = projections.get(name)
+                if not isinstance(spec, dict) or source is None or source_hash is None:
+                    continue
+                projection_path_value = spec.get("path")
+                if not isinstance(projection_path_value, str):
+                    continue
+                projection_path = root / "site" / projection_path_value
+                if projection_path.is_file():
+                    errors.extend(
+                        validate_projection_artifact(
+                            load(projection_path.relative_to(root), root),
+                            {record["id"] for record in source["records"]},
+                            source["vectorSpaceVersion"],
+                            source_hash,
+                        )
+                    )
     first_frame_manifest = root / "data/manifests/participant-first-frames.json"
     if first_frame_manifest.exists():
         errors.extend(

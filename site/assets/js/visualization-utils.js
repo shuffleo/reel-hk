@@ -22,6 +22,15 @@ export function createViewState({
   return { representation, layout };
 }
 
+export function planViewTransition(currentState, layout, nodes, options = {}) {
+  const nextState = createViewState({ ...currentState, layout });
+  const positions = layoutNodes(nodes, layout, options);
+  return {
+    viewState: nextState,
+    positions,
+  };
+}
+
 function valuesForFilter(node, filterKey) {
   if (filterKey === 'source') {
     return [node.source];
@@ -54,19 +63,6 @@ function coordinateFor(node) {
   return { x, y, z };
 }
 
-function scatterAxesFor(value) {
-  const axes = value ?? [0, 1];
-  if (
-    !Array.isArray(axes)
-    || axes.length !== 2
-    || axes.some((axis) => !Number.isInteger(axis) || axis < 0 || axis > 2)
-    || axes[0] === axes[1]
-  ) {
-    throw new Error('scatter axes must contain two distinct dimensions from 0 to 2');
-  }
-  return axes;
-}
-
 function sizeFor(node, itemSizes) {
   const size = itemSizes instanceof Map
     ? itemSizes.get(node.id)
@@ -75,6 +71,120 @@ function sizeFor(node, itemSizes) {
     width: Number.isFinite(size?.width) && size.width > 0 ? size.width : 0,
     height: Number.isFinite(size?.height) && size.height > 0 ? size.height : 0,
   };
+}
+
+function projectedCoordinateFor(node) {
+  if (
+    !Array.isArray(node.coordinates2d)
+    || node.coordinates2d.length !== 2
+    || node.coordinates2d.some((value) => !Number.isFinite(value))
+  ) {
+    return null;
+  }
+  return node.coordinates2d;
+}
+
+function fallbackGridAssignments(nodes, columns) {
+  return new Map(nodes.map((node, index) => [
+    node.id,
+    {
+      row: Math.floor(index / columns),
+      column: index % columns,
+    },
+  ]));
+}
+
+export function gridCellAssignments(nodes, columns) {
+  const safeColumns = Math.max(1, Math.floor(columns || 1));
+  const rows = Math.max(1, Math.ceil(nodes.length / safeColumns));
+  const points = nodes.map((node, index) => ({
+    node,
+    index,
+    coordinates: projectedCoordinateFor(node),
+  }));
+  if (points.some((point) => point.coordinates === null)) {
+    return fallbackGridAssignments(nodes, safeColumns);
+  }
+
+  const assignments = new Map();
+  const assign = (indices, rowStart, rowCount, columnStart, columnCount) => {
+    if (indices.length === 0) return;
+    if (indices.length === 1 || (rowCount === 1 && columnCount === 1)) {
+      const point = points[indices[0]];
+      assignments.set(point.node.id, {
+        row: rowStart,
+        column: columnStart,
+      });
+      return;
+    }
+
+    const splitColumns = columnCount > 1 && (
+      columnCount >= rowCount || rowCount === 1
+    );
+    if (splitColumns) {
+      const leftColumns = Math.max(1, Math.floor(columnCount / 2));
+      const leftCapacity = rowCount * leftColumns;
+      const sorted = [...indices].sort((left, right) => (
+        points[left].coordinates[0] - points[right].coordinates[0]
+        || points[left].coordinates[1] - points[right].coordinates[1]
+        || points[left].index - points[right].index
+      ));
+      const leftCount = Math.min(
+        Math.max(1, sorted.length - 1),
+        leftCapacity,
+      );
+      assign(
+        sorted.slice(0, leftCount),
+        rowStart,
+        rowCount,
+        columnStart,
+        leftColumns,
+      );
+      assign(
+        sorted.slice(leftCount),
+        rowStart,
+        rowCount,
+        columnStart + leftColumns,
+        columnCount - leftColumns,
+      );
+      return;
+    }
+
+    const topRows = Math.max(1, Math.floor(rowCount / 2));
+    const topCapacity = topRows * columnCount;
+    const sorted = [...indices].sort((left, right) => (
+      points[left].coordinates[1] - points[right].coordinates[1]
+      || points[left].coordinates[0] - points[right].coordinates[0]
+      || points[left].index - points[right].index
+    ));
+    const topCount = Math.min(
+      Math.max(1, sorted.length - 1),
+      topCapacity,
+    );
+    assign(
+      sorted.slice(0, topCount),
+      rowStart,
+      topRows,
+      columnStart,
+      columnCount,
+    );
+    assign(
+      sorted.slice(topCount),
+      rowStart + topRows,
+      rowCount - topRows,
+      columnStart,
+      columnCount,
+    );
+  };
+
+  assign(
+    points.map((point) => point.index),
+    0,
+    rows,
+    0,
+    safeColumns,
+  );
+  return assignments;
 }
 
 export function layoutNodes(nodes, layout, options = {}) {
@@ -96,14 +206,20 @@ export function layoutNodes(nodes, layout, options = {}) {
   }
 
   if (layout === '2d-scatter') {
-    const scatterAxes = scatterAxesFor(settings.scatterAxes);
+    if (!nodes.every((node) => (
+      Array.isArray(node.coordinates2d)
+      && node.coordinates2d.length === 2
+      && node.coordinates2d.every((value) => Number.isFinite(value))
+    ))) {
+      throw new Error('2D scatter requires a validated 2D projection');
+    }
     return nodes.map((node, index) => {
-      const coordinates = node.coordinates ?? [];
+      const coordinates = node.coordinates2d;
       return {
         id: node.id,
         position: {
-          x: (coordinates[scatterAxes[0]] ?? 0) * settings.scale,
-          y: (coordinates[scatterAxes[1]] ?? 0) * settings.scale,
+          x: coordinates[0] * settings.scale,
+          y: coordinates[1] * settings.scale,
           z: index === 0 ? 0 : -index * 0.01,
         },
       };
@@ -114,43 +230,61 @@ export function layoutNodes(nodes, layout, options = {}) {
     1,
     Math.floor(settings.columns ?? Math.ceil(Math.sqrt(nodes.length))),
   );
-  const rowPlans = [];
-  for (let start = 0; start < nodes.length; start += columns) {
-    const rowNodes = nodes.slice(start, start + columns);
-    const sizes = rowNodes.map((node) => sizeFor(node, settings.itemSizes));
-    rowPlans.push({
-      rowNodes,
-      sizes,
-      width: sizes.reduce((total, size) => total + size.width, 0)
-        + Math.max(0, sizes.length - 1) * settings.horizontalSpacing,
-      height: Math.max(0, ...sizes.map((size) => size.height)),
-    });
-  }
+  const assignments = gridCellAssignments(nodes, columns);
+  const rowCount = Math.max(1, Math.ceil(nodes.length / columns));
+  const columnWidths = Array.from({ length: columns }, () => 0);
+  const rowHeights = Array.from({ length: rowCount }, () => 0);
+  nodes.forEach((node) => {
+    const assignment = assignments.get(node.id);
+    const size = sizeFor(node, settings.itemSizes);
+    columnWidths[assignment.column] = Math.max(
+      columnWidths[assignment.column],
+      size.width,
+    );
+    rowHeights[assignment.row] = Math.max(
+      rowHeights[assignment.row],
+      size.height,
+    );
+  });
 
-  const totalHeight = rowPlans.reduce((total, row) => total + row.height, 0)
-    + Math.max(0, rowPlans.length - 1) * settings.verticalSpacing;
+  const totalWidth = columnWidths.reduce((total, width) => total + width, 0)
+    + Math.max(0, columns - 1) * settings.horizontalSpacing;
+  const totalHeight = rowHeights.reduce((total, height) => total + height, 0)
+    + Math.max(0, rowCount - 1) * settings.verticalSpacing;
+  const columnOffsets = [];
+  let columnCursor = -totalWidth / 2;
+  columnWidths.forEach((width) => {
+    columnOffsets.push(columnCursor);
+    columnCursor += width + settings.horizontalSpacing;
+  });
   let cursorY = totalHeight / 2;
   const positionsById = new Map();
-  let index = 0;
-  rowPlans.forEach((row) => {
-    const rowCenterY = cursorY - row.height / 2;
-    let cursorX = -row.width / 2;
-    row.rowNodes.forEach((node, rowIndex) => {
-      const size = row.sizes[rowIndex];
-      positionsById.set(node.id, {
-        x: cursorX + size.width / 2,
-        y: rowCenterY,
-        z: index === 0 ? 0 : -index * 0.01,
-      });
-      cursorX += size.width + settings.horizontalSpacing;
-      index += 1;
+  const rowCenters = rowHeights.map((height) => {
+    const center = cursorY - height / 2;
+    cursorY -= height + settings.verticalSpacing;
+    return center;
+  });
+  nodes.forEach((node) => {
+    const assignment = assignments.get(node.id);
+    const size = sizeFor(node, settings.itemSizes);
+    positionsById.set(node.id, {
+      x: columnOffsets[assignment.column] + columnWidths[assignment.column] / 2,
+      y: rowCenters[assignment.row],
+      z: (assignment.row * columns + assignment.column) === 0
+        ? 0
+        : -(assignment.row * columns + assignment.column) * 0.01,
+      width: size.width,
+      height: size.height,
     });
-    cursorY -= row.height + settings.verticalSpacing;
   });
 
   return nodes.map((node) => ({
     id: node.id,
-    position: positionsById.get(node.id),
+    position: {
+      x: positionsById.get(node.id).x,
+      y: positionsById.get(node.id).y,
+      z: positionsById.get(node.id).z,
+    },
   }));
 }
 
@@ -186,6 +320,43 @@ export function calculateBounds(points) {
   };
 }
 
+function median(values) {
+  const sorted = [...values].sort((left, right) => left - right);
+  if (sorted.length === 0) return 0;
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0
+    ? (sorted[middle - 1] + sorted[middle]) / 2
+    : sorted[middle];
+}
+
+export function calculateRobustBounds(points) {
+  if (points.length === 0) return null;
+  const bounds = calculateBounds(points);
+  const center = {
+    x: median(points.map((point) => point.x)),
+    y: median(points.map((point) => point.y)),
+    z: median(points.map((point) => point.z)),
+  };
+  return {
+    ...bounds,
+    center,
+    extent: {
+      x: Math.max(
+        Math.abs(bounds.min.x - center.x),
+        Math.abs(bounds.max.x - center.x),
+      ),
+      y: Math.max(
+        Math.abs(bounds.min.y - center.y),
+        Math.abs(bounds.max.y - center.y),
+      ),
+      z: Math.max(
+        Math.abs(bounds.min.z - center.z),
+        Math.abs(bounds.max.z - center.z),
+      ),
+    },
+  };
+}
+
 export function computeFitDistance(bounds, verticalFovRadians, aspect, margin = 1.1) {
   if (!bounds) throw new Error('bounds are required');
   if (!Number.isFinite(verticalFovRadians) || verticalFovRadians <= 0) {
@@ -200,9 +371,12 @@ export function computeFitDistance(bounds, verticalFovRadians, aspect, margin = 
 
   const verticalHalfFov = verticalFovRadians / 2;
   const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * aspect);
-  const verticalDistance = (bounds.size.y / 2) / Math.tan(verticalHalfFov);
-  const horizontalDistance = (bounds.size.x / 2) / Math.tan(horizontalHalfFov);
-  const depthDistance = bounds.size.z / 2;
+  const verticalRadius = bounds.extent?.y ?? bounds.size.y / 2;
+  const horizontalRadius = bounds.extent?.x ?? bounds.size.x / 2;
+  const depthRadius = bounds.extent?.z ?? bounds.size.z / 2;
+  const verticalDistance = verticalRadius / Math.tan(verticalHalfFov);
+  const horizontalDistance = horizontalRadius / Math.tan(horizontalHalfFov);
+  const depthDistance = depthRadius;
   return Math.max(verticalDistance, horizontalDistance, depthDistance, 1) * margin;
 }
 
@@ -222,6 +396,61 @@ export function fitCameraLimits(
   return {
     maxDistance: Math.max(minimumMaxDistance, requiredDistance),
     far: Math.max(minimumFar, requiredDistance + padding),
+  };
+}
+
+export function cameraDistanceForZoom(
+  fitDistance,
+  percentage,
+  minimumDistance = 0,
+  maximumDistance = Infinity,
+) {
+  if (!Number.isFinite(fitDistance) || fitDistance <= 0) {
+    throw new Error('fit distance must be positive');
+  }
+  if (!Number.isFinite(percentage) || percentage <= 0) {
+    throw new Error('zoom percentage must be positive');
+  }
+  if (
+    !Number.isFinite(minimumDistance)
+    || minimumDistance < 0
+    || minimumDistance > maximumDistance
+  ) {
+    throw new Error('minimum camera distance is invalid');
+  }
+  if (maximumDistance !== Infinity && (
+    !Number.isFinite(maximumDistance) || maximumDistance <= 0
+  )) {
+    throw new Error('maximum camera distance is invalid');
+  }
+  const distance = fitDistance * (100 / percentage);
+  return Math.min(maximumDistance, Math.max(minimumDistance, distance));
+}
+
+export function zoomPercentageForDistance(fitDistance, distance) {
+  if (!Number.isFinite(fitDistance) || fitDistance <= 0) {
+    throw new Error('fit distance must be positive');
+  }
+  if (!Number.isFinite(distance) || distance <= 0) {
+    throw new Error('camera distance must be positive');
+  }
+  return (fitDistance / distance) * 100;
+}
+
+export function panDeltaForDirection(direction, step, right, up) {
+  if (!['up', 'down', 'left', 'right'].includes(direction)) {
+    throw new Error(`unsupported pan direction: ${direction}`);
+  }
+  if (!Number.isFinite(step) || step < 0) {
+    throw new Error('pan step must be non-negative');
+  }
+  if (!right || !up) throw new Error('camera basis vectors are required');
+  const sign = direction === 'left' || direction === 'down' ? -1 : 1;
+  const basis = direction === 'left' || direction === 'right' ? right : up;
+  return {
+    x: basis.x * step * sign || 0,
+    y: basis.y * step * sign || 0,
+    z: basis.z * step * sign || 0,
   };
 }
 

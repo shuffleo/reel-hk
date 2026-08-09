@@ -12,6 +12,9 @@ Run these commands from the repository root:
 npm ci
 npm test
 python3 scripts/validate_committed_data.py
+python3 scripts/benchmark_video_encoders.py
+python3 scripts/build_projection_candidates.py
+python3 scripts/build_label_edges.py
 python3 scripts/media_pipeline.py validate --require-webm
 python3 scripts/media_pipeline.py migrate --dry-run
 python3 scripts/upload_r2.py --bucket reel-yau-ma-tei-media --dry-run
@@ -19,6 +22,68 @@ python3 scripts/upload_r2.py --bucket reel-yau-ma-tei-media --dry-run
 
 The migration dry run must report 140 AI and 60 participant videos. The full
 validation must pass before moving, converting, or uploading any new media.
+Encoder and projection commands are review-only; they write under
+`data/manifests/staging/` and do not change the active Pages bundle.
+
+## Semantic artifact selection
+
+Before promoting a new semantic bundle:
+
+1. Confirm the Video and Label source embedding manifests are frozen and their
+   hashes are unchanged.
+2. Review `data/manifests/staging/video-encoder-benchmark-v1.json`,
+   `projection-benchmark-v1.json`, and
+   `semantic-tuning-report-v1.json`. The current CLIP/BGE-M3 spaces remain
+   active unless a candidate is explicitly selected.
+3. Build or refresh the staged Label cosine edges:
+
+   ```bash
+   npm run build:label-edges
+   ```
+
+4. Select one reducer for each space and validate the complete bundle without
+   promotion:
+
+   ```bash
+   python3 scripts/publish_runtime_bundle.py \
+     --video-method t-SNE \
+     --label-method UMAP
+   ```
+
+5. After human review, repeat with `--promote`. The publisher validates
+   projection joins, source hashes, Label edge lineage, manifest hashes, and
+   atomically replaces `site/assets/data`. A failed promotion leaves the
+   previous runtime bundle untouched.
+6. Serve the staged/active `site/` locally and check Video and Label 3D, Grid,
+   and 2D Scatter views before committing or deploying.
+
+Do not copy candidate files directly into `site/assets/data`. Do not select a
+new Video encoder or Label model by “first passing” status; any selected model
+or frame policy creates a new vector-space version and invalidates all
+dependent projections and edges.
+
+## Local preview after semantic changes
+
+```bash
+cd /path/to/reel-yau-ma-tei
+python3 -m http.server 8000 --directory site
+```
+
+Open <http://127.0.0.1:8000> and verify:
+
+- the runtime manifest and every served artifact load without hash errors;
+- 2D Scatter uses two-coordinate projection records when a selection is
+  active;
+- 2D Grid follows the selected projection, respects the items-per-row control,
+  and keeps variable-size objects separated;
+- Label hover threshold, links, configurable dimming, filters, and scene
+  rebuilds restore correctly;
+- Video thumbnails remain camera-facing through orbit, pan, and zoom; Fit
+  centers the dominant cluster while keeping outliers visible;
+- Drag/pan release does not open a popover, and overlay-background dismissal
+  does not reopen the last hovered object;
+- Fit, wheel zoom, numeric zoom, pan steppers, resize, and 2D/3D control
+  policies stay synchronized.
 
 ## Adding or changing media
 

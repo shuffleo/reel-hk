@@ -66,21 +66,21 @@
         <div class="filter-group" id="label-size-group" hidden>
             <label for="label-size-slider">
                 Label text size:
-                <output id="label-size-value" for="label-size-slider">36px</output>
+                <output id="label-size-value" for="label-size-slider">56px</output>
             </label>
             <input
                 id="label-size-slider"
                 type="range"
                 min="14"
-                max="56"
+                max="96"
                 step="1"
-                value="36"
+                value="56"
             >
         </div>
         <div class="filter-group" id="grid-settings-group" hidden>
             <label for="grid-gap-slider">
                 Grid gap:
-                <output id="grid-gap-value" for="grid-gap-slider">40</output>
+                <output id="grid-gap-value" for="grid-gap-slider">8</output>
             </label>
             <input
                 id="grid-gap-slider"
@@ -88,7 +88,20 @@
                 min="8"
                 max="96"
                 step="1"
-                value="40"
+                value="8"
+            >
+            <label for="grid-columns-input">
+                Items per row:
+                <output id="grid-columns-value" for="grid-columns-input">15</output>
+            </label>
+            <input
+                id="grid-columns-input"
+                type="number"
+                min="1"
+                max="100"
+                step="1"
+                value="15"
+                inputmode="numeric"
             >
         </div>
         <div class="filter-group" id="scatter-settings-group" hidden>
@@ -104,25 +117,74 @@
                 step="0.5"
                 value="2.5"
             >
-            <label for="scatter-x-axis">Scatter axes:</label>
-            <div class="axis-selectors">
-                <select id="scatter-x-axis" aria-label="Scatter horizontal axis">
-                    <option value="0" selected>X</option>
-                    <option value="1">Y</option>
-                    <option value="2">Z</option>
-                </select>
-                <select id="scatter-y-axis" aria-label="Scatter vertical axis">
-                    <option value="0">X</option>
-                    <option value="1" selected>Y</option>
-                    <option value="2">Z</option>
-                </select>
-            </div>
+        </div>
+        <div class="filter-group" id="similarity-settings-group" hidden>
+            <label for="similarity-threshold-slider">
+                Related-label threshold:
+                <output id="similarity-threshold-value" for="similarity-threshold-slider">0.70</output>
+            </label>
+            <input
+                id="similarity-threshold-slider"
+                type="range"
+                min="0.25"
+                max="0.85"
+                step="0.01"
+                value="0.54"
+            >
+            <label for="similarity-dim-slider">
+                Dim unrelated labels:
+                <output id="similarity-dim-value" for="similarity-dim-slider">65%</output>
+            </label>
+            <input
+                id="similarity-dim-slider"
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value="0.65"
+            >
         </div>
         <button id="clear-filters">Show All</button>
         <div class="stats">
             <span id="video-count">0 videos</span>
             <span id="filtered-count">0 visible</span>
         </div>
+    </div>
+
+    <div id="navigation-controls" aria-label="Camera navigation controls">
+        <div class="navigation-row">
+            <button id="zoom-out-button" type="button" aria-label="Zoom out">−</button>
+            <label for="zoom-percentage-input">Zoom
+                <input
+                    id="zoom-percentage-input"
+                    type="number"
+                    min="10"
+                    max="400"
+                    step="1"
+                    value="100"
+                    inputmode="decimal"
+                >%
+            </label>
+            <button id="zoom-in-button" type="button" aria-label="Zoom in">+</button>
+        </div>
+        <div class="pan-controls" aria-label="Pan controls">
+            <button id="pan-up-button" type="button" aria-label="Pan up">↑</button>
+            <button id="pan-left-button" type="button" aria-label="Pan left">←</button>
+            <button id="pan-down-button" type="button" aria-label="Pan down">↓</button>
+            <button id="pan-right-button" type="button" aria-label="Pan right">→</button>
+        </div>
+        <label for="pan-step-input">Pan step
+            <input
+                id="pan-step-input"
+                type="number"
+                min="0"
+                max="500"
+                step="1"
+                value="20"
+                inputmode="decimal"
+            >
+        </label>
+        <button id="navigation-fit-button" type="button">Fit / Reset</button>
     </div>
     
     <!-- WebGL canvas will be inserted here by Three.js -->

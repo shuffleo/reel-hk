@@ -11,6 +11,9 @@ from scripts.validate_committed_data import (
     validate_public_video_records,
     validate_public_label_index,
     validate_label_embedding_manifest,
+    validate_projection_artifact,
+    validate_runtime_selection,
+    validate_similarity_edge_artifact,
     validate_index_manifest,
     validate_video_embedding_manifest,
     validate_video_index,
@@ -354,6 +357,123 @@ class CommittedDataValidationTests(unittest.TestCase):
         )
 
         self.assertTrue(any("unknown label embedding" in error for error in errors))
+
+    def test_projection_artifact_requires_two_coordinates_and_fresh_lineage(self):
+        artifact = {
+            "schemaVersion": 1,
+            "projectionVersion": "projection-2d-v1",
+            "vectorSpaceVersion": "label-v1",
+            "sourceManifestSha256": "a" * 64,
+            "assetCount": 2,
+            "coordinates": [
+                {"id": "lbla", "coordinates": [1.0, 2.0]},
+                {"id": "lblb", "coordinates": [3.0, 4.0]},
+            ],
+        }
+        self.assertEqual(
+            validate_projection_artifact(
+                artifact,
+                {"lbla", "lblb"},
+                "label-v1",
+                "a" * 64,
+            ),
+            [],
+        )
+        stale = {**artifact, "sourceManifestSha256": "b" * 64}
+        self.assertTrue(
+            any(
+                "source manifest hash mismatch" in error
+                for error in validate_projection_artifact(
+                    stale,
+                    {"lbla", "lblb"},
+                    "label-v1",
+                    "a" * 64,
+                )
+            )
+        )
+
+    def test_similarity_edges_reject_self_reverse_duplicate_and_unknown_pairs(self):
+        artifact = {
+            "schemaVersion": 1,
+            "edgeVersion": "label-cosine-edges-v1",
+            "vectorSpaceVersion": "label-v1",
+            "metric": "cosine",
+            "sourceManifestSha256": "a" * 64,
+            "edgeCount": 1,
+            "edges": [
+                {"sourceId": "lblb", "targetId": "lbla", "similarity": 0.8},
+                {"sourceId": "lbla", "targetId": "lblx", "similarity": 0.7},
+            ],
+        }
+        errors = validate_similarity_edge_artifact(
+            artifact,
+            {"lbla", "lblb"},
+            "a" * 64,
+        )
+        self.assertTrue(any("canonical" in error for error in errors))
+        self.assertTrue(any("known label" in error for error in errors))
+        self.assertTrue(any("edge count" in error for error in errors))
+
+    def test_runtime_selection_rejects_stale_or_incomplete_artifacts(self):
+        source_hashes = {"video": "a" * 64, "label": "b" * 64}
+        artifact_hashes = {
+            "assets/data/projections/video-2d-v1.json": "c" * 64,
+            "assets/data/projections/label-2d-v1.json": "d" * 64,
+            "assets/data/label-similarity-edges.v1.json": "e" * 64,
+        }
+        selection = {
+            "schemaVersion": 1,
+            "selectionVersion": "runtime-selection-v1",
+            "status": "approved",
+            "sourceManifests": source_hashes,
+            "artifacts": {
+                "video2d": {
+                    "path": "assets/data/projections/video-2d-v1.json",
+                    "sha256": artifact_hashes[
+                        "assets/data/projections/video-2d-v1.json"
+                    ],
+                    "sourceManifestSha256": source_hashes["video"],
+                },
+                "label2d": {
+                    "path": "assets/data/projections/label-2d-v1.json",
+                    "sha256": artifact_hashes[
+                        "assets/data/projections/label-2d-v1.json"
+                    ],
+                    "sourceManifestSha256": source_hashes["label"],
+                },
+                "labelEdges": {
+                    "path": "assets/data/label-similarity-edges.v1.json",
+                    "sha256": artifact_hashes[
+                        "assets/data/label-similarity-edges.v1.json"
+                    ],
+                    "sourceManifestSha256": source_hashes["label"],
+                },
+            },
+        }
+        self.assertEqual(
+            validate_runtime_selection(selection, source_hashes, artifact_hashes),
+            [],
+        )
+        stale = {
+            **selection,
+            "artifacts": {
+                **selection["artifacts"],
+                "label2d": {
+                    **selection["artifacts"]["label2d"],
+                    "sha256": "f" * 64,
+                },
+            },
+        }
+        self.assertTrue(
+            any(
+                "label2d" in error
+                for error in validate_runtime_selection(
+                    stale,
+                    source_hashes,
+                    artifact_hashes,
+                )
+            )
+        )
 
     def test_runtime_index_manifest_matches_public_artifact_hashes(self):
         import hashlib

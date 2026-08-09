@@ -2,15 +2,19 @@
 
 An exploratory artefact from the 20 July 2025 Réel 香港：油麻地 AI 遊 walking tour and workshop. It places 140 Recraft + Kling videos and 60 participant videos in a joint Three.js image latent space using CLIP embeddings and t-SNE coordinates.
 
-The site also provides a separate multilingual text-label space for exploring official BEAM(S) labels and approved participant tag projections.
+The site also provides a separate multilingual text-label space for exploring official BEAM(S) labels and approved participant tag projections. Video and Label spaces remain separate; their cosine scores are not cross-comparable.
 
 ## Experience
 
 - 3D, 2D scatter, and 2D grid layouts
 - Video and Label representations
 - Orbit and direct mouse navigation
+- True separately reduced 2D Video and Label projections when selected
+- Projection-aware 2D grids with configurable items per row
 - BEAM(S), label, and source filters
-- Live label sizing, collision-free grid spacing, scatter spread, and axis controls
+- Live label sizing, collision-free grid spacing, scatter spread, cosine-neighborhood threshold, and dim strength
+- Numeric zoom and screen-space pan steppers synchronized with Fit and mouse controls
+- Label hover links with dimming for related labels
 - On-demand WebM playback from Cloudflare R2
 - Static delivery from Cloudflare Pages
 
@@ -23,6 +27,8 @@ private GitHub repository
 │   └── assets/
 │       ├── data/video-index.v2.json  public video runtime index
 │       ├── data/label-index.v1.json  public text-label runtime index
+│       ├── data/projections/        selected separately reduced 2D coordinates
+│       └── data/label-similarity-edges.v1.json
 │       ├── images/thumbnails/
 │       ├── css/
 │       └── js/
@@ -41,6 +47,22 @@ participants/<participant>/<asset-id><hash-prefix>.webm
 ```
 
 Folders represent provenance only. JSON stores identity, BEAM(S), tags, author, coordinates, paths, hashes, and review state.
+
+### 2D layout and interaction behavior
+
+2D Scatter uses the separately selected two-coordinate projection for the active
+Video or Label space. 2D Grid maps those same coordinates into a fixed grid
+with a lightweight recursive partition, preserving projected neighborhoods as
+far as the requested items-per-row value allows; variable-size thumbnails and
+labels are then spaced collision-free. The Grid control changes the number of
+items per row and relayouts immediately.
+
+Video thumbnails are billboards and remain camera-facing during orbit, pan, and
+zoom. Fit uses a median-based target for the dominant cluster while retaining
+the full bounds needed to keep valid outliers visible. A popover opens only
+after a true canvas tap; drag/pan release never opens a stale hover target, and
+tapping the overlay background dismisses the popover without selecting another
+object.
 
 ## BEAM(S)
 
@@ -206,8 +228,40 @@ Joseph Lin’s 13 JPEG stills are explicitly excluded from indexing, conversion,
 `scripts/build_label_index.py` contains the offline multilingual text-embedding
 pipeline. Their Python/ML dependencies are only needed when regenerating
 embeddings or coordinates—not for hosting. The site sidebar exposes runtime
-display controls (label size, grid gap, scatter spread, and scatter axes);
+display controls (label size, grid gap, Grid items per row, scatter spread,
+cosine edge threshold, unrelated-label dim strength, and camera navigation);
 changing the embedding model or reducer parameters requires an offline rebuild.
+The initial Label edge threshold is derived from the artifact's upper-tail
+score distribution rather than a hard-coded semantic cutoff.
+
+Review-only semantic experiments use saved embeddings and never overwrite the
+active Pages bundle:
+
+```bash
+npm run benchmark:video-encoders
+npm run benchmark:2d-projections
+npm run benchmark:semantic-tuning
+npm run build:label-edges
+```
+
+These commands write reports and candidates under
+`data/manifests/staging/`. The encoder report keeps the current CLIP
+ViT-L/14 frame pipeline as the active baseline and records OpenCLIP/SigLIP2
+adapter candidates without silently downloading or selecting new weights.
+Projection candidates are generated independently for Video and Label using
+cosine-aware t-SNE, UMAP, and PCA. Review the metrics and choose both reducers
+explicitly before promotion:
+
+```bash
+python3 scripts/publish_runtime_bundle.py \
+  --video-method t-SNE \
+  --label-method UMAP \
+  --promote
+```
+
+The publisher validates source-manifest hashes, complete ID joins, edge
+lineage, and served-byte hashes, then swaps the runtime data directory
+atomically. Omit `--promote` to create only the review selection record.
 
 Project/event context is preserved under [`planning/`](planning/). No license is asserted because distribution and reuse terms have not been provided.
 

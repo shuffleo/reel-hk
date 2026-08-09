@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import time
 from pathlib import Path
 from statistics import mean
@@ -98,24 +99,45 @@ def build_runtime_index_manifest(
     label_path = root / "site/assets/data/label-index.v1.json"
     if not video_path.is_file() or not label_path.is_file():
         raise FileNotFoundError("both public runtime indexes are required")
-    return {
+    artifacts = {
+        "video": {
+            "path": "assets/data/video-index.v2.json",
+            "sha256": _sha256_file(video_path),
+        },
+        "label": {
+            "path": "assets/data/label-index.v1.json",
+            "sha256": _sha256_file(label_path),
+        },
+    }
+    edge_path = root / "site/assets/data/label-similarity-edges.v1.json"
+    embedding_path = root / "data/manifests/label-embeddings-v1.json"
+    edge_matches_source = False
+    if edge_path.is_file() and embedding_path.is_file():
+        edge_data = read_json(edge_path)
+        edge_matches_source = (
+            edge_data.get("sourceManifestSha256")
+            == _sha256_file(embedding_path)
+        )
+    if edge_matches_source:
+        artifacts["labelEdges"] = {
+            "path": "assets/data/label-similarity-edges.v1.json",
+            "sha256": _sha256_file(edge_path),
+            "sourceManifestSha256": _sha256_file(embedding_path),
+        }
+    runtime_manifest = {
         "schemaVersion": 1,
         "videoIndex": "video-index.v2.json",
         "labelIndex": "label-index.v1.json",
         "videoVectorSpaceVersion": "video-v2",
         "labelVectorSpaceVersion": LABEL_VECTOR_SPACE_VERSION,
         "selectedTextModel": benchmark_manifest["selectedModel"],
-        "artifacts": {
-            "video": {
-                "path": "assets/data/video-index.v2.json",
-                "sha256": _sha256_file(video_path),
-            },
-            "label": {
-                "path": "assets/data/label-index.v1.json",
-                "sha256": _sha256_file(label_path),
-            },
-        },
+        "artifacts": artifacts,
     }
+    if edge_matches_source:
+        runtime_manifest["sourceManifests"] = {
+            "label": _sha256_file(embedding_path),
+        }
+    return runtime_manifest
 
 
 def _label_id(text: str) -> str:
@@ -373,7 +395,89 @@ def load_text_encoder(model_key: str) -> tuple[Callable[[list[str]], list[list[f
 
 
 def _cosine(left: list[float], right: list[float]) -> float:
-    return sum(a * b for a, b in zip(left, right, strict=True))
+    left_norm = math.sqrt(sum(value * value for value in left))
+    right_norm = math.sqrt(sum(value * value for value in right))
+    if left_norm == 0 or right_norm == 0:
+        raise ValueError("cosine similarity requires non-zero vectors")
+    return sum(a * b for a, b in zip(left, right, strict=True)) / (
+        left_norm * right_norm
+    )
+
+
+def _label_id_text_set_hash(records: list[dict[str, Any]]) -> str:
+    canonical = [
+        {"id": record["id"], "text": record["text"]}
+        for record in sorted(records, key=lambda item: item["id"])
+    ]
+    payload = json.dumps(
+        canonical,
+        ensure_ascii=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def build_label_similarity_edges(
+    embedding_manifest: dict[str, Any],
+    source_manifest_sha256: str,
+) -> dict[str, Any]:
+    """Build the complete undirected cosine graph for one Label vector space."""
+    if embedding_manifest.get("vectorSpaceVersion") != LABEL_VECTOR_SPACE_VERSION:
+        raise ValueError("similarity edges require the selected label vector space")
+    records = embedding_manifest.get("records")
+    if not isinstance(records, list) or not records:
+        raise ValueError("label embedding manifest must contain records")
+    if not isinstance(source_manifest_sha256, str) or not re.fullmatch(
+        r"[a-f0-9]{64}", source_manifest_sha256
+    ):
+        raise ValueError("source manifest hash must be a SHA-256 digest")
+
+    ordered = sorted(records, key=lambda record: record["id"])
+    edges: list[dict[str, Any]] = []
+    for index, left in enumerate(ordered):
+        left_vector = left.get("embedding")
+        if not isinstance(left_vector, list) or not left_vector:
+            raise ValueError(f"invalid embedding for {left.get('id')}")
+        for right in ordered[index + 1 :]:
+            right_vector = right.get("embedding")
+            if not isinstance(right_vector, list) or len(right_vector) != len(left_vector):
+                raise ValueError(f"invalid embedding for {right.get('id')}")
+            similarity = _cosine(
+                [float(value) for value in left_vector],
+                [float(value) for value in right_vector],
+            )
+            if not math.isfinite(similarity) or not -1 <= similarity <= 1:
+                raise ValueError("label embedding produced an invalid cosine score")
+            edges.append(
+                {
+                    "sourceId": left["id"],
+                    "targetId": right["id"],
+                    "similarity": float(similarity),
+                }
+            )
+
+    scores = sorted(edge["similarity"] for edge in edges)
+    distribution = {
+        "min": scores[0] if scores else None,
+        "max": scores[-1] if scores else None,
+        "mean": mean(scores) if scores else None,
+        "p10": scores[min(len(scores) - 1, int(len(scores) * 0.10))] if scores else None,
+        "p50": scores[min(len(scores) - 1, int(len(scores) * 0.50))] if scores else None,
+        "p90": scores[min(len(scores) - 1, int(len(scores) * 0.90))] if scores else None,
+    }
+    return {
+        "schemaVersion": 1,
+        "edgeVersion": "label-cosine-edges-v1",
+        "vectorSpaceVersion": LABEL_VECTOR_SPACE_VERSION,
+        "metric": "cosine",
+        "sourceManifestSha256": source_manifest_sha256,
+        "labelIdTextSetSha256": _label_id_text_set_hash(ordered),
+        "labelCount": len(ordered),
+        "edgeCount": len(edges),
+        "similarityDistribution": distribution,
+        "edges": edges,
+    }
 
 
 def benchmark_encoder(
@@ -525,7 +629,15 @@ def build_label_artifacts(root: Path) -> None:
         root / "data/manifests/text-embedding-benchmark.json",
         benchmark_manifest,
     )
-    write_json(root / "data/manifests/label-embeddings-v1.json", embedding_manifest)
+    embedding_manifest_path = root / "data/manifests/label-embeddings-v1.json"
+    write_json(embedding_manifest_path, embedding_manifest)
+    write_json(
+        root / "data/manifests/staging/label-similarity-edges-v1.json",
+        build_label_similarity_edges(
+            embedding_manifest,
+            _sha256_file(embedding_manifest_path),
+        ),
+    )
     write_json(root / "site/assets/data/label-index.v1.json", public_labels)
     write_json(
         root / "site/assets/data/index-manifest.json",

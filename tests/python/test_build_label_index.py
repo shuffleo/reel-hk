@@ -3,6 +3,7 @@ import unittest
 from scripts.build_label_index import (
     build_label_records,
     build_label_embedding_manifest,
+    build_label_similarity_edges,
     build_runtime_index_manifest,
     validate_text_embedding_rows,
 )
@@ -178,6 +179,27 @@ class LabelIndexBuilderTests(unittest.TestCase):
         self.assertEqual(manifest["assetCount"], 2)
         self.assertEqual(manifest["model"]["modelId"], "BAAI/bge-m3")
         self.assertEqual(manifest["records"][1]["text"], "密集")
+
+    def test_label_similarity_edges_are_complete_canonical_and_deterministic(self):
+        manifest = {
+            "vectorSpaceVersion": "label-v1",
+            "records": [
+                {"id": "lblb", "text": "B", "embedding": [0.0, 1.0]},
+                {"id": "lbla", "text": "A", "embedding": [1.0, 0.0]},
+                {"id": "lblc", "text": "C", "embedding": [1.0, 1.0]},
+            ],
+        }
+
+        artifact = build_label_similarity_edges(manifest, "a" * 64)
+
+        self.assertEqual(artifact["edgeVersion"], "label-cosine-edges-v1")
+        self.assertEqual(artifact["edgeCount"], 3)
+        self.assertEqual(
+            [(edge["sourceId"], edge["targetId"]) for edge in artifact["edges"]],
+            [("lbla", "lblb"), ("lbla", "lblc"), ("lblb", "lblc")],
+        )
+        self.assertAlmostEqual(artifact["edges"][0]["similarity"], 0.0)
+        self.assertAlmostEqual(artifact["edges"][1]["similarity"], 2**-0.5)
 
     def test_runtime_index_manifest_pins_public_artifact_hashes(self):
         import tempfile
