@@ -76,7 +76,7 @@ test('hover detail formatting covers video and label metadata', () => {
     category: 'Belief',
     matchingVideoCount: 2,
     matchingVideos: [
-      { title: 'One' },
+      { title: 'One', thumbnail: 'assets/images/thumbnails/one.jpg' },
       { title: 'Two' },
       { title: 'Three' },
       { title: 'Four' },
@@ -90,12 +90,14 @@ test('hover detail formatting covers video and label metadata', () => {
     lines: [
       'Category: Belief',
       'Matching videos: 2',
-      '• One',
-      '• Two',
-      '• Three',
-      '• Four',
-      '• Five',
-      '• Six',
+    ],
+    matchingVideos: [
+      { id: '', title: 'One', thumbnailPath: 'assets/images/thumbnails/one.jpg' },
+      { id: '', title: 'Two', thumbnailPath: '' },
+      { id: '', title: 'Three', thumbnailPath: '' },
+      { id: '', title: 'Four', thumbnailPath: '' },
+      { id: '', title: 'Five', thumbnailPath: '' },
+      { id: '', title: 'Six', thumbnailPath: '' },
     ],
   });
 });

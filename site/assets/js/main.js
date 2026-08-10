@@ -104,6 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fitDistance: null,
         zoomStep: 10,
         panStep: 20,
+        panDuration: 280,
     };
     const gridColumnsByRepresentation = {
         video: 15,
@@ -452,6 +453,32 @@ document.addEventListener('DOMContentLoaded', () => {
             paragraph.textContent = line;
             hoverDetailLines.appendChild(paragraph);
         });
+        if (detail.kind === 'label' && detail.matchingVideos?.length > 0) {
+            const thumbnailStrip = document.createElement('div');
+            thumbnailStrip.className = 'hover-detail-thumbnails';
+            thumbnailStrip.setAttribute('role', 'list');
+            thumbnailStrip.setAttribute('aria-label', 'Matching video thumbnails');
+            detail.matchingVideos.forEach((video) => {
+                if (!video.thumbnailPath) return;
+                const tile = document.createElement('div');
+                tile.className = 'hover-detail-thumbnail';
+                tile.setAttribute('role', 'listitem');
+                if (video.title) tile.title = video.title;
+                const image = document.createElement('img');
+                image.src = video.thumbnailPath;
+                image.alt = video.title
+                    ? `Thumbnail for ${video.title}`
+                    : 'Matching video thumbnail';
+                image.loading = 'eager';
+                image.decoding = 'async';
+                image.addEventListener('error', () => tile.remove(), { once: true });
+                tile.appendChild(image);
+                thumbnailStrip.appendChild(tile);
+            });
+            if (thumbnailStrip.childElementCount > 0) {
+                hoverDetailLines.appendChild(thumbnailStrip);
+            }
+        }
         hoverDetail.classList.add('is-visible');
         hoverDetail.setAttribute('aria-hidden', 'false');
     }
@@ -2313,6 +2340,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function panCamera(direction) {
         const step = Number(panStepInput.value);
         if (!Number.isFinite(step) || step < 0) return;
+        stopCameraTweens();
         camera.updateMatrixWorld();
         const right = new THREE.Vector3()
             .setFromMatrixColumn(camera.matrixWorld, 0)
@@ -2326,11 +2354,17 @@ document.addEventListener('DOMContentLoaded', () => {
             right,
             up,
         );
-        stopCameraTweens();
         const offset = new THREE.Vector3(delta.x, delta.y, delta.z);
-        camera.position.add(offset);
-        controls.target.add(offset);
-        controls.update();
+        const targetCameraPosition = camera.position.clone().add(offset);
+        const targetControlsTarget = controls.target.clone().add(offset);
+        cameraPositionTween = new TWEEN.Tween(camera.position)
+            .to(targetCameraPosition, navigationSettings.panDuration)
+            .easing(TWEEN.Easing.Cubic.Out)
+            .start();
+        targetTween = new TWEEN.Tween(controls.target)
+            .to(targetControlsTarget, navigationSettings.panDuration)
+            .easing(TWEEN.Easing.Cubic.Out)
+            .start();
     }
 
     function fitCameraToPositions(

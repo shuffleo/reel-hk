@@ -89,6 +89,12 @@ async function main() {
     }
 
     await page.keyboard.down('ArrowRight');
+    await page.waitForFunction((before) => {
+      const target = window.__orbitControls.target;
+      return ['x', 'y', 'z'].some((axis) => (
+        Math.abs(target[axis] - before[axis]) > 0.001
+      ));
+    }, initial.target, { timeout: 2000 });
     const feedback = await page.evaluate(() => ({
       active: document.getElementById('pan-right-button')?.classList.contains(
         'pan-button-pressed',
@@ -100,6 +106,7 @@ async function main() {
       },
     }));
     await page.keyboard.up('ArrowRight');
+    await page.waitForTimeout(350);
 
     if (!feedback.active) {
       throw new Error('ArrowRight did not flash the Pan right button');
@@ -109,7 +116,10 @@ async function main() {
     }
 
     await page.locator('#zoom-percentage-input').fill('800');
-    await page.locator('#zoom-percentage-input').press('Enter');
+    await page.locator('#zoom-percentage-input').blur();
+    await page.waitForFunction(() => (
+      document.getElementById('zoom-percentage-input')?.value === '800'
+    ));
     const zoomValue = await page.locator('#zoom-percentage-input').inputValue();
     if (zoomValue !== '800') {
       throw new Error(`Zoom input settled at ${zoomValue}, expected 800`);

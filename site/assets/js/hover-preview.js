@@ -54,10 +54,14 @@ export function formatHoverDetail(node) {
     const matching = Array.isArray(node.matchingVideos)
       ? node.matchingVideos
       : [];
-    const matchingTitles = matching
-      .map((video) => video?.title ?? video?.id)
-      .filter(Boolean)
-      .slice(0, 6);
+    const matchingVideos = matching
+      .filter((video) => video && typeof video === 'object')
+      .slice(0, 6)
+      .map((video) => ({
+        id: video.id ?? '',
+        title: video.title ?? video.id ?? '',
+        thumbnailPath: video.thumbnailPath ?? video.thumbnail ?? '',
+      }));
     return {
       kind: 'label',
       title: node.text ?? '',
@@ -66,8 +70,8 @@ export function formatHoverDetail(node) {
         Number.isFinite(node.matchingVideoCount)
           ? `Matching videos: ${node.matchingVideoCount}`
           : null,
-        ...matchingTitles.map((title) => `• ${title}`),
       ].filter(Boolean),
+      matchingVideos,
     };
   }
 

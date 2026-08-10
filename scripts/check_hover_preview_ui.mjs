@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Browser UI check: hold the pointer over a video thumbnail and verify that
- * the muted hover preview keeps playing instead of being lost to auto-rotate.
+ * the muted hover preview keeps playing, then verify label thumbnails render
+ * in the metadata HUD.
  */
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
@@ -128,10 +129,37 @@ async function main() {
       );
     }, null, { timeout: 15000 });
 
+    await page.locator('label[for="mode-label"]').click();
+    await page.waitForTimeout(1800);
+    let labelPoint = null;
+    for (let y = 100; y < 700 && !labelPoint; y += 20) {
+      for (let x = 40; x < 640 && !labelPoint; x += 20) {
+        await page.mouse.move(x, y);
+        await page.waitForTimeout(60);
+        const hit = await page.evaluate(() => window.__hoverHit);
+        if (hit?.kind === 'label') {
+          labelPoint = { x, y, hit };
+        }
+      }
+    }
+    if (!labelPoint) {
+      throw new Error('Could not locate a label in the canvas');
+    }
+    await page.mouse.move(labelPoint.x, labelPoint.y);
+    await page.waitForFunction(() => (
+      document.getElementById('hover-detail')?.classList.contains('is-visible')
+      && document.querySelectorAll('.hover-detail-thumbnail img').length > 0
+    ), null, { timeout: 5000 });
+
     if (pageErrors.length > 0) {
       throw new Error(`Page errors: ${pageErrors.join('; ')}`);
     }
-    console.log('Hover preview UI check passed:', hoverPoint.hit.id);
+    console.log(
+      'Hover preview UI check passed:',
+      hoverPoint.hit.id,
+      'label:',
+      labelPoint.hit.id,
+    );
   } finally {
     await browser.close();
     server.close();
