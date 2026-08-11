@@ -27,11 +27,21 @@
     "beamsTaxonomy": {
       "path": "assets/data/beams-taxonomy.v1.json",
       "sha256": "3707536766d82bdc6e609efc7578230f99e1b0d28d6dc1b019ede2e5b1b68cc7"
+    },
+    "imageplotFeatures": {
+      "path": "assets/data/imageplot-features.v1.json",
+      "sha256": "86c0940ac12d15495b0529ac6bd7cc39fd409902f5f864160c08be9ac7c159a1"
+    },
+    "videoPixelEdges": {
+      "path": "assets/data/video-pixel-similarity-edges.v1.json",
+      "sha256": "0d37095e0d3eb906bdd88aa0045bb1e08dac7a259b88dc4eb0592d4552554d27",
+      "sourceManifestSha256": "2ff22101cbc66e6e7d05e741f043594e02b1b330d5f94ad307471767fb9761f9"
     }
   },
   "sourceManifests": {
     "video": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100",
-    "label": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
+    "label": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c",
+    "videoPixel": "2ff22101cbc66e6e7d05e741f043594e02b1b330d5f94ad307471767fb9761f9"
   },
   "projections": {
     "video2d": {
@@ -43,6 +53,11 @@
       "path": "assets/data/projections/label-2d-v1.json",
       "sha256": "65ddac171fdc4a6c63bb4f3c6404ad7f2fd184f28267c6881cd9dc63e4024a62",
       "sourceManifestSha256": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
+    },
+    "videoPixel2d": {
+      "path": "assets/data/projections/video-pixel-2d-v1.json",
+      "sha256": "91ba7212daece9a0ee9f8afa4cd16e2bf6ba16f2b3dbb2b2058e379a48271224",
+      "sourceManifestSha256": "2ff22101cbc66e6e7d05e741f043594e02b1b330d5f94ad307471767fb9761f9"
     }
   }
 }

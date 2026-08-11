@@ -457,12 +457,17 @@ def validate_projection_artifact(
     expected_ids: set[str],
     expected_vector_space_version: str,
     source_manifest_sha256: str | None = None,
+    *,
+    expected_projection_version: str = "projection-2d-v1",
+    expected_space: str | None = None,
 ) -> list[str]:
     errors: list[str] = []
     if artifact.get("schemaVersion") != 1:
         errors.append("projection artifact must use schemaVersion 1")
-    if artifact.get("projectionVersion") != "projection-2d-v1":
-        errors.append("projection artifact must use projection-2d-v1")
+    if artifact.get("projectionVersion") != expected_projection_version:
+        errors.append(f"projection artifact must use {expected_projection_version}")
+    if expected_space is not None and artifact.get("space") != expected_space:
+        errors.append("projection space mismatch")
     if artifact.get("vectorSpaceVersion") != expected_vector_space_version:
         errors.append("projection vector-space version mismatch")
     if source_manifest_sha256 is not None and artifact.get(
@@ -667,7 +672,7 @@ def validate_index_manifest(
             errors.append("runtime index manifest sourceManifests must be an object")
         else:
             for name, source_hash in source_manifests.items():
-                if name not in {"video", "label"} or not isinstance(
+                if name not in {"video", "label", "videoPixel"} or not isinstance(
                     source_hash, str
                 ) or not re.fullmatch(r"[a-f0-9]{64}", source_hash):
                     errors.append(f"runtime index manifest has invalid {name} source hash")
@@ -680,6 +685,8 @@ def validate_index_manifest(
         "labelEdges": "assets/data/label-similarity-edges.v1.json",
         "videoEdges": "assets/data/video-similarity-edges.v1.json",
         "beamsTaxonomy": "assets/data/beams-taxonomy.v1.json",
+        "imageplotFeatures": "assets/data/imageplot-features.v1.json",
+        "videoPixelEdges": "assets/data/video-pixel-similarity-edges.v1.json",
     }
     artifacts = manifest.get("artifacts")
     if not isinstance(artifacts, dict):
@@ -725,12 +732,14 @@ def validate_index_manifest(
         ):
             errors.append(f"runtime index manifest has invalid {name} hash")
             continue
-        expected_source = (
-            source_manifests.get("label")
-            if name == "labelEdges"
-            else source_manifests.get("video")
-        )
-        if name != "beamsTaxonomy" and artifact.get(
+        expected_source = None
+        if name == "labelEdges":
+            expected_source = source_manifests.get("label")
+        elif name == "videoEdges":
+            expected_source = source_manifests.get("video")
+        elif name == "videoPixelEdges":
+            expected_source = source_manifests.get("videoPixel")
+        if name not in {"beamsTaxonomy", "imageplotFeatures"} and artifact.get(
             "sourceManifestSha256"
         ) != expected_source:
             errors.append(
@@ -773,6 +782,31 @@ def validate_index_manifest(
                 errors.append(f"runtime index manifest missing {name} projection file")
             elif hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash:
                 errors.append(f"runtime index manifest {name} projection hash mismatch")
+        pixel_item = projections.get("videoPixel2d")
+        if pixel_item is not None:
+            expected_path = "assets/data/projections/video-pixel-2d-v1.json"
+            if not isinstance(pixel_item, dict):
+                errors.append("runtime index manifest videoPixel2d must be an object")
+            elif pixel_item.get("path") != expected_path:
+                errors.append("runtime index manifest has unsafe videoPixel2d path")
+            else:
+                expected_hash = pixel_item.get("sha256")
+                path = asset_root / expected_path
+                if not isinstance(expected_hash, str) or not re.fullmatch(
+                    r"[a-f0-9]{64}", expected_hash
+                ):
+                    errors.append("runtime index manifest has invalid videoPixel2d hash")
+                elif not path.is_file():
+                    errors.append("runtime index manifest missing videoPixel2d file")
+                elif hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash:
+                    errors.append("runtime index manifest videoPixel2d hash mismatch")
+                source_hash = (
+                    source_manifests.get("videoPixel")
+                    if isinstance(source_manifests, dict)
+                    else None
+                )
+                if pixel_item.get("sourceManifestSha256") != source_hash:
+                    errors.append("runtime index manifest videoPixel2d source hash mismatch")
     return errors
 
 
@@ -1141,6 +1175,35 @@ def collect_errors(root: Path = ROOT) -> list[str]:
             validate_public_sidecar(
                 load("site/assets/data/imageplot-features.v1.json", root),
                 expected_ids,
+            )
+        )
+    pixel_projection_path = root / "site/assets/data/projections/video-pixel-2d-v1.json"
+    if pixel_projection_path.exists():
+        analysis_hash = hashlib.sha256(
+            (root / "data/analysis/imageplot-features.v1.json").read_bytes()
+        ).hexdigest()
+        errors.extend(
+            validate_projection_artifact(
+                load("site/assets/data/projections/video-pixel-2d-v1.json", root),
+                expected_ids,
+                "video-pixel-v1",
+                analysis_hash,
+                expected_projection_version="video-pixel-2d-v1",
+                expected_space="video-pixel",
+            )
+        )
+    pixel_edges_path = root / "site/assets/data/video-pixel-similarity-edges.v1.json"
+    if pixel_edges_path.exists():
+        analysis_hash = hashlib.sha256(
+            (root / "data/analysis/imageplot-features.v1.json").read_bytes()
+        ).hexdigest()
+        errors.extend(
+            validate_similarity_edge_artifact(
+                load("site/assets/data/video-pixel-similarity-edges.v1.json", root),
+                expected_ids,
+                analysis_hash,
+                expected_space="video-pixel",
+                expected_vector_space_version="video-pixel-v1",
             )
         )
     return errors

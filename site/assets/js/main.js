@@ -73,15 +73,18 @@ document.addEventListener('DOMContentLoaded', () => {
     let similarityEdgesByRepresentation = {
         video: [],
         label: [],
+        'video-pixel': [],
     };
     let beamsTaxonomy = null;
     const similarityThresholdByRepresentation = {
         video: 0.8,
         label: 0.61,
+        'video-pixel': 0.85,
     };
     const similarityDimByRepresentation = {
         video: 0.65,
         label: 0.65,
+        'video-pixel': 0.65,
     };
     let runtimeManifest = null;
     let viewState = createViewState();
@@ -160,6 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const hoverDetailLines = document.getElementById('hover-detail-lines');
     const focusUnmuteButton = document.getElementById('focus-unmute-button');
     const beamsLayoutOption = document.getElementById('beams-layout-option');
+    const pixelLayoutOption = document.getElementById('pixel-layout-option');
     const beamsSettingsGroup = document.getElementById('beams-settings-group');
     const beamsInterGapSlider = document.getElementById('beams-inter-gap-slider');
     const beamsInterGapValue = document.getElementById('beams-inter-gap-value');
@@ -830,10 +834,12 @@ document.addEventListener('DOMContentLoaded', () => {
         expectedIds,
         vectorVersion,
         sourceManifestSha256,
+        options = {},
     ) {
+        const expectedProjectionVersion = options.projectionVersion ?? 'projection-2d-v1';
         if (
             artifact?.schemaVersion !== 1
-            || artifact.projectionVersion !== 'projection-2d-v1'
+            || artifact.projectionVersion !== expectedProjectionVersion
             || artifact.space !== space
             || artifact.vectorSpaceVersion !== vectorVersion
             || artifact.sourceManifestSha256 !== sourceManifestSha256
@@ -897,8 +903,9 @@ document.addEventListener('DOMContentLoaded', () => {
         expectedIds,
         vectorVersion,
         sourceManifestSha256,
+        options = {},
     ) {
-        const expectedPath = `assets/data/projections/${space}-2d-v1.json`;
+        const expectedPath = options.path ?? `assets/data/projections/${space}-2d-v1.json`;
         if (
             !spec
             || spec.path !== expectedPath
@@ -913,6 +920,7 @@ document.addEventListener('DOMContentLoaded', () => {
             expectedIds,
             vectorVersion,
             sourceManifestSha256,
+            { projectionVersion: options.projectionVersion },
         );
     }
 
@@ -922,11 +930,15 @@ document.addEventListener('DOMContentLoaded', () => {
         expectedIds,
         vectorVersion,
         sourceManifestSha256,
+        options = {},
     ) {
         if (!spec) return [];
-        const expectedPath = space === 'video'
-            ? 'assets/data/video-similarity-edges.v1.json'
-            : 'assets/data/label-similarity-edges.v1.json';
+        const expectedPath = options.path ?? (
+            space === 'video'
+                ? 'assets/data/video-similarity-edges.v1.json'
+                : 'assets/data/label-similarity-edges.v1.json'
+        );
+        const edgeVersion = options.edgeVersion ?? `${space}-cosine-edges-v1`;
         if (
             spec.path !== expectedPath
             || spec.sourceManifestSha256 !== sourceManifestSha256
@@ -937,8 +949,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const edgeErrors = validateSimilarityEdges(edgeData?.edges, expectedIds);
         if (
             edgeData?.schemaVersion !== 1
-            || edgeData.edgeVersion !== `${space}-cosine-edges-v1`
-            || (space === 'video' && edgeData.space !== 'video')
+            || edgeData.edgeVersion !== edgeVersion
+            || edgeData.space !== space
             || edgeData.vectorSpaceVersion !== vectorVersion
             || edgeData.metric !== 'cosine'
             || edgeData.sourceManifestSha256 !== sourceManifestSha256
@@ -1028,9 +1040,24 @@ document.addEventListener('DOMContentLoaded', () => {
                     manifest.sourceManifests.label,
                 ),
             ]);
+            let videoPixelCoordinates = new Map();
+            if (selectedProjections.videoPixel2d && manifest.sourceManifests?.videoPixel) {
+                videoPixelCoordinates = await loadSelectedProjection(
+                    selectedProjections.videoPixel2d,
+                    'video-pixel',
+                    videos.map((video) => video.id),
+                    'video-pixel-v1',
+                    manifest.sourceManifests.videoPixel,
+                    {
+                        path: 'assets/data/projections/video-pixel-2d-v1.json',
+                        projectionVersion: 'video-pixel-2d-v1',
+                    },
+                );
+            }
             videos = videos.map((video) => ({
                 ...video,
                 coordinates2d: videoCoordinates.get(video.id),
+                coordinatesPixel2d: videoPixelCoordinates.get(video.id) ?? null,
             }));
             labels = labels.map((label) => ({
                 ...label,
@@ -1052,9 +1079,24 @@ document.addEventListener('DOMContentLoaded', () => {
                     manifest.sourceManifests.label,
                 ),
             ]);
+            let videoPixelEdges = [];
+            if (artifacts?.videoPixelEdges && manifest.sourceManifests?.videoPixel) {
+                videoPixelEdges = await loadSimilarityEdges(
+                    artifacts.videoPixelEdges,
+                    'video-pixel',
+                    videos.map((video) => video.id),
+                    'video-pixel-v1',
+                    manifest.sourceManifests.videoPixel,
+                    {
+                        path: 'assets/data/video-pixel-similarity-edges.v1.json',
+                        edgeVersion: 'video-pixel-cosine-edges-v1',
+                    },
+                );
+            }
             similarityEdgesByRepresentation = {
                 video: videoEdges,
                 label: labelEdges,
+                'video-pixel': videoPixelEdges,
             };
             syncSimilarityControlsForRepresentation();
             runtimeManifest = manifest;
@@ -1153,12 +1195,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function activeSimilarityEdges() {
+        if (viewState.layout === 'pixel') {
+            return similarityEdgesByRepresentation['video-pixel'] ?? [];
+        }
         return similarityEdgesByRepresentation[viewState.representation] ?? [];
     }
 
+    function activeSimilarityKey() {
+        return viewState.layout === 'pixel' ? 'video-pixel' : viewState.representation;
+    }
+
     function syncSimilarityControlsForRepresentation() {
-        const threshold = similarityThresholdByRepresentation[viewState.representation];
-        const dimStrength = similarityDimByRepresentation[viewState.representation];
+        const key = activeSimilarityKey();
+        const threshold = similarityThresholdByRepresentation[key];
+        const dimStrength = similarityDimByRepresentation[key];
         similarityThresholdSlider.value = String(threshold);
         similarityThresholdValue.textContent = threshold.toFixed(2);
         similarityDimSlider.value = String(dimStrength);
@@ -1244,12 +1294,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         labelSizeGroup.hidden = !visibility.showLabelSize;
         gridSettingsGroup.hidden = viewState.layout !== '2d-grid';
-        scatterSettingsGroup.hidden = viewState.layout !== '2d-scatter';
+        scatterSettingsGroup.hidden = !(
+            viewState.layout === '2d-scatter' || viewState.layout === 'pixel'
+        );
         if (beamsSettingsGroup) {
             beamsSettingsGroup.hidden = viewState.layout !== 'beams';
         }
         if (beamsLayoutOption) {
             beamsLayoutOption.hidden = viewState.representation !== 'label';
+        }
+        if (pixelLayoutOption) {
+            pixelLayoutOption.hidden = viewState.representation !== 'video'
+                || !videos.some((video) => Array.isArray(video.coordinatesPixel2d));
         }
         similaritySettingsGroup.hidden = (
             !visibility.showSimilarityThreshold || activeSimilarityEdges().length === 0
@@ -1629,7 +1685,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         const threshold = Number(
             step.highlight?.threshold
-                ?? similarityThresholdByRepresentation[viewState.representation],
+                ?? similarityThresholdByRepresentation[activeSimilarityKey()],
         );
         const edges = activeSimilarityEdges()
             .filter((edge) => (
@@ -1645,7 +1701,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edges,
             dimStrength: Number(
                 step.highlight?.dimStrength
-                    ?? similarityDimByRepresentation[viewState.representation],
+                    ?? similarityDimByRepresentation[activeSimilarityKey()],
             ),
         };
         renderSimilarityHighlights();
@@ -1975,13 +2031,13 @@ document.addEventListener('DOMContentLoaded', () => {
         scatterScaleSlider.addEventListener('input', (event) => {
             visualizationSettings.scatterScale = Number(event.target.value);
             scatterScaleValue.textContent = `${visualizationSettings.scatterScale}×`;
-            if (viewState.layout === '2d-scatter') {
+            if (viewState.layout === '2d-scatter' || viewState.layout === 'pixel') {
                 transformView(viewState.layout, { animate: false, fitAnimate: false });
             }
         });
         similarityThresholdSlider.addEventListener('input', (event) => {
             const value = Number(event.target.value);
-            similarityThresholdByRepresentation[viewState.representation] = value;
+            similarityThresholdByRepresentation[activeSimilarityKey()] = value;
             similarityThresholdValue.textContent = value.toFixed(2);
             if (focusActive && focusCenterId) {
                 const center = activeObjects().find(
@@ -2000,7 +2056,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         similarityDimSlider.addEventListener('input', (event) => {
             const value = Number(event.target.value);
-            similarityDimByRepresentation[viewState.representation] = value;
+            similarityDimByRepresentation[activeSimilarityKey()] = value;
             similarityDimValue.textContent = `${Math.round(value * 100)}%`;
             if (highlightedMesh && !focusActive) {
                 applyLabelHoverState(highlightedMesh);
@@ -2148,9 +2204,12 @@ document.addEventListener('DOMContentLoaded', () => {
     
     function setRepresentation(representation) {
         exitFocus({ restoreCamera: false });
-        const nextLayout = representation === 'video' && viewState.layout === 'beams'
-            ? '2d-grid'
-            : viewState.layout;
+        let nextLayout = viewState.layout;
+        if (representation === 'video' && viewState.layout === 'beams') {
+            nextLayout = '2d-grid';
+        } else if (representation === 'label' && viewState.layout === 'pixel') {
+            nextLayout = '2d-scatter';
+        }
         viewState = createViewState({
             ...viewState,
             representation,
@@ -2314,7 +2373,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- VIEW TRANSFORMATIONS ---
     function layoutOptionsFor(layout) {
         const options = {
-            scale: layout === '2d-scatter' ? visualizationSettings.scatterScale : 2.5,
+            scale: (
+                layout === '2d-scatter' || layout === 'pixel'
+                    ? visualizationSettings.scatterScale
+                    : 2.5
+            ),
             horizontalSpacing: 40,
             verticalSpacing: 80,
         };
@@ -2395,6 +2458,7 @@ document.addEventListener('DOMContentLoaded', () => {
         viewState = transition.viewState;
         selectRadio('visualization', type);
         applyControlPolicy(type);
+        syncSimilarityControlsForRepresentation();
         updateFilterVisibility();
         debugLog(`Transforming to ${type} view`);
         const positions = transition.positions;

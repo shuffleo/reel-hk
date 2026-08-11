@@ -43,6 +43,10 @@
             <label for="viz-2d-grid">2D Grid</label>
             <input type="radio" id="viz-2d-scatter" name="visualization" value="2d-scatter">
             <label for="viz-2d-scatter">2D Scatter</label>
+            <span id="pixel-layout-option" hidden>
+                <input type="radio" id="viz-pixel" name="visualization" value="pixel">
+                <label for="viz-pixel">Pixel</label>
+            </span>
             <span id="beams-layout-option" hidden>
                 <input type="radio" id="viz-beams" name="visualization" value="beams">
                 <label for="viz-beams">BEAMS</label>
@@ -205,7 +209,8 @@
                 <p><strong>Video</strong> — each clip is a still thumbnail in CLIP image space. Nearby clips look or feel similar.</p>
                 <p><strong>Label</strong> — keywords live in a separate text-embedding space. Matching-video thumbnails stay in the HUD.</p>
                 <p><strong>BEAMS</strong> — Belief, Everyday life, Arts, Memories, Subjective experience: five category grids for Label mode.</p>
-                <p><strong>Semantic similarity</strong> — white links in focus mode are same-space neighbors above the Related threshold (not Pixel features).</p>
+                <p><strong>Pixel</strong> — Video-only Image Features layout from still-frame stats (saturation, entropy, hue, edges). Separate from CLIP; links here are Pixel-feature neighbors, not semantic similarity.</p>
+                <p><strong>Semantic similarity</strong> — in 3D / 2D Scatter / Grid, white focus links are CLIP or label-embedding neighbors above the Related threshold.</p>
                 <p><strong>Provenance</strong> — Source is AI or Human. Pipeline is the AI image→video chain when present.</p>
                 <p><strong>Focus</strong> — tap a node to hide unrelated items and ring up to 10 neighbors. Tap the center, empty space, or Escape to leave; tap a neighbor to transfer focus.</p>
             </div>

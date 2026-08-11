@@ -1,5 +1,5 @@
 export const REPRESENTATIONS = Object.freeze(['video', 'label']);
-export const LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter', 'beams']);
+export const LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter', 'pixel', 'beams']);
 export const BEAMS_CODES = Object.freeze(['B', 'E', 'A', 'M', 'S']);
 
 const DEFAULT_LAYOUT_OPTIONS = Object.freeze({
@@ -17,7 +17,9 @@ function assertSupported(value, values, name) {
 export function isLayoutCompatibleWithRepresentation(layout, representation) {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
-  return layout !== 'beams' || representation === 'label';
+  if (layout === 'beams') return representation === 'label';
+  if (layout === 'pixel') return representation === 'video';
+  return true;
 }
 
 export function createViewState({
@@ -27,7 +29,11 @@ export function createViewState({
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
   if (!isLayoutCompatibleWithRepresentation(layout, representation)) {
-    throw new Error(`layout ${layout} is only available for label`);
+    throw new Error(
+      layout === 'beams'
+        ? `layout ${layout} is only available for label`
+        : `layout ${layout} is only available for video`,
+    );
   }
   return { representation, layout };
 }
@@ -356,16 +362,21 @@ export function layoutNodes(nodes, layout, options = {}) {
     });
   }
 
-  if (layout === '2d-scatter') {
+  if (layout === '2d-scatter' || layout === 'pixel') {
+    const coordinateKey = layout === 'pixel' ? 'coordinatesPixel2d' : 'coordinates2d';
     if (!nodes.every((node) => (
-      Array.isArray(node.coordinates2d)
-      && node.coordinates2d.length === 2
-      && node.coordinates2d.every((value) => Number.isFinite(value))
+      Array.isArray(node[coordinateKey])
+      && node[coordinateKey].length === 2
+      && node[coordinateKey].every((value) => Number.isFinite(value))
     ))) {
-      throw new Error('2D scatter requires a validated 2D projection');
+      throw new Error(
+        layout === 'pixel'
+          ? 'Pixel layout requires a validated video-pixel 2D projection'
+          : '2D scatter requires a validated 2D projection',
+      );
     }
     return nodes.map((node, index) => {
-      const coordinates = node.coordinates2d;
+      const coordinates = node[coordinateKey];
       return {
         id: node.id,
         position: {

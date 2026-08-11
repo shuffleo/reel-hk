@@ -463,3 +463,16 @@ test('focus ring positions are deterministic for a fixed neighbor order', () => 
   assert.ok(Math.abs(ring[3].position.y - 10) < 1e-9);
   assert.deepEqual(layoutFocusRing(center, [], 10), []);
 });
+
+test('pixel layout is video-only and uses coordinatesPixel2d', () => {
+  assert.equal(isLayoutCompatibleWithRepresentation('pixel', 'video'), true);
+  assert.equal(isLayoutCompatibleWithRepresentation('pixel', 'label'), false);
+  assert.throws(() => createViewState({ representation: 'label', layout: 'pixel' }));
+  const pixelNodes = [
+    { id: 'a', coordinatesPixel2d: [1, 2] },
+    { id: 'b', coordinatesPixel2d: [3, 4] },
+  ];
+  const positions = layoutNodes(pixelNodes, 'pixel', { scale: 10 });
+  assert.deepEqual(positions[0].position, { x: 10, y: 20, z: 0 });
+  assert.deepEqual(positions[1].position, { x: 30, y: 40, z: -0.01 });
+});

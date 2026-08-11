@@ -1,0 +1,2326 @@
+{
+  "schemaVersion": 1,
+  "edgeVersion": "video-pixel-cosine-edges-v1",
+  "space": "video-pixel",
+  "vectorSpaceVersion": "video-pixel-v1",
+  "metric": "cosine",
+  "sourceManifestPath": "data/analysis/imageplot-features.v1.json",
+  "sourceManifestSha256": "2ff22101cbc66e6e7d05e741f043594e02b1b330d5f94ad307471767fb9761f9",
+  "threshold": 0.85,
+  "edgeCount": 462,
+  "edges": [
+    {
+      "sourceId": "gai0050",
+      "targetId": "gai0110",
+      "similarity": 0.99434
+    },
+    {
+      "sourceId": "gai0050",
+      "targetId": "gai0060",
+      "similarity": 0.989866
+    },
+    {
+      "sourceId": "gai0120",
+      "targetId": "gai0125",
+      "similarity": 0.983319
+    },
+    {
+      "sourceId": "gai0060",
+      "targetId": "gai0110",
+      "similarity": 0.980958
+    },
+    {
+      "sourceId": "ple0006",
+      "targetId": "ple0011",
+      "similarity": 0.978147
+    },
+    {
+      "sourceId": "phy0008",
+      "targetId": "phy0014",
+      "similarity": 0.976916
+    },
+    {
+      "sourceId": "gai0013",
+      "targetId": "gai0020",
+      "similarity": 0.976464
+    },
+    {
+      "sourceId": "gai0091",
+      "targetId": "gai0115",
+      "similarity": 0.974795
+    },
+    {
+      "sourceId": "pev0005",
+      "targetId": "phy0004",
+      "similarity": 0.974647
+    },
+    {
+      "sourceId": "gai0067",
+      "targetId": "gai0068",
+      "similarity": 0.971155
+    },
+    {
+      "sourceId": "gai0101",
+      "targetId": "gai0130",
+      "similarity": 0.970602
+    },
+    {
+      "sourceId": "gai0040",
+      "targetId": "gai0113",
+      "similarity": 0.970524
+    },
+    {
+      "sourceId": "gai0020",
+      "targetId": "gai0110",
+      "similarity": 0.970178
+    },
+    {
+      "sourceId": "gai0074",
+      "targetId": "gai0075",
+      "similarity": 0.969785
+    },
+    {
+      "sourceId": "gai0021",
+      "targetId": "gai0076",
+      "similarity": 0.96874
+    },
+    {
+      "sourceId": "gai0018",
+      "targetId": "gai0043",
+      "similarity": 0.968467
+    },
+    {
+      "sourceId": "gai0076",
+      "targetId": "gai0116",
+      "similarity": 0.96749
+    },
+    {
+      "sourceId": "gai0030",
+      "targetId": "gai0120",
+      "similarity": 0.96641
+    },
+    {
+      "sourceId": "gai0043",
+      "targetId": "gai0067",
+      "similarity": 0.962357
+    },
+    {
+      "sourceId": "gai0058",
+      "targetId": "gai0102",
+      "similarity": 0.962295
+    },
+    {
+      "sourceId": "gai0014",
+      "targetId": "ple0010",
+      "similarity": 0.961982
+    },
+    {
+      "sourceId": "gai0095",
+      "targetId": "gai0101",
+      "similarity": 0.96043
+    },
+    {
+      "sourceId": "gai0103",
+      "targetId": "gai0133",
+      "similarity": 0.960264
+    },
+    {
+      "sourceId": "gai0021",
+      "targetId": "gai0116",
+      "similarity": 0.958784
+    },
+    {
+      "sourceId": "gai0052",
+      "targetId": "gai0120",
+      "similarity": 0.958365
+    },
+    {
+      "sourceId": "gai0006",
+      "targetId": "gai0040",
+      "similarity": 0.958153
+    },
+    {
+      "sourceId": "phy0002",
+      "targetId": "phy0006",
+      "similarity": 0.957536
+    },
+    {
+      "sourceId": "gai0003",
+      "targetId": "gai0081",
+      "similarity": 0.957465
+    },
+    {
+      "sourceId": "gai0052",
+      "targetId": "gai0125",
+      "similarity": 0.957162
+    },
+    {
+      "sourceId": "gai0052",
+      "targetId": "gai0084",
+      "similarity": 0.957021
+    },
+    {
+      "sourceId": "gai0013",
+      "targetId": "gai0110",
+      "similarity": 0.954269
+    },
+    {
+      "sourceId": "gai0092",
+      "targetId": "gai0101",
+      "similarity": 0.954158
+    },
+    {
+      "sourceId": "gai0106",
+      "targetId": "ple0008",
+      "similarity": 0.952494
+    },
+    {
+      "sourceId": "gai0016",
+      "targetId": "gai0116",
+      "similarity": 0.952429
+    },
+    {
+      "sourceId": "gai0106",
+      "targetId": "gai0107",
+      "similarity": 0.952305
+    },
+    {
+      "sourceId": "gai0007",
+      "targetId": "gai0092",
+      "similarity": 0.95171
+    },
+    {
+      "sourceId": "gai0037",
+      "targetId": "gai0101",
+      "similarity": 0.950669
+    },
+    {
+      "sourceId": "gai0058",
+      "targetId": "gai0136",
+      "similarity": 0.950588
+    },
+    {
+      "sourceId": "gai0065",
+      "targetId": "gai0113",
+      "similarity": 0.949306
+    },
+    {
+      "sourceId": "gai0027",
+      "targetId": "gai0067",
+      "similarity": 0.947844
+    },
+    {
+      "sourceId": "pev0027",
+      "targetId": "ple0002",
+      "similarity": 0.947553
+    },
+    {
+      "sourceId": "gai0003",
+      "targetId": "ple0007",
+      "similarity": 0.946824
+    },
+    {
+      "sourceId": "pev0006",
+      "targetId": "ple0010",
+      "similarity": 0.946631
+    },
+    {
+      "sourceId": "gai0059",
+      "targetId": "gai0089",
+      "similarity": 0.946198
+    },
+    {
+      "sourceId": "gai0113",
+      "targetId": "pev0010",
+      "similarity": 0.944707
+    },
+    {
+      "sourceId": "gai0099",
+      "targetId": "gai0129",
+      "similarity": 0.944615
+    },
+    {
+      "sourceId": "gai0057",
+      "targetId": "gai0084",
+      "similarity": 0.944462
+    },
+    {
+      "sourceId": "gai0020",
+      "targetId": "gai0050",
+      "similarity": 0.944122
+    },
+    {
+      "sourceId": "gai0101",
+      "targetId": "gai0102",
+      "similarity": 0.94274
+    },
+    {
+      "sourceId": "gai0092",
+      "targetId": "gai0095",
+      "similarity": 0.942706
+    },
+    {
+      "sourceId": "gai0006",
+      "targetId": "pev0010",
+      "similarity": 0.941854
+    },
+    {
+      "sourceId": "gai0007",
+      "targetId": "gai0130",
+      "similarity": 0.941706
+    },
+    {
+      "sourceId": "gai0006",
+      "targetId": "gai0140",
+      "similarity": 0.941225
+    },
+    {
+      "sourceId": "gai0007",
+      "targetId": "gai0101",
+      "similarity": 0.940301
+    },
+    {
+      "sourceId": "gai0084",
+      "targetId": "gai0120",
+      "similarity": 0.939579
+    },
+    {
+      "sourceId": "gai0005",
+      "targetId": "gai0113",
+      "similarity": 0.939072
+    },
+    {
+      "sourceId": "pev0005",
+      "targetId": "pev0010",
+      "similarity": 0.938891
+    },
+    {
+      "sourceId": "gai0095",
+      "targetId": "gai0096",
+      "similarity": 0.938866
+    },
+    {
+      "sourceId": "gai0014",
+      "targetId": "pev0006",
+      "similarity": 0.938822
+    },
+    {
+      "sourceId": "gai0058",
+      "targetId": "gai0130",
+      "similarity": 0.938675
+    },
+    {
+      "sourceId": "gai0004",
+      "targetId": "gai0118",
+      "similarity": 0.938225
+    },
+    {
+      "sourceId": "gai0004",
+      "targetId": "gai0056",
+      "similarity": 0.938077
+    },
+    {
+      "sourceId": "phy0007",
+      "targetId": "phy0012",
+      "similarity": 0.937428
+    },
+    {
+      "sourceId": "gai0071",
+      "targetId": "gai0111",
+      "similarity": 0.93711
+    },
+    {
+      "sourceId": "gai0097",
+      "targetId": "gai0107",
+      "similarity": 0.937104
+    },
+    {
+      "sourceId": "gai0050",
+      "targetId": "gai0140",
+      "similarity": 0.93573
+    },
+    {
+      "sourceId": "gai0006",
+      "targetId": "gai0088",
+      "similarity": 0.935725
+    },
+    {
+      "sourceId": "pev0027",
+      "targetId": "pjo0002",
+      "similarity": 0.935586
+    },
+    {
+      "sourceId": "phy0007",
+      "targetId": "phy0014",
+      "similarity": 0.935213
+    },
+    {
+      "sourceId": "gai0084",
+      "targetId": "gai0125",
+      "similarity": 0.934754
+    },
+    {
+      "sourceId": "gai0064",
+      "targetId": "gai0102",
+      "similarity": 0.934208
+    },
+    {
+      "sourceId": "gai0013",
+      "targetId": "gai0050",
+      "similarity": 0.93387
+    },
+    {
+      "sourceId": "pev0002",
+      "targetId": "ple0002",
+      "similarity": 0.933558
+    },
+    {
+      "sourceId": "ple0006",
+      "targetId": "ple0008",
+      "similarity": 0.933555
+    },
+    {
+      "sourceId": "gai0092",
+      "targetId": "gai0130",
+      "similarity": 0.933236
+    },
+    {
+      "sourceId": "pev0016",
+      "targetId": "phy0016",
+      "similarity": 0.932991
+    },
+    {
+      "sourceId": "ple0004",
+      "targetId": "ple0011",
+      "similarity": 0.93291
+    },
+    {
+      "sourceId": "gai0040",
+      "targetId": "pev0010",
+      "similarity": 0.932736
+    },
+    {
+      "sourceId": "gai0104",
+      "targetId": "ple0008",
+      "similarity": 0.93257
+    },
+    {
+      "sourceId": "gai0102",
+      "targetId": "gai0130",
+      "similarity": 0.932285
+    },
+    {
+      "sourceId": "pev0010",
+      "targetId": "phy0004",
+      "similarity": 0.932148
+    },
+    {
+      "sourceId": "gai0113",
+      "targetId": "pev0005",
+      "similarity": 0.931923
+    },
+    {
+      "sourceId": "gai0081",
+      "targetId": "gai0095",
+      "similarity": 0.931816
+    },
+    {
+      "sourceId": "gai0030",
+      "targetId": "gai0125",
+      "similarity": 0.930894
+    },
+    {
+      "sourceId": "gai0063",
+      "targetId": "gai0099",
+      "similarity": 0.930721
+    },
+    {
+      "sourceId": "gai0043",
+      "targetId": "gai0102",
+      "similarity": 0.930626
+    },
+    {
+      "sourceId": "gai0030",
+      "targetId": "gai0091",
+      "similarity": 0.930622
+    },
+    {
+      "sourceId": "phy0003",
+      "targetId": "phy0014",
+      "similarity": 0.930525
+    },
+    {
+      "sourceId": "gai0062",
+      "targetId": "gai0108",
+      "similarity": 0.929924
+    },
+    {
+      "sourceId": "gai0085",
+      "targetId": "gai0096",
+      "similarity": 0.929605
+    },
+    {
+      "sourceId": "gai0110",
+      "targetId": "gai0140",
+      "similarity": 0.929588
+    },
+    {
+      "sourceId": "pjo0002",
+      "targetId": "ple0007",
+      "similarity": 0.929318
+    },
+    {
+      "sourceId": "gai0051",
+      "targetId": "ple0003",
+      "similarity": 0.929009
+    },
+    {
+      "sourceId": "gai0013",
+      "targetId": "gai0140",
+      "similarity": 0.928883
+    },
+    {
+      "sourceId": "gai0007",
+      "targetId": "gai0055",
+      "similarity": 0.928836
+    },
+    {
+      "sourceId": "phy0010",
+      "targetId": "phy0015",
+      "similarity": 0.928704
+    },
+    {
+      "sourceId": "gai0036",
+      "targetId": "phy0003",
+      "similarity": 0.928474
+    },
+    {
+      "sourceId": "gai0068",
+      "targetId": "gai0069",
+      "similarity": 0.927547
+    },
+    {
+      "sourceId": "gai0102",
+      "targetId": "gai0136",
+      "similarity": 0.927468
+    },
+    {
+      "sourceId": "ple0004",
+      "targetId": "ple0006",
+      "similarity": 0.92717
+    },
+    {
+      "sourceId": "gai0004",
+      "targetId": "gai0108",
+      "similarity": 0.926988
+    },
+    {
+      "sourceId": "gai0057",
+      "targetId": "gai0125",
+      "similarity": 0.926818
+    },
+    {
+      "sourceId": "gai0052",
+      "targetId": "gai0057",
+      "similarity": 0.926644
+    },
+    {
+      "sourceId": "pjo0002",
+      "targetId": "ple0002",
+      "similarity": 0.926453
+    },
+    {
+      "sourceId": "phy0010",
+      "targetId": "phy0012",
+      "similarity": 0.926268
+    },
+    {
+      "sourceId": "gai0028",
+      "targetId": "gai0073",
+      "similarity": 0.926231
+    },
+    {
+      "sourceId": "ple0008",
+      "targetId": "ple0011",
+      "similarity": 0.925737
+    },
+    {
+      "sourceId": "gai0018",
+      "targetId": "gai0102",
+      "similarity": 0.925382
+    },
+    {
+      "sourceId": "gai0040",
+      "targetId": "pev0005",
+      "similarity": 0.925083
+    },
+    {
+      "sourceId": "gai0104",
+      "targetId": "gai0106",
+      "similarity": 0.92466
+    },
+    {
+      "sourceId": "gai0032",
+      "targetId": "gai0077",
+      "similarity": 0.924574
+    },
+    {
+      "sourceId": "gai0040",
+      "targetId": "gai0065",
+      "similarity": 0.924539
+    },
+    {
+      "sourceId": "gai0006",
+      "targetId": "gai0113",
+      "similarity": 0.923979
+    },
+    {
+      "sourceId": "gai0080",
+      "targetId": "gai0095",
+      "similarity": 0.9233
+    },
+    {
+      "sourceId": "gai0104",
+      "targetId": "gai0107",
+      "similarity": 0.923058
+    },
+    {
+      "sourceId": "pev0003",
+      "targetId": "pev0021",
+      "similarity": 0.923057
+    },
+    {
+      "sourceId": "gai0031",
+      "targetId": "gai0079",
+      "similarity": 0.922802
+    },
+    {
+      "sourceId": "gai0088",
+      "targetId": "gai0140",
+      "similarity": 0.922682
+    },
+    {
+      "sourceId": "gai0033",
+      "targetId": "ple0010",
+      "similarity": 0.922588
+    },
+    {
+      "sourceId": "gai0077",
+      "targetId": "phy0011",
+      "similarity": 0.922518
+    },
+    {
+      "sourceId": "gai0004",
+      "targetId": "gai0039",
+      "similarity": 0.922385
+    },
+    {
+      "sourceId": "gai0091",
+      "targetId": "pev0012",
+      "similarity": 0.922152
+    },
+    {
+      "sourceId": "gai0100",
+      "targetId": "gai0101",
+      "similarity": 0.92207
+    },
+    {
+      "sourceId": "gai0020",
+      "targetId": "gai0140",
+      "similarity": 0.921554
+    },
+    {
+      "sourceId": "ple0008",
+      "targetId": "ple0009",
+      "similarity": 0.920837
+    },
+    {
+      "sourceId": "gai0065",
+      "targetId": "pev0010",
+      "similarity": 0.920269
+    },
+    {
+      "sourceId": "gai0092",
+      "targetId": "gai0100",
+      "similarity": 0.920258
+    },
+    {
+      "sourceId": "gai0028",
+      "targetId": "gai0047",
+      "similarity": 0.920254
+    },
+    {
+      "sourceId": "gai0130",
+      "targetId": "gai0136",
+      "similarity": 0.920135
+    },
+    {
+      "sourceId": "gai0101",
+      "targetId": "gai0136",
+      "similarity": 0.920118
+    },
+    {
+      "sourceId": "gai0063",
+      "targetId": "gai0129",
+      "similarity": 0.920094
+    },
+    {
+      "sourceId": "gai0033",
+      "targetId": "gai0045",
+      "similarity": 0.919879
+    },
+    {
+      "sourceId": "phy0007",
+      "targetId": "phy0008",
+      "similarity": 0.919096
+    },
+    {
+      "sourceId": "gai0009",
+      "targetId": "gai0036",
+      "similarity": 0.919027
+    },
+    {
+      "sourceId": "gai0055",
+      "targetId": "gai0129",
+      "similarity": 0.918713
+    },
+    {
+      "sourceId": "pev0006",
+      "targetId": "ple0005",
+      "similarity": 0.918465
+    },
+    {
+      "sourceId": "gai0027",
+      "targetId": "gai0043",
+      "similarity": 0.918448
+    },
+    {
+      "sourceId": "gai0003",
+      "targetId": "gai0095",
+      "similarity": 0.917826
+    },
+    {
+      "sourceId": "gai0027",
+      "targetId": "gai0102",
+      "similarity": 0.917319
+    },
+    {
+      "sourceId": "gai0058",
+      "targetId": "gai0101",
+      "similarity": 0.916457
+    },
+    {
+      "sourceId": "gai0006",
+      "targetId": "gai0013",
+      "similarity": 0.916235
+    },
+    {
+      "sourceId": "gai0007",
+      "targetId": "gai0099",
+      "similarity": 0.915762
+    },
+    {
+      "sourceId": "gai0095",
+      "targetId": "gai0130",
+      "similarity": 0.915713
+    },
+    {
+      "sourceId": "gai0080",
+      "targetId": "gai0083",
+      "similarity": 0.91521
+    },
+    {
+      "sourceId": "gai0006",
+      "targetId": "pev0005",
+      "similarity": 0.915173
+    },
+    {
+      "sourceId": "gai0055",
+      "targetId": "gai0099",
+      "similarity": 0.914948
+    },
+    {
+      "sourceId": "gai0020",
+      "targetId": "gai0060",
+      "similarity": 0.914923
+    },
+    {
+      "sourceId": "gai0096",
+      "targetId": "gai0107",
+      "similarity": 0.914619
+    },
+    {
+      "sourceId": "gai0081",
+      "targetId": "ple0007",
+      "similarity": 0.914471
+    },
+    {
+      "sourceId": "gai0097",
+      "targetId": "gai0139",
+      "similarity": 0.914053
+    },
+    {
+      "sourceId": "gai0092",
+      "targetId": "gai0102",
+      "similarity": 0.914026
+    },
+    {
+      "sourceId": "gai0005",
+      "targetId": "pev0010",
+      "similarity": 0.913703
+    },
+    {
+      "sourceId": "gai0010",
+      "targetId": "gai0111",
+      "similarity": 0.913397
+    },
+    {
+      "sourceId": "gai0003",
+      "targetId": "gai0092",
+      "similarity": 0.912841
+    },
+    {
+      "sourceId": "gai0055",
+      "targetId": "gai0092",
+      "similarity": 0.912684
+    },
+    {
+      "sourceId": "gai0004",
+      "targetId": "ple0004",
+      "similarity": 0.912466
+    },
+    {
+      "sourceId": "gai0056",
+      "targetId": "ple0004",
+      "similarity": 0.912075
+    },
+    {
+      "sourceId": "gai0009",
+      "targetId": "phy0011",
+      "similarity": 0.911825
+    },
+    {
+      "sourceId": "gai0010",
+      "targetId": "gai0071",
+      "similarity": 0.911675
+    },
+    {
+      "sourceId": "gai0095",
+      "targetId": "gai0100",
+      "similarity": 0.91161
+    },
+    {
+      "sourceId": "gai0008",
+      "targetId": "gai0079",
+      "similarity": 0.910932
+    },
+    {
+      "sourceId": "gai0036",
+      "targetId": "phy0014",
+      "similarity": 0.910914
+    },
+    {
+      "sourceId": "gai0118",
+      "targetId": "ple0006",
+      "similarity": 0.910703
+    },
+    {
+      "sourceId": "gai0065",
+      "targetId": "gai0116",
+      "similarity": 0.910345
+    },
+    {
+      "sourceId": "pev0015",
+      "targetId": "pjo0001",
+      "similarity": 0.909965
+    },
+    {
+      "sourceId": "gai0036",
+      "targetId": "phy0011",
+      "similarity": 0.909531
+    },
+    {
+      "sourceId": "gai0037",
+      "targetId": "gai0095",
+      "similarity": 0.90856
+    },
+    {
+      "sourceId": "gai0016",
+      "targetId": "gai0021",
+      "similarity": 0.908201
+    },
+    {
+      "sourceId": "gai0109",
+      "targetId": "phy0016",
+      "similarity": 0.908087
+    },
+    {
+      "sourceId": "gai0047",
+      "targetId": "gai0062",
+      "similarity": 0.907724
+    },
+    {
+      "sourceId": "gai0037",
+      "targetId": "gai0081",
+      "similarity": 0.907045
+    },
+    {
+      "sourceId": "gai0095",
+      "targetId": "gai0102",
+      "similarity": 0.906935
+    },
+    {
+      "sourceId": "phy0012",
+      "targetId": "phy0014",
+      "similarity": 0.906511
+    },
+    {
+      "sourceId": "gai0060",
+      "targetId": "gai0140",
+      "similarity": 0.906192
+    },
+    {
+      "sourceId": "gai0010",
+      "targetId": "gai0022",
+      "similarity": 0.905656
+    },
+    {
+      "sourceId": "pev0027",
+      "targetId": "ple0007",
+      "similarity": 0.90564
+    },
+    {
+      "sourceId": "gai0040",
+      "targetId": "gai0088",
+      "similarity": 0.905275
+    },
+    {
+      "sourceId": "gai0030",
+      "targetId": "gai0084",
+      "similarity": 0.905228
+    },
+    {
+      "sourceId": "gai0018",
+      "targetId": "gai0067",
+      "similarity": 0.905144
+    },
+    {
+      "sourceId": "gai0010",
+      "targetId": "gai0114",
+      "similarity": 0.904931
+    },
+    {
+      "sourceId": "gai0002",
+      "targetId": "gai0056",
+      "similarity": 0.904852
+    },
+    {
+      "sourceId": "gai0096",
+      "targetId": "gai0129",
+      "similarity": 0.904848
+    },
+    {
+      "sourceId": "gai0109",
+      "targetId": "pev0016",
+      "similarity": 0.904757
+    },
+    {
+      "sourceId": "gai0002",
+      "targetId": "gai0108",
+      "similarity": 0.904672
+    },
+    {
+      "sourceId": "gai0085",
+      "targetId": "gai0095",
+      "similarity": 0.904597
+    },
+    {
+      "sourceId": "gai0042",
+      "targetId": "gai0112",
+      "similarity": 0.904515
+    },
+    {
+      "sourceId": "gai0043",
+      "targetId": "gai0064",
+      "similarity": 0.904399
+    },
+    {
+      "sourceId": "gai0088",
+      "targetId": "pev0005",
+      "similarity": 0.90429
+    },
+    {
+      "sourceId": "gai0003",
+      "targetId": "ple0002",
+      "similarity": 0.904011
+    },
+    {
+      "sourceId": "gai0006",
+      "targetId": "gai0050",
+      "similarity": 0.903922
+    },
+    {
+      "sourceId": "gai0022",
+      "targetId": "gai0114",
+      "similarity": 0.903837
+    },
+    {
+      "sourceId": "gai0059",
+      "targetId": "gai0099",
+      "similarity": 0.903811
+    },
+    {
+      "sourceId": "gai0008",
+      "targetId": "gai0086",
+      "similarity": 0.90368
+    },
+    {
+      "sourceId": "gai0003",
+      "targetId": "gai0023",
+      "similarity": 0.903555
+    },
+    {
+      "sourceId": "gai0013",
+      "targetId": "gai0060",
+      "similarity": 0.90339
+    },
+    {
+      "sourceId": "gai0104",
+      "targetId": "gai0139",
+      "similarity": 0.901897
+    },
+    {
+      "sourceId": "gai0085",
+      "targetId": "gai0101",
+      "similarity": 0.901837
+    },
+    {
+      "sourceId": "gai0015",
+      "targetId": "gai0117",
+      "similarity": 0.90175
+    },
+    {
+      "sourceId": "gai0028",
+      "targetId": "gai0042",
+      "similarity": 0.901512
+    },
+    {
+      "sourceId": "gai0007",
+      "targetId": "gai0058",
+      "similarity": 0.901494
+    },
+    {
+      "sourceId": "gai0003",
+      "targetId": "pev0027",
+      "similarity": 0.90126
+    },
+    {
+      "sourceId": "gai0018",
+      "targetId": "gai0064",
+      "similarity": 0.90035
+    },
+    {
+      "sourceId": "gai0011",
+      "targetId": "phy0017",
+      "similarity": 0.900314
+    },
+    {
+      "sourceId": "gai0055",
+      "targetId": "gai0132",
+      "similarity": 0.900244
+    },
+    {
+      "sourceId": "gai0083",
+      "targetId": "gai0095",
+      "similarity": 0.900085
+    },
+    {
+      "sourceId": "gai0059",
+      "targetId": "gai0063",
+      "similarity": 0.899713
+    },
+    {
+      "sourceId": "gai0080",
+      "targetId": "gai0081",
+      "similarity": 0.899676
+    },
+    {
+      "sourceId": "gai0092",
+      "targetId": "ple0007",
+      "similarity": 0.899378
+    },
+    {
+      "sourceId": "gai0050",
+      "targetId": "gai0088",
+      "similarity": 0.89907
+    },
+    {
+      "sourceId": "gai0014",
+      "targetId": "pev0008",
+      "similarity": 0.898834
+    },
+    {
+      "sourceId": "gai0002",
+      "targetId": "ple0004",
+      "similarity": 0.898533
+    },
+    {
+      "sourceId": "gai0040",
+      "targetId": "gai0116",
+      "similarity": 0.89803
+    },
+    {
+      "sourceId": "gai0028",
+      "targetId": "gai0112",
+      "similarity": 0.897191
+    },
+    {
+      "sourceId": "gai0139",
+      "targetId": "ple0008",
+      "similarity": 0.897081
+    },
+    {
+      "sourceId": "pev0014",
+      "targetId": "pjo0001",
+      "similarity": 0.896596
+    },
+    {
+      "sourceId": "ple0005",
+      "targetId": "ple0009",
+      "similarity": 0.896565
+    },
+    {
+      "sourceId": "gai0034",
+      "targetId": "gai0109",
+      "similarity": 0.896109
+    },
+    {
+      "sourceId": "gai0068",
+      "targetId": "gai0076",
+      "similarity": 0.89589
+    },
+    {
+      "sourceId": "gai0063",
+      "targetId": "gai0089",
+      "similarity": 0.895746
+    },
+    {
+      "sourceId": "gai0015",
+      "targetId": "gai0028",
+      "similarity": 0.895405
+    },
+    {
+      "sourceId": "gai0048",
+      "targetId": "phy0002",
+      "similarity": 0.89534
+    },
+    {
+      "sourceId": "gai0005",
+      "targetId": "gai0065",
+      "similarity": 0.895205
+    },
+    {
+      "sourceId": "gai0085",
+      "targetId": "gai0100",
+      "similarity": 0.894695
+    },
+    {
+      "sourceId": "gai0006",
+      "targetId": "gai0110",
+      "similarity": 0.89278
+    },
+    {
+      "sourceId": "gai0015",
+      "targetId": "gai0047",
+      "similarity": 0.89273
+    },
+    {
+      "sourceId": "phy0008",
+      "targetId": "phy0012",
+      "similarity": 0.892564
+    },
+    {
+      "sourceId": "ple0002",
+      "targetId": "ple0007",
+      "similarity": 0.892398
+    },
+    {
+      "sourceId": "gai0115",
+      "targetId": "pev0012",
+      "similarity": 0.892333
+    },
+    {
+      "sourceId": "gai0055",
+      "targetId": "gai0096",
+      "similarity": 0.892258
+    },
+    {
+      "sourceId": "gai0010",
+      "targetId": "gai0127",
+      "similarity": 0.892175
+    },
+    {
+      "sourceId": "gai0088",
+      "targetId": "gai0110",
+      "similarity": 0.891655
+    },
+    {
+      "sourceId": "gai0107",
+      "targetId": "gai0139",
+      "similarity": 0.891554
+    },
+    {
+      "sourceId": "gai0007",
+      "targetId": "gai0100",
+      "similarity": 0.891406
+    },
+    {
+      "sourceId": "gai0057",
+      "targetId": "gai0120",
+      "similarity": 0.890325
+    },
+    {
+      "sourceId": "gai0106",
+      "targetId": "ple0006",
+      "similarity": 0.89032
+    },
+    {
+      "sourceId": "phy0003",
+      "targetId": "phy0013",
+      "similarity": 0.889896
+    },
+    {
+      "sourceId": "gai0013",
+      "targetId": "pev0010",
+      "similarity": 0.889875
+    },
+    {
+      "sourceId": "gai0108",
+      "targetId": "ple0004",
+      "similarity": 0.889665
+    },
+    {
+      "sourceId": "gai0089",
+      "targetId": "gai0139",
+      "similarity": 0.889583
+    },
+    {
+      "sourceId": "gai0003",
+      "targetId": "pjo0002",
+      "similarity": 0.88908
+    },
+    {
+      "sourceId": "gai0014",
+      "targetId": "phy0009",
+      "similarity": 0.888787
+    },
+    {
+      "sourceId": "gai0097",
+      "targetId": "gai0119",
+      "similarity": 0.888433
+    },
+    {
+      "sourceId": "gai0056",
+      "targetId": "gai0108",
+      "similarity": 0.888327
+    },
+    {
+      "sourceId": "gai0020",
+      "targetId": "gai0088",
+      "similarity": 0.888063
+    },
+    {
+      "sourceId": "gai0051",
+      "targetId": "pev0002",
+      "similarity": 0.887881
+    },
+    {
+      "sourceId": "gai0096",
+      "targetId": "gai0101",
+      "similarity": 0.887804
+    },
+    {
+      "sourceId": "gai0037",
+      "targetId": "gai0100",
+      "similarity": 0.887677
+    },
+    {
+      "sourceId": "gai0035",
+      "targetId": "pev0012",
+      "similarity": 0.887647
+    },
+    {
+      "sourceId": "gai0048",
+      "targetId": "phy0006",
+      "similarity": 0.887261
+    },
+    {
+      "sourceId": "gai0092",
+      "targetId": "gai0096",
+      "similarity": 0.887261
+    },
+    {
+      "sourceId": "gai0099",
+      "targetId": "gai0107",
+      "similarity": 0.886956
+    },
+    {
+      "sourceId": "gai0037",
+      "targetId": "pev0022",
+      "similarity": 0.886943
+    },
+    {
+      "sourceId": "pev0002",
+      "targetId": "pev0018",
+      "similarity": 0.886477
+    },
+    {
+      "sourceId": "gai0043",
+      "targetId": "gai0068",
+      "similarity": 0.886256
+    },
+    {
+      "sourceId": "gai0113",
+      "targetId": "phy0004",
+      "similarity": 0.886222
+    },
+    {
+      "sourceId": "gai0002",
+      "targetId": "gai0004",
+      "similarity": 0.885926
+    },
+    {
+      "sourceId": "phy0003",
+      "targetId": "phy0007",
+      "similarity": 0.885433
+    },
+    {
+      "sourceId": "gai0055",
+      "targetId": "gai0095",
+      "similarity": 0.885012
+    },
+    {
+      "sourceId": "gai0030",
+      "targetId": "gai0052",
+      "similarity": 0.884996
+    },
+    {
+      "sourceId": "phy0007",
+      "targetId": "phy0013",
+      "similarity": 0.884869
+    },
+    {
+      "sourceId": "gai0069",
+      "targetId": "gai0076",
+      "similarity": 0.884281
+    },
+    {
+      "sourceId": "gai0016",
+      "targetId": "gai0040",
+      "similarity": 0.88413
+    },
+    {
+      "sourceId": "pev0004",
+      "targetId": "pjo0001",
+      "similarity": 0.884039
+    },
+    {
+      "sourceId": "gai0097",
+      "targetId": "gai0129",
+      "similarity": 0.883833
+    },
+    {
+      "sourceId": "gai0027",
+      "targetId": "gai0064",
+      "similarity": 0.883805
+    },
+    {
+      "sourceId": "gai0081",
+      "targetId": "pev0027",
+      "similarity": 0.88343
+    },
+    {
+      "sourceId": "gai0013",
+      "targetId": "gai0036",
+      "similarity": 0.883336
+    },
+    {
+      "sourceId": "gai0096",
+      "targetId": "gai0100",
+      "similarity": 0.882742
+    },
+    {
+      "sourceId": "gai0076",
+      "targetId": "gai0113",
+      "similarity": 0.88271
+    },
+    {
+      "sourceId": "gai0003",
+      "targetId": "gai0096",
+      "similarity": 0.882605
+    },
+    {
+      "sourceId": "gai0018",
+      "targetId": "gai0027",
+      "similarity": 0.882235
+    },
+    {
+      "sourceId": "gai0032",
+      "targetId": "gai0040",
+      "similarity": 0.882176
+    },
+    {
+      "sourceId": "gai0059",
+      "targetId": "gai0078",
+      "similarity": 0.882058
+    },
+    {
+      "sourceId": "gai0125",
+      "targetId": "pev0009",
+      "similarity": 0.88176
+    },
+    {
+      "sourceId": "pev0008",
+      "targetId": "phy0009",
+      "similarity": 0.881728
+    },
+    {
+      "sourceId": "gai0009",
+      "targetId": "gai0122",
+      "similarity": 0.881708
+    },
+    {
+      "sourceId": "gai0081",
+      "targetId": "pev0022",
+      "similarity": 0.881615
+    },
+    {
+      "sourceId": "gai0064",
+      "targetId": "gai0080",
+      "similarity": 0.881532
+    },
+    {
+      "sourceId": "gai0137",
+      "targetId": "pev0028",
+      "similarity": 0.8812
+    },
+    {
+      "sourceId": "gai0096",
+      "targetId": "ple0007",
+      "similarity": 0.881115
+    },
+    {
+      "sourceId": "gai0113",
+      "targetId": "gai0116",
+      "similarity": 0.880956
+    },
+    {
+      "sourceId": "gai0058",
+      "targetId": "gai0064",
+      "similarity": 0.880606
+    },
+    {
+      "sourceId": "pev0002",
+      "targetId": "pev0027",
+      "similarity": 0.880529
+    },
+    {
+      "sourceId": "gai0037",
+      "targetId": "gai0102",
+      "similarity": 0.88037
+    },
+    {
+      "sourceId": "gai0032",
+      "targetId": "phy0011",
+      "similarity": 0.880255
+    },
+    {
+      "sourceId": "gai0037",
+      "targetId": "gai0130",
+      "similarity": 0.880068
+    },
+    {
+      "sourceId": "gai0139",
+      "targetId": "ple0009",
+      "similarity": 0.880017
+    },
+    {
+      "sourceId": "gai0020",
+      "targetId": "gai0036",
+      "similarity": 0.879633
+    },
+    {
+      "sourceId": "gai0027",
+      "targetId": "gai0068",
+      "similarity": 0.879557
+    },
+    {
+      "sourceId": "gai0005",
+      "targetId": "gai0040",
+      "similarity": 0.879223
+    },
+    {
+      "sourceId": "gai0041",
+      "targetId": "gai0114",
+      "similarity": 0.878978
+    },
+    {
+      "sourceId": "gai0013",
+      "targetId": "gai0088",
+      "similarity": 0.878835
+    },
+    {
+      "sourceId": "gai0107",
+      "targetId": "ple0008",
+      "similarity": 0.878782
+    },
+    {
+      "sourceId": "gai0007",
+      "targetId": "gai0129",
+      "similarity": 0.878626
+    },
+    {
+      "sourceId": "gai0060",
+      "targetId": "phy0004",
+      "similarity": 0.878414
+    },
+    {
+      "sourceId": "gai0012",
+      "targetId": "gai0114",
+      "similarity": 0.878375
+    },
+    {
+      "sourceId": "gai0081",
+      "targetId": "gai0101",
+      "similarity": 0.878271
+    },
+    {
+      "sourceId": "gai0023",
+      "targetId": "gai0080",
+      "similarity": 0.878146
+    },
+    {
+      "sourceId": "gai0065",
+      "targetId": "gai0076",
+      "similarity": 0.878071
+    },
+    {
+      "sourceId": "gai0057",
+      "targetId": "pev0009",
+      "similarity": 0.87737
+    },
+    {
+      "sourceId": "gai0016",
+      "targetId": "gai0076",
+      "similarity": 0.877153
+    },
+    {
+      "sourceId": "gai0033",
+      "targetId": "pev0006",
+      "similarity": 0.876878
+    },
+    {
+      "sourceId": "gai0055",
+      "targetId": "gai0101",
+      "similarity": 0.876549
+    },
+    {
+      "sourceId": "gai0007",
+      "targetId": "gai0095",
+      "similarity": 0.876407
+    },
+    {
+      "sourceId": "gai0006",
+      "targetId": "gai0020",
+      "similarity": 0.875851
+    },
+    {
+      "sourceId": "pev0018",
+      "targetId": "pev0028",
+      "similarity": 0.875804
+    },
+    {
+      "sourceId": "gai0012",
+      "targetId": "gai0041",
+      "similarity": 0.875767
+    },
+    {
+      "sourceId": "gai0083",
+      "targetId": "gai0085",
+      "similarity": 0.875638
+    },
+    {
+      "sourceId": "gai0081",
+      "targetId": "gai0092",
+      "similarity": 0.875128
+    },
+    {
+      "sourceId": "gai0092",
+      "targetId": "gai0099",
+      "similarity": 0.875104
+    },
+    {
+      "sourceId": "gai0095",
+      "targetId": "ple0007",
+      "similarity": 0.8751
+    },
+    {
+      "sourceId": "pjo0002",
+      "targetId": "ple0008",
+      "similarity": 0.874841
+    },
+    {
+      "sourceId": "gai0005",
+      "targetId": "gai0006",
+      "similarity": 0.874815
+    },
+    {
+      "sourceId": "gai0058",
+      "targetId": "gai0092",
+      "similarity": 0.874646
+    },
+    {
+      "sourceId": "gai0118",
+      "targetId": "ple0004",
+      "similarity": 0.874359
+    },
+    {
+      "sourceId": "gai0066",
+      "targetId": "pev0016",
+      "similarity": 0.874116
+    },
+    {
+      "sourceId": "gai0060",
+      "targetId": "pev0005",
+      "similarity": 0.87402
+    },
+    {
+      "sourceId": "gai0055",
+      "targetId": "gai0130",
+      "similarity": 0.873809
+    },
+    {
+      "sourceId": "gai0007",
+      "targetId": "gai0085",
+      "similarity": 0.873509
+    },
+    {
+      "sourceId": "gai0076",
+      "targetId": "gai0131",
+      "similarity": 0.873321
+    },
+    {
+      "sourceId": "gai0023",
+      "targetId": "gai0095",
+      "similarity": 0.873319
+    },
+    {
+      "sourceId": "gai0054",
+      "targetId": "phy0011",
+      "similarity": 0.873198
+    },
+    {
+      "sourceId": "gai0106",
+      "targetId": "gai0139",
+      "similarity": 0.872895
+    },
+    {
+      "sourceId": "gai0023",
+      "targetId": "gai0064",
+      "similarity": 0.87251
+    },
+    {
+      "sourceId": "gai0079",
+      "targetId": "gai0086",
+      "similarity": 0.87242
+    },
+    {
+      "sourceId": "gai0023",
+      "targetId": "gai0092",
+      "similarity": 0.871434
+    },
+    {
+      "sourceId": "gai0067",
+      "targetId": "gai0102",
+      "similarity": 0.870944
+    },
+    {
+      "sourceId": "gai0020",
+      "targetId": "phy0014",
+      "similarity": 0.87069
+    },
+    {
+      "sourceId": "gai0006",
+      "targetId": "phy0004",
+      "similarity": 0.870676
+    },
+    {
+      "sourceId": "gai0049",
+      "targetId": "gai0089",
+      "similarity": 0.870404
+    },
+    {
+      "sourceId": "gai0028",
+      "targetId": "pev0020",
+      "similarity": 0.870294
+    },
+    {
+      "sourceId": "gai0006",
+      "targetId": "gai0060",
+      "similarity": 0.869857
+    },
+    {
+      "sourceId": "gai0092",
+      "targetId": "ple0002",
+      "similarity": 0.869845
+    },
+    {
+      "sourceId": "gai0010",
+      "targetId": "gai0012",
+      "similarity": 0.869529
+    },
+    {
+      "sourceId": "gai0050",
+      "targetId": "pev0005",
+      "similarity": 0.869488
+    },
+    {
+      "sourceId": "gai0085",
+      "targetId": "gai0107",
+      "similarity": 0.869445
+    },
+    {
+      "sourceId": "gai0009",
+      "targetId": "gai0013",
+      "similarity": 0.869213
+    },
+    {
+      "sourceId": "gai0099",
+      "targetId": "gai0106",
+      "similarity": 0.868867
+    },
+    {
+      "sourceId": "gai0092",
+      "targetId": "gai0129",
+      "similarity": 0.868834
+    },
+    {
+      "sourceId": "gai0106",
+      "targetId": "ple0007",
+      "similarity": 0.868543
+    },
+    {
+      "sourceId": "gai0081",
+      "targetId": "gai0096",
+      "similarity": 0.868468
+    },
+    {
+      "sourceId": "ple0005",
+      "targetId": "ple0008",
+      "similarity": 0.868451
+    },
+    {
+      "sourceId": "gai0039",
+      "targetId": "gai0056",
+      "similarity": 0.868334
+    },
+    {
+      "sourceId": "gai0106",
+      "targetId": "pjo0002",
+      "similarity": 0.868305
+    },
+    {
+      "sourceId": "gai0059",
+      "targetId": "gai0097",
+      "similarity": 0.868218
+    },
+    {
+      "sourceId": "gai0040",
+      "targetId": "gai0140",
+      "similarity": 0.868138
+    },
+    {
+      "sourceId": "gai0030",
+      "targetId": "gai0115",
+      "similarity": 0.867987
+    },
+    {
+      "sourceId": "gai0059",
+      "targetId": "gai0129",
+      "similarity": 0.867875
+    },
+    {
+      "sourceId": "gai0022",
+      "targetId": "gai0061",
+      "similarity": 0.867659
+    },
+    {
+      "sourceId": "gai0096",
+      "targetId": "gai0097",
+      "similarity": 0.867541
+    },
+    {
+      "sourceId": "gai0020",
+      "targetId": "phy0003",
+      "similarity": 0.867423
+    },
+    {
+      "sourceId": "gai0032",
+      "targetId": "gai0088",
+      "similarity": 0.867377
+    },
+    {
+      "sourceId": "gai0089",
+      "targetId": "gai0129",
+      "similarity": 0.867207
+    },
+    {
+      "sourceId": "pev0013",
+      "targetId": "pev0026",
+      "similarity": 0.867157
+    },
+    {
+      "sourceId": "gai0096",
+      "targetId": "gai0139",
+      "similarity": 0.867032
+    },
+    {
+      "sourceId": "gai0006",
+      "targetId": "gai0065",
+      "similarity": 0.867027
+    },
+    {
+      "sourceId": "gai0013",
+      "targetId": "phy0003",
+      "similarity": 0.86697
+    },
+    {
+      "sourceId": "gai0014",
+      "targetId": "gai0033",
+      "similarity": 0.866715
+    },
+    {
+      "sourceId": "gai0006",
+      "targetId": "gai0032",
+      "similarity": 0.866428
+    },
+    {
+      "sourceId": "gai0051",
+      "targetId": "ple0002",
+      "similarity": 0.86632
+    },
+    {
+      "sourceId": "gai0083",
+      "targetId": "gai0096",
+      "similarity": 0.866114
+    },
+    {
+      "sourceId": "gai0088",
+      "targetId": "gai0113",
+      "similarity": 0.865707
+    },
+    {
+      "sourceId": "phy0009",
+      "targetId": "ple0010",
+      "similarity": 0.865612
+    },
+    {
+      "sourceId": "gai0081",
+      "targetId": "ple0003",
+      "similarity": 0.865555
+    },
+    {
+      "sourceId": "gai0021",
+      "targetId": "gai0068",
+      "similarity": 0.865401
+    },
+    {
+      "sourceId": "gai0064",
+      "targetId": "gai0095",
+      "similarity": 0.86532
+    },
+    {
+      "sourceId": "gai0039",
+      "targetId": "ple0004",
+      "similarity": 0.864942
+    },
+    {
+      "sourceId": "gai0014",
+      "targetId": "gai0045",
+      "similarity": 0.864933
+    },
+    {
+      "sourceId": "gai0043",
+      "targetId": "ple0003",
+      "similarity": 0.864786
+    },
+    {
+      "sourceId": "gai0007",
+      "targetId": "gai0102",
+      "similarity": 0.864626
+    },
+    {
+      "sourceId": "gai0056",
+      "targetId": "pev0017",
+      "similarity": 0.864606
+    },
+    {
+      "sourceId": "gai0018",
+      "targetId": "gai0051",
+      "similarity": 0.864421
+    },
+    {
+      "sourceId": "gai0054",
+      "targetId": "phy0014",
+      "similarity": 0.864342
+    },
+    {
+      "sourceId": "gai0023",
+      "targetId": "gai0081",
+      "similarity": 0.864293
+    },
+    {
+      "sourceId": "gai0097",
+      "targetId": "gai0099",
+      "similarity": 0.864162
+    },
+    {
+      "sourceId": "gai0047",
+      "targetId": "gai0108",
+      "similarity": 0.864052
+    },
+    {
+      "sourceId": "gai0037",
+      "targetId": "gai0092",
+      "similarity": 0.864044
+    },
+    {
+      "sourceId": "gai0107",
+      "targetId": "gai0129",
+      "similarity": 0.863839
+    },
+    {
+      "sourceId": "gai0021",
+      "targetId": "gai0113",
+      "similarity": 0.863541
+    },
+    {
+      "sourceId": "gai0037",
+      "targetId": "pev0015",
+      "similarity": 0.863439
+    },
+    {
+      "sourceId": "gai0050",
+      "targetId": "phy0004",
+      "similarity": 0.863246
+    },
+    {
+      "sourceId": "gai0055",
+      "targetId": "gai0085",
+      "similarity": 0.863216
+    },
+    {
+      "sourceId": "gai0110",
+      "targetId": "phy0004",
+      "similarity": 0.862577
+    },
+    {
+      "sourceId": "gai0027",
+      "targetId": "gai0095",
+      "similarity": 0.86252
+    },
+    {
+      "sourceId": "gai0049",
+      "targetId": "gai0059",
+      "similarity": 0.862397
+    },
+    {
+      "sourceId": "gai0021",
+      "targetId": "gai0065",
+      "similarity": 0.862356
+    },
+    {
+      "sourceId": "gai0042",
+      "targetId": "gai0118",
+      "similarity": 0.862058
+    },
+    {
+      "sourceId": "gai0064",
+      "targetId": "gai0130",
+      "similarity": 0.862018
+    },
+    {
+      "sourceId": "pev0006",
+      "targetId": "phy0009",
+      "similarity": 0.861856
+    },
+    {
+      "sourceId": "gai0020",
+      "targetId": "gai0054",
+      "similarity": 0.861788
+    },
+    {
+      "sourceId": "gai0041",
+      "targetId": "phy0016",
+      "similarity": 0.861767
+    },
+    {
+      "sourceId": "phy0003",
+      "targetId": "phy0012",
+      "similarity": 0.861337
+    },
+    {
+      "sourceId": "gai0019",
+      "targetId": "gai0044",
+      "similarity": 0.861115
+    },
+    {
+      "sourceId": "pjo0002",
+      "targetId": "ple0009",
+      "similarity": 0.860961
+    },
+    {
+      "sourceId": "gai0036",
+      "targetId": "phy0008",
+      "similarity": 0.860422
+    },
+    {
+      "sourceId": "gai0063",
+      "targetId": "gai0097",
+      "similarity": 0.860282
+    },
+    {
+      "sourceId": "gai0089",
+      "targetId": "gai0099",
+      "similarity": 0.860104
+    },
+    {
+      "sourceId": "gai0031",
+      "targetId": "gai0047",
+      "similarity": 0.860088
+    },
+    {
+      "sourceId": "gai0140",
+      "targetId": "pev0005",
+      "similarity": 0.859799
+    },
+    {
+      "sourceId": "gai0051",
+      "targetId": "pev0018",
+      "similarity": 0.859265
+    },
+    {
+      "sourceId": "gai0121",
+      "targetId": "gai0126",
+      "similarity": 0.85901
+    },
+    {
+      "sourceId": "pev0006",
+      "targetId": "pev0030",
+      "similarity": 0.858753
+    },
+    {
+      "sourceId": "gai0048",
+      "targetId": "gai0122",
+      "similarity": 0.858655
+    },
+    {
+      "sourceId": "gai0039",
+      "targetId": "gai0057",
+      "similarity": 0.85856
+    },
+    {
+      "sourceId": "gai0065",
+      "targetId": "pev0005",
+      "similarity": 0.858484
+    },
+    {
+      "sourceId": "gai0051",
+      "targetId": "pev0028",
+      "similarity": 0.858402
+    },
+    {
+      "sourceId": "pev0021",
+      "targetId": "pev0022",
+      "similarity": 0.858325
+    },
+    {
+      "sourceId": "ple0005",
+      "targetId": "ple0010",
+      "similarity": 0.858251
+    },
+    {
+      "sourceId": "pev0018",
+      "targetId": "ple0002",
+      "similarity": 0.857769
+    },
+    {
+      "sourceId": "gai0045",
+      "targetId": "ple0010",
+      "similarity": 0.857745
+    },
+    {
+      "sourceId": "gai0055",
+      "targetId": "gai0058",
+      "similarity": 0.857421
+    },
+    {
+      "sourceId": "gai0078",
+      "targetId": "gai0089",
+      "similarity": 0.857075
+    },
+    {
+      "sourceId": "gai0013",
+      "targetId": "phy0014",
+      "similarity": 0.857008
+    },
+    {
+      "sourceId": "gai0089",
+      "targetId": "gai0097",
+      "similarity": 0.856815
+    },
+    {
+      "sourceId": "gai0013",
+      "targetId": "gai0054",
+      "similarity": 0.856373
+    },
+    {
+      "sourceId": "gai0026",
+      "targetId": "gai0070",
+      "similarity": 0.85634
+    },
+    {
+      "sourceId": "gai0017",
+      "targetId": "gai0048",
+      "similarity": 0.856309
+    },
+    {
+      "sourceId": "gai0018",
+      "targetId": "ple0003",
+      "similarity": 0.856157
+    },
+    {
+      "sourceId": "gai0003",
+      "targetId": "gai0080",
+      "similarity": 0.856152
+    },
+    {
+      "sourceId": "gai0012",
+      "targetId": "gai0127",
+      "similarity": 0.856032
+    },
+    {
+      "sourceId": "gai0031",
+      "targetId": "gai0135",
+      "similarity": 0.85598
+    },
+    {
+      "sourceId": "gai0037",
+      "targetId": "gai0136",
+      "similarity": 0.855694
+    },
+    {
+      "sourceId": "pev0030",
+      "targetId": "phy0009",
+      "similarity": 0.855643
+    },
+    {
+      "sourceId": "gai0036",
+      "targetId": "gai0077",
+      "similarity": 0.85547
+    },
+    {
+      "sourceId": "gai0095",
+      "targetId": "gai0132",
+      "similarity": 0.855458
+    },
+    {
+      "sourceId": "gai0133",
+      "targetId": "pev0020",
+      "similarity": 0.855354
+    },
+    {
+      "sourceId": "gai0012",
+      "targetId": "gai0071",
+      "similarity": 0.855294
+    },
+    {
+      "sourceId": "ple0007",
+      "targetId": "ple0009",
+      "similarity": 0.855009
+    },
+    {
+      "sourceId": "gai0073",
+      "targetId": "gai0112",
+      "similarity": 0.854402
+    },
+    {
+      "sourceId": "gai0053",
+      "targetId": "gai0126",
+      "similarity": 0.854161
+    },
+    {
+      "sourceId": "pev0015",
+      "targetId": "pev0022",
+      "similarity": 0.854063
+    },
+    {
+      "sourceId": "gai0059",
+      "targetId": "ple0008",
+      "similarity": 0.853898
+    },
+    {
+      "sourceId": "pev0015",
+      "targetId": "pev0021",
+      "similarity": 0.853587
+    },
+    {
+      "sourceId": "gai0013",
+      "targetId": "phy0004",
+      "similarity": 0.85353
+    },
+    {
+      "sourceId": "gai0088",
+      "targetId": "phy0004",
+      "similarity": 0.853171
+    },
+    {
+      "sourceId": "gai0040",
+      "targetId": "gai0076",
+      "similarity": 0.852694
+    },
+    {
+      "sourceId": "gai0140",
+      "targetId": "pev0010",
+      "similarity": 0.852576
+    },
+    {
+      "sourceId": "ple0001",
+      "targetId": "ple0006",
+      "similarity": 0.85228
+    },
+    {
+      "sourceId": "gai0116",
+      "targetId": "pev0014",
+      "similarity": 0.852233
+    },
+    {
+      "sourceId": "gai0097",
+      "targetId": "gai0104",
+      "similarity": 0.852153
+    },
+    {
+      "sourceId": "gai0087",
+      "targetId": "gai0127",
+      "similarity": 0.851934
+    },
+    {
+      "sourceId": "gai0104",
+      "targetId": "ple0006",
+      "similarity": 0.851801
+    },
+    {
+      "sourceId": "gai0096",
+      "targetId": "gai0099",
+      "similarity": 0.851676
+    },
+    {
+      "sourceId": "gai0020",
+      "targetId": "phy0004",
+      "similarity": 0.851645
+    },
+    {
+      "sourceId": "gai0106",
+      "targetId": "ple0011",
+      "similarity": 0.851506
+    },
+    {
+      "sourceId": "gai0051",
+      "targetId": "pev0004",
+      "similarity": 0.851358
+    },
+    {
+      "sourceId": "gai0023",
+      "targetId": "ple0002",
+      "similarity": 0.851333
+    },
+    {
+      "sourceId": "pev0011",
+      "targetId": "pev0017",
+      "similarity": 0.851314
+    },
+    {
+      "sourceId": "gai0037",
+      "targetId": "gai0085",
+      "similarity": 0.851302
+    },
+    {
+      "sourceId": "gai0106",
+      "targetId": "ple0009",
+      "similarity": 0.851263
+    },
+    {
+      "sourceId": "gai0007",
+      "targetId": "gai0136",
+      "similarity": 0.851086
+    },
+    {
+      "sourceId": "gai0031",
+      "targetId": "gai0108",
+      "similarity": 0.850744
+    },
+    {
+      "sourceId": "gai0110",
+      "targetId": "pev0005",
+      "similarity": 0.850726
+    },
+    {
+      "sourceId": "gai0060",
+      "targetId": "gai0088",
+      "similarity": 0.850522
+    },
+    {
+      "sourceId": "phy0003",
+      "targetId": "phy0008",
+      "similarity": 0.850482
+    },
+    {
+      "sourceId": "gai0059",
+      "targetId": "gai0106",
+      "similarity": 0.850441
+    },
+    {
+      "sourceId": "gai0067",
+      "targetId": "gai0076",
+      "similarity": 0.85043
+    },
+    {
+      "sourceId": "gai0104",
+      "targetId": "ple0009",
+      "similarity": 0.85039
+    },
+    {
+      "sourceId": "gai0059",
+      "targetId": "gai0139",
+      "similarity": 0.850363
+    },
+    {
+      "sourceId": "gai0039",
+      "targetId": "gai0108",
+      "similarity": 0.85018
+    },
+    {
+      "sourceId": "gai0004",
+      "targetId": "gai0062",
+      "similarity": 0.850126
+    },
+    {
+      "sourceId": "gai0104",
+      "targetId": "ple0011",
+      "similarity": 0.850126
+    }
+  ],
+  "notes": [
+    "Pixel-space edges from curated ImagePlot features; not CLIP similarity."
+  ]
+}
