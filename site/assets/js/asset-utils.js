@@ -50,10 +50,37 @@ export function validateAssetRecord(asset) {
   if (asset.legacyId !== undefined && !Number.isInteger(asset.legacyId)) {
     errors.push('legacyId must be an integer when provided');
   }
+  const isPublicRuntime = (
+    asset.schemaVersion === 2
+    || typeof asset.vectorSpaceVersion === 'string'
+  );
   if (asset.source === 'AI' && (
     typeof asset.generatorPipeline !== 'string' || asset.generatorPipeline.length === 0
   )) {
     errors.push('generatorPipeline must be a non-empty string for AI assets');
+  }
+  if (asset.source === 'AI') {
+    const requiredModelKeys = isPublicRuntime
+      ? ['imageModel', 'videoModel', 'pipelineSlug', 'pipelineLabel']
+      : ['imageModel', 'videoModel'];
+    for (const key of requiredModelKeys) {
+      if (typeof asset[key] !== 'string' || asset[key].length === 0) {
+        errors.push(`${key} must be a non-empty string for AI assets`);
+      }
+    }
+  } else if (isPublicRuntime) {
+    for (const key of ['imageModel', 'videoModel', 'pipelineSlug', 'pipelineLabel', 'generatorPipeline']) {
+      if (asset[key] !== undefined) {
+        errors.push(`${key} must be omitted for Human assets`);
+      }
+    }
+  }
+  if (isPublicRuntime && (
+    typeof asset.durationSeconds !== 'number'
+    || !Number.isFinite(asset.durationSeconds)
+    || asset.durationSeconds < 0
+  )) {
+    errors.push('durationSeconds must be a finite non-negative number');
   }
   if (asset.categoryCode !== undefined && !BEAMS_CODES.has(asset.categoryCode)) {
     errors.push('categoryCode must be a valid BEAM(S) code');

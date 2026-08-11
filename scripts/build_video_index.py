@@ -15,8 +15,10 @@ from typing import Any
 
 try:
     from scripts.media_pipeline import sha256_file
+    from scripts.model_pipelines import load_model_pipelines, pipeline_fields_for_record
 except ModuleNotFoundError:
     from media_pipeline import sha256_file
+    from model_pipelines import load_model_pipelines, pipeline_fields_for_record
 
 ROOT = Path(__file__).resolve().parent.parent
 VIDEO_VECTOR_SPACE_VERSION = "video-v2"
@@ -138,6 +140,7 @@ def _participant_public_record(
     coordinates: list[float],
     taxonomy: dict[str, Any],
     vector_space_version: str,
+    duration_seconds: float,
 ) -> dict[str, Any]:
     mappings = record.get("tagMappings", [])
     if not mappings:
@@ -164,6 +167,7 @@ def _participant_public_record(
         "labels": labels,
         "tags": labels,
         "source": "Human",
+        "durationSeconds": float(duration_seconds),
         "coordinates": [float(value) for value in coordinates],
         "thumbnail": (
             f"assets/images/thumbnails/participants/{record['id']}.jpg"
@@ -176,10 +180,13 @@ def _ai_public_record(
     record: dict[str, Any],
     coordinates: list[float],
     vector_space_version: str,
+    duration_seconds: float,
+    registry: dict[str, Any],
 ) -> dict[str, Any]:
     label = record["label"]
     category = record["category"]
     category_code = record["categoryCode"]
+    pipeline = pipeline_fields_for_record(record, registry)
     return {
         "schemaVersion": 2,
         "vectorSpaceVersion": vector_space_version,
@@ -194,11 +201,46 @@ def _ai_public_record(
         "labels": [label],
         "tags": [label],
         "source": "AI",
-        "generatorPipeline": record["generatorPipeline"],
+        "generatorPipeline": pipeline["generatorPipeline"],
+        "imageModel": pipeline["imageModel"],
+        "videoModel": pipeline["videoModel"],
+        "pipelineSlug": pipeline["pipelineSlug"],
+        "pipelineLabel": pipeline["pipelineLabel"],
+        "durationSeconds": float(duration_seconds),
         "coordinates": [float(value) for value in coordinates],
         "thumbnail": record["thumbnail"],
         "r2Key": record["r2Key"],
     }
+
+
+def _duration_by_id(
+    conversion_records: list[dict[str, Any]],
+    source_records: list[dict[str, Any]],
+) -> dict[str, float]:
+    conversion_by_id = {
+        record["id"]: record
+        for record in conversion_records
+        if isinstance(record, dict) and isinstance(record.get("id"), str)
+    }
+    durations: dict[str, float] = {}
+    for record in source_records:
+        asset_id = record["id"]
+        conversion = conversion_by_id.get(asset_id)
+        if conversion is None:
+            raise ValueError(f"{asset_id}: missing conversion duration")
+        source_hash = record.get("original", {}).get("sha256")
+        if conversion.get("sourceHash") != source_hash:
+            raise ValueError(f"{asset_id}: conversion source hash mismatch")
+        duration = conversion.get("duration")
+        if (
+            isinstance(duration, bool)
+            or not isinstance(duration, (int, float))
+            or not math.isfinite(duration)
+            or duration < 0
+        ):
+            raise ValueError(f"{asset_id}: invalid conversion duration")
+        durations[asset_id] = float(duration)
+    return durations
 
 
 def build_public_video_records(
@@ -207,6 +249,8 @@ def build_public_video_records(
     coordinates: dict[str, list[float]],
     taxonomy: dict[str, Any],
     vector_space_version: str = VIDEO_VECTOR_SPACE_VERSION,
+    conversion_records: list[dict[str, Any]] | None = None,
+    registry: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     source_records = ai_records + participant_records
     expected_ids = {record["id"] for record in source_records}
@@ -217,9 +261,19 @@ def build_public_video_records(
         raise ValueError(f"missing coordinate for {sorted(missing)[0]}")
     if extra:
         raise ValueError(f"coordinate has unknown asset {sorted(extra)[0]}")
+    if conversion_records is None:
+        raise ValueError("conversion_records are required for public video records")
+    registry = registry or load_model_pipelines()
+    durations = _duration_by_id(conversion_records, source_records)
 
     public_records = [
-        _ai_public_record(record, coordinates[record["id"]], vector_space_version)
+        _ai_public_record(
+            record,
+            coordinates[record["id"]],
+            vector_space_version,
+            durations[record["id"]],
+            registry,
+        )
         for record in ai_records
     ]
     public_records.extend(
@@ -228,6 +282,7 @@ def build_public_video_records(
             coordinates[record["id"]],
             taxonomy,
             vector_space_version,
+            durations[record["id"]],
         )
         for record in participant_records
     )
@@ -424,6 +479,8 @@ def build_video_artifacts(root: Path) -> None:
     ai_records = read_json(root / "site/assets/data/ai-videos.json")
     participant_records = read_json(root / "data/participant-media.json")
     taxonomy = read_json(root / "data/beams-taxonomy.json")
+    conversion_records = read_json(root / "data/manifests/conversion.json")
+    registry = load_model_pipelines(root / "data/model-pipelines.json")
     inputs = build_embedding_inputs(root, ai_records, participant_records)
     model, preprocess, device, model_info = load_clip_model()
     embedding_rows = compute_image_embeddings(inputs, model, preprocess, device)
@@ -440,6 +497,8 @@ def build_video_artifacts(root: Path) -> None:
         participant_records,
         coordinates,
         taxonomy,
+        conversion_records=conversion_records,
+        registry=registry,
     )
     embedding_manifest = build_embedding_manifest(
         inputs,

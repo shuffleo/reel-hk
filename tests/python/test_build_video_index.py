@@ -29,6 +29,8 @@ class VideoIndexBuilderTests(unittest.TestCase):
         "tags": ["唐樓"],
         "source": "AI",
         "generatorPipeline": "recraft-kling",
+        "imageModel": "recraft",
+        "videoModel": "kling",
         "thumbnail": "assets/images/thumbnails/gai0002.jpg",
         "r2Key": "ai/gai0002abcd1234.webm",
         "coordinates": [1, 2, 3],
@@ -67,6 +69,21 @@ class VideoIndexBuilderTests(unittest.TestCase):
         "original": {"sha256": "b" * 64},
     }
 
+
+    conversion = [
+        {
+            "id": "gai0002",
+            "sourceHash": "a" * 64,
+            "duration": 10.0,
+        },
+        {
+            "id": "pev0001",
+            "sourceHash": "b" * 64,
+            "duration": 12.5,
+        },
+    ]
+
+
     def test_embedding_inputs_sort_by_immutable_id_and_use_public_images(self):
         inputs = build_embedding_inputs(
             Path("/repo"),
@@ -90,6 +107,7 @@ class VideoIndexBuilderTests(unittest.TestCase):
             [self.participant],
             {"gai0002": [10, 20, 30], "pev0001": [40, 50, 60]},
             TAXONOMY,
+            conversion_records=self.conversion,
         )
         participant = next(record for record in records if record["id"] == "pev0001")
 
@@ -99,6 +117,13 @@ class VideoIndexBuilderTests(unittest.TestCase):
         self.assertEqual(participant["categoryCodes"], ["M", "S"])
         self.assertEqual(participant["categories"], ["M 記憶", "S 主觀體驗概念"])
         self.assertEqual(participant["coordinates"], [40, 50, 60])
+        self.assertEqual(participant["durationSeconds"], 12.5)
+        self.assertNotIn("imageModel", participant)
+        self.assertNotIn("pipelineSlug", participant)
+        ai = next(record for record in records if record["id"] == "gai0002")
+        self.assertEqual(ai["pipelineSlug"], "recraft-kling")
+        self.assertEqual(ai["pipelineLabel"], "Recraft → Kling")
+        self.assertEqual(ai["durationSeconds"], 10.0)
         self.assertNotIn("localSource", participant)
         self.assertNotIn("localWebm", participant)
         self.assertNotIn("original", participant)
@@ -124,6 +149,7 @@ class VideoIndexBuilderTests(unittest.TestCase):
             [remapped],
             {"gai0002": [10, 20, 30], "pev0001": [40, 50, 60]},
             {**TAXONOMY, "A": {"nameZh": "藝術和創造", "nameEn": "Arts"}},
+            conversion_records=self.conversion,
         )
         participant = next(record for record in records if record["id"] == "pev0001")
 
@@ -138,6 +164,7 @@ class VideoIndexBuilderTests(unittest.TestCase):
                 [self.participant],
                 {"gai0002": [10, 20, 30]},
                 TAXONOMY,
+                conversion_records=self.conversion,
             )
 
     def test_embedding_rows_require_exact_ids_finite_values_and_nonzero_vectors(self):

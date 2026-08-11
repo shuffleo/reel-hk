@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "models": {
+    "recraft": {
+      "slug": "recraft",
+      "label": "Recraft",
+      "role": "image"
+    },
+    "kling": {
+      "slug": "kling",
+      "label": "Kling",
+      "role": "video"
+    }
+  },
+  "pipelines": {
+    "recraft-kling": {
+      "slug": "recraft-kling",
+      "label": "Recraft → Kling",
+      "imageModel": "recraft",
+      "videoModel": "kling",
+      "legacyGeneratorPipeline": "recraft-kling"
+    }
+  }
+}

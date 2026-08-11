@@ -25,7 +25,9 @@
       "path": "public/video/A 藝術和創造/雕塑/AI/A雕塑.mp4",
       "filename": "A雕塑.mp4",
       "sha256": "e3ac2d342cf8c1eac9cc9f5059045f543168b066467ba527e931586f639e1465"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -53,7 +55,9 @@
       "path": "public/video/A 藝術和創造/雕塑/AI/A雕塑2.mp4",
       "filename": "A雕塑2.mp4",
       "sha256": "19f5bd7b07d267721ef3b7f337adad89c4269d9348e084e9b2ea437590350a36"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -81,7 +85,9 @@
       "path": "public/video/A 藝術和創造/雕塑/AI/A雕塑3.mp4",
       "filename": "A雕塑3.mp4",
       "sha256": "ed90c1d7bb6857c1ea81d4846bf720ff45854fd30b494f525cdfd5944077b430"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -109,7 +115,9 @@
       "path": "public/video/A 藝術和創造/雕塑/AI/A雕塑4.mp4",
       "filename": "A雕塑4.mp4",
       "sha256": "b407f7b06f4c0ec450774c5d19f0427fd0cab5f8553d88e69d88dba317a0f397"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -137,7 +145,9 @@
       "path": "public/video/A 藝術和創造/壁畫/AI/A壁畫3.mp4",
       "filename": "A壁畫3.mp4",
       "sha256": "588e83cb05da8c0639d5d16e900bc2707d66657f340da06b3edce01b63c116ef"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -165,7 +175,9 @@
       "path": "public/video/A 藝術和創造/壁畫/AI/A壁畫2.mp4",
       "filename": "A壁畫2.mp4",
       "sha256": "0bfc12a56238ff310e5f43d83168f5e53b1ae50328174ea161878f80388c89c1"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -193,7 +205,9 @@
       "path": "public/video/A 藝術和創造/壁畫/AI/A壁畫4.mp4",
       "filename": "A壁畫4.mp4",
       "sha256": "252668404bb15d1f8b8eee88813c54bc21bbaf54293b6b21a280b142df355f1f"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -221,7 +235,9 @@
       "path": "public/video/A 藝術和創造/壁畫/AI/A壁畫.mp4",
       "filename": "A壁畫.mp4",
       "sha256": "dfabaf15a490bd73842b92838aa647a8f30611258f08e3da450b48611a8e4275"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -249,7 +265,9 @@
       "path": "public/video/A 藝術和創造/排練/AI/A排練3.mp4",
       "filename": "A排練3.mp4",
       "sha256": "0a4e8aaca5feaeddd4725ace3fbef3ba9e05293edbb8723f5a36b0cb9bad0cf6"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -277,7 +295,9 @@
       "path": "public/video/A 藝術和創造/排練/AI/A排練2.mp4",
       "filename": "A排練2.mp4",
       "sha256": "71b7349a3596d1176e5e5ac28471fc642d354d28c7b5fd941e2c37d152ca12b6"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -305,7 +325,9 @@
       "path": "public/video/A 藝術和創造/排練/AI/A排練4.mp4",
       "filename": "A排練4.mp4",
       "sha256": "9f31925193e0f4e9a737a9fc88d3dda7a3a80adddbac215462c2a6a343b18c34"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -333,7 +355,9 @@
       "path": "public/video/A 藝術和創造/排練/AI/A排練.mp4",
       "filename": "A排練.mp4",
       "sha256": "e12b83ae33224790fd5c9ac25c295d8f4d90147bf4aa7b42f4312a266e47398d"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -361,7 +385,9 @@
       "path": "public/video/A 藝術和創造/娛樂/AI/A娛樂.mp4",
       "filename": "A娛樂.mp4",
       "sha256": "dcad5e2133fe2074f39a80bdd95fc2191fa234d9e58be30b62124fec83a38ad6"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -389,7 +415,9 @@
       "path": "public/video/A 藝術和創造/娛樂/AI/A娛樂4.mp4",
       "filename": "A娛樂4.mp4",
       "sha256": "f2b6e1b8e03c64dea43d615ac34d88a1f15120df3c73abb01a9d95873a438d41"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -417,7 +445,9 @@
       "path": "public/video/A 藝術和創造/娛樂/AI/A娛樂3.mp4",
       "filename": "A娛樂3.mp4",
       "sha256": "a7bc577278d3d8a780eb9152de5c72420434854bd8b8e42c07927811bea252da"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -445,7 +475,9 @@
       "path": "public/video/A 藝術和創造/娛樂/AI/A娛樂2.mp4",
       "filename": "A娛樂2.mp4",
       "sha256": "82fcae4197bc9aa0dece0912083b9e6f01bec9e04640caa2080b5c404514c1cd"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -473,7 +505,9 @@
       "path": "public/video/A 藝術和創造/手工藝/AI/A手工藝4.mp4",
       "filename": "A手工藝4.mp4",
       "sha256": "c9de62b417afbe757b03ea9d25c119d73414fc47e28de7143d486def9a8f0546"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -501,7 +535,9 @@
       "path": "public/video/A 藝術和創造/手工藝/AI/A手工藝3.mp4",
       "filename": "A手工藝3.mp4",
       "sha256": "32913d877debdf0289393679378ecbb9c1c1f582643424c2de04f62e6217c595"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -529,7 +565,9 @@
       "path": "public/video/A 藝術和創造/手工藝/AI/A手工藝2.mp4",
       "filename": "A手工藝2.mp4",
       "sha256": "cbc659bd146b625cd4ccbfead58ed823f2096a64b9507f2e0a27b55964de51dd"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -557,7 +595,9 @@
       "path": "public/video/A 藝術和創造/手工藝/AI/A手工藝.mp4",
       "filename": "A手工藝.mp4",
       "sha256": "801fd1e0b4002490f84c72dd8e60e21b8efef7e945bd51d3eed2ec37ffa6f324"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -585,7 +625,9 @@
       "path": "public/video/A 藝術和創造/屎橋/AI/A屎橋.mp4",
       "filename": "A屎橋.mp4",
       "sha256": "3a83bf8c3db5087a71e2dd3debfc9b93a6c4ef8cd4a96eefae82cc0757829876"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -613,7 +655,9 @@
       "path": "public/video/A 藝術和創造/屎橋/AI/A屎橋4.mp4",
       "filename": "A屎橋4.mp4",
       "sha256": "11263ba0d8d37eaeb18d0f2b186d0343b3007ab736a396c6c844c0bfa118dd91"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -641,7 +685,9 @@
       "path": "public/video/A 藝術和創造/屎橋/AI/A屎橋3.mp4",
       "filename": "A屎橋3.mp4",
       "sha256": "dae4b2d780b9e6750cf4fe18f0f713d5fdff5f2dd01adb9ed5823069945eec5e"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -669,7 +715,9 @@
       "path": "public/video/A 藝術和創造/屎橋/AI/A屎橋2.mp4",
       "filename": "A屎橋2.mp4",
       "sha256": "3c4fc129424de2579c3e00eddfc71fadbac85dbb4ff7d554e5e3e481b6467f4f"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -697,7 +745,9 @@
       "path": "public/video/A 藝術和創造/書法/AI/A書法4.mp4",
       "filename": "A書法4.mp4",
       "sha256": "82e160115fd7b98010b667f71c36acd0658f6f4ad795ae8bfe1b4c3426b3b103"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -725,7 +775,9 @@
       "path": "public/video/A 藝術和創造/書法/AI/A書法2.mp4",
       "filename": "A書法2.mp4",
       "sha256": "e192c4008803d20eb46e32f3e06597c554d2735b011c36b3f2263ce044d2ef3a"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -753,7 +805,9 @@
       "path": "public/video/A 藝術和創造/書法/AI/A書法3.mp4",
       "filename": "A書法3.mp4",
       "sha256": "6895a34b94fa3b19bebee0663f874e1467dfd36c40e9326985d7183622c23ec3"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -781,7 +835,9 @@
       "path": "public/video/A 藝術和創造/書法/AI/A書法.mp4",
       "filename": "A書法.mp4",
       "sha256": "70f267387d006a38497e0c733b69cdf48422d158802e723c7170df4ec9eac6a1"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -809,7 +865,9 @@
       "path": "public/video/E 日常生活風格/廢水/AI/E廢水.mp4",
       "filename": "E廢水.mp4",
       "sha256": "da14692daa3ad9574da92c223c11ae5ade37d6f292c01881dda088f53fc7842d"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -837,7 +895,9 @@
       "path": "public/video/E 日常生活風格/廢水/AI/E廢水3.mp4",
       "filename": "E廢水3.mp4",
       "sha256": "9bba60c9eb4520d71c32c3d7cae2082006068ec8a1e0e5899d45aa4fe026217b"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -865,7 +925,9 @@
       "path": "public/video/E 日常生活風格/廢水/AI/E廢水2.mp4",
       "filename": "E廢水2.mp4",
       "sha256": "69c0f79af263f59d74df22f32b9645f760d8a18973aad38e8fc20b7a2929c9f5"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -893,7 +955,9 @@
       "path": "public/video/E 日常生活風格/廢水/AI/E廢水4.mp4",
       "filename": "E廢水4.mp4",
       "sha256": "60215ad9dd40277a19bbd83da2ccf2b3ee21401d97a33abc37286d7e317effe1"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -921,7 +985,9 @@
       "path": "public/video/E 日常生活風格/甜品/AI/E甜品2.mp4",
       "filename": "E甜品2.mp4",
       "sha256": "6be6202d3c3244f38d40cf3f24d5949b424a51acf547bfa23a2fac4d88dc3422"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -949,7 +1015,9 @@
       "path": "public/video/E 日常生活風格/甜品/AI/E甜品3.mp4",
       "filename": "E甜品3.mp4",
       "sha256": "7d6cc2b9099c7e791cb13c9176346a3428382ed2511a2b39e0926d5f72bde17a"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -977,7 +1045,9 @@
       "path": "public/video/E 日常生活風格/甜品/AI/E甜品4.mp4",
       "filename": "E甜品4.mp4",
       "sha256": "67d208ff719352221c4d578b4c46ee2cf888485488138673610e5ec1ebea9f0c"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1005,7 +1075,9 @@
       "path": "public/video/E 日常生活風格/甜品/AI/E甜品.mp4",
       "filename": "E甜品.mp4",
       "sha256": "59a3b50ed255ce76dec3ad6ad00543296306ae6b635115c86881b5f7cac14004"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1033,7 +1105,9 @@
       "path": "public/video/E 日常生活風格/檔口/AI/E檔口4.mp4",
       "filename": "E檔口4.mp4",
       "sha256": "95af25b535c7e5b12156cb0dc55f2c481265baea58c1aa7bacbeed9c83c474e0"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1061,7 +1135,9 @@
       "path": "public/video/E 日常生活風格/檔口/AI/E檔口2.mp4",
       "filename": "E檔口2.mp4",
       "sha256": "e4ac21ed2bb932b19f601cdb6991931f5183e92ac7d5ca38b88c35e9e24bdcf0"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1089,7 +1165,9 @@
       "path": "public/video/E 日常生活風格/檔口/AI/E檔口3.mp4",
       "filename": "E檔口3.mp4",
       "sha256": "b33f55db8575169a6e6b3c97e1d9002c4d0377ba1af4bde76726266f4baa5499"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1117,7 +1195,9 @@
       "path": "public/video/E 日常生活風格/檔口/AI/E檔口.mp4",
       "filename": "E檔口.mp4",
       "sha256": "02dbc558a400fd507394a1821e45b1b700b3267874dc0d11048b6b19afae8488"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1145,7 +1225,9 @@
       "path": "public/video/E 日常生活風格/花紋/AI/E花紋2.mp4",
       "filename": "E花紋2.mp4",
       "sha256": "20c4e345c950ba0f53892fdf605c7e0863efc578ee9b83e21850aeb2e75c41c5"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1173,7 +1255,9 @@
       "path": "public/video/E 日常生活風格/花紋/AI/E花紋3.mp4",
       "filename": "E花紋3.mp4",
       "sha256": "46cd5a273c7d740638dacd1e883bd461d09aae93772f7f5d629872aebdb883cf"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1201,7 +1285,9 @@
       "path": "public/video/E 日常生活風格/花紋/AI/E花紋4.mp4",
       "filename": "E花紋4.mp4",
       "sha256": "7d01eba801e354b496bc2fe3a137f8df17b97cb6a4f1376f44a0e3a132a5c767"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1229,7 +1315,9 @@
       "path": "public/video/E 日常生活風格/花紋/AI/E花紋.mp4",
       "filename": "E花紋.mp4",
       "sha256": "29e8f98dd38b8f24b1a0ac64a7fe48bdf41c0f2d49507632319f850564d54571"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1257,7 +1345,9 @@
       "path": "public/video/E 日常生活風格/泳池/AI/E泳池.mp4",
       "filename": "E泳池.mp4",
       "sha256": "cbd1cee4353432295c962ae022ae54be91cad16c35539fdf17b84eb10d32d9d8"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1285,7 +1375,9 @@
       "path": "public/video/E 日常生活風格/泳池/AI/E泳池2.mp4",
       "filename": "E泳池2.mp4",
       "sha256": "89407f16b05a438c6ad0435cca527cb90a2e6f36c2e5667ab951a4ec75ba29f0"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1313,7 +1405,9 @@
       "path": "public/video/E 日常生活風格/泳池/AI/E泳池3.mp4",
       "filename": "E泳池3.mp4",
       "sha256": "0433395d62abc97dfe7336231779720c5a119a3c05976df7c2bf9205baed1837"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1341,7 +1435,9 @@
       "path": "public/video/E 日常生活風格/泳池/AI/E泳池4.mp4",
       "filename": "E泳池4.mp4",
       "sha256": "db2c75f283a741be4d92d87525a7dc9a06f72df7c8faa13175c50583fe60c073"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1369,7 +1465,9 @@
       "path": "public/video/E 日常生活風格/公園/AI/E公園3.mp4",
       "filename": "E公園3.mp4",
       "sha256": "ed778292a3f5c980f8495b05b8c3b00b401c7594e7d2882182132b43fc2dc582"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1397,7 +1495,9 @@
       "path": "public/video/E 日常生活風格/公園/AI/E公園2.mp4",
       "filename": "E公園2.mp4",
       "sha256": "ecc767387ae470e0b20d0586ec5ee4f8d2020566bb3d4bb6babe897ce14cad66"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1425,7 +1525,9 @@
       "path": "public/video/E 日常生活風格/公園/AI/E公園.mp4",
       "filename": "E公園.mp4",
       "sha256": "1c5ede3427e262879aa477765aa1226d3af6e6cdbef38aed0d24fe558dc28f0d"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1453,7 +1555,9 @@
       "path": "public/video/E 日常生活風格/公園/AI/E公園4.mp4",
       "filename": "E公園4.mp4",
       "sha256": "9a696b42cce3b1630b2ac90818e0ef659b8ebe315794cd38f1e44f9648f87bfd"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1481,7 +1585,9 @@
       "path": "public/video/E 日常生活風格/吉祥物/AI/E吉祥物2.mp4",
       "filename": "E吉祥物2.mp4",
       "sha256": "2ab1b5d0be983cba42148cc13395fe4a0554408b086959b74da4c0a4d9740c24"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1509,7 +1615,9 @@
       "path": "public/video/E 日常生活風格/吉祥物/AI/E吉祥物3.mp4",
       "filename": "E吉祥物3.mp4",
       "sha256": "67249c2b1b5921805960d9c1902992d0cc998d59893321e8b799dc2828ed69cf"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1537,7 +1645,9 @@
       "path": "public/video/E 日常生活風格/吉祥物/AI/E吉祥物.mp4",
       "filename": "E吉祥物.mp4",
       "sha256": "983df3574603a822e982fdca551b356cf3a228bf252d89891861f711e97f7306"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1565,7 +1675,9 @@
       "path": "public/video/E 日常生活風格/吉祥物/AI/E吉祥物4.mp4",
       "filename": "E吉祥物4.mp4",
       "sha256": "d65fe22346c264bf589c9a027ca90b9f39d77aeffc7680bfb603062f3ac9332c"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1593,7 +1705,9 @@
       "path": "public/video/B 信念和價值觀/信仰/AI/B信仰.mp4",
       "filename": "B信仰.mp4",
       "sha256": "e4a0df494e6de374fc4e70e4470c6011660dd3dd89f555f992b9342d0e0caa21"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1621,7 +1735,9 @@
       "path": "public/video/B 信念和價值觀/信仰/AI/B信仰3.mp4",
       "filename": "B信仰3.mp4",
       "sha256": "e2940b464155102b46584f0acdd06c7c16ab3bfbaa0a208b5226bdf9d3e55341"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1649,7 +1765,9 @@
       "path": "public/video/B 信念和價值觀/信仰/AI/B信仰2.mp4",
       "filename": "B信仰2.mp4",
       "sha256": "0066ffbeab4c40a78b5a2a12d29bc0d29a1fdf959e99cece00fb58db47fd2709"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1677,7 +1795,9 @@
       "path": "public/video/B 信念和價值觀/信仰/AI/B信仰4.mp4",
       "filename": "B信仰4.mp4",
       "sha256": "6cf255e4fbeb833b07763e013dfc1d3386a93a53caf68046220dcb1b1165eae4"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1705,7 +1825,9 @@
       "path": "public/video/B 信念和價值觀/校園/AI/B校園.mp4",
       "filename": "B校園.mp4",
       "sha256": "641007023f2fbefbf0cafad7395b71e49f8f753d3564aff43f47e4fde730a781"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1733,7 +1855,9 @@
       "path": "public/video/B 信念和價值觀/校園/AI/B校園2.mp4",
       "filename": "B校園2.mp4",
       "sha256": "34d3f2874cceac97a94a74d9e3f6d49ff259dd2b3fb18139fab2ab33feebd3e1"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1761,7 +1885,9 @@
       "path": "public/video/B 信念和價值觀/校園/AI/B校園3.mp4",
       "filename": "B校園3.mp4",
       "sha256": "6d865f27bcf5dd7c263ca50031016b9d30dc1dad6feb9cb84673c258ca6e6f81"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1789,7 +1915,9 @@
       "path": "public/video/B 信念和價值觀/校園/AI/B校園4.mp4",
       "filename": "B校園4.mp4",
       "sha256": "5580143f10193604ff415d54ba11dfd2f9eece473c5e197f589ac70ac36e12ad"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1817,7 +1945,9 @@
       "path": "public/video/B 信念和價值觀/種族/AI/B種族2.mp4",
       "filename": "B種族2.mp4",
       "sha256": "9ce7e80f3159e0ce848aa14da3b88bb5805621ed71028387a97c92b05ce32e43"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1845,7 +1975,9 @@
       "path": "public/video/B 信念和價值觀/種族/AI/B種族3.mp4",
       "filename": "B種族3.mp4",
       "sha256": "e860960b67b7fd5af9c67733dacb4c7d87ab9227038a88875ed97f1aa0eb3c74"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1873,7 +2005,9 @@
       "path": "public/video/B 信念和價值觀/種族/AI/B種族4.mp4",
       "filename": "B種族4.mp4",
       "sha256": "5f410dd961efabb098c2c9f4cdfa48c84173e09c65f53f5e2d9ebd2f64ec8512"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1901,7 +2035,9 @@
       "path": "public/video/B 信念和價值觀/種族/AI/B種族.mp4",
       "filename": "B種族.mp4",
       "sha256": "9d3ccda6e4c6657d16a1290007e61ea0144255b3a66a6b1ddd69c3547551a667"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1929,7 +2065,9 @@
       "path": "public/video/B 信念和價值觀/同鄉/AI/B同鄉4.mp4",
       "filename": "B同鄉4.mp4",
       "sha256": "5e5f0283e492aaa7b41f6390c8382502e560e726c13790c2a18f4e44b600baa3"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1957,7 +2095,9 @@
       "path": "public/video/B 信念和價值觀/同鄉/AI/B同鄉.mp4",
       "filename": "B同鄉.mp4",
       "sha256": "29ce9101b3106ae9b2ffcf769e58290d7eb8258070924694e2a5104925a2bf9d"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -1985,7 +2125,9 @@
       "path": "public/video/B 信念和價值觀/同鄉/AI/B同鄉2.mp4",
       "filename": "B同鄉2.mp4",
       "sha256": "b5d45855cdff6c8166982cd5b6b7ac32b308365bf14af9e30dc2fd493be631f7"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2013,7 +2155,9 @@
       "path": "public/video/B 信念和價值觀/同鄉/AI/B同鄉3.mp4",
       "filename": "B同鄉3.mp4",
       "sha256": "39e7cc4b867ffa0878ab03d92fce920916f394f0d93571a1d1d576a44fa4dba9"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2041,7 +2185,9 @@
       "path": "public/video/B 信念和價值觀/妖魔鬼怪/AI/B妖魔鬼怪4.mp4",
       "filename": "B妖魔鬼怪4.mp4",
       "sha256": "cc257fb56d92fd3ca7f9383b6af4011cbb272c20eccaf44d45b6f55ec5b71bcf"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2069,7 +2215,9 @@
       "path": "public/video/B 信念和價值觀/妖魔鬼怪/AI/B妖魔鬼怪2.mp4",
       "filename": "B妖魔鬼怪2.mp4",
       "sha256": "9697b1e2c1fd67f4077c490f59f5f3a24d2f2df8d355263aeef5693655339a08"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2097,7 +2245,9 @@
       "path": "public/video/B 信念和價值觀/妖魔鬼怪/AI/B妖魔鬼怪3.mp4",
       "filename": "B妖魔鬼怪3.mp4",
       "sha256": "6a5d87d3b9382ac2ff6997a529ff25ad99182ce4e2e7cf47664d27b9f08571e3"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2125,7 +2275,9 @@
       "path": "public/video/B 信念和價值觀/妖魔鬼怪/AI/B妖魔鬼怪.mp4",
       "filename": "B妖魔鬼怪.mp4",
       "sha256": "1f950b23622ed692ae8db3e91c264552419018d56a07796c174d67eaa4f1cd2f"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2153,7 +2305,9 @@
       "path": "public/video/B 信念和價值觀/祠堂/AI/B祠堂.mp4",
       "filename": "B祠堂.mp4",
       "sha256": "0aba678a14a501044cd164cad29819c55eff7cba1950f24123e9bf585ce4c269"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2181,7 +2335,9 @@
       "path": "public/video/B 信念和價值觀/祠堂/AI/B祠堂3.mp4",
       "filename": "B祠堂3.mp4",
       "sha256": "a27a66febb7b872f77f794eb011d9041c8381c42c70f60552634b1c5820b3f58"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2209,7 +2365,9 @@
       "path": "public/video/B 信念和價值觀/祠堂/AI/B祠堂2.mp4",
       "filename": "B祠堂2.mp4",
       "sha256": "04a8303f310ca24058a2c9e3e4fbb6909b591322a3d4dda17fa471c9d4902a2f"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2237,7 +2395,9 @@
       "path": "public/video/B 信念和價值觀/祠堂/AI/B祠堂4.mp4",
       "filename": "B祠堂4.mp4",
       "sha256": "92d1d8a1d145f01681fb22206812453ca5ff7b218b0b790aa094a4d7b79506ab"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2265,7 +2425,9 @@
       "path": "public/video/B 信念和價值觀/反面教材/AI/B反面教材.mp4",
       "filename": "B反面教材.mp4",
       "sha256": "35a8ad15123af472304b7bea2a51eb791ed484c0c4569c4be62433b587a33820"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2293,7 +2455,9 @@
       "path": "public/video/B 信念和價值觀/反面教材/AI/B反面教材4.mp4",
       "filename": "B反面教材4.mp4",
       "sha256": "d551de455d846b64e8c67c94eefcdcf049d8626a75597a97467cf7b42d46d1b3"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2321,7 +2485,9 @@
       "path": "public/video/B 信念和價值觀/反面教材/AI/B反面教材2.mp4",
       "filename": "B反面教材2.mp4",
       "sha256": "b4456f93f3ffa57577954ecc61cd32cd80185dcf6d0c169c4f656f3a6235a0d8"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2349,7 +2515,9 @@
       "path": "public/video/B 信念和價值觀/反面教材/AI/B反面教材3.mp4",
       "filename": "B反面教材3.mp4",
       "sha256": "812647b278788de62e157928ea6345ddbfb866759e14c467dc04ebecdc6e7b27"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2377,7 +2545,9 @@
       "path": "public/video/M 記憶/老字號/AI/M老字號.mp4",
       "filename": "M老字號.mp4",
       "sha256": "ff86fa6ce869d460e0365171acc91aace9c14e6beacdf988c5784d4239f02a64"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2405,7 +2575,9 @@
       "path": "public/video/M 記憶/老字號/AI/M老字號3.mp4",
       "filename": "M老字號3.mp4",
       "sha256": "d35868155f4dd5e2fbfb8081f014a7177f81549ca0ab3b034fa2621baa221e65"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2433,7 +2605,9 @@
       "path": "public/video/M 記憶/老字號/AI/M老字號2.mp4",
       "filename": "M老字號2.mp4",
       "sha256": "0e8372993bd6232c21d1e2f6bba50fb167d164702ed30a216ab90246c3dc80c5"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2461,7 +2635,9 @@
       "path": "public/video/M 記憶/老字號/AI/M老字號4.mp4",
       "filename": "M老字號4.mp4",
       "sha256": "ede7a7be068fada676b59e7c2e8bd3fe6f772a623b9f815277d274f7239e8d70"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2489,7 +2665,9 @@
       "path": "public/video/M 記憶/地標/AI/M地標.mp4",
       "filename": "M地標.mp4",
       "sha256": "5e402733eaa5fba2802278b750d99feb486e0c93791ffb289c5b6697c1c5f6e5"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2517,7 +2695,9 @@
       "path": "public/video/M 記憶/地標/AI/M地標4.mp4",
       "filename": "M地標4.mp4",
       "sha256": "b22ecd21900da9ad3b7312aa6cdd50396d45e541e061e517d3fa6e753d1c9711"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2545,7 +2725,9 @@
       "path": "public/video/M 記憶/地標/AI/M地標3.mp4",
       "filename": "M地標3.mp4",
       "sha256": "87759ee716a9fbcae9187ea44f1067c9ade7bac0aec593f3c73a0b2bd3a0e7f1"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2573,7 +2755,9 @@
       "path": "public/video/M 記憶/地標/AI/M地標2.mp4",
       "filename": "M地標2.mp4",
       "sha256": "352daf555381a5b2c766fb57f5cedf26e14aafe4eec0c5d6d46dc85444a89c41"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2601,7 +2785,9 @@
       "path": "public/video/M 記憶/褪色/AI/M褪色4.mp4",
       "filename": "M褪色4.mp4",
       "sha256": "8ba6d0141efe0e3aad7e546c760cd6e28617830df8e3f343c46943c58c38a4ae"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2629,7 +2815,9 @@
       "path": "public/video/M 記憶/褪色/AI/M褪色3.mp4",
       "filename": "M褪色3.mp4",
       "sha256": "ae28982dca1280ed66eb3cfd59ba3143c733852611e8ea62d287835536d48e15"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2657,7 +2845,9 @@
       "path": "public/video/M 記憶/褪色/AI/M褪色2.mp4",
       "filename": "M褪色2.mp4",
       "sha256": "8cc2a2734eff2ee59681a2405cc62a224ba13bd05bfc4f3594c022d8fdbdf3e3"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2685,7 +2875,9 @@
       "path": "public/video/M 記憶/褪色/AI/M褪色.mp4",
       "filename": "M褪色.mp4",
       "sha256": "4dd79a5b6f89f43f92206b97a119d2fe22ae55d1e0515a1a9c17e059f09fe446"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2713,7 +2905,9 @@
       "path": "public/video/M 記憶/殖民色彩/AI/M殖民色彩.mp4",
       "filename": "M殖民色彩.mp4",
       "sha256": "9ca12bde6ace9d742e2d503b9730ac9a90bba82c116e737773d1f20356f9893d"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2741,7 +2935,9 @@
       "path": "public/video/M 記憶/殖民色彩/AI/M殖民色彩4.mp4",
       "filename": "M殖民色彩4.mp4",
       "sha256": "0927e211c2475f42fdf86dc37829e02840d766c214605c16c5e7f66b26e6acbb"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2769,7 +2965,9 @@
       "path": "public/video/M 記憶/殖民色彩/AI/M殖民色彩2.mp4",
       "filename": "M殖民色彩2.mp4",
       "sha256": "5f3a376fd47d5730b0ea0c488215539cb834da0d591830cb3666a2a06db56214"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2797,7 +2995,9 @@
       "path": "public/video/M 記憶/殖民色彩/AI/M殖民色彩3.mp4",
       "filename": "M殖民色彩3.mp4",
       "sha256": "ab42a31462d3ae84e274169d96d770dcea99465a69ce9c77e78ce281ee3b6011"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2825,7 +3025,9 @@
       "path": "public/video/M 記憶/唐樓/AI/M唐樓2.mp4",
       "filename": "M唐樓2.mp4",
       "sha256": "9a6c181c98e7d52bf7b6d1d1fd31afc38764e855ec6e6ea3a331df5f3385689b"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2853,7 +3055,9 @@
       "path": "public/video/M 記憶/唐樓/AI/M唐樓3.mp4",
       "filename": "M唐樓3.mp4",
       "sha256": "f1a5c6875b56977be08a41497c124c5e818017d55cd11cfb7ccc4e60e7d7fe80"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2881,7 +3085,9 @@
       "path": "public/video/M 記憶/唐樓/AI/M唐樓4.mp4",
       "filename": "M唐樓4.mp4",
       "sha256": "0376f2df58d13a65ee4abb7b3041acf31347a8f17f2fd1128d73624bb7d4dda6"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2909,7 +3115,9 @@
       "path": "public/video/M 記憶/唐樓/AI/M唐樓.mp4",
       "filename": "M唐樓.mp4",
       "sha256": "0d12090144a54764285a45cd9e43aa5931d6ce73c49042f1f0ce9533d03f85f6"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2937,7 +3145,9 @@
       "path": "public/video/M 記憶/路牌/AI/M路牌.mp4",
       "filename": "M路牌.mp4",
       "sha256": "357e75f016c9fb0931cb3c1b7f06d14168b8c15fa11aca87f50ed0fb218d7a69"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2965,7 +3175,9 @@
       "path": "public/video/M 記憶/路牌/AI/M路牌2.mp4",
       "filename": "M路牌2.mp4",
       "sha256": "65db7734711b8d6ec29f3cffd5b6e01c6f2ba85b71f3b7e5df6fdc83f8a8c8b1"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -2993,7 +3205,9 @@
       "path": "public/video/M 記憶/路牌/AI/M路牌3.mp4",
       "filename": "M路牌3.mp4",
       "sha256": "aaaa61dc1c44662f1848ca07296a2d84632fcc266c5c6c47fb21b032d83f8c20"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3021,7 +3235,9 @@
       "path": "public/video/M 記憶/路牌/AI/M路牌4.mp4",
       "filename": "M路牌4.mp4",
       "sha256": "80addd10acdf30c4f026d0251dfca8a5b3b86a971c16db746e9650b35a886b52"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3049,7 +3265,9 @@
       "path": "public/video/M 記憶/生招牌/AI/M生招牌2.mp4",
       "filename": "M生招牌2.mp4",
       "sha256": "38ae867a674f6711ad9b589dd3fcd33012fa876e8845f8244bc6d6734151cc59"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3077,7 +3295,9 @@
       "path": "public/video/M 記憶/生招牌/AI/M生招牌3.mp4",
       "filename": "M生招牌3.mp4",
       "sha256": "57b64edc1c5fbbde176f53e2fb561c56d97169cfb3f372f39c43c75534b8f653"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3105,7 +3325,9 @@
       "path": "public/video/M 記憶/生招牌/AI/M生招牌4.mp4",
       "filename": "M生招牌4.mp4",
       "sha256": "8a09cc2d600bd912fe59d99d7593900d51f79bf4d6b3f364666a8ec7fe01950a"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3133,7 +3355,9 @@
       "path": "public/video/M 記憶/生招牌/AI/M生招牌.mp4",
       "filename": "M生招牌.mp4",
       "sha256": "5c40b20dd46c29049d1195abc146625f0c14f72dd84a1bbf2559347de6c3fdb8"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3161,7 +3385,9 @@
       "path": "public/video/S 主觀體驗概念/相聚/AI/S相聚4.mp4",
       "filename": "S相聚4.mp4",
       "sha256": "1dff2d969052c6fe4c45481828065957bc632440df43b469a876617129c95a33"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3189,7 +3415,9 @@
       "path": "public/video/S 主觀體驗概念/相聚/AI/S相聚3.mp4",
       "filename": "S相聚3.mp4",
       "sha256": "9f3bc8eba75794a88214a2715b046450700adbb38d37006b811a32ab8358d634"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3217,7 +3445,9 @@
       "path": "public/video/S 主觀體驗概念/相聚/AI/S相聚2.mp4",
       "filename": "S相聚2.mp4",
       "sha256": "a3405aa3571c0104bed99099517d6ee61e628862f20e17a49c67add355014035"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3245,7 +3475,9 @@
       "path": "public/video/S 主觀體驗概念/相聚/AI/S相聚.mp4",
       "filename": "S相聚.mp4",
       "sha256": "1fe3a447baf19065b23dbc0d521914751d6709ce717134c28672df24a4bb2086"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3273,7 +3505,9 @@
       "path": "public/video/S 主觀體驗概念/時間觀/AI/S時間觀2.mp4",
       "filename": "S時間觀2.mp4",
       "sha256": "fd26e22c23aa62d2549f05c78690e9129345daf0da9260219eebe2013648c17f"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3301,7 +3535,9 @@
       "path": "public/video/S 主觀體驗概念/時間觀/AI/S時間觀3.mp4",
       "filename": "S時間觀3.mp4",
       "sha256": "87fd1801413f377214d3fa6127c41739b565a65fc341adbc1ffec3396e73fae1"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3329,7 +3565,9 @@
       "path": "public/video/S 主觀體驗概念/時間觀/AI/S時間觀4.mp4",
       "filename": "S時間觀4.mp4",
       "sha256": "1f1be967da10911d688d522205e98e4580469020889a988273b0146267ca9731"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3357,7 +3595,9 @@
       "path": "public/video/S 主觀體驗概念/時間觀/AI/S時間觀.mp4",
       "filename": "S時間觀.mp4",
       "sha256": "ee4184fc444a76754909bdc0f891312c1344c277007eb52715339d4fb2817df9"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3385,7 +3625,9 @@
       "path": "public/video/S 主觀體驗概念/滴水/AI/S滴水.mp4",
       "filename": "S滴水.mp4",
       "sha256": "9dfd1bc361dd9f6bc7104fcf62765995f18691fd4e2f6438d32cfbad0f28d0b8"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3413,7 +3655,9 @@
       "path": "public/video/S 主觀體驗概念/滴水/AI/S滴水3.mp4",
       "filename": "S滴水3.mp4",
       "sha256": "2096505d2bb0c0354b05a69c6b1963a99aadfd13cd3ab191b9e1efc49f009f85"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3441,7 +3685,9 @@
       "path": "public/video/S 主觀體驗概念/滴水/AI/S滴水2.mp4",
       "filename": "S滴水2.mp4",
       "sha256": "225511d445db2c73bbc3f521a63bbeeff67420250909bdd4f481ccd82a69d4f6"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3469,7 +3715,9 @@
       "path": "public/video/S 主觀體驗概念/滴水/AI/S滴水4.mp4",
       "filename": "S滴水4.mp4",
       "sha256": "c07bb375c9489a9134b77fae4d700779095ae77e77f1881f98baa0b186fc4782"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3497,7 +3745,9 @@
       "path": "public/video/S 主觀體驗概念/呼吸/AI/S呼吸4.mp4",
       "filename": "S呼吸4.mp4",
       "sha256": "d286e202f60ef55d5c48d3bc040b262be1f109a1681ce2a4826526ba0678be11"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3525,7 +3775,9 @@
       "path": "public/video/S 主觀體驗概念/呼吸/AI/S呼吸2.mp4",
       "filename": "S呼吸2.mp4",
       "sha256": "12bd3230fb4a165c30a45e4176fffe7d1d5c77ea0d1f446ebeb2b1f94cd709ab"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3553,7 +3805,9 @@
       "path": "public/video/S 主觀體驗概念/呼吸/AI/S呼吸3.mp4",
       "filename": "S呼吸3.mp4",
       "sha256": "1a8989d146289c853ba11e4cd33c737abf0866885797f1bfca973d7a944463b5"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3581,7 +3835,9 @@
       "path": "public/video/S 主觀體驗概念/呼吸/AI/S呼吸.mp4",
       "filename": "S呼吸.mp4",
       "sha256": "f6522b624d0c72ea4a66d2be9f3eae97e30d1c514ebcfb13516846df04aab3f4"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3609,7 +3865,9 @@
       "path": "public/video/S 主觀體驗概念/前世今生/AI/S前世今生.mp4",
       "filename": "S前世今生.mp4",
       "sha256": "9e30cc0054dc4d58bef1104ec9c2afa2f69e7bf73c490472e6e8fbff99bf8e77"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3637,7 +3895,9 @@
       "path": "public/video/S 主觀體驗概念/前世今生/AI/S前世今生4.mp4",
       "filename": "S前世今生4.mp4",
       "sha256": "ec483effb223caf65f380709e921183c984de25825f6c03470103488cfeb8ac1"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3665,7 +3925,9 @@
       "path": "public/video/S 主觀體驗概念/前世今生/AI/S前世今生3.mp4",
       "filename": "S前世今生3.mp4",
       "sha256": "4ee0ea5f2a9849872599e5da0df8915212382ee5d836be7b0f22a152c4ea5784"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3693,7 +3955,9 @@
       "path": "public/video/S 主觀體驗概念/前世今生/AI/S前世今生2.mp4",
       "filename": "S前世今生2.mp4",
       "sha256": "18f5873ebbd5ca817427799d0b23caaa4e2095909bec2fffbbbd81863184e067"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3721,7 +3985,9 @@
       "path": "public/video/S 主觀體驗概念/天空/AI/S天空.mp4",
       "filename": "S天空.mp4",
       "sha256": "818d28c94e2227e3c988f4ebdf37c6842dbc53442537e53f91c8d858d0604dff"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3749,7 +4015,9 @@
       "path": "public/video/S 主觀體驗概念/天空/AI/S天空3.mp4",
       "filename": "S天空3.mp4",
       "sha256": "161dc14cbbaad68fe736f1f6e52b041f7e086ef561dd7c5e7b5b788fbc78a499"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3777,7 +4045,9 @@
       "path": "public/video/S 主觀體驗概念/天空/AI/S天空2.mp4",
       "filename": "S天空2.mp4",
       "sha256": "40e03d6484276ea25fa9756a71611e46f8b5c357503c08149562b419724aac6c"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3805,7 +4075,9 @@
       "path": "public/video/S 主觀體驗概念/天空/AI/S天空4.mp4",
       "filename": "S天空4.mp4",
       "sha256": "6f97b0bfd457963a29c55224cdce0f15acb9ff05b14f5edc8b985ab4536dd5ca"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3833,7 +4105,9 @@
       "path": "public/video/S 主觀體驗概念/落場時間/AI/S落場時間.mp4",
       "filename": "S落場時間.mp4",
       "sha256": "6eba2b20bf60d0a7adffd18f24c8664b8402db5d40ab53b744ae90198f79bf4e"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3861,7 +4135,9 @@
       "path": "public/video/S 主觀體驗概念/落場時間/AI/S落場時間2.mp4",
       "filename": "S落場時間2.mp4",
       "sha256": "822a1c2778e2813b9873203cc5d09220e02d371e56d8f1e80b5e223ad61da098"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3889,7 +4165,9 @@
       "path": "public/video/S 主觀體驗概念/落場時間/AI/S落場時間3.mp4",
       "filename": "S落場時間3.mp4",
       "sha256": "835389a4529da3e41653d1add83e401ccd4fd17be78b79d8792eabe42884a6ec"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   },
   {
     "schemaVersion": 1,
@@ -3917,6 +4195,8 @@
       "path": "public/video/S 主觀體驗概念/落場時間/AI/S落場時間4.mp4",
       "filename": "S落場時間4.mp4",
       "sha256": "2e68abd88261a76ebfe9f117652ae5735d9dd244176d25418e9eb06ee37fae7d"
-    }
+    },
+    "imageModel": "recraft",
+    "videoModel": "kling"
   }
 ]

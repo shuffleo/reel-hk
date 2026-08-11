@@ -8,7 +8,7 @@
   "artifacts": {
     "video": {
       "path": "assets/data/video-index.v2.json",
-      "sha256": "cc2ad6e6fc8463ca7bddf4b15c94ad1a4a7b9d4a287b39c73dd7935de8c08f55"
+      "sha256": "60f357d77d2314af3972c92f3c04064a37fdee77965b70048151a9999f518ca4"
     },
     "label": {
       "path": "assets/data/label-index.v1.json",

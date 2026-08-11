@@ -28,7 +28,12 @@
       60.944091796875
     ],
     "thumbnail": "assets/images/thumbnails/gai0001.jpg",
-    "r2Key": "ai/gai0001e3ac2d34.webm"
+    "r2Key": "ai/gai0001e3ac2d34.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -59,7 +64,12 @@
       53.9004020690918
     ],
     "thumbnail": "assets/images/thumbnails/gai0002.jpg",
-    "r2Key": "ai/gai000219f5bd7b.webm"
+    "r2Key": "ai/gai000219f5bd7b.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -90,7 +100,12 @@
       -94.89224243164062
     ],
     "thumbnail": "assets/images/thumbnails/gai0003.jpg",
-    "r2Key": "ai/gai0003ed90c1d7.webm"
+    "r2Key": "ai/gai0003ed90c1d7.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -121,7 +136,12 @@
       -57.191505432128906
     ],
     "thumbnail": "assets/images/thumbnails/gai0004.jpg",
-    "r2Key": "ai/gai0004b407f7b0.webm"
+    "r2Key": "ai/gai0004b407f7b0.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -152,7 +172,12 @@
       -32.349365234375
     ],
     "thumbnail": "assets/images/thumbnails/gai0005.jpg",
-    "r2Key": "ai/gai0005588e83cb.webm"
+    "r2Key": "ai/gai0005588e83cb.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -183,7 +208,12 @@
       -53.766456604003906
     ],
     "thumbnail": "assets/images/thumbnails/gai0006.jpg",
-    "r2Key": "ai/gai00060bfc12a5.webm"
+    "r2Key": "ai/gai00060bfc12a5.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -214,7 +244,12 @@
       -70.91919708251953
     ],
     "thumbnail": "assets/images/thumbnails/gai0007.jpg",
-    "r2Key": "ai/gai000725266840.webm"
+    "r2Key": "ai/gai000725266840.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -245,7 +280,12 @@
       -46.577110290527344
     ],
     "thumbnail": "assets/images/thumbnails/gai0008.jpg",
-    "r2Key": "ai/gai0008dfabaf15.webm"
+    "r2Key": "ai/gai0008dfabaf15.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -276,7 +316,12 @@
       100.71053314208984
     ],
     "thumbnail": "assets/images/thumbnails/gai0009.jpg",
-    "r2Key": "ai/gai00090a4e8aac.webm"
+    "r2Key": "ai/gai00090a4e8aac.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -307,7 +352,12 @@
       15.403199195861816
     ],
     "thumbnail": "assets/images/thumbnails/gai0010.jpg",
-    "r2Key": "ai/gai001071b7349a.webm"
+    "r2Key": "ai/gai001071b7349a.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -338,7 +388,12 @@
       63.212337493896484
     ],
     "thumbnail": "assets/images/thumbnails/gai0011.jpg",
-    "r2Key": "ai/gai00119f319251.webm"
+    "r2Key": "ai/gai00119f319251.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -369,7 +424,12 @@
       13.969324111938477
     ],
     "thumbnail": "assets/images/thumbnails/gai0012.jpg",
-    "r2Key": "ai/gai0012e12b83ae.webm"
+    "r2Key": "ai/gai0012e12b83ae.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -400,7 +460,12 @@
       -13.387555122375488
     ],
     "thumbnail": "assets/images/thumbnails/gai0013.jpg",
-    "r2Key": "ai/gai0013dcad5e21.webm"
+    "r2Key": "ai/gai0013dcad5e21.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -431,7 +496,12 @@
       66.7922134399414
     ],
     "thumbnail": "assets/images/thumbnails/gai0014.jpg",
-    "r2Key": "ai/gai0014f2b6e1b8.webm"
+    "r2Key": "ai/gai0014f2b6e1b8.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -462,7 +532,12 @@
       102.35762023925781
     ],
     "thumbnail": "assets/images/thumbnails/gai0015.jpg",
-    "r2Key": "ai/gai0015a7bc5772.webm"
+    "r2Key": "ai/gai0015a7bc5772.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -493,7 +568,12 @@
       32.0629768371582
     ],
     "thumbnail": "assets/images/thumbnails/gai0016.jpg",
-    "r2Key": "ai/gai001682fcae41.webm"
+    "r2Key": "ai/gai001682fcae41.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -524,7 +604,12 @@
       -56.99972152709961
     ],
     "thumbnail": "assets/images/thumbnails/gai0017.jpg",
-    "r2Key": "ai/gai0017c9de62b4.webm"
+    "r2Key": "ai/gai0017c9de62b4.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -555,7 +640,12 @@
       151.9805450439453
     ],
     "thumbnail": "assets/images/thumbnails/gai0018.jpg",
-    "r2Key": "ai/gai001832913d87.webm"
+    "r2Key": "ai/gai001832913d87.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -586,7 +676,12 @@
       147.20713806152344
     ],
     "thumbnail": "assets/images/thumbnails/gai0019.jpg",
-    "r2Key": "ai/gai0019cbc659bd.webm"
+    "r2Key": "ai/gai0019cbc659bd.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -617,7 +712,12 @@
       38.86741638183594
     ],
     "thumbnail": "assets/images/thumbnails/gai0020.jpg",
-    "r2Key": "ai/gai0020801fd1e0.webm"
+    "r2Key": "ai/gai0020801fd1e0.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -648,7 +748,12 @@
       -141.1317596435547
     ],
     "thumbnail": "assets/images/thumbnails/gai0021.jpg",
-    "r2Key": "ai/gai00213a83bf8c.webm"
+    "r2Key": "ai/gai00213a83bf8c.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -679,7 +784,12 @@
       -54.2428092956543
     ],
     "thumbnail": "assets/images/thumbnails/gai0022.jpg",
-    "r2Key": "ai/gai002211263ba0.webm"
+    "r2Key": "ai/gai002211263ba0.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -710,7 +820,12 @@
       -14.430343627929688
     ],
     "thumbnail": "assets/images/thumbnails/gai0023.jpg",
-    "r2Key": "ai/gai0023dae4b2d7.webm"
+    "r2Key": "ai/gai0023dae4b2d7.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -741,7 +856,12 @@
       71.13999938964844
     ],
     "thumbnail": "assets/images/thumbnails/gai0024.jpg",
-    "r2Key": "ai/gai00243c4fc129.webm"
+    "r2Key": "ai/gai00243c4fc129.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -772,7 +892,12 @@
       103.39248657226562
     ],
     "thumbnail": "assets/images/thumbnails/gai0025.jpg",
-    "r2Key": "ai/gai002582e16011.webm"
+    "r2Key": "ai/gai002582e16011.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -803,7 +928,12 @@
       100.25469207763672
     ],
     "thumbnail": "assets/images/thumbnails/gai0026.jpg",
-    "r2Key": "ai/gai0026e192c400.webm"
+    "r2Key": "ai/gai0026e192c400.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -834,7 +964,12 @@
       56.727256774902344
     ],
     "thumbnail": "assets/images/thumbnails/gai0027.jpg",
-    "r2Key": "ai/gai00276895a34b.webm"
+    "r2Key": "ai/gai00276895a34b.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -865,7 +1000,12 @@
       -131.64894104003906
     ],
     "thumbnail": "assets/images/thumbnails/gai0028.jpg",
-    "r2Key": "ai/gai002870f26738.webm"
+    "r2Key": "ai/gai002870f26738.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -896,7 +1036,12 @@
       -40.049259185791016
     ],
     "thumbnail": "assets/images/thumbnails/gai0029.jpg",
-    "r2Key": "ai/gai0029da14692d.webm"
+    "r2Key": "ai/gai0029da14692d.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -927,7 +1072,12 @@
       135.22982788085938
     ],
     "thumbnail": "assets/images/thumbnails/gai0030.jpg",
-    "r2Key": "ai/gai00309bba60c9.webm"
+    "r2Key": "ai/gai00309bba60c9.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -958,7 +1108,12 @@
       161.50759887695312
     ],
     "thumbnail": "assets/images/thumbnails/gai0031.jpg",
-    "r2Key": "ai/gai003169c0f79a.webm"
+    "r2Key": "ai/gai003169c0f79a.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -989,7 +1144,12 @@
       -75.51904296875
     ],
     "thumbnail": "assets/images/thumbnails/gai0032.jpg",
-    "r2Key": "ai/gai003260215ad9.webm"
+    "r2Key": "ai/gai003260215ad9.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1020,7 +1180,12 @@
       168.14434814453125
     ],
     "thumbnail": "assets/images/thumbnails/gai0033.jpg",
-    "r2Key": "ai/gai00336be6202d.webm"
+    "r2Key": "ai/gai00336be6202d.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1051,7 +1216,12 @@
       -133.69032287597656
     ],
     "thumbnail": "assets/images/thumbnails/gai0034.jpg",
-    "r2Key": "ai/gai00347d6cc2b9.webm"
+    "r2Key": "ai/gai00347d6cc2b9.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1082,7 +1252,12 @@
       48.08879852294922
     ],
     "thumbnail": "assets/images/thumbnails/gai0035.jpg",
-    "r2Key": "ai/gai003567d208ff.webm"
+    "r2Key": "ai/gai003567d208ff.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1113,7 +1288,12 @@
       134.97666931152344
     ],
     "thumbnail": "assets/images/thumbnails/gai0036.jpg",
-    "r2Key": "ai/gai003659a3b50e.webm"
+    "r2Key": "ai/gai003659a3b50e.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1144,7 +1324,12 @@
       55.41359329223633
     ],
     "thumbnail": "assets/images/thumbnails/gai0037.jpg",
-    "r2Key": "ai/gai003795af25b5.webm"
+    "r2Key": "ai/gai003795af25b5.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1175,7 +1360,12 @@
       75.23578643798828
     ],
     "thumbnail": "assets/images/thumbnails/gai0038.jpg",
-    "r2Key": "ai/gai0038e4ac21ed.webm"
+    "r2Key": "ai/gai0038e4ac21ed.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1206,7 +1396,12 @@
       35.717567443847656
     ],
     "thumbnail": "assets/images/thumbnails/gai0039.jpg",
-    "r2Key": "ai/gai0039b33f55db.webm"
+    "r2Key": "ai/gai0039b33f55db.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1237,7 +1432,12 @@
       -72.70943450927734
     ],
     "thumbnail": "assets/images/thumbnails/gai0040.jpg",
-    "r2Key": "ai/gai004002dbc558.webm"
+    "r2Key": "ai/gai004002dbc558.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1268,7 +1468,12 @@
       -33.614959716796875
     ],
     "thumbnail": "assets/images/thumbnails/gai0041.jpg",
-    "r2Key": "ai/gai004120c4e345.webm"
+    "r2Key": "ai/gai004120c4e345.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1299,7 +1504,12 @@
       58.19553756713867
     ],
     "thumbnail": "assets/images/thumbnails/gai0042.jpg",
-    "r2Key": "ai/gai004246cd5a27.webm"
+    "r2Key": "ai/gai004246cd5a27.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1330,7 +1540,12 @@
       -71.98052215576172
     ],
     "thumbnail": "assets/images/thumbnails/gai0043.jpg",
-    "r2Key": "ai/gai00437d01eba8.webm"
+    "r2Key": "ai/gai00437d01eba8.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1361,7 +1576,12 @@
       -3.832364559173584
     ],
     "thumbnail": "assets/images/thumbnails/gai0044.jpg",
-    "r2Key": "ai/gai004429e8f98d.webm"
+    "r2Key": "ai/gai004429e8f98d.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1392,7 +1612,12 @@
       128.97042846679688
     ],
     "thumbnail": "assets/images/thumbnails/gai0045.jpg",
-    "r2Key": "ai/gai0045cbd1cee4.webm"
+    "r2Key": "ai/gai0045cbd1cee4.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1423,7 +1648,12 @@
       -110.15502166748047
     ],
     "thumbnail": "assets/images/thumbnails/gai0046.jpg",
-    "r2Key": "ai/gai004689407f16.webm"
+    "r2Key": "ai/gai004689407f16.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1454,7 +1684,12 @@
       43.91588592529297
     ],
     "thumbnail": "assets/images/thumbnails/gai0047.jpg",
-    "r2Key": "ai/gai00470433395d.webm"
+    "r2Key": "ai/gai00470433395d.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1485,7 +1720,12 @@
       3.4863638877868652
     ],
     "thumbnail": "assets/images/thumbnails/gai0048.jpg",
-    "r2Key": "ai/gai0048db2c75f2.webm"
+    "r2Key": "ai/gai0048db2c75f2.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1516,7 +1756,12 @@
       -116.35682678222656
     ],
     "thumbnail": "assets/images/thumbnails/gai0049.jpg",
-    "r2Key": "ai/gai0049ed778292.webm"
+    "r2Key": "ai/gai0049ed778292.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1547,7 +1792,12 @@
       -13.071216583251953
     ],
     "thumbnail": "assets/images/thumbnails/gai0050.jpg",
-    "r2Key": "ai/gai0050ecc76738.webm"
+    "r2Key": "ai/gai0050ecc76738.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1578,7 +1828,12 @@
       -138.45094299316406
     ],
     "thumbnail": "assets/images/thumbnails/gai0051.jpg",
-    "r2Key": "ai/gai00511c5ede34.webm"
+    "r2Key": "ai/gai00511c5ede34.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1609,7 +1864,12 @@
       89.86639404296875
     ],
     "thumbnail": "assets/images/thumbnails/gai0052.jpg",
-    "r2Key": "ai/gai00529a696b42.webm"
+    "r2Key": "ai/gai00529a696b42.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1640,7 +1900,12 @@
       -176.9735870361328
     ],
     "thumbnail": "assets/images/thumbnails/gai0053.jpg",
-    "r2Key": "ai/gai00532ab1b5d0.webm"
+    "r2Key": "ai/gai00532ab1b5d0.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1671,7 +1936,12 @@
       -81.16651916503906
     ],
     "thumbnail": "assets/images/thumbnails/gai0054.jpg",
-    "r2Key": "ai/gai005467249c2b.webm"
+    "r2Key": "ai/gai005467249c2b.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1702,7 +1972,12 @@
       30.09918975830078
     ],
     "thumbnail": "assets/images/thumbnails/gai0055.jpg",
-    "r2Key": "ai/gai0055983df357.webm"
+    "r2Key": "ai/gai0055983df357.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1733,7 +2008,12 @@
       3.11023211479187
     ],
     "thumbnail": "assets/images/thumbnails/gai0056.jpg",
-    "r2Key": "ai/gai0056d65fe223.webm"
+    "r2Key": "ai/gai0056d65fe223.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1764,7 +2044,12 @@
       145.75816345214844
     ],
     "thumbnail": "assets/images/thumbnails/gai0057.jpg",
-    "r2Key": "ai/gai0057e4a0df49.webm"
+    "r2Key": "ai/gai0057e4a0df49.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1795,7 +2080,12 @@
       -34.93739700317383
     ],
     "thumbnail": "assets/images/thumbnails/gai0058.jpg",
-    "r2Key": "ai/gai0058e2940b46.webm"
+    "r2Key": "ai/gai0058e2940b46.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1826,7 +2116,12 @@
       6.540960788726807
     ],
     "thumbnail": "assets/images/thumbnails/gai0059.jpg",
-    "r2Key": "ai/gai00590066ffbe.webm"
+    "r2Key": "ai/gai00590066ffbe.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1857,7 +2152,12 @@
       44.49961471557617
     ],
     "thumbnail": "assets/images/thumbnails/gai0060.jpg",
-    "r2Key": "ai/gai00606cf255e4.webm"
+    "r2Key": "ai/gai00606cf255e4.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1888,7 +2188,12 @@
       -35.600040435791016
     ],
     "thumbnail": "assets/images/thumbnails/gai0061.jpg",
-    "r2Key": "ai/gai006164100702.webm"
+    "r2Key": "ai/gai006164100702.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1919,7 +2224,12 @@
       -77.06298065185547
     ],
     "thumbnail": "assets/images/thumbnails/gai0062.jpg",
-    "r2Key": "ai/gai006234d3f287.webm"
+    "r2Key": "ai/gai006234d3f287.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1950,7 +2260,12 @@
       26.02585792541504
     ],
     "thumbnail": "assets/images/thumbnails/gai0063.jpg",
-    "r2Key": "ai/gai00636d865f27.webm"
+    "r2Key": "ai/gai00636d865f27.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -1981,7 +2296,12 @@
       2.5633161067962646
     ],
     "thumbnail": "assets/images/thumbnails/gai0064.jpg",
-    "r2Key": "ai/gai00645580143f.webm"
+    "r2Key": "ai/gai00645580143f.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2012,7 +2332,12 @@
       96.48631286621094
     ],
     "thumbnail": "assets/images/thumbnails/gai0065.jpg",
-    "r2Key": "ai/gai00659ce7e80f.webm"
+    "r2Key": "ai/gai00659ce7e80f.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2043,7 +2368,12 @@
       71.49825286865234
     ],
     "thumbnail": "assets/images/thumbnails/gai0066.jpg",
-    "r2Key": "ai/gai0066e860960b.webm"
+    "r2Key": "ai/gai0066e860960b.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2074,7 +2404,12 @@
       -0.6228698492050171
     ],
     "thumbnail": "assets/images/thumbnails/gai0067.jpg",
-    "r2Key": "ai/gai00675f410dd9.webm"
+    "r2Key": "ai/gai00675f410dd9.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2105,7 +2440,12 @@
       -99.27984619140625
     ],
     "thumbnail": "assets/images/thumbnails/gai0068.jpg",
-    "r2Key": "ai/gai00689d3ccda6.webm"
+    "r2Key": "ai/gai00689d3ccda6.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2136,7 +2476,12 @@
       -115.26786041259766
     ],
     "thumbnail": "assets/images/thumbnails/gai0069.jpg",
-    "r2Key": "ai/gai00695e5f0283.webm"
+    "r2Key": "ai/gai00695e5f0283.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2167,7 +2512,12 @@
       -113.45281219482422
     ],
     "thumbnail": "assets/images/thumbnails/gai0070.jpg",
-    "r2Key": "ai/gai007029ce9101.webm"
+    "r2Key": "ai/gai007029ce9101.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2198,7 +2548,12 @@
       -82.89431762695312
     ],
     "thumbnail": "assets/images/thumbnails/gai0071.jpg",
-    "r2Key": "ai/gai0071b5d45855.webm"
+    "r2Key": "ai/gai0071b5d45855.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2229,7 +2584,12 @@
       117.0539779663086
     ],
     "thumbnail": "assets/images/thumbnails/gai0072.jpg",
-    "r2Key": "ai/gai007239e7cc4b.webm"
+    "r2Key": "ai/gai007239e7cc4b.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2260,7 +2620,12 @@
       -17.222957611083984
     ],
     "thumbnail": "assets/images/thumbnails/gai0073.jpg",
-    "r2Key": "ai/gai0073cc257fb5.webm"
+    "r2Key": "ai/gai0073cc257fb5.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2291,7 +2656,12 @@
       -2.9395828247070312
     ],
     "thumbnail": "assets/images/thumbnails/gai0074.jpg",
-    "r2Key": "ai/gai00749697b1e2.webm"
+    "r2Key": "ai/gai00749697b1e2.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2322,7 +2692,12 @@
       -73.643798828125
     ],
     "thumbnail": "assets/images/thumbnails/gai0075.jpg",
-    "r2Key": "ai/gai00756a5d87d3.webm"
+    "r2Key": "ai/gai00756a5d87d3.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2353,7 +2728,12 @@
       23.70233726501465
     ],
     "thumbnail": "assets/images/thumbnails/gai0076.jpg",
-    "r2Key": "ai/gai00761f950b23.webm"
+    "r2Key": "ai/gai00761f950b23.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2384,7 +2764,12 @@
       -91.75657653808594
     ],
     "thumbnail": "assets/images/thumbnails/gai0077.jpg",
-    "r2Key": "ai/gai00770aba678a.webm"
+    "r2Key": "ai/gai00770aba678a.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2415,7 +2800,12 @@
       132.6802215576172
     ],
     "thumbnail": "assets/images/thumbnails/gai0078.jpg",
-    "r2Key": "ai/gai0078a27a66fe.webm"
+    "r2Key": "ai/gai0078a27a66fe.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2446,7 +2836,12 @@
       -57.40561294555664
     ],
     "thumbnail": "assets/images/thumbnails/gai0079.jpg",
-    "r2Key": "ai/gai007904a8303f.webm"
+    "r2Key": "ai/gai007904a8303f.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2477,7 +2872,12 @@
       111.64141082763672
     ],
     "thumbnail": "assets/images/thumbnails/gai0080.jpg",
-    "r2Key": "ai/gai008092d1d8a1.webm"
+    "r2Key": "ai/gai008092d1d8a1.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2508,7 +2908,12 @@
       70.75736236572266
     ],
     "thumbnail": "assets/images/thumbnails/gai0081.jpg",
-    "r2Key": "ai/gai008135a8ad15.webm"
+    "r2Key": "ai/gai008135a8ad15.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2539,7 +2944,12 @@
       -55.39214324951172
     ],
     "thumbnail": "assets/images/thumbnails/gai0082.jpg",
-    "r2Key": "ai/gai0082d551de45.webm"
+    "r2Key": "ai/gai0082d551de45.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2570,7 +2980,12 @@
       -145.00404357910156
     ],
     "thumbnail": "assets/images/thumbnails/gai0083.jpg",
-    "r2Key": "ai/gai0083b4456f93.webm"
+    "r2Key": "ai/gai0083b4456f93.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2601,7 +3016,12 @@
       110.5245590209961
     ],
     "thumbnail": "assets/images/thumbnails/gai0084.jpg",
-    "r2Key": "ai/gai0084812647b2.webm"
+    "r2Key": "ai/gai0084812647b2.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2632,7 +3052,12 @@
       32.02002716064453
     ],
     "thumbnail": "assets/images/thumbnails/gai0085.jpg",
-    "r2Key": "ai/gai0085ff86fa6c.webm"
+    "r2Key": "ai/gai0085ff86fa6c.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2663,7 +3088,12 @@
       135.08084106445312
     ],
     "thumbnail": "assets/images/thumbnails/gai0086.jpg",
-    "r2Key": "ai/gai0086d3586815.webm"
+    "r2Key": "ai/gai0086d3586815.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2694,7 +3124,12 @@
       54.27521896362305
     ],
     "thumbnail": "assets/images/thumbnails/gai0087.jpg",
-    "r2Key": "ai/gai00870e837299.webm"
+    "r2Key": "ai/gai00870e837299.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2725,7 +3160,12 @@
       -26.80869483947754
     ],
     "thumbnail": "assets/images/thumbnails/gai0088.jpg",
-    "r2Key": "ai/gai0088ede7a7be.webm"
+    "r2Key": "ai/gai0088ede7a7be.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2756,7 +3196,12 @@
       56.20085525512695
     ],
     "thumbnail": "assets/images/thumbnails/gai0089.jpg",
-    "r2Key": "ai/gai00895e402733.webm"
+    "r2Key": "ai/gai00895e402733.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2787,7 +3232,12 @@
       -54.34113693237305
     ],
     "thumbnail": "assets/images/thumbnails/gai0090.jpg",
-    "r2Key": "ai/gai0090b22ecd21.webm"
+    "r2Key": "ai/gai0090b22ecd21.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2818,7 +3268,12 @@
       -3.5246169567108154
     ],
     "thumbnail": "assets/images/thumbnails/gai0091.jpg",
-    "r2Key": "ai/gai009187759ee7.webm"
+    "r2Key": "ai/gai009187759ee7.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2849,7 +3304,12 @@
       -22.745935440063477
     ],
     "thumbnail": "assets/images/thumbnails/gai0092.jpg",
-    "r2Key": "ai/gai0092352daf55.webm"
+    "r2Key": "ai/gai0092352daf55.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2880,7 +3340,12 @@
       75.87449645996094
     ],
     "thumbnail": "assets/images/thumbnails/gai0093.jpg",
-    "r2Key": "ai/gai00938ba6d014.webm"
+    "r2Key": "ai/gai00938ba6d014.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2911,7 +3376,12 @@
       -26.980382919311523
     ],
     "thumbnail": "assets/images/thumbnails/gai0094.jpg",
-    "r2Key": "ai/gai0094ae28982d.webm"
+    "r2Key": "ai/gai0094ae28982d.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2942,7 +3412,12 @@
       -34.98188781738281
     ],
     "thumbnail": "assets/images/thumbnails/gai0095.jpg",
-    "r2Key": "ai/gai00958cc2a273.webm"
+    "r2Key": "ai/gai00958cc2a273.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -2973,7 +3448,12 @@
       -41.09485626220703
     ],
     "thumbnail": "assets/images/thumbnails/gai0096.jpg",
-    "r2Key": "ai/gai00964dd79a5b.webm"
+    "r2Key": "ai/gai00964dd79a5b.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3004,7 +3484,12 @@
       64.1974105834961
     ],
     "thumbnail": "assets/images/thumbnails/gai0097.jpg",
-    "r2Key": "ai/gai00979ca12bde.webm"
+    "r2Key": "ai/gai00979ca12bde.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3035,7 +3520,12 @@
       30.913476943969727
     ],
     "thumbnail": "assets/images/thumbnails/gai0098.jpg",
-    "r2Key": "ai/gai00980927e211.webm"
+    "r2Key": "ai/gai00980927e211.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3066,7 +3556,12 @@
       94.36174774169922
     ],
     "thumbnail": "assets/images/thumbnails/gai0099.jpg",
-    "r2Key": "ai/gai00995f3a376f.webm"
+    "r2Key": "ai/gai00995f3a376f.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3097,7 +3592,12 @@
       119.37957000732422
     ],
     "thumbnail": "assets/images/thumbnails/gai0100.jpg",
-    "r2Key": "ai/gai0100ab42a314.webm"
+    "r2Key": "ai/gai0100ab42a314.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3128,7 +3628,12 @@
       88.12045288085938
     ],
     "thumbnail": "assets/images/thumbnails/gai0101.jpg",
-    "r2Key": "ai/gai01019a6c181c.webm"
+    "r2Key": "ai/gai01019a6c181c.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3159,7 +3664,12 @@
       -156.5791778564453
     ],
     "thumbnail": "assets/images/thumbnails/gai0102.jpg",
-    "r2Key": "ai/gai0102f1a5c687.webm"
+    "r2Key": "ai/gai0102f1a5c687.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3190,7 +3700,12 @@
       -130.17428588867188
     ],
     "thumbnail": "assets/images/thumbnails/gai0103.jpg",
-    "r2Key": "ai/gai01030376f2df.webm"
+    "r2Key": "ai/gai01030376f2df.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3221,7 +3736,12 @@
       95.60394287109375
     ],
     "thumbnail": "assets/images/thumbnails/gai0104.jpg",
-    "r2Key": "ai/gai01040d120901.webm"
+    "r2Key": "ai/gai01040d120901.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3252,7 +3772,12 @@
       -96.1771011352539
     ],
     "thumbnail": "assets/images/thumbnails/gai0105.jpg",
-    "r2Key": "ai/gai0105357e75f0.webm"
+    "r2Key": "ai/gai0105357e75f0.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3283,7 +3808,12 @@
       -3.8133418560028076
     ],
     "thumbnail": "assets/images/thumbnails/gai0106.jpg",
-    "r2Key": "ai/gai010665db7734.webm"
+    "r2Key": "ai/gai010665db7734.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3314,7 +3844,12 @@
       -55.9940185546875
     ],
     "thumbnail": "assets/images/thumbnails/gai0107.jpg",
-    "r2Key": "ai/gai0107aaaa61dc.webm"
+    "r2Key": "ai/gai0107aaaa61dc.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3345,7 +3880,12 @@
       -8.985085487365723
     ],
     "thumbnail": "assets/images/thumbnails/gai0108.jpg",
-    "r2Key": "ai/gai010880addd10.webm"
+    "r2Key": "ai/gai010880addd10.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3376,7 +3916,12 @@
       22.683513641357422
     ],
     "thumbnail": "assets/images/thumbnails/gai0109.jpg",
-    "r2Key": "ai/gai010938ae867a.webm"
+    "r2Key": "ai/gai010938ae867a.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3407,7 +3952,12 @@
       57.68994140625
     ],
     "thumbnail": "assets/images/thumbnails/gai0110.jpg",
-    "r2Key": "ai/gai011057b64edc.webm"
+    "r2Key": "ai/gai011057b64edc.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3438,7 +3988,12 @@
       -32.937435150146484
     ],
     "thumbnail": "assets/images/thumbnails/gai0111.jpg",
-    "r2Key": "ai/gai01118a09cc2d.webm"
+    "r2Key": "ai/gai01118a09cc2d.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3469,7 +4024,12 @@
       87.90013885498047
     ],
     "thumbnail": "assets/images/thumbnails/gai0112.jpg",
-    "r2Key": "ai/gai01125c40b20d.webm"
+    "r2Key": "ai/gai01125c40b20d.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3500,7 +4060,12 @@
       110.1607666015625
     ],
     "thumbnail": "assets/images/thumbnails/gai0113.jpg",
-    "r2Key": "ai/gai01131dff2d96.webm"
+    "r2Key": "ai/gai01131dff2d96.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3531,7 +4096,12 @@
       64.75889587402344
     ],
     "thumbnail": "assets/images/thumbnails/gai0114.jpg",
-    "r2Key": "ai/gai01149f3bc8eb.webm"
+    "r2Key": "ai/gai01149f3bc8eb.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3562,7 +4132,12 @@
       -10.033822059631348
     ],
     "thumbnail": "assets/images/thumbnails/gai0115.jpg",
-    "r2Key": "ai/gai0115a3405aa3.webm"
+    "r2Key": "ai/gai0115a3405aa3.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3593,7 +4168,12 @@
       2.096179246902466
     ],
     "thumbnail": "assets/images/thumbnails/gai0116.jpg",
-    "r2Key": "ai/gai01161fe3a447.webm"
+    "r2Key": "ai/gai01161fe3a447.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3624,7 +4204,12 @@
       -131.62327575683594
     ],
     "thumbnail": "assets/images/thumbnails/gai0117.jpg",
-    "r2Key": "ai/gai0117fd26e22c.webm"
+    "r2Key": "ai/gai0117fd26e22c.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3655,7 +4240,12 @@
       -72.54328155517578
     ],
     "thumbnail": "assets/images/thumbnails/gai0118.jpg",
-    "r2Key": "ai/gai011887fd1801.webm"
+    "r2Key": "ai/gai011887fd1801.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3686,7 +4276,12 @@
       60.82565689086914
     ],
     "thumbnail": "assets/images/thumbnails/gai0119.jpg",
-    "r2Key": "ai/gai01191f1be967.webm"
+    "r2Key": "ai/gai01191f1be967.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3717,7 +4312,12 @@
       102.23973083496094
     ],
     "thumbnail": "assets/images/thumbnails/gai0120.jpg",
-    "r2Key": "ai/gai0120ee4184fc.webm"
+    "r2Key": "ai/gai0120ee4184fc.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3748,7 +4348,12 @@
       -181.06582641601562
     ],
     "thumbnail": "assets/images/thumbnails/gai0121.jpg",
-    "r2Key": "ai/gai01219dfd1bc3.webm"
+    "r2Key": "ai/gai01219dfd1bc3.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3779,7 +4384,12 @@
       27.078168869018555
     ],
     "thumbnail": "assets/images/thumbnails/gai0122.jpg",
-    "r2Key": "ai/gai01222096505d.webm"
+    "r2Key": "ai/gai01222096505d.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3810,7 +4420,12 @@
       2.0680339336395264
     ],
     "thumbnail": "assets/images/thumbnails/gai0123.jpg",
-    "r2Key": "ai/gai0123225511d4.webm"
+    "r2Key": "ai/gai0123225511d4.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3841,7 +4456,12 @@
       127.0080337524414
     ],
     "thumbnail": "assets/images/thumbnails/gai0124.jpg",
-    "r2Key": "ai/gai0124c07bb375.webm"
+    "r2Key": "ai/gai0124c07bb375.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3872,7 +4492,12 @@
       39.63044738769531
     ],
     "thumbnail": "assets/images/thumbnails/gai0125.jpg",
-    "r2Key": "ai/gai0125d286e202.webm"
+    "r2Key": "ai/gai0125d286e202.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3903,7 +4528,12 @@
       39.52322006225586
     ],
     "thumbnail": "assets/images/thumbnails/gai0126.jpg",
-    "r2Key": "ai/gai012612bd3230.webm"
+    "r2Key": "ai/gai012612bd3230.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3934,7 +4564,12 @@
       -19.474502563476562
     ],
     "thumbnail": "assets/images/thumbnails/gai0127.jpg",
-    "r2Key": "ai/gai01271a8989d1.webm"
+    "r2Key": "ai/gai01271a8989d1.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3965,7 +4600,12 @@
       14.348393440246582
     ],
     "thumbnail": "assets/images/thumbnails/gai0128.jpg",
-    "r2Key": "ai/gai0128f6522b62.webm"
+    "r2Key": "ai/gai0128f6522b62.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -3996,7 +4636,12 @@
       -23.16779899597168
     ],
     "thumbnail": "assets/images/thumbnails/gai0129.jpg",
-    "r2Key": "ai/gai01299e30cc00.webm"
+    "r2Key": "ai/gai01299e30cc00.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -4027,7 +4672,12 @@
       -93.5110092163086
     ],
     "thumbnail": "assets/images/thumbnails/gai0130.jpg",
-    "r2Key": "ai/gai0130ec483eff.webm"
+    "r2Key": "ai/gai0130ec483eff.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -4058,7 +4708,12 @@
       122.70169067382812
     ],
     "thumbnail": "assets/images/thumbnails/gai0131.jpg",
-    "r2Key": "ai/gai01314ee0ea5f.webm"
+    "r2Key": "ai/gai01314ee0ea5f.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -4089,7 +4744,12 @@
       -26.95018196105957
     ],
     "thumbnail": "assets/images/thumbnails/gai0132.jpg",
-    "r2Key": "ai/gai013218f5873e.webm"
+    "r2Key": "ai/gai013218f5873e.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -4120,7 +4780,12 @@
       -184.78175354003906
     ],
     "thumbnail": "assets/images/thumbnails/gai0133.jpg",
-    "r2Key": "ai/gai0133818d28c9.webm"
+    "r2Key": "ai/gai0133818d28c9.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -4151,7 +4816,12 @@
       -88.2042007446289
     ],
     "thumbnail": "assets/images/thumbnails/gai0134.jpg",
-    "r2Key": "ai/gai0134161dc14c.webm"
+    "r2Key": "ai/gai0134161dc14c.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -4182,7 +4852,12 @@
       -49.60379409790039
     ],
     "thumbnail": "assets/images/thumbnails/gai0135.jpg",
-    "r2Key": "ai/gai013540e03d64.webm"
+    "r2Key": "ai/gai013540e03d64.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -4213,7 +4888,12 @@
       12.029946327209473
     ],
     "thumbnail": "assets/images/thumbnails/gai0136.jpg",
-    "r2Key": "ai/gai01366f97b0bf.webm"
+    "r2Key": "ai/gai01366f97b0bf.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -4244,7 +4924,12 @@
       78.86166381835938
     ],
     "thumbnail": "assets/images/thumbnails/gai0137.jpg",
-    "r2Key": "ai/gai01376eba2b20.webm"
+    "r2Key": "ai/gai01376eba2b20.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -4275,7 +4960,12 @@
       -24.050907135009766
     ],
     "thumbnail": "assets/images/thumbnails/gai0138.jpg",
-    "r2Key": "ai/gai0138822a1c27.webm"
+    "r2Key": "ai/gai0138822a1c27.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -4306,7 +4996,12 @@
       61.122314453125
     ],
     "thumbnail": "assets/images/thumbnails/gai0139.jpg",
-    "r2Key": "ai/gai0139835389a4.webm"
+    "r2Key": "ai/gai0139835389a4.webm",
+    "durationSeconds": 10.033,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -4337,7 +5032,12 @@
       101.4775390625
     ],
     "thumbnail": "assets/images/thumbnails/gai0140.jpg",
-    "r2Key": "ai/gai01402e68abd8.webm"
+    "r2Key": "ai/gai01402e68abd8.webm",
+    "durationSeconds": 10.063,
+    "imageModel": "recraft",
+    "videoModel": "kling",
+    "pipelineSlug": "recraft-kling",
+    "pipelineLabel": "Recraft → Kling"
   },
   {
     "schemaVersion": 2,
@@ -4376,7 +5076,8 @@
       24.02756690979004
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0001.jpg",
-    "r2Key": "participants/eva/pev000137cd18bc.webm"
+    "r2Key": "participants/eva/pev000137cd18bc.webm",
+    "durationSeconds": 8.39
   },
   {
     "schemaVersion": 2,
@@ -4415,7 +5116,8 @@
       -135.29014587402344
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0002.jpg",
-    "r2Key": "participants/eva/pev0002073b084d.webm"
+    "r2Key": "participants/eva/pev0002073b084d.webm",
+    "durationSeconds": 12.987
   },
   {
     "schemaVersion": 2,
@@ -4460,7 +5162,8 @@
       -104.83492279052734
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0003.jpg",
-    "r2Key": "participants/eva/pev0003bb5ca376.webm"
+    "r2Key": "participants/eva/pev0003bb5ca376.webm",
+    "durationSeconds": 18.375
   },
   {
     "schemaVersion": 2,
@@ -4501,7 +5204,8 @@
       -69.98966217041016
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0004.jpg",
-    "r2Key": "participants/eva/pev00043009daa7.webm"
+    "r2Key": "participants/eva/pev00043009daa7.webm",
+    "durationSeconds": 11.521
   },
   {
     "schemaVersion": 2,
@@ -4540,7 +5244,8 @@
       -125.39851379394531
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0005.jpg",
-    "r2Key": "participants/eva/pev000513d26750.webm"
+    "r2Key": "participants/eva/pev000513d26750.webm",
+    "durationSeconds": 17.864
   },
   {
     "schemaVersion": 2,
@@ -4581,7 +5286,8 @@
       -17.606182098388672
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0006.jpg",
-    "r2Key": "participants/eva/pev00068636a3fe.webm"
+    "r2Key": "participants/eva/pev00068636a3fe.webm",
+    "durationSeconds": 10.34
   },
   {
     "schemaVersion": 2,
@@ -4620,7 +5326,8 @@
       -109.62619018554688
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0007.jpg",
-    "r2Key": "participants/eva/pev0007c4e1e2a4.webm"
+    "r2Key": "participants/eva/pev0007c4e1e2a4.webm",
+    "durationSeconds": 13.127
   },
   {
     "schemaVersion": 2,
@@ -4657,7 +5364,8 @@
       35.1546745300293
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0008.jpg",
-    "r2Key": "participants/eva/pev000850927c82.webm"
+    "r2Key": "participants/eva/pev000850927c82.webm",
+    "durationSeconds": 15.96
   },
   {
     "schemaVersion": 2,
@@ -4696,7 +5404,8 @@
       -140.44692993164062
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0009.jpg",
-    "r2Key": "participants/eva/pev000944d83122.webm"
+    "r2Key": "participants/eva/pev000944d83122.webm",
+    "durationSeconds": 15.797
   },
   {
     "schemaVersion": 2,
@@ -4739,7 +5448,8 @@
       -148.90855407714844
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0010.jpg",
-    "r2Key": "participants/eva/pev00101a78b903.webm"
+    "r2Key": "participants/eva/pev00101a78b903.webm",
+    "durationSeconds": 21.37
   },
   {
     "schemaVersion": 2,
@@ -4780,7 +5490,8 @@
       -85.17672729492188
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0011.jpg",
-    "r2Key": "participants/eva/pev00117e0c6680.webm"
+    "r2Key": "participants/eva/pev00117e0c6680.webm",
+    "durationSeconds": 20.998
   },
   {
     "schemaVersion": 2,
@@ -4815,7 +5526,8 @@
       -88.82269287109375
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0012.jpg",
-    "r2Key": "participants/eva/pev0012ad6296fd.webm"
+    "r2Key": "participants/eva/pev0012ad6296fd.webm",
+    "durationSeconds": 13.777
   },
   {
     "schemaVersion": 2,
@@ -4856,7 +5568,8 @@
       85.64288330078125
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0013.jpg",
-    "r2Key": "participants/eva/pev0013a1388aa9.webm"
+    "r2Key": "participants/eva/pev0013a1388aa9.webm",
+    "durationSeconds": 13.939
   },
   {
     "schemaVersion": 2,
@@ -4897,7 +5610,8 @@
       -61.88175582885742
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0014.jpg",
-    "r2Key": "participants/eva/pev00141dfcc25c.webm"
+    "r2Key": "participants/eva/pev00141dfcc25c.webm",
+    "durationSeconds": 13.08
   },
   {
     "schemaVersion": 2,
@@ -4940,7 +5654,8 @@
       -95.18267822265625
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0015.jpg",
-    "r2Key": "participants/eva/pev001576201da2.webm"
+    "r2Key": "participants/eva/pev001576201da2.webm",
+    "durationSeconds": 13.475
   },
   {
     "schemaVersion": 2,
@@ -4977,7 +5692,8 @@
       150.41835021972656
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0016.jpg",
-    "r2Key": "participants/eva/pev001640caeb8a.webm"
+    "r2Key": "participants/eva/pev001640caeb8a.webm",
+    "durationSeconds": 12.337
   },
   {
     "schemaVersion": 2,
@@ -5016,7 +5732,8 @@
       -80.5573501586914
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0017.jpg",
-    "r2Key": "participants/eva/pev00177098bd65.webm"
+    "r2Key": "participants/eva/pev00177098bd65.webm",
+    "durationSeconds": 19.512
   },
   {
     "schemaVersion": 2,
@@ -5055,7 +5772,8 @@
       -9.507003784179688
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0018.jpg",
-    "r2Key": "participants/eva/pev00183e060a2b.webm"
+    "r2Key": "participants/eva/pev00183e060a2b.webm",
+    "durationSeconds": 11.223
   },
   {
     "schemaVersion": 2,
@@ -5094,7 +5812,8 @@
       -139.1083221435547
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0019.jpg",
-    "r2Key": "participants/eva/pev0019ed0e9c53.webm"
+    "r2Key": "participants/eva/pev0019ed0e9c53.webm",
+    "durationSeconds": 16.865
   },
   {
     "schemaVersion": 2,
@@ -5129,7 +5848,8 @@
       56.84614562988281
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0020.jpg",
-    "r2Key": "participants/eva/pev0020febe9dd4.webm"
+    "r2Key": "participants/eva/pev0020febe9dd4.webm",
+    "durationSeconds": 7.833
   },
   {
     "schemaVersion": 2,
@@ -5166,7 +5886,8 @@
       104.37794494628906
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0021.jpg",
-    "r2Key": "participants/eva/pev00218c692621.webm"
+    "r2Key": "participants/eva/pev00218c692621.webm",
+    "durationSeconds": 17.84
   },
   {
     "schemaVersion": 2,
@@ -5203,7 +5924,8 @@
       -135.5841522216797
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0022.jpg",
-    "r2Key": "participants/eva/pev002266c5decd.webm"
+    "r2Key": "participants/eva/pev002266c5decd.webm",
+    "durationSeconds": 10.805
   },
   {
     "schemaVersion": 2,
@@ -5240,7 +5962,8 @@
       -31.210264205932617
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0023.jpg",
-    "r2Key": "participants/eva/pev0023887b3fc5.webm"
+    "r2Key": "participants/eva/pev0023887b3fc5.webm",
+    "durationSeconds": 13.336
   },
   {
     "schemaVersion": 2,
@@ -5283,7 +6006,8 @@
       -1.4984591007232666
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0024.jpg",
-    "r2Key": "participants/eva/pev0024b6ef98b6.webm"
+    "r2Key": "participants/eva/pev0024b6ef98b6.webm",
+    "durationSeconds": 10.991
   },
   {
     "schemaVersion": 2,
@@ -5326,7 +6050,8 @@
       19.756214141845703
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0025.jpg",
-    "r2Key": "participants/eva/pev0025c798cb00.webm"
+    "r2Key": "participants/eva/pev0025c798cb00.webm",
+    "durationSeconds": 10.41
   },
   {
     "schemaVersion": 2,
@@ -5369,7 +6094,8 @@
       3.415506601333618
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0026.jpg",
-    "r2Key": "participants/eva/pev00263dc6b824.webm"
+    "r2Key": "participants/eva/pev00263dc6b824.webm",
+    "durationSeconds": 16.424
   },
   {
     "schemaVersion": 2,
@@ -5412,7 +6138,8 @@
       -68.00186157226562
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0027.jpg",
-    "r2Key": "participants/eva/pev00276a5fc648.webm"
+    "r2Key": "participants/eva/pev00276a5fc648.webm",
+    "durationSeconds": 28.429
   },
   {
     "schemaVersion": 2,
@@ -5455,7 +6182,8 @@
       6.135228633880615
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0028.jpg",
-    "r2Key": "participants/eva/pev002823282d68.webm"
+    "r2Key": "participants/eva/pev002823282d68.webm",
+    "durationSeconds": 23.599
   },
   {
     "schemaVersion": 2,
@@ -5494,7 +6222,8 @@
       -72.69220733642578
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0029.jpg",
-    "r2Key": "participants/eva/pev00290e2b64b6.webm"
+    "r2Key": "participants/eva/pev00290e2b64b6.webm",
+    "durationSeconds": 8.692
   },
   {
     "schemaVersion": 2,
@@ -5535,7 +6264,8 @@
       62.65561294555664
     ],
     "thumbnail": "assets/images/thumbnails/participants/pev0030.jpg",
-    "r2Key": "participants/eva/pev00301b6cd5eb.webm"
+    "r2Key": "participants/eva/pev00301b6cd5eb.webm",
+    "durationSeconds": 11.664
   },
   {
     "schemaVersion": 2,
@@ -5568,7 +6298,8 @@
       132.16360473632812
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0001.jpg",
-    "r2Key": "participants/hy/phy000157fb5fc8.webm"
+    "r2Key": "participants/hy/phy000157fb5fc8.webm",
+    "durationSeconds": 13.104
   },
   {
     "schemaVersion": 2,
@@ -5599,7 +6330,8 @@
       -171.92250061035156
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0002.jpg",
-    "r2Key": "participants/hy/phy0002fac6e6a1.webm"
+    "r2Key": "participants/hy/phy0002fac6e6a1.webm",
+    "durationSeconds": 20.395
   },
   {
     "schemaVersion": 2,
@@ -5634,7 +6366,8 @@
       2.28603458404541
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0003.jpg",
-    "r2Key": "participants/hy/phy0003531c6d4c.webm"
+    "r2Key": "participants/hy/phy0003531c6d4c.webm",
+    "durationSeconds": 7.902
   },
   {
     "schemaVersion": 2,
@@ -5665,7 +6398,8 @@
       42.109588623046875
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0004.jpg",
-    "r2Key": "participants/hy/phy00041df377bc.webm"
+    "r2Key": "participants/hy/phy00041df377bc.webm",
+    "durationSeconds": 15.031
   },
   {
     "schemaVersion": 2,
@@ -5696,7 +6430,8 @@
       -112.64085388183594
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0005.jpg",
-    "r2Key": "participants/hy/phy0005dc06f95f.webm"
+    "r2Key": "participants/hy/phy0005dc06f95f.webm",
+    "durationSeconds": 24.458
   },
   {
     "schemaVersion": 2,
@@ -5727,7 +6462,8 @@
       -120.48005676269531
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0006.jpg",
-    "r2Key": "participants/hy/phy00065ca9779f.webm"
+    "r2Key": "participants/hy/phy00065ca9779f.webm",
+    "durationSeconds": 9.435
   },
   {
     "schemaVersion": 2,
@@ -5758,7 +6494,8 @@
       8.426220893859863
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0007.jpg",
-    "r2Key": "participants/hy/phy000784892833.webm"
+    "r2Key": "participants/hy/phy000784892833.webm",
+    "durationSeconds": 6.997
   },
   {
     "schemaVersion": 2,
@@ -5797,7 +6534,8 @@
       171.405029296875
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0008.jpg",
-    "r2Key": "participants/hy/phy0008c6190f74.webm"
+    "r2Key": "participants/hy/phy0008c6190f74.webm",
+    "durationSeconds": 15.193
   },
   {
     "schemaVersion": 2,
@@ -5828,7 +6566,8 @@
       -85.5848159790039
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0009.jpg",
-    "r2Key": "participants/hy/phy0009c6ca4c66.webm"
+    "r2Key": "participants/hy/phy0009c6ca4c66.webm",
+    "durationSeconds": 12.662
   },
   {
     "schemaVersion": 2,
@@ -5863,7 +6602,8 @@
       -26.771568298339844
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0010.jpg",
-    "r2Key": "participants/hy/phy0010677c7c22.webm"
+    "r2Key": "participants/hy/phy0010677c7c22.webm",
+    "durationSeconds": 6.091
   },
   {
     "schemaVersion": 2,
@@ -5898,7 +6638,8 @@
       -95.0557632446289
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0011.jpg",
-    "r2Key": "participants/hy/phy0011e493b02c.webm"
+    "r2Key": "participants/hy/phy0011e493b02c.webm",
+    "durationSeconds": 5.464
   },
   {
     "schemaVersion": 2,
@@ -5933,7 +6674,8 @@
       31.511432647705078
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0012.jpg",
-    "r2Key": "participants/hy/phy0012c04d7fe6.webm"
+    "r2Key": "participants/hy/phy0012c04d7fe6.webm",
+    "durationSeconds": 10.41
   },
   {
     "schemaVersion": 2,
@@ -5964,7 +6706,8 @@
       60.4588508605957
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0013.jpg",
-    "r2Key": "participants/hy/phy0013274c88fa.webm"
+    "r2Key": "participants/hy/phy0013274c88fa.webm",
+    "durationSeconds": 17.562
   },
   {
     "schemaVersion": 2,
@@ -5995,7 +6738,8 @@
       30.40310287475586
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0014.jpg",
-    "r2Key": "participants/hy/phy0014ba1734f1.webm"
+    "r2Key": "participants/hy/phy0014ba1734f1.webm",
+    "durationSeconds": 8.343
   },
   {
     "schemaVersion": 2,
@@ -6026,7 +6770,8 @@
       -11.346043586730957
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0015.jpg",
-    "r2Key": "participants/hy/phy0015fe7f9a72.webm"
+    "r2Key": "participants/hy/phy0015fe7f9a72.webm",
+    "durationSeconds": 49.095
   },
   {
     "schemaVersion": 2,
@@ -6065,7 +6810,8 @@
       27.591400146484375
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0016.jpg",
-    "r2Key": "participants/hy/phy001638d9586a.webm"
+    "r2Key": "participants/hy/phy001638d9586a.webm",
+    "durationSeconds": 9.087
   },
   {
     "schemaVersion": 2,
@@ -6104,7 +6850,8 @@
       -60.11381530761719
     ],
     "thumbnail": "assets/images/thumbnails/participants/phy0017.jpg",
-    "r2Key": "participants/hy/phy001726aea9f0.webm"
+    "r2Key": "participants/hy/phy001726aea9f0.webm",
+    "durationSeconds": 44.613
   },
   {
     "schemaVersion": 2,
@@ -6135,7 +6882,8 @@
       22.015625
     ],
     "thumbnail": "assets/images/thumbnails/participants/pjo0001.jpg",
-    "r2Key": "participants/joseph/pjo0001a0c11316.webm"
+    "r2Key": "participants/joseph/pjo0001a0c11316.webm",
+    "durationSeconds": 40.618
   },
   {
     "schemaVersion": 2,
@@ -6172,7 +6920,8 @@
       -27.527612686157227
     ],
     "thumbnail": "assets/images/thumbnails/participants/pjo0002.jpg",
-    "r2Key": "participants/joseph/pjo000240d5a61f.webm"
+    "r2Key": "participants/joseph/pjo000240d5a61f.webm",
+    "durationSeconds": 50.866
   },
   {
     "schemaVersion": 2,
@@ -6205,7 +6954,8 @@
       -52.87480926513672
     ],
     "thumbnail": "assets/images/thumbnails/participants/ple0001.jpg",
-    "r2Key": "participants/leo/ple0001513a7898.webm"
+    "r2Key": "participants/leo/ple0001513a7898.webm",
+    "durationSeconds": 21.576
   },
   {
     "schemaVersion": 2,
@@ -6244,7 +6994,8 @@
       -81.22476959228516
     ],
     "thumbnail": "assets/images/thumbnails/participants/ple0002.jpg",
-    "r2Key": "participants/leo/ple00023278201b.webm"
+    "r2Key": "participants/leo/ple00023278201b.webm",
+    "durationSeconds": 22.241
   },
   {
     "schemaVersion": 2,
@@ -6281,7 +7032,8 @@
       10.633050918579102
     ],
     "thumbnail": "assets/images/thumbnails/participants/ple0003.jpg",
-    "r2Key": "participants/leo/ple0003422624a5.webm"
+    "r2Key": "participants/leo/ple0003422624a5.webm",
+    "durationSeconds": 21.277
   },
   {
     "schemaVersion": 2,
@@ -6318,7 +7070,8 @@
       -24.302324295043945
     ],
     "thumbnail": "assets/images/thumbnails/participants/ple0004.jpg",
-    "r2Key": "participants/leo/ple00040e637712.webm"
+    "r2Key": "participants/leo/ple00040e637712.webm",
+    "durationSeconds": 43.485
   },
   {
     "schemaVersion": 2,
@@ -6353,7 +7106,8 @@
       -43.39759826660156
     ],
     "thumbnail": "assets/images/thumbnails/participants/ple0005.jpg",
-    "r2Key": "participants/leo/ple000586a3f839.webm"
+    "r2Key": "participants/leo/ple000586a3f839.webm",
+    "durationSeconds": 8.242
   },
   {
     "schemaVersion": 2,
@@ -6386,7 +7140,8 @@
       26.18649673461914
     ],
     "thumbnail": "assets/images/thumbnails/participants/ple0006.jpg",
-    "r2Key": "participants/leo/ple00060e396632.webm"
+    "r2Key": "participants/leo/ple00060e396632.webm",
+    "durationSeconds": 19.266
   },
   {
     "schemaVersion": 2,
@@ -6421,7 +7176,8 @@
       -22.945398330688477
     ],
     "thumbnail": "assets/images/thumbnails/participants/ple0007.jpg",
-    "r2Key": "participants/leo/ple00075c48d6e8.webm"
+    "r2Key": "participants/leo/ple00075c48d6e8.webm",
+    "durationSeconds": 9.33
   },
   {
     "schemaVersion": 2,
@@ -6456,7 +7212,8 @@
       33.56599426269531
     ],
     "thumbnail": "assets/images/thumbnails/participants/ple0008.jpg",
-    "r2Key": "participants/leo/ple000885859adc.webm"
+    "r2Key": "participants/leo/ple000885859adc.webm",
+    "durationSeconds": 24.955
   },
   {
     "schemaVersion": 2,
@@ -6493,7 +7250,8 @@
       96.28184509277344
     ],
     "thumbnail": "assets/images/thumbnails/participants/ple0009.jpg",
-    "r2Key": "participants/leo/ple0009468e988d.webm"
+    "r2Key": "participants/leo/ple0009468e988d.webm",
+    "durationSeconds": 13.576
   },
   {
     "schemaVersion": 2,
@@ -6532,7 +7290,8 @@
       -70.46755981445312
     ],
     "thumbnail": "assets/images/thumbnails/participants/ple0010.jpg",
-    "r2Key": "participants/leo/ple00102a9ec513.webm"
+    "r2Key": "participants/leo/ple00102a9ec513.webm",
+    "durationSeconds": 24.142
   },
   {
     "schemaVersion": 2,
@@ -6575,6 +7334,7 @@
       -29.650026321411133
     ],
     "thumbnail": "assets/images/thumbnails/participants/ple0011.jpg",
-    "r2Key": "participants/leo/ple0011b92332dd.webm"
+    "r2Key": "participants/leo/ple0011b92332dd.webm",
+    "durationSeconds": 11.566
   }
 ]

@@ -57,6 +57,10 @@ def validate_public_video_records(
         source = record.get("source")
         if source not in PUBLIC_SOURCES:
             errors.append(f"{prefix}: source must be AI or Human")
+        is_public_runtime = (
+            record.get("schemaVersion") == 2
+            or isinstance(record.get("vectorSpaceVersion"), str)
+        )
         if source == "AI":
             if not isinstance(record.get("legacyId"), int):
                 errors.append(f"{prefix}: AI records require an integer legacyId")
@@ -66,8 +70,41 @@ def validate_public_video_records(
                 errors.append(
                     f"{prefix}: AI records require generatorPipeline"
                 )
-        elif "legacyId" in record and not isinstance(record["legacyId"], int):
-            errors.append(f"{prefix}: legacyId must be an integer when provided")
+            if is_public_runtime:
+                for key in ("imageModel", "videoModel", "pipelineSlug", "pipelineLabel"):
+                    if not isinstance(record.get(key), str) or not record[key]:
+                        errors.append(f"{prefix}: AI records require {key}")
+            else:
+                for key in ("imageModel", "videoModel"):
+                    if not isinstance(record.get(key), str) or not record[key]:
+                        errors.append(f"{prefix}: AI source records require {key}")
+        else:
+            if is_public_runtime:
+                for key in (
+                    "imageModel",
+                    "videoModel",
+                    "pipelineSlug",
+                    "pipelineLabel",
+                    "generatorPipeline",
+                ):
+                    if key in record:
+                        errors.append(
+                            f"{prefix}: {key} must be omitted for Human records"
+                        )
+            if "legacyId" in record and not isinstance(record["legacyId"], int):
+                errors.append(f"{prefix}: legacyId must be an integer when provided")
+
+        if is_public_runtime:
+            duration = record.get("durationSeconds")
+            if (
+                isinstance(duration, bool)
+                or not isinstance(duration, (int, float))
+                or not math.isfinite(duration)
+                or duration < 0
+            ):
+                errors.append(
+                    f"{prefix}: durationSeconds must be a finite non-negative number"
+                )
 
         schema_version = record.get("schemaVersion")
         if schema_version is not None and (
