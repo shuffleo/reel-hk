@@ -10,19 +10,25 @@ All JSON is UTF-8, two-space indented, and validated before deployment.
 - `legacyId`: original numeric ID, preserving coordinate association
 - `title`, `category`, `categoryCode`, `label`, `tags`
 - `source`: `AI`
-
-Public runtime projection lives in `video-index.v2.json`. Human-captured
-records use categorical `source: Human` while preserving `participantSlug`
-and archive paths for identity/provenance. Label records use categorical
-`provenance` values `taxonomy` and/or `human`.
-- `generatorPipeline`: `recraft-kling`
+- `imageModel` / `videoModel`: stable slugs from `data/model-pipelines.json`
+- `generatorPipeline`: legacy combined pipeline slug (kept for compatibility)
 - `coordinates`: three precomputed latent-space coordinates
 - `thumbnail`: Pages-relative, ID-based image path
 - `r2Key`: versioned WebM object key
 - `localSource`, `localWebm`: ignored local paths used by tooling
 - `original`: original path, filename, and SHA-256
 
-The public file intentionally contains local provenance paths. These disclose names, not file contents or credentials. Remove these fields from a future public build if disclosure becomes undesirable.
+Public runtime projection lives in `video-index.v2.json`. Human-captured
+records use categorical `source: Human` while preserving `participantSlug`
+and archive paths for identity/provenance. Label records use categorical
+`provenance` values `taxonomy` and/or `human`. Public AI runtime rows also
+publish `pipelineSlug`, `pipelineLabel`, and `durationSeconds` (from the
+conversion manifest). Human runtime rows publish `durationSeconds` and omit
+model/pipeline fields.
+
+The AI source archive intentionally contains local provenance paths. These
+disclose names, not file contents or credentials. Remove these fields from a
+future public build if disclosure becomes undesirable.
 
 ## Participant videos
 
@@ -113,6 +119,26 @@ Video and Label edge artifacts must never be mixed: each graph stays inside its
 own vector space. Shared cosine construction lives in
 `scripts/similarity_edges.py`.
 
+## ImagePlot still-frame features and Pixel space
+
+`scripts/imageplot_features.py` extracts 77 ImagePlot 2.2–parity still-frame
+features from committed site thumbnails (never ignored `media/`). Outputs:
+
+- `data/analysis/imageplot-features.v1.csv` / `.json` — analysis table + lineage
+- `site/assets/data/imageplot-features.v1.json` — public compact sidecar
+  (`id` + `IP_*` only)
+
+`scripts/build_pixel_projection.py` builds the separate `video-pixel-v1`
+namespace from curated `IP_*` axes:
+
+- `site/assets/data/projections/video-pixel-2d-v1.json`
+- `site/assets/data/video-pixel-similarity-edges.v1.json`
+
+Pixel coordinates and edges must never be joined by cosine to CLIP `video-v2`
+or BGE-M3 `label-v1`. The browser does not run PCA.
+
+Model registry: `data/model-pipelines.json`.
+
 ## Public BEAMS taxonomy
 
 `site/assets/data/beams-taxonomy.v1.json` is the hashed public taxonomy used by
@@ -123,13 +149,15 @@ directly.
 ## Neighborhood display controls
 
 At runtime the sidebar threshold is a display filter. Its default is `0.80` for
-Video and `0.61` for Label/Text, and it can be lowered or raised live; it does
-not recompute semantic similarity. The separate dim-strength control maps `0%`
-to no dimming and `100%` to fully transparent unrelated nodes. Hovering a Video
-or Label node keeps qualifying visible neighbors bright, draws links between
-their live scene positions, and dims other visible nodes in the active
-representation. Guided-tour focus uses the same edge artifacts with a separate
-highlight context so clearing hover does not clear tour focus.
+Video, `0.61` for Label/Text, and `0.85` for Pixel-feature edges. It can be
+lowered or raised live; it does not recompute embeddings. The separate
+dim-strength control maps `0%` to no dimming and `100%` to fully transparent
+unrelated nodes. Hovering a Video or Label node keeps qualifying visible
+neighbors bright, draws links between their live scene positions, and dims
+other visible nodes in the active representation. Canvas taps enter focus mode
+(capped at 10 same-space neighbors). Guided-tour focus uses the same edge
+artifacts with a separate highlight context so clearing hover does not clear
+tour focus.
 
 ## Runtime navigation and display controls
 

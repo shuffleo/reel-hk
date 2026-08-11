@@ -1,8 +1,8 @@
 # Browser playback checklist
 
 The delivery target is VP9 video with optional Opus audio in WebM, served from
-the public R2 `r2.dev` endpoint. The current site loads AI clips on demand and
-does not expose participant media.
+the public R2 `r2.dev` endpoint. The current site loads AI and Human clips on
+demand from R2.
 
 ## Automated evidence
 
@@ -10,32 +10,49 @@ Run:
 
 ```bash
 npm run smoke
+npm run validate:committed
+npm test
 ```
 
-The latest successful run checked:
+The latest successful local gate checked:
 
-- the Pages entry point and JSON index;
-- all 140 thumbnail responses;
-- all 200 R2 objects;
-- `video/webm` content type; and
-- byte-range responses (`206`) for every R2 object.
+- committed JSON/taxonomy/manifest/thumbnail validation;
+- ImagePlot public sidecar + Pixel projection/edge lineage;
+- JS interaction/focus/HUD/filter unit tests;
+- Pages entry point and runtime index hashes (when smoke is configured).
 
 ## Manual browser checks
 
-For each current browser, open
-<https://reel-yau-ma-tei.pages.dev>, start the explorer, and open at least one
-clip from each category:
+Serve locally:
 
+```bash
+python3 -m http.server 8000 --directory site
+```
+
+Open <http://127.0.0.1:8000> (or the deployed Pages URL) and confirm:
+
+### Playback
 - [ ] Chrome — B, E, A, M, and S clips play and seek.
 - [ ] Firefox — B, E, A, M, and S clips play and seek.
 - [ ] Safari — B, E, A, M, and S clips play and seek.
-
-Also confirm that:
-
 - [ ] thumbnails remain visible while a clip is loading;
-- [ ] closing the overlay stops playback;
-- [ ] the browser console has no CORS or MIME errors; and
-- [ ] participant R2 objects are not referenced by the current interface.
+- [ ] focused Video starts muted with an unmute control;
+- [ ] if autoplay is blocked, the thumbnail remains;
+- [ ] exiting focus stops playback;
+- [ ] the browser console has no CORS or MIME errors.
+
+### Focus / layouts
+- [ ] Video and Label focus work in 3D, 2D Scatter, 2D Grid;
+- [ ] Label focus works in BEAMS;
+- [ ] Pixel layout is Video-only and shows Image Features neighbors;
+- [ ] Escape / center tap / empty background restores the pre-focus camera;
+- [ ] filter changes exit focus then apply + fit;
+- [ ] Explore and Navigation start collapsed on a fresh profile.
+
+### Provenance
+- [ ] HUD shows AI/Human, pipeline label for AI, and duration as `m:ss`;
+- [ ] pipeline and source filters work;
+- [ ] Label HUD matching-video thumbnails remain available in and out of focus.
 
 Record browser versions, date, and any failures here before calling the public
 experience fully validated.

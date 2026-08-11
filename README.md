@@ -1,22 +1,27 @@
 # Réel 香港：油麻地 AI 遊
 
-An exploratory artefact from the 20 July 2025 Réel 香港：油麻地 AI 遊 walking tour and workshop. It places 140 Recraft + Kling videos and 60 participant videos in a joint Three.js image latent space using CLIP embeddings and t-SNE coordinates.
+An exploratory artefact from the 20 July 2025 Réel 香港：油麻地 AI 遊 walking tour and workshop. It places 140 Recraft + Kling videos and 60 Human-captured participant videos in a joint Three.js image latent space using CLIP embeddings and t-SNE coordinates.
 
-The site also provides a separate multilingual text-label space for exploring official BEAM(S) labels and approved participant tag projections. Video and Label spaces remain separate; their cosine scores are not cross-comparable.
+The site also provides a separate multilingual text-label space for exploring official BEAM(S) labels and approved Human tag projections. Video and Label spaces remain separate; their cosine scores are not cross-comparable.
+
+Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Analytics work and the ImagePlot still-image browser (v2.2). ImagePlot is a methodological reference only: its formulas were independently reimplemented for this repository’s committed thumbnails. ImagePlot itself is a still-image tool, not a video/text backend, and its UI was not copied.
 
 ## Experience
 
-- 3D, 2D scatter, 2D grid, and Label-only BEAMS layouts
+- 3D, 2D scatter, 2D grid, Video-only Pixel (Image Features), and Label-only BEAMS layouts
 - Video and Label representations
 - Orbit and direct mouse navigation
 - True separately reduced 2D Video and Label projections when selected
+- Offline Pixel layout from still-frame ImagePlot-parity features (separate `video-pixel-v1` namespace)
 - Projection-aware 2D grids with configurable items per row
 - BEAMS: five horizontal keyword grids (B/E/A/M/S), three labels per row, sidebar spacing controls
-- BEAM(S), label, and source filters
+- BEAM(S), label, AI/Human source, and AI pipeline filters
 - Live label sizing, collision-free grid spacing, scatter spread, cosine-neighborhood threshold, and dim strength
 - Numeric zoom and screen-space pan steppers synchronized with Fit and mouse controls
-- Video and Label neighborhood links with configurable threshold and dimming
-- Native HTML/CSS floating chrome (sidebar includes Debug); optional crosshair cursor
+- Same-space neighborhood links with configurable threshold and dimming
+- Focus mode: tap a Video or Label to hide unrelated nodes, ring up to 10 neighbors, lock navigation, and restore the exact camera on exit
+- Focused Video muted autoplay with an accessible unmute control (thumbnail fallback if blocked)
+- Native HTML/CSS floating chrome (Explore/Navigation start collapsed for new users; sidebar includes Debug)
 - Driver.js guided tour docked bottom-left with scene-driven focus across views
 - On-demand WebM playback from Cloudflare R2
 - Static delivery from Cloudflare Pages
@@ -30,15 +35,18 @@ private GitHub repository
 │   └── assets/
 │       ├── data/video-index.v2.json  public video runtime index
 │       ├── data/label-index.v1.json  public text-label runtime index
-│       ├── data/projections/        selected separately reduced 2D coordinates
+│       ├── data/imageplot-features.v1.json  compact still-frame feature sidecar
+│       ├── data/projections/        selected 2D coordinates (CLIP/BGE + Pixel)
 │       ├── data/label-similarity-edges.v1.json
 │       ├── data/video-similarity-edges.v1.json
+│       ├── data/video-pixel-similarity-edges.v1.json
 │       ├── data/beams-taxonomy.v1.json
 │       ├── images/thumbnails/
 │       ├── css/
 │       └── js/
-├── data/                         private taxonomy/archive JSON
-├── scripts/                      import, validation, conversion, sync
+├── data/                         private taxonomy/archive JSON + analysis outputs
+├── notebooks/                    classic Jupyter ImagePlot EDA
+├── scripts/                      import, validation, conversion, sync, analysis
 ├── tests/                        Python + Node test suite
 ├── planning/                     context, decisions, references
 └── media/                        ignored local originals + WebMs
@@ -64,10 +72,15 @@ items per row and relayouts immediately.
 
 Video thumbnails are billboards and remain camera-facing during orbit, pan, and
 zoom. Fit uses a median-based target for the dominant cluster while retaining
-the full bounds needed to keep valid outliers visible. A popover opens only
-after a true canvas tap; drag/pan release never opens a stale hover target, and
-tapping the overlay background dismisses the popover without selecting another
-object.
+the full bounds needed to keep valid outliers visible. Canvas taps enter
+**focus mode** (not a modal): unrelated nodes hide, up to 10 same-space
+neighbors ring the selection, navigation locks, and Escape / center / empty
+background restores the exact pre-focus camera. Filter changes exit focus
+before applying and fitting.
+
+Pixel mode is Video-only. It uses offline PCA coordinates from curated
+still-frame ImagePlot features (`video-pixel-v1`) and Pixel-feature cosine
+edges. It is never presented as CLIP semantic similarity.
 
 BEAMS mode is Label-only. It lays out five category grids horizontally
 (B → E → A → M → S), places every keyword for that category at most three per
@@ -94,7 +107,37 @@ bottom-left corner stays free for the tour coach.
 | M | 記憶 / Memories | 殖民色彩、地標、老字號、生招牌、唐樓、褪色、路牌 |
 | S | 主觀體驗概念 / Subjective exp. & ideas | 落場時間、前世今生、天空、時間觀、滴水、相聚、呼吸 |
 
-Exact labels are approved automatically. Participant source records preserve the original vocabulary in `rawTag`; when a curator approves a remap in [`planning/beams-review.md`](planning/beams-review.md), the public video and label indexes use `beamsLabel` instead. Unremapped tags retain their normalized text.
+Exact labels are approved automatically. Human archive records preserve the original vocabulary in `rawTag`; when a curator approves a remap in [`planning/beams-review.md`](planning/beams-review.md), the public video and label indexes use `beamsLabel` instead. Unremapped tags retain their normalized text.
+
+### Vocabulary note
+
+Public categorical values use `source: AI|Human` and label `provenance: taxonomy|human`. The filenames `video-index.v2.json` and `label-index.v1.json` are unchanged because record shapes did not change. Identity fields such as `participantSlug` and `participants/...` archive paths remain for provenance.
+
+## ImagePlot analysis
+
+Still-frame features (77 ImagePlot-parity measurements) are extracted from committed site thumbnails only:
+
+```bash
+python3 scripts/imageplot_features.py
+```
+
+Artifacts:
+
+- `data/analysis/imageplot-features.v1.csv` + `.json` — canonical analysis table/manifest (`V_*`, `IP_*`)
+- `site/assets/data/imageplot-features.v1.json` — public compact sidecar (`id` + `IP_*`)
+- `data/analysis/imageplot-findings.md` — EDA report with limitations and Pixel decision
+- `notebooks/imageplot_eda.ipynb` — classic Jupyter + Plotly compare mode (no animation)
+
+Analysis dependencies (not required by the static site):
+
+```bash
+python3 -m pip install -r scripts/requirements-analysis.txt
+PYTHONPATH=scripts python3 scripts/imageplot_eda_lib.py
+```
+
+Model provenance lives in `data/model-pipelines.json`. AI public records expose `imageModel` / `videoModel` / `pipelineSlug` / `pipelineLabel`; Human records omit model fields. Durations come from `data/manifests/conversion.json` as `durationSeconds`.
+
+Findings summary: AI and Human still frames differ on saturation, brightness entropy, hue, and edge orientation even after BEAMS-category standardization; keyword formal tests are mostly unavailable under the `n≥5` gate today; only one AI pipeline exists so model fields stay filter metadata. Full tables and figures: [`data/analysis/imageplot-findings.md`](data/analysis/imageplot-findings.md).
 
 ## Local development
 

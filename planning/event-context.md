@@ -15,7 +15,9 @@ This repository contains an exploratory artefact that positions the generated cl
 ## Collections
 
 - `genai/recraft-kling`: 140 generated clips currently shown in the latent-space interface.
-- Participant archive: 60 videos from Eva Ng, HY, Joseph Lin, and Leo. These are indexed and delivered from R2 but intentionally not exposed by the current interface.
+- Human archive: 60 videos from Eva Ng, HY, Joseph Lin, and Leo. Public categorical
+  `source` is `Human` while `participantSlug` / archive paths preserve identity.
+  Clips are indexed and delivered from R2 alongside AI media.
 - Joseph Lin’s 13 JPEG stills are locally preserved as excluded material; they are not indexed, converted, uploaded, or displayed.
 
 The BEAM(S) reference and durable classification rules are documented in `planning/beams-taxonomy.md`.
