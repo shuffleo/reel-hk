@@ -10,6 +10,11 @@ All JSON is UTF-8, two-space indented, and validated before deployment.
 - `legacyId`: original numeric ID, preserving coordinate association
 - `title`, `category`, `categoryCode`, `label`, `tags`
 - `source`: `AI`
+
+Public runtime projection lives in `video-index.v2.json`. Human-captured
+records use categorical `source: Human` while preserving `participantSlug`
+and archive paths for identity/provenance. Label records use categorical
+`provenance` values `taxonomy` and/or `human`.
 - `generatorPipeline`: `recraft-kling`
 - `coordinates`: three precomputed latent-space coordinates
 - `thumbnail`: Pages-relative, ID-based image path

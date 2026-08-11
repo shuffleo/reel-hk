@@ -3,14 +3,14 @@
   "selectionVersion": "runtime-selection-v1",
   "status": "approved",
   "sourceManifests": {
-    "video": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a",
+    "video": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100",
     "label": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
   },
   "artifacts": {
     "video2d": {
       "path": "assets/data/projections/video-2d-v1.json",
       "sha256": "bd6278b9962423eb8bc7d268bac64e9353155a91ec7941a05ecc72da96a4e226",
-      "sourceManifestSha256": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a"
+      "sourceManifestSha256": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100"
     },
     "label2d": {
       "path": "assets/data/projections/label-2d-v1.json",
@@ -25,7 +25,7 @@
     "videoEdges": {
       "path": "assets/data/video-similarity-edges.v1.json",
       "sha256": "5706271883bbfd0cd9877420057e6e15caa79b66038c1ea72360009d964dd41c",
-      "sourceManifestSha256": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a"
+      "sourceManifestSha256": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100"
     }
   },
   "review": {

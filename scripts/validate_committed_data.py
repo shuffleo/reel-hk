@@ -23,7 +23,7 @@ SAFE_PUBLIC_FIRST_FRAME = re.compile(
     r"^site/assets/images/thumbnails/participants/[a-z0-9]+\.jpg$"
 )
 BEAMS_CODES = {"A", "B", "E", "M", "S"}
-PUBLIC_SOURCES = {"AI", "Participant"}
+PUBLIC_SOURCES = {"AI", "Human"}
 CONVERSION_SETTINGS = {
     "container",
     "videoCodec",
@@ -56,7 +56,7 @@ def validate_public_video_records(
                 errors.append(f"{prefix}: {key} must be a non-empty string")
         source = record.get("source")
         if source not in PUBLIC_SOURCES:
-            errors.append(f"{prefix}: source must be AI or Participant")
+            errors.append(f"{prefix}: source must be AI or Human")
         if source == "AI":
             if not isinstance(record.get("legacyId"), int):
                 errors.append(f"{prefix}: AI records require an integer legacyId")
@@ -347,7 +347,7 @@ def validate_label_records(
         provenance = record.get("provenance")
         if not isinstance(provenance, list) or not provenance:
             errors.append(f"{prefix}: provenance must contain a source")
-        elif any(source not in {"taxonomy", "participant"} for source in provenance):
+        elif any(source not in {"taxonomy", "human"} for source in provenance):
             errors.append(f"{prefix}: provenance contains an unsupported source")
     return errors
 
@@ -956,7 +956,7 @@ def collect_errors(root: Path = ROOT) -> list[str]:
     conversion = load("data/manifests/conversion.json", root)
     errors = validate_data(ai, participants, taxonomy, conversion, root)
     expected_ids = {record["id"] for record in ai + participants}
-    expected_source_counts = {"AI": len(ai), "Participant": len(participants)}
+    expected_source_counts = {"AI": len(ai), "Human": len(participants)}
     video_index_path = root / "site/assets/data/video-index.v2.json"
     if video_index_path.exists():
         video_records = load("site/assets/data/video-index.v2.json", root)

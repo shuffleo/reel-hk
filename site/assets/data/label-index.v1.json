@@ -7,7 +7,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pjo0002"
@@ -27,7 +27,7 @@
     "category": "M 記憶",
     "categoryCode": "M",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0001"
@@ -47,7 +47,7 @@
     "category": "B 信念和價值觀",
     "categoryCode": "B",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "phy0003"
@@ -68,7 +68,7 @@
     "categoryCode": "B",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0057",
@@ -97,7 +97,7 @@
     "category": "B 信念和價值觀",
     "categoryCode": "B",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "phy0003"
@@ -117,7 +117,7 @@
     "category": "B 信念和價值觀",
     "categoryCode": "B",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0017"
@@ -138,7 +138,7 @@
     "categoryCode": "E",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0049",
@@ -169,7 +169,7 @@
     "categoryCode": "S",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0129",
@@ -218,7 +218,7 @@
     "category": "M 記憶",
     "categoryCode": "M",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "phy0016"
@@ -239,7 +239,7 @@
     "categoryCode": "E",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0053",
@@ -264,7 +264,7 @@
     "categoryCode": "B",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0069",
@@ -290,7 +290,7 @@
     "categoryCode": "S",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0125",
@@ -317,7 +317,7 @@
     "categoryCode": "M",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0101",
@@ -344,7 +344,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "phy0010",
@@ -366,7 +366,7 @@
     "categoryCode": "M",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0089",
@@ -394,7 +394,7 @@
     "category": "S 主觀體驗概念",
     "categoryCode": "S",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0026",
@@ -417,7 +417,7 @@
     "categoryCode": "A",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0005",
@@ -443,7 +443,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pjo0001"
@@ -464,7 +464,7 @@
     "categoryCode": "S",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0133",
@@ -512,7 +512,7 @@
     "categoryCode": "A",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0013",
@@ -538,7 +538,7 @@
     "category": "A 藝術和創造",
     "categoryCode": "A",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0010",
@@ -560,7 +560,7 @@
     "category": "B 信念和價值觀",
     "categoryCode": "B",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0018"
@@ -580,7 +580,7 @@
     "category": "S 主觀體驗概念",
     "categoryCode": "S",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0024",
@@ -601,7 +601,7 @@
     "category": "S 主觀體驗概念",
     "categoryCode": "S",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0001",
@@ -627,7 +627,7 @@
     "category": "A 藝術和創造",
     "categoryCode": "A",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "phy0016"
@@ -647,7 +647,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0006"
@@ -667,7 +667,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0007"
@@ -710,7 +710,7 @@
     "category": "A 藝術和創造",
     "categoryCode": "A",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0008"
@@ -730,7 +730,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0021",
@@ -774,7 +774,7 @@
     "category": "M 記憶",
     "categoryCode": "M",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0001",
@@ -797,7 +797,7 @@
     "category": "S 主觀體驗概念",
     "categoryCode": "S",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0024",
@@ -819,7 +819,7 @@
     "categoryCode": "A",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0017",
@@ -845,7 +845,7 @@
     "category": "M 記憶",
     "categoryCode": "M",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0010",
@@ -870,7 +870,7 @@
     "categoryCode": "A",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0009",
@@ -894,7 +894,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0008"
@@ -915,7 +915,7 @@
     "categoryCode": "S",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0117",
@@ -941,7 +941,7 @@
     "categoryCode": "A",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0025",
@@ -968,7 +968,7 @@
     "categoryCode": "B",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0061",
@@ -992,7 +992,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0003"
@@ -1012,7 +1012,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0014"
@@ -1032,7 +1032,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0015"
@@ -1053,7 +1053,7 @@
     "categoryCode": "E",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0037",
@@ -1108,7 +1108,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0024",
@@ -1153,7 +1153,7 @@
     "categoryCode": "S",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0121",
@@ -1200,7 +1200,7 @@
     "category": "S 主觀體驗概念",
     "categoryCode": "S",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0017"
@@ -1221,7 +1221,7 @@
     "categoryCode": "M",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0109",
@@ -1247,7 +1247,7 @@
     "category": "S 主觀體驗概念",
     "categoryCode": "S",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0017",
@@ -1268,7 +1268,7 @@
     "category": "M 記憶",
     "categoryCode": "M",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0026",
@@ -1290,7 +1290,7 @@
     "category": "A 藝術和創造",
     "categoryCode": "A",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0011"
@@ -1311,7 +1311,7 @@
     "categoryCode": "S",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0113",
@@ -1338,7 +1338,7 @@
     "category": "B 信念和價值觀",
     "categoryCode": "B",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0018"
@@ -1381,7 +1381,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "phy0017"
@@ -1402,7 +1402,7 @@
     "categoryCode": "B",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0065",
@@ -1426,7 +1426,7 @@
     "category": "S 主觀體驗概念",
     "categoryCode": "S",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0003",
@@ -1449,7 +1449,7 @@
     "category": "A 藝術和創造",
     "categoryCode": "A",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0019"
@@ -1469,7 +1469,7 @@
     "category": "A 藝術和創造",
     "categoryCode": "A",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0020"
@@ -1489,7 +1489,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0019"
@@ -1510,7 +1510,7 @@
     "categoryCode": "M",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0085",
@@ -1542,7 +1542,7 @@
     "category": "M 記憶",
     "categoryCode": "M",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0009",
@@ -1564,7 +1564,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0003",
@@ -1585,7 +1585,7 @@
     "category": "A 藝術和創造",
     "categoryCode": "A",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0002",
@@ -1607,7 +1607,7 @@
     "categoryCode": "E",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0041",
@@ -1632,7 +1632,7 @@
     "categoryCode": "S",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0137",
@@ -1659,7 +1659,7 @@
     "category": "A 藝術和創造",
     "categoryCode": "A",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "phy0001"
@@ -1679,7 +1679,7 @@
     "category": "B 信念和價值觀",
     "categoryCode": "B",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0003",
@@ -1703,7 +1703,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0026",
@@ -1725,7 +1725,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0008"
@@ -1746,7 +1746,7 @@
     "categoryCode": "M",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0093",
@@ -1772,7 +1772,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0024",
@@ -1793,7 +1793,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0006"
@@ -1813,7 +1813,7 @@
     "category": "S 主觀體驗概念",
     "categoryCode": "S",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0013"
@@ -1834,7 +1834,7 @@
     "categoryCode": "M",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0105",
@@ -1858,7 +1858,7 @@
     "category": "E 日常生活風格",
     "categoryCode": "E",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pjo0002"
@@ -1878,7 +1878,7 @@
     "category": "M 記憶",
     "categoryCode": "M",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0016",
@@ -1901,7 +1901,7 @@
     "category": "M 記憶",
     "categoryCode": "M",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0029"
@@ -1922,7 +1922,7 @@
     "categoryCode": "A",
     "provenance": [
       "taxonomy",
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "gai0001",
@@ -1947,7 +1947,7 @@
     "category": "A 藝術和創造",
     "categoryCode": "A",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pev0002"
@@ -1967,7 +1967,7 @@
     "category": "S 主觀體驗概念",
     "categoryCode": "S",
     "provenance": [
-      "participant"
+      "human"
     ],
     "matchingVideoIds": [
       "pjo0002"

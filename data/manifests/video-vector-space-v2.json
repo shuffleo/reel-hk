@@ -4,7 +4,7 @@
   "assetCount": 200,
   "sourceCounts": {
     "AI": 140,
-    "Participant": 60
+    "Human": 60
   },
   "imageFramePolicies": [
     "existing-ai-thumbnail-at-00:00:01",

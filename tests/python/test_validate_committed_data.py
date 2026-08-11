@@ -104,14 +104,14 @@ class CommittedDataValidationTests(unittest.TestCase):
                 "schemaVersion": 2,
                 "vectorSpaceVersion": "video-v2",
                 "id": "pev0001",
-                "title": "Participant pev0001",
+                "title": "Human pev0001",
                 "category": "M 記憶",
                 "categoryCode": "M",
                 "categories": ["M", "S"],
                 "categoryCodes": ["M", "S"],
                 "label": "唐樓",
                 "labels": ["唐樓", "密集"],
-                "source": "Participant",
+                "source": "Human",
                 "coordinates": [1.0, 2.0, 3.0],
                 "thumbnail": "assets/images/thumbnails/participants/pev0001.jpg",
                 "r2Key": "participants/eva/pev000137cd18bc.webm",
@@ -125,11 +125,11 @@ class CommittedDataValidationTests(unittest.TestCase):
             [
                 {
                     "id": "pev0001",
-                    "title": "Participant pev0001",
+                    "title": "Human pev0001",
                     "category": "M 記憶",
                     "categoryCode": "M",
                     "label": "唐樓",
-                    "source": "Participant",
+                    "source": "Human",
                     "coordinates": [1.0, float("nan"), 3.0],
                     "thumbnail": "../private/pev0001.jpg",
                     "r2Key": "participants/eva/pev000137cd18bc.webm",
@@ -152,7 +152,7 @@ class CommittedDataValidationTests(unittest.TestCase):
                     "coordinates": [1.0, 2.0, 3.0],
                     "matchingVideoIds": ["pev0001"],
                     "matchingVideoCount": 1,
-                    "provenance": ["taxonomy", "participant"],
+                    "provenance": ["taxonomy", "human"],
                 }
             ],
             {"pev0001"},
@@ -271,10 +271,10 @@ class CommittedDataValidationTests(unittest.TestCase):
             },
             {
                 "id": "pev0001",
-                "title": "Participant pev0001",
+                "title": "Human pev0001",
                 "category": "M 記憶",
                 "label": "唐樓",
-                "source": "Participant",
+                "source": "Human",
                 "coordinates": [4, 5, 6],
                 "thumbnail": "assets/images/thumbnails/participants/pev0001.jpg",
                 "r2Key": "participants/eva/pev0001abcd1234.webm",
@@ -284,7 +284,7 @@ class CommittedDataValidationTests(unittest.TestCase):
         errors = validate_video_index(
             records,
             {"gai0001", "pev0001"},
-            {"AI": 1, "Participant": 1},
+            {"AI": 1, "Human": 1},
         )
 
         self.assertEqual(errors, [])
@@ -295,13 +295,13 @@ class CommittedDataValidationTests(unittest.TestCase):
                 "schemaVersion": 2,
                 "vectorSpaceVersion": "video-v2",
                 "assetCount": 2,
-                "sourceCounts": {"AI": 1, "Participant": 1},
+                "sourceCounts": {"AI": 1, "Human": 1},
                 "coordinates": [
                     {"id": "gai0001", "coordinates": [1, 2, 3]},
                 ],
             },
             {"gai0001", "pev0001"},
-            {"AI": 1, "Participant": 1},
+            {"AI": 1, "Human": 1},
         )
 
         self.assertTrue(any("missing coordinate" in error for error in errors))

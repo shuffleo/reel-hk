@@ -36,7 +36,7 @@ const nodes = [
     categories: ['M', 'S'],
     categoryCodes: ['M', 'S'],
     labels: ['唐樓', '密集'],
-    source: 'Participant',
+    source: 'Human',
   },
 ];
 
@@ -180,7 +180,7 @@ test('planViewTransition exposes BEAMS headers', () => {
 
 test('filterVisualizationNodes matches arrays and scalar compatibility fields', () => {
   assert.deepEqual(
-    filterVisualizationNodes(nodes, { source: ['Participant'] }).map((node) => node.id),
+    filterVisualizationNodes(nodes, { source: ['Human'] }).map((node) => node.id),
     ['pev0001'],
   );
   assert.deepEqual(

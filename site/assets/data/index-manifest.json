@@ -8,11 +8,11 @@
   "artifacts": {
     "video": {
       "path": "assets/data/video-index.v2.json",
-      "sha256": "571f8ae8d315962e6c4f191e2a3217d117560265b9b47b72cbc542e95be0b898"
+      "sha256": "cc2ad6e6fc8463ca7bddf4b15c94ad1a4a7b9d4a287b39c73dd7935de8c08f55"
     },
     "label": {
       "path": "assets/data/label-index.v1.json",
-      "sha256": "f27eabeceb5a572beac066e047bcab40cdfdab3b5d406adaaed4ec3446f41998"
+      "sha256": "ffc33e94660d338f401139a352f735594d7adb9abbab9c2bc9c0e2229a515a6b"
     },
     "labelEdges": {
       "path": "assets/data/label-similarity-edges.v1.json",
@@ -21,8 +21,8 @@
     },
     "videoEdges": {
       "path": "assets/data/video-similarity-edges.v1.json",
-      "sha256": "5706271883bbfd0cd9877420057e6e15caa79b66038c1ea72360009d964dd41c",
-      "sourceManifestSha256": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a"
+      "sha256": "d91756b621ccb3f843cbb799b893a9a2e572b4a32076dd6e820a8fe937c07aa8",
+      "sourceManifestSha256": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100"
     },
     "beamsTaxonomy": {
       "path": "assets/data/beams-taxonomy.v1.json",
@@ -30,14 +30,14 @@
     }
   },
   "sourceManifests": {
-    "video": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a",
+    "video": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100",
     "label": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
   },
   "projections": {
     "video2d": {
       "path": "assets/data/projections/video-2d-v1.json",
-      "sha256": "bd6278b9962423eb8bc7d268bac64e9353155a91ec7941a05ecc72da96a4e226",
-      "sourceManifestSha256": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a"
+      "sha256": "e6a26c2f9aabbc3c97cfe1970209343cf79813e6865dc6abc8c11fcf346ce634",
+      "sourceManifestSha256": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100"
     },
     "label2d": {
       "path": "assets/data/projections/label-2d-v1.json",

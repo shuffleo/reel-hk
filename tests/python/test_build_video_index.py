@@ -93,8 +93,8 @@ class VideoIndexBuilderTests(unittest.TestCase):
         )
         participant = next(record for record in records if record["id"] == "pev0001")
 
-        self.assertEqual(participant["source"], "Participant")
-        self.assertEqual(participant["title"], "Participant pev0001")
+        self.assertEqual(participant["source"], "Human")
+        self.assertEqual(participant["title"], "Human pev0001")
         self.assertEqual(participant["labels"], ["唐樓", "密集"])
         self.assertEqual(participant["categoryCodes"], ["M", "S"])
         self.assertEqual(participant["categories"], ["M 記憶", "S 主觀體驗概念"])
@@ -166,7 +166,7 @@ class VideoIndexBuilderTests(unittest.TestCase):
         manifest = build_embedding_manifest(
             [
                 {"id": "gai0002", "source": "AI"},
-                {"id": "pev0001", "source": "Participant"},
+                {"id": "pev0001", "source": "Human"},
             ],
             [
                 {"id": "gai0002", "embedding": [0.5, 0.5]},

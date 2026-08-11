@@ -211,8 +211,8 @@ def build_label_records(
                     f"public tag has conflicting categories: {public_tag}"
                 )
             existing_categories.add(category)
-            if "participant" not in node["provenance"]:
-                node["provenance"].append("participant")
+            if "human" not in node["provenance"]:
+                node["provenance"].append("human")
             node["matchingVideoIds"].add(record["id"])
 
     for record in video_records:

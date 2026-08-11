@@ -93,7 +93,7 @@ def build_embedding_inputs(
         inputs.append(
             {
                 "id": record["id"],
-                "source": "Participant",
+                "source": "Human",
                 "imagePath": str(image_path),
                 "imagePathRelative": (
                     f"site/assets/images/thumbnails/participants/{record['id']}.jpg"
@@ -153,7 +153,7 @@ def _participant_public_record(
         "schemaVersion": 2,
         "vectorSpaceVersion": vector_space_version,
         "id": record["id"],
-        "title": f"Participant {record['id']}",
+        "title": f"Human {record['id']}",
         "participantSlug": record["participantSlug"],
         "sequence": record["sequence"],
         "category": categories[0],
@@ -163,7 +163,7 @@ def _participant_public_record(
         "label": labels[0],
         "labels": labels,
         "tags": labels,
-        "source": "Participant",
+        "source": "Human",
         "coordinates": [float(value) for value in coordinates],
         "thumbnail": (
             f"assets/images/thumbnails/participants/{record['id']}.jpg"
@@ -453,7 +453,7 @@ def build_video_artifacts(root: Path) -> None:
         "assetCount": len(public_records),
         "sourceCounts": {
             "AI": len(ai_records),
-            "Participant": len(participant_records),
+            "Human": len(participant_records),
         },
         "imageFramePolicies": sorted(
             {item["framePolicy"] for item in inputs}

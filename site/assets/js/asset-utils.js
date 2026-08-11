@@ -2,7 +2,7 @@ const SAFE_ID = /^[a-z0-9]+$/;
 const SAFE_R2_KEY = /^(?:ai|participants\/[a-z0-9-]+)\/[a-z0-9]+\.webm$/;
 const SAFE_THUMBNAIL = /^assets\/images\/thumbnails(?:\/[a-z0-9-]+)?\/[a-z0-9]+\.jpg$/;
 const BEAMS_CODES = new Set(['A', 'B', 'E', 'M', 'S']);
-const SOURCES = new Set(['AI', 'Participant']);
+const SOURCES = new Set(['AI', 'Human']);
 
 function validateStringArray(value, field) {
   if (!Array.isArray(value) || value.length === 0 || value.some((item) => (
@@ -42,7 +42,7 @@ export function validateAssetRecord(asset) {
     }
   }
   if (!SOURCES.has(asset.source)) {
-    errors.push('source must be AI or Participant');
+    errors.push('source must be AI or Human');
   }
   if (asset.source === 'AI' && !Number.isInteger(asset.legacyId)) {
     errors.push('legacyId must be an integer for AI assets');
@@ -130,7 +130,7 @@ export function validateLabelRecord(label) {
   }
   if (!Array.isArray(label.provenance) || label.provenance.length === 0) {
     errors.push('provenance must contain at least one source');
-  } else if (label.provenance.some((source) => !['taxonomy', 'participant'].includes(source))) {
+  } else if (label.provenance.some((source) => !['taxonomy', 'human'].includes(source))) {
     errors.push('provenance contains an unsupported source');
   }
   return errors;

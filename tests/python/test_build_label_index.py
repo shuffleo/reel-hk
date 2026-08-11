@@ -44,7 +44,7 @@ VIDEO_RECORDS = [
     },
     {
         "id": "pev0001",
-        "source": "Participant",
+        "source": "Human",
         "labels": ["唐樓", "密集"],
         "categoryCodes": ["M"],
     },
@@ -56,13 +56,13 @@ class LabelIndexBuilderTests(unittest.TestCase):
         labels = build_label_records(TAXONOMY, PARTICIPANTS, VIDEO_RECORDS)
         by_text = {record["text"]: record for record in labels}
 
-        self.assertEqual(by_text["唐樓"]["provenance"], ["taxonomy", "participant"])
+        self.assertEqual(by_text["唐樓"]["provenance"], ["taxonomy", "human"])
         self.assertEqual(
             by_text["唐樓"]["matchingVideoIds"],
             ["gai0001", "pev0001"],
         )
         self.assertEqual(by_text["密集"]["categoryCode"], "M")
-        self.assertEqual(by_text["密集"]["provenance"], ["participant"])
+        self.assertEqual(by_text["密集"]["provenance"], ["human"])
 
     def test_label_records_are_deterministic_and_keep_exact_text(self):
         first = build_label_records(TAXONOMY, PARTICIPANTS, VIDEO_RECORDS)
@@ -123,7 +123,7 @@ class LabelIndexBuilderTests(unittest.TestCase):
         videos = [
             {
                 "id": "phy0008",
-                "source": "Participant",
+                "source": "Human",
                 "labels": ["娛樂"],
                 "categoryCodes": ["A"],
             },

@@ -11,7 +11,7 @@
         "trustworthinessAt10": 0.8695962059620597,
         "knnOverlapAt10": 0.4470000000000002
       },
-      "sourceManifestSha256": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a"
+      "sourceManifestSha256": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100"
     },
     {
       "space": "video",
@@ -22,7 +22,7 @@
         "trustworthinessAt10": 0.8598048780487805,
         "knnOverlapAt10": 0.42849999999999994
       },
-      "sourceManifestSha256": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a"
+      "sourceManifestSha256": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100"
     },
     {
       "space": "video",
@@ -33,7 +33,7 @@
         "trustworthinessAt10": 0.772,
         "knnOverlapAt10": 0.23750000000000018
       },
-      "sourceManifestSha256": "28b09d4006b0368a4fc37f87df25b766992c9afa63aa96c1d71ce4c079250b3a"
+      "sourceManifestSha256": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100"
     },
     {
       "space": "label",
