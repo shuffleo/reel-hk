@@ -1,0 +1,18 @@
+---
+description: Maintainable changes, data lineage, and reuse-first standards for this repository
+alwaysApply: true
+---
+
+# Maintainable Changes
+
+For non-trivial work, map dependencies, data lineage, invariants, and risks before editing.
+
+- Extend/reuse existing modules, namespaces, and contracts before adding abstractions.
+- Prefer one canonical pipeline over duplicate or patchy parallel paths.
+- Preserve stable IDs, joins, filenames, hashes, and public contracts.
+- Treat renames and schema changes as explicit migrations with validation.
+- Choose the smallest maintainable dependency; avoid unnecessary rewrites.
+- Add focused tests for affected boundaries before broad cleanup.
+- Do not copy external implementation code without a clear license.
+
+Skip the full checklist for tiny edits (typos, comments, one-line copy). After each gated phase: test, inspect the diff, and commit before the next step.
