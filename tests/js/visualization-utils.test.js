@@ -11,10 +11,12 @@ import {
   createViewState,
   filterVisualizationNodes,
   fitCameraLimits,
+  focusRingRadius,
   gridCellAssignments,
   getControlPolicy,
   isLayoutCompatibleWithRepresentation,
   layoutBeams,
+  layoutFocusRing,
   layoutNodes,
   panDeltaForDirection,
   planViewTransition,
@@ -29,6 +31,8 @@ const nodes = [
     categoryCode: 'A',
     label: '雕塑',
     source: 'AI',
+    pipelineSlug: 'recraft-kling',
+    pipelineLabel: 'Recraft → Kling',
   },
   {
     id: 'pev0001',
@@ -194,6 +198,22 @@ test('filterVisualizationNodes matches arrays and scalar compatibility fields', 
   assert.deepEqual(
     filterVisualizationNodes(nodes, { category: ['B'] }).map((node) => node.id),
     [],
+  );
+  assert.deepEqual(
+    filterVisualizationNodes(nodes, { pipeline: ['recraft-kling'] }).map((node) => node.id),
+    ['gai0001'],
+  );
+  assert.deepEqual(
+    filterVisualizationNodes(nodes, { pipeline: ['Recraft → Kling'] }).map((node) => node.id),
+    ['gai0001'],
+  );
+  assert.deepEqual(
+    filterVisualizationNodes(nodes, { pipeline: ['missing'] }).map((node) => node.id),
+    [],
+  );
+  assert.deepEqual(
+    filterVisualizationNodes(nodes, { pipeline: [] }).map((node) => node.id),
+    ['gai0001', 'pev0001'],
   );
 });
 
@@ -411,4 +431,35 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
     primaryMouseAction: 'pan',
     autoRotate: false,
   });
+  assert.deepEqual(getControlPolicy('3d', true, { focusLocked: true }), {
+    showOrbit: true,
+    enableRotate: false,
+    enablePan: false,
+    enableZoom: false,
+    screenSpacePanning: false,
+    primaryMouseAction: 'rotate',
+    autoRotate: false,
+  });
+});
+
+test('focus ring positions are deterministic for a fixed neighbor order', () => {
+  const center = { x: 10, y: 20, z: 3 };
+  const neighbors = ['a', 'b', 'c', 'd'];
+  const radius = focusRingRadius(center, [
+    { x: 20, y: 20, z: 3 },
+    { x: 10, y: 30, z: 3 },
+  ], 40);
+  assert.equal(radius, 10);
+  const ring = layoutFocusRing(center, neighbors, 10);
+  assert.equal(ring.length, 4);
+  assert.deepEqual(ring.map((item) => item.id), neighbors);
+  assert.ok(Math.abs(ring[0].position.x - 20) < 1e-9);
+  assert.ok(Math.abs(ring[0].position.y - 20) < 1e-9);
+  assert.ok(Math.abs(ring[1].position.x - 10) < 1e-9);
+  assert.ok(Math.abs(ring[1].position.y - 30) < 1e-9);
+  assert.ok(Math.abs(ring[2].position.x - 0) < 1e-9);
+  assert.ok(Math.abs(ring[2].position.y - 20) < 1e-9);
+  assert.ok(Math.abs(ring[3].position.x - 10) < 1e-9);
+  assert.ok(Math.abs(ring[3].position.y - 10) < 1e-9);
+  assert.deepEqual(layoutFocusRing(center, [], 10), []);
 });

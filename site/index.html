@@ -13,7 +13,8 @@
     <div id="preloader-modal">
         <h2>Réel 香港：油麻地 AI 遊</h2>
         <p id="description">
-            以 BEAM(S) 關鍵詞探索油麻地的生成影像。影片按照 CLIP 語義相似度和 t-SNE 座標排列成潛在空間。
+            以 BEAM(S) 關鍵詞探索油麻地的生成影像。Video 依 CLIP 語義相似度排列；Label 依文字語義空間／BEAMS 分類排列。
+            <br><br>點選節點進入焦點模式：隱藏無關項目、顯示最相似鄰居、鎖定相機。按 Esc 或點空白處離開。
             <br><br>使用滑鼠探索，或切換 Orbit 自動旋轉模式。
         </p>
         <div id="preloader-interactive-area">
@@ -56,19 +57,19 @@
     </div>
 
     <!-- Filter Controls -->
-    <div id="filter-controls">
+    <div id="filter-controls" class="panel-minimized">
         <div class="panel-header">
             <span class="panel-title">Explore</span>
             <button
                 id="filter-panel-toggle"
                 class="panel-minimize-button"
                 type="button"
-                aria-label="Minimize sidebar"
-                aria-expanded="true"
-                title="Minimize sidebar"
-            ><span aria-hidden="true">−</span></button>
+                aria-label="Restore sidebar"
+                aria-expanded="false"
+                title="Restore sidebar"
+            ><span aria-hidden="true">+</span></button>
         </div>
-        <div id="filter-controls-content" class="panel-content">
+        <div id="filter-controls-content" class="panel-content" hidden>
         <div class="filter-group">
             <label for="category-filter">Category:</label>
             <select id="category-filter" multiple></select>
@@ -80,6 +81,10 @@
         <div class="filter-group" id="source-filter-group">
             <label for="source-filter">Source:</label>
             <select id="source-filter" multiple></select>
+        </div>
+        <div class="filter-group" id="pipeline-filter-group">
+            <label for="pipeline-filter">Pipeline:</label>
+            <select id="pipeline-filter" multiple></select>
         </div>
         <div class="filter-group" id="label-size-group" hidden>
             <label for="label-size-slider">
@@ -194,12 +199,17 @@
                 Crosshair
             </label>
         </div>
-        <div class="filter-group" id="detail-interaction-group">
-            <label class="checkbox-label" for="tap-details-toggle">
-                <input id="tap-details-toggle" type="checkbox">
-                Tap opens details
-            </label>
-        </div>
+        <details id="explorer-help" class="explorer-help">
+            <summary>How to read this space</summary>
+            <div class="explorer-help-body">
+                <p><strong>Video</strong> — each clip is a still thumbnail in CLIP image space. Nearby clips look or feel similar.</p>
+                <p><strong>Label</strong> — keywords live in a separate text-embedding space. Matching-video thumbnails stay in the HUD.</p>
+                <p><strong>BEAMS</strong> — Belief, Everyday life, Arts, Memories, Subjective experience: five category grids for Label mode.</p>
+                <p><strong>Semantic similarity</strong> — white links in focus mode are same-space neighbors above the Related threshold (not Pixel features).</p>
+                <p><strong>Provenance</strong> — Source is AI or Human. Pipeline is the AI image→video chain when present.</p>
+                <p><strong>Focus</strong> — tap a node to hide unrelated items and ring up to 10 neighbors. Tap the center, empty space, or Escape to leave; tap a neighbor to transfer focus.</p>
+            </div>
+        </details>
         <button id="replay-tour-button" type="button">Replay guided tour</button>
         <button id="clear-filters" type="button">Show All</button>
         <div class="stats">
@@ -218,6 +228,7 @@
 
     <div
         id="navigation-controls"
+        class="panel-minimized"
         aria-label="Camera navigation controls"
         aria-keyshortcuts="W A S D ArrowUp ArrowDown ArrowLeft ArrowRight"
     >
@@ -227,12 +238,12 @@
                 id="navigation-panel-toggle"
                 class="panel-minimize-button"
                 type="button"
-                aria-label="Minimize navigation controls"
-                aria-expanded="true"
-                title="Minimize navigation controls"
-            ><span aria-hidden="true">−</span></button>
+                aria-label="Restore navigation controls"
+                aria-expanded="false"
+                title="Restore navigation controls"
+            ><span aria-hidden="true">+</span></button>
         </div>
-        <div id="navigation-controls-content" class="panel-content">
+        <div id="navigation-controls-content" class="panel-content" hidden>
         <div class="navigation-row">
             <button id="zoom-out-button" type="button" aria-label="Zoom out">−</button>
             <label for="zoom-percentage-input">Zoom
@@ -286,26 +297,13 @@
         </div>
     </aside>
 
-    <!-- Video Overlay (hidden by default) -->
-    <div id="video-overlay">
-         <div class="overlay-content">
-            <div class="overlay-header">
-                <h3 id="overlay-title"></h3>
-                <span id="overlay-close">&times;</span>
-            </div>
-            <video id="overlay-video" controls autoplay muted loop></video>
-            <div class="overlay-info">
-                <p><strong>Category:</strong> <span id="overlay-category"></span></p>
-                <p><strong>Label:</strong> <span id="overlay-label"></span></p>
-                <p><strong>Source:</strong> <span id="overlay-source"></span></p>
-                <p><strong>Path:</strong> <span id="overlay-path"></span></p>
-            </div>
-            <div id="label-overlay-details" hidden>
-                <p><strong>Matching videos:</strong> <span id="matching-video-count"></span></p>
-                <div id="matching-video-list"></div>
-            </div>
-        </div>
-    </div>
+    <button
+        id="focus-unmute-button"
+        type="button"
+        hidden
+        aria-pressed="false"
+        aria-label="Unmute focused video"
+    >Unmute</button>
 
     <!-- JS Libraries and main script -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

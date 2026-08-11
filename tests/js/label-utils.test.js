@@ -39,11 +39,12 @@ test('matchingVideosForLabel resolves matching IDs without changing video order'
   assert.deepEqual(matching.map((video) => video.id), ['pev0002', 'gai0001']);
 });
 
-test('Label mode keeps category filtering and hides label/source filters', () => {
+test('Label mode keeps category filtering and hides label/source/pipeline filters', () => {
   assert.deepEqual(getRepresentationFilterVisibility('video'), {
     showCategory: true,
     showLabel: true,
     showSource: true,
+    showPipeline: true,
     showLabelSize: false,
     showSimilarityThreshold: true,
   });
@@ -51,6 +52,7 @@ test('Label mode keeps category filtering and hides label/source filters', () =>
     showCategory: true,
     showLabel: false,
     showSource: false,
+    showPipeline: false,
     showLabelSize: true,
     showSimilarityThreshold: true,
   });

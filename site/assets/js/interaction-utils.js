@@ -1,8 +1,8 @@
 export const DEFAULT_POINTER_DRAG_THRESHOLD = 6;
 export const CROSSHAIR_STORAGE_KEY = 'ui.crosshair';
-export const DETAIL_INTERACTION_STORAGE_KEY = 'ui.detailInteraction';
-export const DETAIL_INTERACTION_MODES = Object.freeze(['hover', 'modal']);
-export const DEFAULT_DETAIL_INTERACTION_MODE = 'hover';
+export const EXPLORE_MINIMIZED_STORAGE_KEY = 'ui.exploreMinimized';
+export const NAV_MINIMIZED_STORAGE_KEY = 'ui.navMinimized';
+export const FOCUS_MAX_NEIGHBORS = 10;
 
 export function isPointerDrag(start, end, threshold = DEFAULT_POINTER_DRAG_THRESHOLD) {
   if (
@@ -20,34 +20,43 @@ export function isPointerDrag(start, end, threshold = DEFAULT_POINTER_DRAG_THRES
   return Math.hypot(end.x - start.x, end.y - start.y) > threshold;
 }
 
-export function normalizeDetailInteractionMode(value, fallback = DEFAULT_DETAIL_INTERACTION_MODE) {
-  return DETAIL_INTERACTION_MODES.includes(value) ? value : fallback;
-}
-
-export function canOpenPopover({
+export function canEnterFocus({
   isTap,
   targetIsCanvas,
-  modalOpen,
-  detailMode = DEFAULT_DETAIL_INTERACTION_MODE,
+  tourActive = false,
+  welcomeOpen = false,
+  focusActive = false,
 }) {
   return Boolean(
     isTap
     && targetIsCanvas
-    && !modalOpen
-    && normalizeDetailInteractionMode(detailMode) === 'modal',
+    && !tourActive
+    && !welcomeOpen
+    && !focusActive,
   );
 }
 
-export function shouldPauseOrbitForHover({
-  detailMode = DEFAULT_DETAIL_INTERACTION_MODE,
-  layout = '3d',
-  autoRotate,
+export function focusTapAction({
+  focusActive,
+  hitId = null,
+  focusCenterId = null,
+  focusNeighborIds = [],
 }) {
-  return Boolean(
-    detailMode === 'hover'
-    && layout === '3d'
-    && autoRotate,
-  );
+  if (!focusActive) {
+    return hitId ? 'enter' : null;
+  }
+  if (!hitId) return 'exit';
+  if (hitId === focusCenterId) return 'exit';
+  if (focusNeighborIds.includes(hitId)) return 'transfer';
+  return 'exit';
+}
+
+export function focusControlsLocked(focusActive) {
+  return Boolean(focusActive);
+}
+
+export function canExitFocusWithEscape({ focusActive, tourActive = false }) {
+  return Boolean(focusActive && !tourActive);
 }
 
 export function panDirectionForKey(key) {
@@ -91,50 +100,55 @@ export function setCrosshairPreference(storage, enabled) {
   }
 }
 
-export function crosshairVisibleForState({
-  enabled,
-  modalOpen,
-  welcomeOpen,
-  coarsePointer,
-}) {
-  return Boolean(enabled && !modalOpen && !welcomeOpen && !coarsePointer);
+function parseBooleanPreference(value, fallback) {
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  return fallback;
 }
 
-export function getDetailInteractionPreference(
-  storage,
-  fallback = DEFAULT_DETAIL_INTERACTION_MODE,
-) {
-  const safeFallback = normalizeDetailInteractionMode(fallback);
+export function getPanelMinimizedPreference(storage, key, fallback = true) {
   try {
-    const value = storage?.getItem(DETAIL_INTERACTION_STORAGE_KEY);
-    return normalizeDetailInteractionMode(value, safeFallback);
+    return parseBooleanPreference(storage?.getItem(key), fallback);
   } catch {
-    return safeFallback;
+    return fallback;
   }
 }
 
-export function setDetailInteractionPreference(storage, mode) {
-  const normalized = normalizeDetailInteractionMode(mode);
+export function setPanelMinimizedPreference(storage, key, minimized) {
+  const value = Boolean(minimized);
   try {
-    storage?.setItem(DETAIL_INTERACTION_STORAGE_KEY, normalized);
+    storage?.setItem(key, String(value));
   } catch {
     // Storage can be unavailable in private browsing or restricted contexts.
   }
-  return normalized;
+  return value;
+}
+
+export function crosshairVisibleForState({
+  enabled,
+  focusActive = false,
+  welcomeOpen,
+  coarsePointer,
+}) {
+  return Boolean(enabled && !focusActive && !welcomeOpen && !coarsePointer);
 }
 
 export function hoverDetailVisibleForState({
-  enabledByMode,
   hasTarget,
-  modalOpen,
   welcomeOpen,
   tourActive,
 }) {
+  return Boolean(hasTarget && !welcomeOpen && !tourActive);
+}
+
+export function shouldPauseOrbitForHover({
+  layout = '3d',
+  autoRotate,
+  focusActive = false,
+}) {
   return Boolean(
-    enabledByMode
-    && hasTarget
-    && !modalOpen
-    && !welcomeOpen
-    && !tourActive,
+    !focusActive
+    && layout === '3d'
+    && autoRotate,
   );
 }

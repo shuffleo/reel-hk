@@ -5,11 +5,11 @@ import {
   MIN_VIDEO_READY_STATE_FOR_TEXTURE,
   VIDEO_READY_STATES,
   createPreviewSession,
+  formatDurationSeconds,
   formatHoverDetail,
   shouldAttachVideoTexture,
   shouldRestoreThumbnail,
 } from '../../site/assets/js/hover-preview.js';
-
 test('video texture attaches only for the active request after first frame', () => {
   assert.equal(MIN_VIDEO_READY_STATE_FOR_TEXTURE, VIDEO_READY_STATES.HAVE_CURRENT_DATA);
   assert.equal(shouldAttachVideoTexture({
@@ -59,15 +59,18 @@ test('hover detail formatting covers video and label metadata', () => {
     kind: 'video',
     title: 'Clip A',
     categories: ['Belief'],
-    labels: ['tag'],
+    labels: ['tag', 'neon'],
     source: 'AI',
+    pipelineLabel: 'Recraft → Kling',
+    durationSeconds: 65,
   }), {
     kind: 'video',
-    title: 'Clip A',
+    title: '最油麻地的 tag, neon',
     lines: [
       'Category: Belief',
-      'Label: tag',
       'Source: AI',
+      'Pipeline: Recraft → Kling',
+      'Duration: 1:05',
     ],
   });
   assert.deepEqual(formatHoverDetail({
@@ -100,4 +103,11 @@ test('hover detail formatting covers video and label metadata', () => {
       { id: '', title: 'Six', thumbnailPath: '' },
     ],
   });
+});
+
+test('duration formatting uses m:ss', () => {
+  assert.equal(formatDurationSeconds(0), '0:00');
+  assert.equal(formatDurationSeconds(9.4), '0:09');
+  assert.equal(formatDurationSeconds(65), '1:05');
+  assert.equal(formatDurationSeconds(-1), null);
 });

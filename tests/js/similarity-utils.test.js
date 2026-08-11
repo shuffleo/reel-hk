@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   edgesForThreshold,
+  focusNeighborhood,
   mergeHighlightContexts,
   opacityForDimStrength,
   relatedNodeIds,
@@ -14,6 +15,12 @@ const edges = [
   { sourceId: 'lbla', targetId: 'lblc', similarity: 0.7 },
   { sourceId: 'lblb', targetId: 'lblc', similarity: 0.9 },
 ];
+
+const manyEdges = Array.from({ length: 12 }, (_, index) => ({
+  sourceId: 'center',
+  targetId: `n${String(index).padStart(2, '0')}`,
+  similarity: 0.9 - (index * 0.01),
+}));
 
 test('similarity edge validation enforces canonical undirected pairs', () => {
   assert.deepEqual(
@@ -40,6 +47,26 @@ test('threshold matching includes the boundary and limits to visible nodes', () 
   assert.deepEqual(
     edgesForThreshold(edges, 'lbla', 0.7, ['lbla', 'lblb'], 1),
     [{ sourceId: 'lbla', targetId: 'lblb', similarity: 0.8 }],
+  );
+});
+
+test('focus neighborhood caps at 10 and keeps a stable similarity order', () => {
+  const neighborhood = focusNeighborhood(
+    manyEdges,
+    'center',
+    0.7,
+    ['center', ...manyEdges.map((edge) => edge.targetId)],
+  );
+  assert.equal(neighborhood.neighborIdsOrdered.length, 10);
+  assert.deepEqual(
+    neighborhood.neighborIdsOrdered,
+    manyEdges.slice(0, 10).map((edge) => edge.targetId),
+  );
+  assert.ok(neighborhood.nodeIds.has('center'));
+  assert.equal(neighborhood.edges.length, 10);
+  assert.deepEqual(
+    focusNeighborhood(edges, 'lbla', 0.7, ['lbla', 'lblb']).neighborIdsOrdered,
+    ['lblb'],
   );
 });
 

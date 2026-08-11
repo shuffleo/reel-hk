@@ -6,21 +6,27 @@ import {
 import { getCategoryColor, getRepresentationFilterVisibility, matchingVideosForLabel } from './label-utils.js';
 import {
     edgesForThreshold,
+    focusNeighborhood,
     mergeHighlightContexts,
     opacityForDimStrength,
     relatedNodeIds,
     validateSimilarityEdges,
 } from './similarity-utils.js';
 import {
-    canOpenPopover,
+    EXPLORE_MINIMIZED_STORAGE_KEY,
+    FOCUS_MAX_NEIGHBORS,
+    NAV_MINIMIZED_STORAGE_KEY,
+    canExitFocusWithEscape,
     crosshairVisibleForState,
+    focusControlsLocked,
+    focusTapAction,
     getCrosshairPreference,
-    getDetailInteractionPreference,
+    getPanelMinimizedPreference,
     hoverDetailVisibleForState,
     isPointerDrag,
     panDirectionForKey,
     setCrosshairPreference,
-    setDetailInteractionPreference,
+    setPanelMinimizedPreference,
     shouldPauseOrbitForHover,
     syncBillboardQuaternions,
 } from './interaction-utils.js';
@@ -41,8 +47,10 @@ import {
     createViewState,
     filterVisualizationNodes,
     fitCameraLimits,
+    focusRingRadius,
     getControlPolicy,
     layoutBeams,
+    layoutFocusRing,
     layoutNodes,
     panDeltaForDirection,
     planViewTransition,
@@ -113,10 +121,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeFilters = {
         category: [],
         label: [],
-        source: []
+        source: [],
+        pipeline: [],
     };
     let crosshairEnabled = false;
-    let detailInteractionMode = getDetailInteractionPreference(null, 'hover');
     const hoverPreviewSession = createPreviewSession();
     let hoverPreviewVideo = null;
     let hoverPreviewTexture = null;
@@ -124,6 +132,14 @@ document.addEventListener('DOMContentLoaded', () => {
     let hoverPreviewAttached = false;
     let hoverOrbitLockActive = false;
     let hoverOrbitWasEnabled = false;
+    let focusActive = false;
+    let focusCenterId = null;
+    let focusNeighborIds = [];
+    let focusVisibleIds = null;
+    let focusHighlight = null;
+    let preFocusCamera = null;
+    let preFocusPositions = new Map();
+    let focusPlaybackUnmuted = false;
     const pointerGesture = {
         pointerId: null,
         start: null,
@@ -139,10 +155,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const crosshairHorizontal = document.getElementById('crosshair-horizontal');
     const crosshairVertical = document.getElementById('crosshair-vertical');
     const crosshairToggle = document.getElementById('crosshair-toggle');
-    const tapDetailsToggle = document.getElementById('tap-details-toggle');
     const hoverDetail = document.getElementById('hover-detail');
     const hoverDetailTitle = document.getElementById('hover-detail-title');
     const hoverDetailLines = document.getElementById('hover-detail-lines');
+    const focusUnmuteButton = document.getElementById('focus-unmute-button');
     const beamsLayoutOption = document.getElementById('beams-layout-option');
     const beamsSettingsGroup = document.getElementById('beams-settings-group');
     const beamsInterGapSlider = document.getElementById('beams-inter-gap-slider');
@@ -162,10 +178,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const categoryFilter = document.getElementById('category-filter');
     const labelFilter = document.getElementById('label-filter');
     const sourceFilter = document.getElementById('source-filter');
+    const pipelineFilter = document.getElementById('pipeline-filter');
     const videoCountEl = document.getElementById('video-count');
     const filteredCountEl = document.getElementById('filtered-count');
     const labelFilterGroup = document.getElementById('label-filter-group');
     const sourceFilterGroup = document.getElementById('source-filter-group');
+    const pipelineFilterGroup = document.getElementById('pipeline-filter-group');
     const labelSizeGroup = document.getElementById('label-size-group');
     const labelSizeSlider = document.getElementById('label-size-slider');
     const labelSizeValue = document.getElementById('label-size-value');
@@ -197,20 +215,6 @@ document.addEventListener('DOMContentLoaded', () => {
         right: document.getElementById('pan-right-button'),
     };
     const panButtonFeedbackTimers = new Map();
-
-    // Video Overlay UI
-    const videoOverlay = document.getElementById('video-overlay');
-    const overlayClose = document.getElementById('overlay-close');
-    const overlayVideo = document.getElementById('overlay-video');
-    const overlayTitle = document.getElementById('overlay-title');
-    const overlayCategory = document.getElementById('overlay-category');
-    const overlayLabel = document.getElementById('overlay-label');
-    const overlaySource = document.getElementById('overlay-source');
-    const overlayPath = document.getElementById('overlay-path');
-    const labelOverlayDetails = document.getElementById('label-overlay-details');
-    const matchingVideoCountEl = document.getElementById('matching-video-count');
-    const matchingVideoList = document.getElementById('matching-video-list');
-    let previousFocusedElement = null;
 
     // Debug Panel UI
     const debugPanel = document.getElementById('debug-panel');
@@ -288,7 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const coarsePointer = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
         const visible = crosshairVisibleForState({
             enabled: crosshairEnabled,
-            modalOpen: document.body.classList.contains('modal-open'),
+            focusActive,
             welcomeOpen: preloader.style.display !== 'none',
             coarsePointer,
         });
@@ -313,11 +317,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function lockOrbitForHover() {
         if (
             hoverOrbitLockActive
+            || focusActive
             || !controls
             || !shouldPauseOrbitForHover({
-                detailMode: detailInteractionMode,
                 layout: viewState.layout,
                 autoRotate: controls.autoRotate,
+                focusActive,
             })
         ) {
             return;
@@ -331,7 +336,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function unlockOrbitForHover() {
-        if (!hoverOrbitLockActive) return;
+        if (!hoverOrbitLockActive || focusActive) return;
         const shouldRestore = hoverOrbitWasEnabled;
         hoverOrbitLockActive = false;
         hoverOrbitWasEnabled = false;
@@ -349,6 +354,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hoverPreviewVideo.onloadeddata = null;
             hoverPreviewVideo.onerror = null;
             hoverPreviewVideo.pause();
+            hoverPreviewVideo.muted = true;
             hoverPreviewVideo.removeAttribute('src');
             hoverPreviewVideo.load();
         }
@@ -371,9 +377,30 @@ document.addEventListener('DOMContentLoaded', () => {
         hoverPreviewMesh = null;
     }
 
-    function startHoverVideoPreview(mesh) {
+    function setFocusUnmuteVisible(visible) {
+        if (!focusUnmuteButton) return;
+        focusUnmuteButton.hidden = !visible;
+        if (!visible) {
+            focusPlaybackUnmuted = false;
+            focusUnmuteButton.setAttribute('aria-pressed', 'false');
+            focusUnmuteButton.textContent = 'Unmute';
+            focusUnmuteButton.setAttribute('aria-label', 'Unmute focused video');
+            if (hoverPreviewVideo) hoverPreviewVideo.muted = true;
+        }
+    }
+
+    function syncFocusUnmuteButton() {
+        if (!focusUnmuteButton) return;
+        focusUnmuteButton.setAttribute('aria-pressed', String(focusPlaybackUnmuted));
+        focusUnmuteButton.textContent = focusPlaybackUnmuted ? 'Mute' : 'Unmute';
+        focusUnmuteButton.setAttribute(
+            'aria-label',
+            focusPlaybackUnmuted ? 'Mute focused video' : 'Unmute focused video',
+        );
+    }
+
+    function startHoverVideoPreview(mesh, { allowUnmute = false } = {}) {
         clearHoverVideoPreview();
-        if (detailInteractionMode !== 'hover') return;
         if (mesh?.userData?.kind !== 'video' || !mesh.userData.videoPath) return;
 
         if (!mesh.userData.thumbnailTexture && mesh.material?.map) {
@@ -383,6 +410,7 @@ document.addEventListener('DOMContentLoaded', () => {
         hoverPreviewMesh = mesh;
         const requestId = hoverPreviewSession.nextId();
         const video = ensureHoverPreviewVideo();
+        video.muted = !(allowUnmute && focusPlaybackUnmuted);
 
         const tryAttach = () => {
             if (!shouldAttachVideoTexture({
@@ -404,28 +432,37 @@ document.addEventListener('DOMContentLoaded', () => {
             mesh.material.map = hoverPreviewTexture;
             mesh.material.needsUpdate = true;
             hoverPreviewAttached = true;
-            const playResult = video.play();
-            if (playResult?.catch) {
-                playResult.catch(() => {
-                    // Autoplay can fail; keep the first decoded frame still.
-                });
-            }
         };
 
         video.onloadeddata = tryAttach;
         video.onerror = () => {
-            // Keep the thumbnail mapped when decode fails.
+            if (hoverPreviewSession.currentId() !== requestId) return;
+            clearHoverVideoPreview();
         };
         video.src = mesh.userData.videoPath;
         video.load();
+        const playPromise = video.play();
+        if (playPromise?.catch) {
+            playPromise.catch(() => {
+                if (hoverPreviewSession.currentId() !== requestId) return;
+                // Autoplay blocked: keep thumbnail fallback.
+                if (
+                    hoverPreviewMesh === mesh
+                    && mesh.userData.thumbnailTexture
+                    && mesh.material
+                ) {
+                    mesh.material.map = mesh.userData.thumbnailTexture;
+                    mesh.material.needsUpdate = true;
+                }
+                hoverPreviewAttached = false;
+            });
+        }
     }
 
     function updateHoverDetailHud(mesh) {
         if (!hoverDetail || !hoverDetailTitle || !hoverDetailLines) return;
         const visible = hoverDetailVisibleForState({
-            enabledByMode: detailInteractionMode === 'hover',
             hasTarget: Boolean(mesh),
-            modalOpen: document.body.classList.contains('modal-open'),
             welcomeOpen: preloader.style.display !== 'none',
             tourActive: document.body.classList.contains('tour-active'),
         });
@@ -483,31 +520,6 @@ document.addEventListener('DOMContentLoaded', () => {
         hoverDetail.setAttribute('aria-hidden', 'false');
     }
 
-    function setDetailInteractionMode(mode) {
-        detailInteractionMode = setDetailInteractionPreference(
-            getBrowserStorage(),
-            mode,
-        );
-        if (tapDetailsToggle) {
-            tapDetailsToggle.checked = detailInteractionMode === 'modal';
-        }
-        if (detailInteractionMode === 'modal') {
-            unlockOrbitForHover();
-            clearHoverVideoPreview();
-            updateHoverDetailHud(null);
-            return;
-        }
-        if (videoOverlay?.style.display === 'flex') {
-            closeVideoOverlay();
-            return;
-        }
-        updateHoverDetailHud(highlightedMesh);
-        if (highlightedMesh) {
-            lockOrbitForHover();
-            startHoverVideoPreview(highlightedMesh);
-        }
-    }
-
     function createDriver(config) {
         const driverFactory = globalThis.driver?.js?.driver;
         if (typeof driverFactory !== 'function') {
@@ -532,13 +544,14 @@ document.addEventListener('DOMContentLoaded', () => {
         lastTourFitMode = 'scene';
         lastTourFocusIds = [];
         updateHoverDetailHud(highlightedMesh);
-        if (highlightedMesh && detailInteractionMode === 'hover') {
+        if (highlightedMesh && !focusActive) {
             lockOrbitForHover();
             startHoverVideoPreview(highlightedMesh);
         }
     }
 
     function beginTourCameraLock() {
+        exitFocus({ restoreCamera: false });
         unlockOrbitForHover();
         tourOrbitWasEnabled = Boolean(autoRotateToggle?.checked);
         if (autoRotateToggle) autoRotateToggle.checked = false;
@@ -656,10 +669,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function setupPanelToggle(panel, content, toggle, label) {
+    function setupPanelToggle(panel, content, toggle, label, storageKey) {
         if (!panel || !content || !toggle) return;
-        toggle.addEventListener('click', () => {
-            const minimized = !panel.classList.contains('panel-minimized');
+        const applyMinimized = (minimized) => {
             panel.classList.toggle('panel-minimized', minimized);
             content.hidden = minimized;
             toggle.setAttribute('aria-expanded', String(!minimized));
@@ -670,14 +682,22 @@ document.addEventListener('DOMContentLoaded', () => {
             toggle.title = `${minimized ? 'Restore' : 'Minimize'} ${label}`;
             const icon = toggle.querySelector('[aria-hidden="true"]');
             if (icon) icon.textContent = minimized ? '+' : '−';
+            if (storageKey) {
+                setPanelMinimizedPreference(getBrowserStorage(), storageKey, minimized);
+            }
+        };
+        const initialMinimized = storageKey
+            ? getPanelMinimizedPreference(getBrowserStorage(), storageKey, true)
+            : panel.classList.contains('panel-minimized');
+        applyMinimized(initialMinimized);
+        toggle.addEventListener('click', () => {
+            applyMinimized(!panel.classList.contains('panel-minimized'));
         });
     }
 
     async function startGuidedTour() {
         if (!tourController) return;
-        if (videoOverlay?.style.display === 'flex') {
-            closeVideoOverlay();
-        }
+        exitFocus({ restoreCamera: false });
         if (document.body.classList.contains('tour-active')) {
             tourController.exit();
         }
@@ -744,10 +764,6 @@ document.addEventListener('DOMContentLoaded', () => {
         await loadVideoData();
         crosshairEnabled = getCrosshairPreference(getBrowserStorage(), false);
         if (crosshairToggle) crosshairToggle.checked = crosshairEnabled;
-        detailInteractionMode = getDetailInteractionPreference(getBrowserStorage(), 'hover');
-        if (tapDetailsToggle) {
-            tapDetailsToggle.checked = detailInteractionMode === 'modal';
-        }
         updateCrosshairVisibility();
 
         // Setup UI
@@ -1060,10 +1076,30 @@ document.addEventListener('DOMContentLoaded', () => {
             ]).filter(Boolean),
         )].sort();
         const sources = [...new Set(videos.map(v => v.source))].sort();
+        const pipelineEntries = new Map();
+        videos.forEach((video) => {
+            if (!video.pipelineSlug && !video.pipelineLabel) return;
+            const value = video.pipelineSlug || video.pipelineLabel;
+            const label = video.pipelineLabel || video.pipelineSlug;
+            if (!pipelineEntries.has(value)) {
+                pipelineEntries.set(value, label);
+            }
+        });
 
         populateSelect(categoryFilter, categories);
         updateLabelFilter(); // Initial population of labels
         populateSelect(sourceFilter, sources);
+        if (pipelineFilter) {
+            pipelineFilter.innerHTML = '';
+            [...pipelineEntries.entries()]
+                .sort((left, right) => left[1].localeCompare(right[1]))
+                .forEach(([value, label]) => {
+                    const option = document.createElement('option');
+                    option.value = value;
+                    option.textContent = label;
+                    pipelineFilter.appendChild(option);
+                });
+        }
         syncGridColumnsControl();
         updateFilterVisibility();
         debugLog('Filters populated.');
@@ -1165,8 +1201,9 @@ document.addEventListener('DOMContentLoaded', () => {
             category: categoryFilter,
             label: labelFilter,
             source: sourceFilter,
+            pipeline: pipelineFilter,
         }[filterKey];
-        syncSelectSelection(select, values);
+        if (select) syncSelectSelection(select, values);
         if (filterKey === 'category') updateLabelFilter();
         applyFilters();
     }
@@ -1176,9 +1213,11 @@ document.addEventListener('DOMContentLoaded', () => {
         activeFilters.category = [];
         activeFilters.label = [];
         activeFilters.source = [];
+        activeFilters.pipeline = [];
         syncSelectSelection(categoryFilter, []);
         syncSelectSelection(labelFilter, []);
         syncSelectSelection(sourceFilter, []);
+        if (pipelineFilter) syncSelectSelection(pipelineFilter, []);
         updateLabelFilter();
         applyFilters();
         debugLog(`Current layout preserved: ${currentMode}`);
@@ -1200,6 +1239,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const visibility = getRepresentationFilterVisibility(viewState.representation);
         labelFilterGroup.hidden = !visibility.showLabel;
         sourceFilterGroup.hidden = !visibility.showSource;
+        if (pipelineFilterGroup) {
+            pipelineFilterGroup.hidden = !visibility.showPipeline;
+        }
         labelSizeGroup.hidden = !visibility.showLabelSize;
         gridSettingsGroup.hidden = viewState.layout !== '2d-grid';
         scatterSettingsGroup.hidden = viewState.layout !== '2d-scatter';
@@ -1284,10 +1326,59 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderSimilarityHighlights() {
-        const contexts = [hoverHighlight, tourHighlight].filter(Boolean);
-        const merged = mergeHighlightContexts(contexts);
         const objects = activeObjects();
         clearSimilarityLines();
+
+        if (focusActive && focusHighlight) {
+            objects.forEach((object) => {
+                const inFocus = focusHighlight.nodeIds.has(object.userData.id);
+                object.visible = inFocus;
+                object.material.opacity = 1;
+            });
+            beamsHeaderSprites.forEach((sprite) => {
+                sprite.visible = false;
+            });
+            const objectsById = new Map(
+                objects.map((activeObject) => [activeObject.userData.id, activeObject]),
+            );
+            focusHighlight.edges.forEach((edge) => {
+                const source = objectsById.get(edge.sourceId);
+                const target = objectsById.get(edge.targetId);
+                if (!source || !target) return;
+                const geometry = new THREE.BufferGeometry().setFromPoints([
+                    source.position.clone(),
+                    target.position.clone(),
+                ]);
+                const line = new THREE.Line(
+                    geometry,
+                    new THREE.LineBasicMaterial({
+                        color: new THREE.Color('#ffffff'),
+                        transparent: true,
+                        opacity: 0.92,
+                        depthTest: false,
+                    }),
+                );
+                line.renderOrder = -1;
+                similarityLines.push({
+                    line,
+                    sourceId: edge.sourceId,
+                    targetId: edge.targetId,
+                });
+                similarityLineGroup.add(line);
+            });
+            updateSimilarityLines();
+            return;
+        }
+
+        objects.forEach((object) => {
+            object.visible = true;
+        });
+        beamsHeaderSprites.forEach((sprite) => {
+            sprite.visible = true;
+        });
+
+        const contexts = [hoverHighlight, tourHighlight].filter(Boolean);
+        const merged = mergeHighlightContexts(contexts);
         if (contexts.length === 0) {
             objects.forEach((object) => {
                 object.material.opacity = 1;
@@ -1338,6 +1429,188 @@ document.addEventListener('DOMContentLoaded', () => {
         updateSimilarityLines();
     }
 
+    function snapshotCameraForFocus() {
+        if (!camera || !controls) return null;
+        return {
+            position: camera.position.clone(),
+            target: controls.target.clone(),
+            autoRotate: controls.autoRotate,
+            zoomPercentage: Number(zoomPercentageInput?.value),
+            fitDistance: navigationSettings.fitDistance,
+        };
+    }
+
+    function restoreCameraFromFocusSnapshot(snapshot) {
+        if (!snapshot || !camera || !controls) return;
+        stopCameraTweens();
+        camera.position.copy(snapshot.position);
+        controls.target.copy(snapshot.target);
+        if (Number.isFinite(snapshot.fitDistance) && snapshot.fitDistance > 0) {
+            navigationSettings.fitDistance = snapshot.fitDistance;
+        }
+        controls.update();
+        syncNavigationZoom();
+    }
+
+    function snapshotFocusPositions() {
+        const positions = new Map();
+        activeObjects().forEach((object) => {
+            positions.set(object.userData.id, {
+                x: object.position.x,
+                y: object.position.y,
+                z: object.position.z,
+            });
+        });
+        return positions;
+    }
+
+    function restoreFocusPositions(positions) {
+        if (!positions) return;
+        activeObjects().forEach((object) => {
+            const saved = positions.get(object.userData.id);
+            if (!saved) return;
+            object.position.set(saved.x, saved.y, saved.z);
+        });
+    }
+
+    function applyFocusRingLayout(centerObject, neighborIdsOrdered) {
+        if (!centerObject) return;
+        const objectsById = new Map(
+            activeObjects().map((object) => [object.userData.id, object]),
+        );
+        const neighborPositions = neighborIdsOrdered
+            .map((id) => objectsById.get(id)?.position)
+            .filter(Boolean)
+            .map((position) => ({
+                x: position.x,
+                y: position.y,
+                z: position.z,
+            }));
+        const radius = focusRingRadius(centerObject.position, neighborPositions, 48);
+        layoutFocusRing(centerObject.position, neighborIdsOrdered, radius).forEach((item) => {
+            const object = objectsById.get(item.id);
+            if (!object) return;
+            object.position.set(item.position.x, item.position.y, item.position.z);
+        });
+    }
+
+    function buildFocusHighlight(centerId) {
+        const visibleIds = focusVisibleIds
+            ?? activeObjects().map((object) => object.userData.id);
+        const threshold = Number(similarityThresholdSlider.value);
+        const edges = activeSimilarityEdges();
+        const neighborhood = focusNeighborhood(
+            edges,
+            centerId,
+            threshold,
+            visibleIds,
+            FOCUS_MAX_NEIGHBORS,
+        );
+        return {
+            neighborhood,
+            highlight: {
+                nodeIds: neighborhood.nodeIds,
+                edges: neighborhood.edges,
+                dimStrength: 1,
+            },
+        };
+    }
+
+    function activateFocusOnObject(object, { snapshotCamera = true } = {}) {
+        if (!object?.userData?.id) return;
+        if (document.body.classList.contains('tour-active')) return;
+
+        unlockOrbitForHover();
+        clearHoverVideoPreview();
+        clearLabelHoverState();
+
+        if (snapshotCamera || !preFocusCamera) {
+            preFocusCamera = snapshotCameraForFocus();
+            preFocusPositions = snapshotFocusPositions();
+            focusVisibleIds = activeObjects()
+                .filter((activeObject) => activeObject.visible)
+                .map((activeObject) => activeObject.userData.id);
+        } else {
+            restoreFocusPositions(preFocusPositions);
+        }
+
+        const { neighborhood, highlight } = buildFocusHighlight(object.userData.id);
+        focusActive = true;
+        focusCenterId = object.userData.id;
+        focusNeighborIds = [...neighborhood.neighborIdsOrdered];
+        focusHighlight = highlight;
+        focusPlaybackUnmuted = false;
+        document.body.classList.add('focus-active');
+
+        if (highlightedMesh && highlightedMesh !== object) {
+            highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
+        }
+        highlightedMesh = object;
+        highlightedMesh.scale.copy(highlightedMesh.userData.baseScale).multiplyScalar(1.35);
+
+        applyFocusRingLayout(object, focusNeighborIds);
+        renderSimilarityHighlights();
+        applyControlPolicy(viewState.layout);
+        updateCrosshairVisibility();
+        updateHoverDetailHud(object);
+
+        const isVideo = object.userData.kind === 'video';
+        setFocusUnmuteVisible(isVideo);
+        syncFocusUnmuteButton();
+        if (isVideo) {
+            startHoverVideoPreview(object, { allowUnmute: true });
+        }
+    }
+
+    function enterFocus(object) {
+        activateFocusOnObject(object, { snapshotCamera: true });
+    }
+
+    function transferFocus(object) {
+        activateFocusOnObject(object, { snapshotCamera: false });
+    }
+
+    function exitFocus({ restoreCamera = true } = {}) {
+        if (!focusActive && !document.body.classList.contains('focus-active')) {
+            setFocusUnmuteVisible(false);
+            return;
+        }
+
+        clearHoverVideoPreview();
+        setFocusUnmuteVisible(false);
+        restoreFocusPositions(preFocusPositions);
+
+        focusActive = false;
+        focusCenterId = null;
+        focusNeighborIds = [];
+        focusVisibleIds = null;
+        focusHighlight = null;
+        document.body.classList.remove('focus-active');
+
+        activeObjects().forEach((object) => {
+            object.visible = true;
+            object.material.opacity = 1;
+            if (object.userData.baseScale) {
+                object.scale.copy(object.userData.baseScale);
+            }
+        });
+        beamsHeaderSprites.forEach((sprite) => {
+            sprite.visible = true;
+        });
+        highlightedMesh = null;
+        clearLabelHoverState();
+        renderSimilarityHighlights();
+
+        if (restoreCamera) {
+            restoreCameraFromFocusSnapshot(preFocusCamera);
+        }
+        preFocusCamera = null;
+        preFocusPositions = new Map();
+        applyControlPolicy(viewState.layout);
+        updateCrosshairVisibility();
+        updateHoverDetailHud(null);
+    }
+
     function applyLabelHoverState(object) {
         hoverHighlight = contextForObject(object);
         renderSimilarityHighlights();
@@ -1380,6 +1653,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- 3D MESH CREATION ---
     function clearSceneObjects() {
+        exitFocus({ restoreCamera: false });
         clearHoverVideoPreview();
         unlockOrbitForHover();
         updateHoverDetailHud(null);
@@ -1648,12 +1922,14 @@ document.addEventListener('DOMContentLoaded', () => {
             filterControlsContent,
             filterPanelToggle,
             'sidebar',
+            EXPLORE_MINIMIZED_STORAGE_KEY,
         );
         setupPanelToggle(
             navigationControls,
             navigationControlsContent,
             navigationPanelToggle,
             'navigation controls',
+            NAV_MINIMIZED_STORAGE_KEY,
         );
         replayTourButton?.addEventListener('click', startGuidedTour);
 
@@ -1664,7 +1940,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
         document.querySelectorAll('input[name="visualization"]').forEach(radio => {
-            radio.addEventListener('change', (e) => transformView(e.target.value));
+            radio.addEventListener('change', (e) => {
+                exitFocus({ restoreCamera: false });
+                transformView(e.target.value);
+            });
         });
         labelSizeSlider.addEventListener('input', (event) => {
             updateLabelTextSize(event.target.value);
@@ -1704,6 +1983,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const value = Number(event.target.value);
             similarityThresholdByRepresentation[viewState.representation] = value;
             similarityThresholdValue.textContent = value.toFixed(2);
+            if (focusActive && focusCenterId) {
+                const center = activeObjects().find(
+                    (object) => object.userData.id === focusCenterId,
+                );
+                if (center) {
+                    activateFocusOnObject(center, { snapshotCamera: false });
+                    return;
+                }
+            }
             if (highlightedMesh) {
                 applyLabelHoverState(highlightedMesh);
             } else {
@@ -1714,16 +2002,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const value = Number(event.target.value);
             similarityDimByRepresentation[viewState.representation] = value;
             similarityDimValue.textContent = `${Math.round(value * 100)}%`;
-            if (highlightedMesh) {
+            if (highlightedMesh && !focusActive) {
                 applyLabelHoverState(highlightedMesh);
-            } else {
+            } else if (!focusActive) {
                 renderSimilarityHighlights();
             }
         });
 
         // Orbit toggle
         autoRotateToggle.addEventListener('change', (e) => {
-            if (hoverOrbitLockActive) {
+            if (focusControlsLocked(focusActive) || hoverOrbitLockActive) {
                 if (!e.target.checked) {
                     hoverOrbitWasEnabled = false;
                 }
@@ -1733,15 +2021,24 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             controls.autoRotate = viewState.layout === '3d' && e.target.checked;
         });
-        fitViewButton.addEventListener('click', () => fitView());
-        navigationFitButton.addEventListener('click', () => fitView());
+        fitViewButton.addEventListener('click', () => {
+            if (focusControlsLocked(focusActive)) return;
+            fitView();
+        });
+        navigationFitButton.addEventListener('click', () => {
+            if (focusControlsLocked(focusActive)) return;
+            fitView();
+        });
         zoomOutButton.addEventListener('click', () => {
+            if (focusControlsLocked(focusActive)) return;
             setZoomPercentage(Number(zoomPercentageInput.value) - navigationSettings.zoomStep);
         });
         zoomInButton.addEventListener('click', () => {
+            if (focusControlsLocked(focusActive)) return;
             setZoomPercentage(Number(zoomPercentageInput.value) + navigationSettings.zoomStep);
         });
         zoomPercentageInput.addEventListener('change', (event) => {
+            if (focusControlsLocked(focusActive)) return;
             setZoomPercentage(event.target.value);
         });
         panStepInput.addEventListener('change', (event) => {
@@ -1753,6 +2050,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         Object.entries(panButtons).forEach(([direction, button]) => {
             button.addEventListener('click', () => {
+                if (focusControlsLocked(focusActive)) return;
                 panCamera(direction);
                 pulsePanButton(direction);
             });
@@ -1763,6 +2061,7 @@ document.addEventListener('DOMContentLoaded', () => {
         categoryFilter.addEventListener('change', () => handleFilterChange('category', categoryFilter));
         labelFilter.addEventListener('change', () => handleFilterChange('label', labelFilter));
         sourceFilter.addEventListener('change', () => handleFilterChange('source', sourceFilter));
+        pipelineFilter?.addEventListener('change', () => handleFilterChange('pipeline', pipelineFilter));
 
         // Clear filters
         document.getElementById('clear-filters').addEventListener('click', clearFilters);
@@ -1782,23 +2081,15 @@ document.addEventListener('DOMContentLoaded', () => {
         // Window resize
         window.addEventListener('resize', onWindowResize);
 
-        // Overlay close
-        overlayClose.addEventListener('click', closeVideoOverlay);
-        
-        // Debug section lives in the sidebar <details>; no floating button.
-
-        // Add escape key handler for closing modal
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && videoOverlay.style.display === 'flex') {
-                closeVideoOverlay();
-            }
-        });
-
-        videoOverlay.addEventListener('click', (e) => {
-            if (e.target === videoOverlay) {
-                clearPointerGesture();
-                setHighlightedMesh(null);
-                closeVideoOverlay();
+            if (
+                e.key === 'Escape'
+                && canExitFocusWithEscape({
+                    focusActive,
+                    tourActive: document.body.classList.contains('tour-active'),
+                })
+            ) {
+                exitFocus({ restoreCamera: true });
             }
         });
 
@@ -1807,15 +2098,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 setCrosshairEnabled(event.target.checked);
             });
         }
-        if (tapDetailsToggle) {
-            tapDetailsToggle.addEventListener('change', (event) => {
-                setDetailInteractionMode(event.target.checked ? 'modal' : 'hover');
-            });
-        }
+        focusUnmuteButton?.addEventListener('click', () => {
+            if (!focusActive || highlightedMesh?.userData?.kind !== 'video') return;
+            focusPlaybackUnmuted = !focusPlaybackUnmuted;
+            if (hoverPreviewVideo) {
+                hoverPreviewVideo.muted = !focusPlaybackUnmuted;
+            }
+            syncFocusUnmuteButton();
+        });
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'hidden') {
                 clearHoverVideoPreview();
-            } else if (highlightedMesh && detailInteractionMode === 'hover') {
+            } else if (focusActive && highlightedMesh?.userData?.kind === 'video') {
+                startHoverVideoPreview(highlightedMesh, { allowUnmute: true });
+            } else if (highlightedMesh && !focusActive) {
                 startHoverVideoPreview(highlightedMesh);
             }
         });
@@ -1837,15 +2133,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
-
-        // Add click handler for overlay background
-        videoOverlay.addEventListener('click', (e) => {
-            if (e.target === videoOverlay) {
-                clearPointerGesture();
-                setHighlightedMesh(null);
-                closeVideoOverlay();
-            }
-        });
     }
 
     function handleFilterChange(filterKey, selectEl) {
@@ -1860,7 +2147,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     function setRepresentation(representation) {
-        const previousLayout = viewState.layout;
+        exitFocus({ restoreCamera: false });
         const nextLayout = representation === 'video' && viewState.layout === 'beams'
             ? '2d-grid'
             : viewState.layout;
@@ -1874,10 +2161,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (representation === 'label') {
             activeFilters.label = [];
             activeFilters.source = [];
+            activeFilters.pipeline = [];
             labelFilter.querySelectorAll('option').forEach((option) => {
                 option.selected = false;
             });
             sourceFilter.querySelectorAll('option').forEach((option) => {
+                option.selected = false;
+            });
+            pipelineFilter?.querySelectorAll('option').forEach((option) => {
                 option.selected = false;
             });
         }
@@ -1888,6 +2179,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function applyFilters() {
+        exitFocus({ restoreCamera: false });
         stopViewTweens();
         filteredLabels = filterVisualizationNodes(labels, {
             category: activeFilters.category,
@@ -1926,7 +2218,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (
             event.button !== 0
             || event.target !== renderer.domElement
-            || document.body.classList.contains('modal-open')
+            || document.body.classList.contains('tour-active')
         ) {
             return;
         }
@@ -1951,16 +2243,10 @@ document.addEventListener('DOMContentLoaded', () => {
         mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
         mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
         raycaster.setFromCamera(mouse, camera);
-        return raycaster.intersectObjects(activeObjects())[0]?.object ?? null;
-    }
-
-    function openObjectOverlay(object) {
-        if (!object) return;
-        if (object.userData.kind === 'label') {
-            openLabelOverlay(object.userData);
-        } else {
-            openVideoOverlay(object.userData);
-        }
+        const candidates = focusActive
+            ? activeObjects().filter((object) => object.visible)
+            : activeObjects();
+        return raycaster.intersectObjects(candidates)[0]?.object ?? null;
     }
 
     function onPointerUp(event) {
@@ -1972,87 +2258,33 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         const isTap = !isPointerDrag(start, current);
         const targetIsCanvas = event.target === renderer.domElement;
-        const modalOpen = document.body.classList.contains('modal-open');
-        if (canOpenPopover({
-            isTap,
-            targetIsCanvas,
-            modalOpen,
-            detailMode: detailInteractionMode,
-        })) {
-            const object = objectAtPointer(event);
-            setHighlightedMesh(object);
-            openObjectOverlay(object);
-        }
+        const tourActive = document.body.classList.contains('tour-active');
+        const welcomeOpen = preloader.style.display !== 'none';
         clearPointerGesture();
-    }
+        if (!isTap || !targetIsCanvas || tourActive || welcomeOpen) return;
 
-    function openVideoOverlay(video) {
-        clearHoverVideoPreview();
-        updateHoverDetailHud(null);
-        previousFocusedElement = document.activeElement;
-        overlayTitle.textContent = video.title;
-        overlayCategory.textContent = (video.categories ?? [video.category]).join(', ');
-        overlayLabel.textContent = (video.labels ?? [video.label]).join(', ');
-        overlaySource.textContent = video.source;
-        overlayPath.textContent = video.videoPath;
-        overlayVideo.hidden = false;
-        overlayVideo.src = video.videoPath;
-        labelOverlayDetails.hidden = true;
-        matchingVideoList.innerHTML = '';
-        videoOverlay.style.display = 'flex';
-        document.body.classList.add('modal-open');
-        updateCrosshairVisibility();
-        requestAnimationFrame(() => overlayClose.focus());
-    }
-
-    function openLabelOverlay(label) {
-        clearHoverVideoPreview();
-        updateHoverDetailHud(null);
-        previousFocusedElement = document.activeElement;
-        overlayTitle.textContent = label.text;
-        overlayCategory.textContent = label.category;
-        overlayLabel.textContent = label.text;
-        overlaySource.textContent = 'Label';
-        overlayPath.textContent = `${label.matchingVideoCount} matching videos`;
-        overlayVideo.pause();
-        overlayVideo.src = '';
-        overlayVideo.hidden = true;
-        matchingVideoCountEl.textContent = label.matchingVideoCount;
-        matchingVideoList.innerHTML = '';
-        matchingVideosForLabel(label, videos).forEach((video) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'matching-video-button';
-            button.textContent = `${video.title} (${video.id})`;
-            button.addEventListener('click', () => openVideoOverlay(video));
-            matchingVideoList.appendChild(button);
+        const object = objectAtPointer(event);
+        const action = focusTapAction({
+            focusActive,
+            hitId: object?.userData?.id ?? null,
+            focusCenterId,
+            focusNeighborIds,
         });
-        labelOverlayDetails.hidden = false;
-        videoOverlay.style.display = 'flex';
-        document.body.classList.add('modal-open');
-        updateCrosshairVisibility();
-        requestAnimationFrame(() => overlayClose.focus());
-    }
-
-    function closeVideoOverlay() {
-        clearPointerGesture();
-        clearHoverVideoPreview();
-        setHighlightedMesh(null);
-        videoOverlay.style.display = 'none';
-        overlayVideo.pause();
-        overlayVideo.src = '';
-        overlayVideo.hidden = false;
-        labelOverlayDetails.hidden = true;
-        document.body.classList.remove('modal-open');
-        updateCrosshairVisibility();
-        updateHoverDetailHud(null);
-        if (previousFocusedElement && typeof previousFocusedElement.focus === 'function') {
-            previousFocusedElement.focus();
+        if (action === 'enter' && object) {
+            enterFocus(object);
+            return;
         }
-        previousFocusedElement = null;
+        if (action === 'transfer' && object) {
+            transferFocus(object);
+            return;
+        }
+        if (action === 'exit') {
+            exitFocus({ restoreCamera: true });
+        }
     }
 
     function setHighlightedMesh(nextMesh) {
+        if (focusActive) return;
         if (nextMesh === highlightedMesh) return;
         if (highlightedMesh) {
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
@@ -2063,10 +2295,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (highlightedMesh) {
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale).multiplyScalar(1.2);
             applyLabelHoverState(highlightedMesh);
-            if (detailInteractionMode === 'hover') {
-                lockOrbitForHover();
-                startHoverVideoPreview(highlightedMesh);
-            }
+            lockOrbitForHover();
+            startHoverVideoPreview(highlightedMesh);
         } else {
             unlockOrbitForHover();
         }
@@ -2074,6 +2304,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function checkIntersections() {
+        if (focusActive || document.body.classList.contains('tour-active')) return;
         raycaster.setFromCamera(mouse, camera);
         const intersects = raycaster.intersectObjects(activeObjects());
         const nextMesh = intersects.length > 0 ? intersects[0].object : null;
@@ -2209,16 +2440,18 @@ document.addEventListener('DOMContentLoaded', () => {
     function applyControlPolicy(layout) {
         if (!controls) return;
         const tourLocked = document.body.classList.contains('tour-active');
+        const locked = tourLocked || focusControlsLocked(focusActive);
         const policy = getControlPolicy(
             layout,
-            tourLocked ? false : autoRotateToggle.checked,
+            locked ? false : autoRotateToggle.checked,
+            { focusLocked: locked },
         );
         orbitControlGroup.hidden = !policy.showOrbit;
         controls.enableRotate = policy.enableRotate;
         controls.enablePan = policy.enablePan;
         controls.enableZoom = policy.enableZoom;
         controls.screenSpacePanning = policy.screenSpacePanning;
-        controls.autoRotate = policy.autoRotate && !tourLocked;
+        controls.autoRotate = policy.autoRotate && !locked;
         controls.mouseButtons.LEFT = policy.primaryMouseAction === 'pan'
             ? THREE.MOUSE.PAN
             : THREE.MOUSE.ROTATE;
@@ -2320,7 +2553,7 @@ document.addEventListener('DOMContentLoaded', () => {
             || event.metaKey
             || event.shiftKey
             || isTextEntryTarget(event.target)
-            || document.body.classList.contains('modal-open')
+            || focusControlsLocked(focusActive)
             || document.body.classList.contains('tour-active')
         ) {
             return;
@@ -2486,6 +2719,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- UTILITIES ---
     function onWindowResize() {
         if (!camera || !renderer) return;
+        exitFocus({ restoreCamera: false });
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);

@@ -2,16 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  DEFAULT_DETAIL_INTERACTION_MODE,
-  DETAIL_INTERACTION_MODES,
-  canOpenPopover,
+  EXPLORE_MINIMIZED_STORAGE_KEY,
+  FOCUS_MAX_NEIGHBORS,
+  NAV_MINIMIZED_STORAGE_KEY,
+  canEnterFocus,
+  canExitFocusWithEscape,
   crosshairVisibleForState,
+  focusControlsLocked,
+  focusTapAction,
   getCrosshairPreference,
-  getDetailInteractionPreference,
+  getPanelMinimizedPreference,
   hoverDetailVisibleForState,
   isPointerDrag,
   panDirectionForKey,
-  setDetailInteractionPreference,
+  setPanelMinimizedPreference,
   shouldPauseOrbitForHover,
   syncBillboardQuaternions,
 } from '../../site/assets/js/interaction-utils.js';
@@ -21,42 +25,81 @@ test('pointer movement beyond the threshold is treated as a drag', () => {
   assert.equal(isPointerDrag({ x: 10, y: 10 }, { x: 17, y: 10 }, 6), true);
 });
 
-test('popover opening requires modal detail mode plus a canvas tap', () => {
-  assert.equal(canOpenPopover({
+test('focus entry requires a canvas tap outside tour/welcome/focus', () => {
+  assert.equal(canEnterFocus({
     isTap: true,
     targetIsCanvas: true,
-    modalOpen: false,
-    detailMode: 'modal',
   }), true);
-  assert.equal(canOpenPopover({
-    isTap: true,
-    targetIsCanvas: true,
-    modalOpen: false,
-    detailMode: 'hover',
-  }), false);
-  assert.equal(canOpenPopover({
-    isTap: true,
-    targetIsCanvas: true,
-    modalOpen: false,
-  }), false);
-  assert.equal(canOpenPopover({
+  assert.equal(canEnterFocus({
     isTap: false,
     targetIsCanvas: true,
-    modalOpen: false,
-    detailMode: 'modal',
   }), false);
-  assert.equal(canOpenPopover({
-    isTap: true,
-    targetIsCanvas: true,
-    modalOpen: true,
-    detailMode: 'modal',
-  }), false);
-  assert.equal(canOpenPopover({
+  assert.equal(canEnterFocus({
     isTap: true,
     targetIsCanvas: false,
-    modalOpen: false,
-    detailMode: 'modal',
   }), false);
+  assert.equal(canEnterFocus({
+    isTap: true,
+    targetIsCanvas: true,
+    tourActive: true,
+  }), false);
+  assert.equal(canEnterFocus({
+    isTap: true,
+    targetIsCanvas: true,
+    welcomeOpen: true,
+  }), false);
+  assert.equal(canEnterFocus({
+    isTap: true,
+    targetIsCanvas: true,
+    focusActive: true,
+  }), false);
+});
+
+test('focus tap actions cover enter, transfer, and exit', () => {
+  assert.equal(focusTapAction({
+    focusActive: false,
+    hitId: 'a',
+  }), 'enter');
+  assert.equal(focusTapAction({
+    focusActive: false,
+    hitId: null,
+  }), null);
+  assert.equal(focusTapAction({
+    focusActive: true,
+    hitId: 'center',
+    focusCenterId: 'center',
+    focusNeighborIds: ['n1'],
+  }), 'exit');
+  assert.equal(focusTapAction({
+    focusActive: true,
+    hitId: null,
+    focusCenterId: 'center',
+    focusNeighborIds: ['n1'],
+  }), 'exit');
+  assert.equal(focusTapAction({
+    focusActive: true,
+    hitId: 'n1',
+    focusCenterId: 'center',
+    focusNeighborIds: ['n1', 'n2'],
+  }), 'transfer');
+  assert.equal(focusTapAction({
+    focusActive: true,
+    hitId: 'other',
+    focusCenterId: 'center',
+    focusNeighborIds: ['n1'],
+  }), 'exit');
+});
+
+test('focus locks controls and Escape can exit while focused', () => {
+  assert.equal(focusControlsLocked(true), true);
+  assert.equal(focusControlsLocked(false), false);
+  assert.equal(FOCUS_MAX_NEIGHBORS, 10);
+  assert.equal(canExitFocusWithEscape({ focusActive: true }), true);
+  assert.equal(canExitFocusWithEscape({
+    focusActive: true,
+    tourActive: true,
+  }), false);
+  assert.equal(canExitFocusWithEscape({ focusActive: false }), false);
 });
 
 test('video billboards copy the camera quaternion', () => {
@@ -86,102 +129,71 @@ test('crosshair preference survives storage failures with a safe fallback', () =
   }, true), true);
 });
 
-test('crosshair is hidden when modal, welcome, or coarse-pointer state is active', () => {
+test('crosshair is hidden when focus, welcome, or coarse-pointer state is active', () => {
   assert.equal(crosshairVisibleForState({
     enabled: true,
-    modalOpen: false,
+    focusActive: false,
     welcomeOpen: false,
     coarsePointer: false,
   }), true);
   assert.equal(crosshairVisibleForState({
     enabled: true,
-    modalOpen: true,
+    focusActive: true,
     welcomeOpen: false,
     coarsePointer: false,
   }), false);
   assert.equal(crosshairVisibleForState({
     enabled: true,
-    modalOpen: false,
+    focusActive: false,
     welcomeOpen: true,
     coarsePointer: false,
   }), false);
   assert.equal(crosshairVisibleForState({
     enabled: true,
-    modalOpen: false,
+    focusActive: false,
     welcomeOpen: false,
     coarsePointer: true,
   }), false);
 });
 
-test('detail interaction modes default to hover and persist safely', () => {
-  assert.deepEqual([...DETAIL_INTERACTION_MODES], ['hover', 'modal']);
-  assert.equal(DEFAULT_DETAIL_INTERACTION_MODE, 'hover');
-  assert.equal(getDetailInteractionPreference(null), 'hover');
-  assert.equal(getDetailInteractionPreference({
-    getItem: () => 'modal',
-  }), 'modal');
-  assert.equal(getDetailInteractionPreference({
-    getItem: () => 'nope',
-  }), 'hover');
-  assert.equal(getDetailInteractionPreference({
+test('explore and navigation panels default minimized for new users', () => {
+  assert.equal(EXPLORE_MINIMIZED_STORAGE_KEY, 'ui.exploreMinimized');
+  assert.equal(NAV_MINIMIZED_STORAGE_KEY, 'ui.navMinimized');
+  assert.equal(getPanelMinimizedPreference(null, EXPLORE_MINIMIZED_STORAGE_KEY), true);
+  assert.equal(getPanelMinimizedPreference({
+    getItem: () => 'false',
+  }, EXPLORE_MINIMIZED_STORAGE_KEY), false);
+  assert.equal(getPanelMinimizedPreference({
     getItem: () => {
       throw new Error('storage disabled');
     },
-  }, 'modal'), 'modal');
+  }, NAV_MINIMIZED_STORAGE_KEY, false), false);
 
   const written = [];
-  const mode = setDetailInteractionPreference({
+  assert.equal(setPanelMinimizedPreference({
     setItem: (key, value) => written.push([key, value]),
-  }, 'modal');
-  assert.equal(mode, 'modal');
-  assert.deepEqual(written, [['ui.detailInteraction', 'modal']]);
-  assert.equal(setDetailInteractionPreference({
-    setItem: () => {
-      throw new Error('storage disabled');
-    },
-  }, 'hover'), 'hover');
+  }, NAV_MINIMIZED_STORAGE_KEY, false), false);
+  assert.deepEqual(written, [['ui.navMinimized', 'false']]);
 });
 
-test('hover detail HUD is hidden during modal, welcome, or tour', () => {
+test('hover detail HUD is hidden during welcome or tour', () => {
   assert.equal(hoverDetailVisibleForState({
-    enabledByMode: true,
     hasTarget: true,
-    modalOpen: false,
     welcomeOpen: false,
     tourActive: false,
   }), true);
   assert.equal(hoverDetailVisibleForState({
-    enabledByMode: false,
-    hasTarget: true,
-    modalOpen: false,
-    welcomeOpen: false,
-    tourActive: false,
-  }), false);
-  assert.equal(hoverDetailVisibleForState({
-    enabledByMode: true,
     hasTarget: false,
-    modalOpen: false,
     welcomeOpen: false,
     tourActive: false,
   }), false);
   assert.equal(hoverDetailVisibleForState({
-    enabledByMode: true,
     hasTarget: true,
-    modalOpen: true,
-    welcomeOpen: false,
-    tourActive: false,
-  }), false);
-  assert.equal(hoverDetailVisibleForState({
-    enabledByMode: true,
-    hasTarget: true,
-    modalOpen: false,
     welcomeOpen: true,
     tourActive: false,
   }), false);
   assert.equal(hoverDetailVisibleForState({
-    enabledByMode: true,
     hasTarget: true,
-    modalOpen: false,
     welcomeOpen: false,
     tourActive: true,
   }), false);
@@ -189,22 +201,19 @@ test('hover detail HUD is hidden during modal, welcome, or tour', () => {
 
 test('hover mode pauses 3D auto-rotate while a target is active', () => {
   assert.equal(shouldPauseOrbitForHover({
-    detailMode: 'hover',
     layout: '3d',
     autoRotate: true,
   }), true);
   assert.equal(shouldPauseOrbitForHover({
-    detailMode: 'modal',
     layout: '3d',
     autoRotate: true,
+    focusActive: true,
   }), false);
   assert.equal(shouldPauseOrbitForHover({
-    detailMode: 'hover',
     layout: '2d-grid',
     autoRotate: true,
   }), false);
   assert.equal(shouldPauseOrbitForHover({
-    detailMode: 'hover',
     layout: '3d',
     autoRotate: false,
   }), false);

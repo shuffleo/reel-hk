@@ -46,6 +46,9 @@ function valuesForFilter(node, filterKey) {
   if (filterKey === 'source') {
     return [node.source];
   }
+  if (filterKey === 'pipeline') {
+    return [node.pipelineSlug, node.pipelineLabel].filter(Boolean);
+  }
   if (filterKey === 'label') {
     return [node.label, ...(node.labels ?? [])].filter(Boolean);
   }
@@ -61,12 +64,14 @@ function valuesForFilter(node, filterKey) {
 }
 
 export function filterVisualizationNodes(nodes, filters = {}) {
-  return nodes.filter((node) => ['category', 'label', 'source'].every((key) => {
-    const selected = filters[key] ?? [];
-    if (selected.length === 0) return true;
-    const available = valuesForFilter(node, key);
-    return selected.some((value) => available.includes(value));
-  }));
+  return nodes.filter((node) => (
+    ['category', 'label', 'source', 'pipeline'].every((key) => {
+      const selected = filters[key] ?? [];
+      if (selected.length === 0) return true;
+      const available = valuesForFilter(node, key);
+      return selected.some((value) => available.includes(value));
+    })
+  ));
 }
 
 function coordinateFor(node) {
@@ -607,9 +612,21 @@ export function panDeltaForDirection(direction, step, right, up) {
   };
 }
 
-export function getControlPolicy(layout, autoRotate = false) {
+export function getControlPolicy(layout, autoRotate = false, options = {}) {
   assertSupported(layout, LAYOUTS, 'layout');
   const is3d = layout === '3d';
+  const focusLocked = Boolean(options.focusLocked);
+  if (focusLocked) {
+    return {
+      showOrbit: is3d,
+      enableRotate: false,
+      enablePan: false,
+      enableZoom: false,
+      screenSpacePanning: !is3d,
+      primaryMouseAction: is3d ? 'rotate' : 'pan',
+      autoRotate: false,
+    };
+  }
   return {
     showOrbit: is3d,
     enableRotate: is3d,
@@ -619,4 +636,46 @@ export function getControlPolicy(layout, autoRotate = false) {
     primaryMouseAction: is3d ? 'rotate' : 'pan',
     autoRotate: is3d && Boolean(autoRotate),
   };
+}
+
+function medianDistance(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((left, right) => left - right);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0
+    ? (sorted[mid - 1] + sorted[mid]) / 2
+    : sorted[mid];
+}
+
+export function focusRingRadius(center, neighborPositions = [], fallback = 48) {
+  const distances = neighborPositions
+    .map((position) => Math.hypot(
+      (position.x ?? 0) - (center.x ?? 0),
+      (position.y ?? 0) - (center.y ?? 0),
+      (position.z ?? 0) - (center.z ?? 0),
+    ))
+    .filter((distance) => Number.isFinite(distance) && distance > 0);
+  const median = medianDistance(distances);
+  if (Number.isFinite(median) && median > 0) return median;
+  return Number.isFinite(fallback) && fallback > 0 ? fallback : 48;
+}
+
+export function layoutFocusRing(center, neighborIdsOrdered = [], radius = 48) {
+  const count = neighborIdsOrdered.length;
+  if (count === 0) return [];
+  const safeRadius = Number.isFinite(radius) && radius > 0 ? radius : 48;
+  const cx = center?.x ?? 0;
+  const cy = center?.y ?? 0;
+  const cz = center?.z ?? 0;
+  return neighborIdsOrdered.map((id, index) => {
+    const angle = (2 * Math.PI * index) / count;
+    return {
+      id,
+      position: {
+        x: cx + safeRadius * Math.cos(angle),
+        y: cy + safeRadius * Math.sin(angle),
+        z: cz,
+      },
+    };
+  });
 }

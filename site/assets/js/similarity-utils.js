@@ -88,3 +88,30 @@ export function relatedNodeIds(edges, sourceId, threshold, visibleIds = null) {
   });
   return related;
 }
+
+export const FOCUS_MAX_NEIGHBORS = 10;
+
+export function focusNeighborhood(
+  edges,
+  sourceId,
+  threshold,
+  visibleIds = null,
+  maxNeighbors = FOCUS_MAX_NEIGHBORS,
+) {
+  const selectedEdges = edgesForThreshold(
+    edges,
+    sourceId,
+    threshold,
+    visibleIds,
+    maxNeighbors,
+  );
+  const neighborIdsOrdered = selectedEdges.map((edge) => (
+    edge.sourceId === sourceId ? edge.targetId : edge.sourceId
+  ));
+  return {
+    centerId: sourceId,
+    neighborIdsOrdered,
+    nodeIds: new Set([sourceId, ...neighborIdsOrdered]),
+    edges: selectedEdges,
+  };
+}

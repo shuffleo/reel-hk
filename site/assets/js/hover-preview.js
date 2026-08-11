@@ -46,6 +46,14 @@ export function shouldRestoreThumbnail({ leaving, attached }) {
   return Boolean(leaving && attached);
 }
 
+export function formatDurationSeconds(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return null;
+  const total = Math.round(seconds);
+  const minutes = Math.floor(total / 60);
+  const remainder = total % 60;
+  return `${minutes}:${String(remainder).padStart(2, '0')}`;
+}
+
 export function formatHoverDetail(node) {
   if (!node || typeof node !== 'object') {
     return null;
@@ -78,13 +86,17 @@ export function formatHoverDetail(node) {
   if (node.kind === 'video') {
     const categories = node.categories ?? (node.category ? [node.category] : []);
     const labels = node.labels ?? (node.label ? [node.label] : []);
+    const duration = formatDurationSeconds(node.durationSeconds);
     return {
       kind: 'video',
-      title: node.title ?? '',
+      title: labels.length
+        ? `最油麻地的 ${labels.join(', ')}`
+        : (node.title ?? ''),
       lines: [
         categories.length ? `Category: ${categories.join(', ')}` : null,
-        labels.length ? `Label: ${labels.join(', ')}` : null,
         node.source ? `Source: ${node.source}` : null,
+        node.pipelineLabel ? `Pipeline: ${node.pipelineLabel}` : null,
+        duration ? `Duration: ${duration}` : null,
       ].filter(Boolean),
     };
   }
