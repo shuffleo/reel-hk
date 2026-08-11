@@ -1,0 +1,1760 @@
+{
+  "schemaVersion": 1,
+  "extractorVersion": "imageplot-behavioral-parity-2.2.v1",
+  "featureCount": 77,
+  "assetCount": 200,
+  "sourceCounts": {
+    "AI": 140,
+    "Human": 60
+  },
+  "resizePolicy": {
+    "maxDim": 256,
+    "upscale": false,
+    "resample": "Pillow.Image.Resampling.BILINEAR",
+    "note": "Closest practical default to browser canvas.drawImage; small photo drift expected."
+  },
+  "rounding": "round(value * 1e4) / 1e4",
+  "framePolicies": [
+    "existing-ai-thumbnail-at-00:00:01",
+    "participant-first-decodable-frame-at-zero"
+  ],
+  "quirks": [
+    "ImagePlot hue_median is a circular mean; exported as IP_HueMean.",
+    "Guide omits RGB means; they are included to reach 77 features.",
+    "Brightness uses HSL lightness, not BT.601 luma.",
+    "Population standard deviation (/n), not sample (/n-1).",
+    "Aspect ratio uses resized canvas size."
+  ],
+  "imageplotKeys": [
+    "brightness_median",
+    "brightness_stdev",
+    "saturation_median",
+    "saturation_stdev",
+    "hue_median",
+    "hue_stdev",
+    "grid_TL_brightness",
+    "grid_TL_saturation",
+    "grid_TL_hue",
+    "grid_TC_brightness",
+    "grid_TC_saturation",
+    "grid_TC_hue",
+    "grid_TR_brightness",
+    "grid_TR_saturation",
+    "grid_TR_hue",
+    "grid_ML_brightness",
+    "grid_ML_saturation",
+    "grid_ML_hue",
+    "grid_MC_brightness",
+    "grid_MC_saturation",
+    "grid_MC_hue",
+    "grid_MR_brightness",
+    "grid_MR_saturation",
+    "grid_MR_hue",
+    "grid_BL_brightness",
+    "grid_BL_saturation",
+    "grid_BL_hue",
+    "grid_BC_brightness",
+    "grid_BC_saturation",
+    "grid_BC_hue",
+    "grid_BR_brightness",
+    "grid_BR_saturation",
+    "grid_BR_hue",
+    "brightness_entropy",
+    "hue_entropy",
+    "edge_density",
+    "pct_horizontal",
+    "pct_vertical",
+    "pct_diagonal",
+    "dominant_angle",
+    "gray_hist_00",
+    "gray_hist_01",
+    "gray_hist_02",
+    "gray_hist_03",
+    "gray_hist_04",
+    "gray_hist_05",
+    "gray_hist_06",
+    "gray_hist_07",
+    "gray_hist_08",
+    "gray_hist_09",
+    "gray_hist_10",
+    "gray_hist_11",
+    "gray_hist_12",
+    "gray_hist_13",
+    "gray_hist_14",
+    "gray_hist_15",
+    "sat_hist_00",
+    "sat_hist_01",
+    "sat_hist_02",
+    "sat_hist_03",
+    "sat_hist_04",
+    "sat_hist_05",
+    "sat_hist_06",
+    "sat_hist_07",
+    "sat_hist_08",
+    "sat_hist_09",
+    "sat_hist_10",
+    "sat_hist_11",
+    "sat_hist_12",
+    "sat_hist_13",
+    "sat_hist_14",
+    "sat_hist_15",
+    "local_contrast",
+    "aspect_ratio",
+    "red_mean",
+    "green_mean",
+    "blue_mean"
+  ],
+  "featureNames": [
+    "IP_BrtMed",
+    "IP_BrtStd",
+    "IP_SatMed",
+    "IP_SatStd",
+    "IP_HueMean",
+    "IP_HueStd",
+    "IP_GTL_Brt",
+    "IP_GTL_Sat",
+    "IP_GTL_Hue",
+    "IP_GTC_Brt",
+    "IP_GTC_Sat",
+    "IP_GTC_Hue",
+    "IP_GTR_Brt",
+    "IP_GTR_Sat",
+    "IP_GTR_Hue",
+    "IP_GML_Brt",
+    "IP_GML_Sat",
+    "IP_GML_Hue",
+    "IP_GMC_Brt",
+    "IP_GMC_Sat",
+    "IP_GMC_Hue",
+    "IP_GMR_Brt",
+    "IP_GMR_Sat",
+    "IP_GMR_Hue",
+    "IP_GBL_Brt",
+    "IP_GBL_Sat",
+    "IP_GBL_Hue",
+    "IP_GBC_Brt",
+    "IP_GBC_Sat",
+    "IP_GBC_Hue",
+    "IP_GBR_Brt",
+    "IP_GBR_Sat",
+    "IP_GBR_Hue",
+    "IP_BrtEnt",
+    "IP_HueEnt",
+    "IP_EdgeDen",
+    "IP_PctHor",
+    "IP_PctVer",
+    "IP_PctDia",
+    "IP_DomAng",
+    "IP_GryH00",
+    "IP_GryH01",
+    "IP_GryH02",
+    "IP_GryH03",
+    "IP_GryH04",
+    "IP_GryH05",
+    "IP_GryH06",
+    "IP_GryH07",
+    "IP_GryH08",
+    "IP_GryH09",
+    "IP_GryH10",
+    "IP_GryH11",
+    "IP_GryH12",
+    "IP_GryH13",
+    "IP_GryH14",
+    "IP_GryH15",
+    "IP_SatH00",
+    "IP_SatH01",
+    "IP_SatH02",
+    "IP_SatH03",
+    "IP_SatH04",
+    "IP_SatH05",
+    "IP_SatH06",
+    "IP_SatH07",
+    "IP_SatH08",
+    "IP_SatH09",
+    "IP_SatH10",
+    "IP_SatH11",
+    "IP_SatH12",
+    "IP_SatH13",
+    "IP_SatH14",
+    "IP_SatH15",
+    "IP_LocCon",
+    "IP_AspRat",
+    "IP_RMean",
+    "IP_GMean",
+    "IP_BMean"
+  ],
+  "featureMap": {
+    "brightness_median": "IP_BrtMed",
+    "brightness_stdev": "IP_BrtStd",
+    "saturation_median": "IP_SatMed",
+    "saturation_stdev": "IP_SatStd",
+    "hue_median": "IP_HueMean",
+    "hue_stdev": "IP_HueStd",
+    "grid_TL_brightness": "IP_GTL_Brt",
+    "grid_TL_saturation": "IP_GTL_Sat",
+    "grid_TL_hue": "IP_GTL_Hue",
+    "grid_TC_brightness": "IP_GTC_Brt",
+    "grid_TC_saturation": "IP_GTC_Sat",
+    "grid_TC_hue": "IP_GTC_Hue",
+    "grid_TR_brightness": "IP_GTR_Brt",
+    "grid_TR_saturation": "IP_GTR_Sat",
+    "grid_TR_hue": "IP_GTR_Hue",
+    "grid_ML_brightness": "IP_GML_Brt",
+    "grid_ML_saturation": "IP_GML_Sat",
+    "grid_ML_hue": "IP_GML_Hue",
+    "grid_MC_brightness": "IP_GMC_Brt",
+    "grid_MC_saturation": "IP_GMC_Sat",
+    "grid_MC_hue": "IP_GMC_Hue",
+    "grid_MR_brightness": "IP_GMR_Brt",
+    "grid_MR_saturation": "IP_GMR_Sat",
+    "grid_MR_hue": "IP_GMR_Hue",
+    "grid_BL_brightness": "IP_GBL_Brt",
+    "grid_BL_saturation": "IP_GBL_Sat",
+    "grid_BL_hue": "IP_GBL_Hue",
+    "grid_BC_brightness": "IP_GBC_Brt",
+    "grid_BC_saturation": "IP_GBC_Sat",
+    "grid_BC_hue": "IP_GBC_Hue",
+    "grid_BR_brightness": "IP_GBR_Brt",
+    "grid_BR_saturation": "IP_GBR_Sat",
+    "grid_BR_hue": "IP_GBR_Hue",
+    "brightness_entropy": "IP_BrtEnt",
+    "hue_entropy": "IP_HueEnt",
+    "edge_density": "IP_EdgeDen",
+    "pct_horizontal": "IP_PctHor",
+    "pct_vertical": "IP_PctVer",
+    "pct_diagonal": "IP_PctDia",
+    "dominant_angle": "IP_DomAng",
+    "gray_hist_00": "IP_GryH00",
+    "gray_hist_01": "IP_GryH01",
+    "gray_hist_02": "IP_GryH02",
+    "gray_hist_03": "IP_GryH03",
+    "gray_hist_04": "IP_GryH04",
+    "gray_hist_05": "IP_GryH05",
+    "gray_hist_06": "IP_GryH06",
+    "gray_hist_07": "IP_GryH07",
+    "gray_hist_08": "IP_GryH08",
+    "gray_hist_09": "IP_GryH09",
+    "gray_hist_10": "IP_GryH10",
+    "gray_hist_11": "IP_GryH11",
+    "gray_hist_12": "IP_GryH12",
+    "gray_hist_13": "IP_GryH13",
+    "gray_hist_14": "IP_GryH14",
+    "gray_hist_15": "IP_GryH15",
+    "sat_hist_00": "IP_SatH00",
+    "sat_hist_01": "IP_SatH01",
+    "sat_hist_02": "IP_SatH02",
+    "sat_hist_03": "IP_SatH03",
+    "sat_hist_04": "IP_SatH04",
+    "sat_hist_05": "IP_SatH05",
+    "sat_hist_06": "IP_SatH06",
+    "sat_hist_07": "IP_SatH07",
+    "sat_hist_08": "IP_SatH08",
+    "sat_hist_09": "IP_SatH09",
+    "sat_hist_10": "IP_SatH10",
+    "sat_hist_11": "IP_SatH11",
+    "sat_hist_12": "IP_SatH12",
+    "sat_hist_13": "IP_SatH13",
+    "sat_hist_14": "IP_SatH14",
+    "sat_hist_15": "IP_SatH15",
+    "local_contrast": "IP_LocCon",
+    "aspect_ratio": "IP_AspRat",
+    "red_mean": "IP_RMean",
+    "green_mean": "IP_GMean",
+    "blue_mean": "IP_BMean"
+  },
+  "units": {
+    "0to1": [
+      "IP_BrtMed",
+      "IP_BrtStd",
+      "IP_SatMed",
+      "IP_SatStd",
+      "IP_GTL_Brt",
+      "IP_GTL_Sat",
+      "IP_GTC_Brt",
+      "IP_GTC_Sat",
+      "IP_GTR_Brt",
+      "IP_GTR_Sat",
+      "IP_GML_Brt",
+      "IP_GML_Sat",
+      "IP_GMC_Brt",
+      "IP_GMC_Sat",
+      "IP_GMR_Brt",
+      "IP_GMR_Sat",
+      "IP_GBL_Brt",
+      "IP_GBL_Sat",
+      "IP_GBC_Brt",
+      "IP_GBC_Sat",
+      "IP_GBR_Brt",
+      "IP_GBR_Sat",
+      "IP_EdgeDen",
+      "IP_PctHor",
+      "IP_PctVer",
+      "IP_PctDia",
+      "IP_GryH00",
+      "IP_GryH01",
+      "IP_GryH02",
+      "IP_GryH03",
+      "IP_GryH04",
+      "IP_GryH05",
+      "IP_GryH06",
+      "IP_GryH07",
+      "IP_GryH08",
+      "IP_GryH09",
+      "IP_GryH10",
+      "IP_GryH11",
+      "IP_GryH12",
+      "IP_GryH13",
+      "IP_GryH14",
+      "IP_GryH15",
+      "IP_SatH00",
+      "IP_SatH01",
+      "IP_SatH02",
+      "IP_SatH03",
+      "IP_SatH04",
+      "IP_SatH05",
+      "IP_SatH06",
+      "IP_SatH07",
+      "IP_SatH08",
+      "IP_SatH09",
+      "IP_SatH10",
+      "IP_SatH11",
+      "IP_SatH12",
+      "IP_SatH13",
+      "IP_SatH14",
+      "IP_SatH15",
+      "IP_LocCon",
+      "IP_RMean",
+      "IP_GMean",
+      "IP_BMean"
+    ],
+    "degrees": [
+      "IP_HueMean",
+      "IP_HueStd",
+      "IP_GTL_Hue",
+      "IP_GTC_Hue",
+      "IP_GTR_Hue",
+      "IP_GML_Hue",
+      "IP_GMC_Hue",
+      "IP_GMR_Hue",
+      "IP_GBL_Hue",
+      "IP_GBC_Hue",
+      "IP_GBR_Hue"
+    ],
+    "bits": [
+      "IP_BrtEnt",
+      "IP_HueEnt"
+    ],
+    "integerDegrees": [
+      "IP_DomAng"
+    ],
+    "ratio": [
+      "IP_AspRat"
+    ]
+  },
+  "inputs": [
+    {
+      "id": "gai0001",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0001.jpg",
+      "imageHash": "8eff73abf9f1f5fc2cb999639882a60275c6c53dd77e921127144ad23e2b1390",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0002",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0002.jpg",
+      "imageHash": "3eb41f6ee75cae3bb81e3954907fe6bb4a6a5e2f7a0f3f07e5a6fb4dea68f5f7",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0003",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0003.jpg",
+      "imageHash": "e5f2dd7f1fcbedf8d63fc244454a9f20f6f16c954916434377325b5741cf3657",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0004",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0004.jpg",
+      "imageHash": "3722dd6dcea5f58f2295240ae2c73d8bd3624ee65af8d3542b98535e93234639",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0005",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0005.jpg",
+      "imageHash": "479503a538e0a7329180139ffdbfce4353a84835b204a354e67048b49dbfebf6",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0006",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0006.jpg",
+      "imageHash": "0bd2102d4c2859ca1c0b8b34b05201a1c5d5b421e186a45a7e18e6b3313a4fa5",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0007",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0007.jpg",
+      "imageHash": "ae0e5134916e1be08f4cdde1c61a3c0681cd8e9c3659f0d1a5f584a82e8f3026",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0008",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0008.jpg",
+      "imageHash": "06495a5229883f551469f1514fe0a52e3da0e823cb2460e757b88e9dfb610aac",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0009",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0009.jpg",
+      "imageHash": "41e8cde9626b1d827862fd7c8fe1452aafecdc0a79a0456a6c912450e7eb8db5",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0010",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0010.jpg",
+      "imageHash": "c0f78edbb4b3a2bd95e7d6445a58986e63f344c15278f06426b3eebddd89b277",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0011",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0011.jpg",
+      "imageHash": "9f0a03aeac6a5a36f0ca5057ca2df4656b2bb6edf15af4e0037f928588d3f639",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0012",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0012.jpg",
+      "imageHash": "09b42a26f0c88521727bc3013d0febaaf23950009dfb55739040dee13093a44c",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0013",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0013.jpg",
+      "imageHash": "5725f16783817d2655ce66306a01c66c4caa21de3cdf23b19d44a49afd21e1d1",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0014",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0014.jpg",
+      "imageHash": "6426a0f4b308bc6d1ec2f40bb9e9e02f3b9ea0f3b24c69d711e34e99c5f0d4fa",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0015",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0015.jpg",
+      "imageHash": "4aa4d97f12c35c4b192fc78ba7bdb496dc5413386c63eeb387d82caeb9a83391",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0016",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0016.jpg",
+      "imageHash": "e98fe131e341aa461c469ae07275aac007dd79168dd95eb722231b9aaec02640",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0017",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0017.jpg",
+      "imageHash": "ff0aa92b6dab83050d6251dc0440619c1dc477a8825ad1455f95050af8848196",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0018",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0018.jpg",
+      "imageHash": "cedc31fba1069b4f1745899b9b6a1ad9686396dd392f392933043bc02abbdcde",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0019",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0019.jpg",
+      "imageHash": "55d7e93b7a0c691597e09fc810fe9fcd5a48929b4f4026c29af4e1ed486d3256",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0020",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0020.jpg",
+      "imageHash": "cf3530ece9b2bbebd6eb1888ffd13e2b2d7ce8e21d3d561dc91bcd01578405d7",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0021",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0021.jpg",
+      "imageHash": "cbd1e94d4ae8ac116bddbba54345ae544b82a647865eec9c11a93f47fb7e9cfb",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0022",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0022.jpg",
+      "imageHash": "aed616c4bfc67cdc078212fd665742d379972b8c333a90de644e5702fae90747",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0023",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0023.jpg",
+      "imageHash": "0eb4fd66f8a7bdfbfdbc3afbdd61cbef0f424b67e053a079930f6cdcc4bdf8e3",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0024",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0024.jpg",
+      "imageHash": "76e18bc737cfe11a72cd5917f24ccb5c33ac1b7849baec82b23ad9a31a8f41b7",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0025",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0025.jpg",
+      "imageHash": "caf8b869771a0a1c9c10483d936f2c0315bea39cc7fe8c7e3d9d22e9c30b3339",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0026",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0026.jpg",
+      "imageHash": "4a9d29b54b03b295ae78c598d83573fd8757665b5a57dda5d993c2c29a94367a",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0027",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0027.jpg",
+      "imageHash": "e295ceaff6be42eb6121fe18aa5176917fe549fe849bcf5c868260288204662c",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0028",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0028.jpg",
+      "imageHash": "437988f1f3148efe16cf0c7c6d3c4241905ccaacdf9d68622a1c0e88ad67d213",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0029",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0029.jpg",
+      "imageHash": "6a0fd9d05c4253cf5df2f3a2a647287eb0074897448dc115d9ce778be6c0b086",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0030",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0030.jpg",
+      "imageHash": "2edc8ac9f843756fef72b8197d21e1368d1b269420b9eb3a21a1e17374143b46",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0031",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0031.jpg",
+      "imageHash": "ed53e8d11bd61c5f623b10d5e150ec5db9b1047bf955e13c79ba24353df691bf",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0032",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0032.jpg",
+      "imageHash": "03b70da9dbe488d9ee9a1d202089bf2b93f8b70b60a8b1be961f10dc5e5afeac",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0033",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0033.jpg",
+      "imageHash": "98ba6e825a94c41f0c74482f17107224545ad5c7f3c852295290d32a34ec1545",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0034",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0034.jpg",
+      "imageHash": "a28922b945f2c67b6ec8172243e7a8ae910a7dffbe6637b275ae43558774bc0f",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0035",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0035.jpg",
+      "imageHash": "0725ce099293b82be180c49edef44b830b7210d800be7f41fb2be17225ccc320",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0036",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0036.jpg",
+      "imageHash": "edcdf8ebafb7a9782679ec4172dbd048b67cb31c711103e1aabcca7f8a3ba9ca",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0037",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0037.jpg",
+      "imageHash": "93bebad567e2df2b64ece36b8d786cd6e4b4c2528f0f789c2c90202e7574ad89",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0038",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0038.jpg",
+      "imageHash": "c512cc9925fd79a756ff0891235722e395a001f2a0bca3ee9203412886ba7f87",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0039",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0039.jpg",
+      "imageHash": "c484605e9d884a65c71df68a3e77d2ebd5663c5b198af1e9a8cc972a76671190",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0040",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0040.jpg",
+      "imageHash": "282f99a6eb95c0749683bb8e7c0c7fdd299547203b5ce533c214ed97fa88504a",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0041",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0041.jpg",
+      "imageHash": "f2b55087086df8dfebc2d3ee2a01c6ff767a3ec5ff4a881a082ff705bbc592d5",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0042",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0042.jpg",
+      "imageHash": "3c2ab1bc5e37f7f6d375e0508322a83fbe9f2b824a72f4df59f33f9d5c46ffd7",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0043",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0043.jpg",
+      "imageHash": "76449f0002f2fe89d341e0bd2f560d3f5b2eeb352e2591193340d11825a9a30f",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0044",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0044.jpg",
+      "imageHash": "a702ebdec289d5dd2f2e270cf314d0a72e675aded6618fd19bb3848185e2f6b5",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0045",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0045.jpg",
+      "imageHash": "d74c1f3a165f2021131814543b8715dc6d6a1b12ad70035408fd9d67fe783c2d",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0046",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0046.jpg",
+      "imageHash": "0062929d1d6f1763e5940aef0823cb78e9f25bd3fc8bdd3f844eaf5563950181",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0047",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0047.jpg",
+      "imageHash": "a467433bef89d648c8c3dc45923e8730ab9caf39c51eec9d7ae64c045f1b6bd3",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0048",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0048.jpg",
+      "imageHash": "e2e1e2a85fcd7d1e40a2751e48253698c6efd1f9b370f77c1a7ce8ccabfb1314",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0049",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0049.jpg",
+      "imageHash": "fe32590ae6ff9f92ac3e62c7b75643ed617578712c18705379f8937c6fff4ac5",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0050",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0050.jpg",
+      "imageHash": "f4d03a0fbc7b883ffe6963f91209bb21e9b7a68786b4cf8c34bef8767739ecc1",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0051",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0051.jpg",
+      "imageHash": "59d9637c9c6143e48d75e2bfe21a3280364f9926003f5fb0aefda83c16a6a32c",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0052",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0052.jpg",
+      "imageHash": "ece417cf217b291937eaeb329c4db2820cf3741d56498bc999f370a46c80097d",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0053",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0053.jpg",
+      "imageHash": "014b8699e56fc05485d94b7af050cc06ef7e4de3ee10c9b1328ffa039f3069b7",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0054",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0054.jpg",
+      "imageHash": "88a4274bebb3d3bef7d6c8fd175be542f9f55f4471b971f77524e8ecb3f8906b",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0055",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0055.jpg",
+      "imageHash": "e522af07efd390065dad8538afeb1c644310f76be2e620b1451d59c627f9afd0",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0056",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0056.jpg",
+      "imageHash": "4eed2b07b3a40158da6aaa12fc7836eb732622b119a75e8e25e6943402511db7",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0057",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0057.jpg",
+      "imageHash": "8c2a985fec39e96452ed5ca0d311c972eae5a3c38b42835351c188c30dd9960d",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0058",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0058.jpg",
+      "imageHash": "d776f76caee6e3cb0582adc8e7f34675ca1955ca760f643c5bf196a75ebff5fa",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0059",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0059.jpg",
+      "imageHash": "72136657fbb6e453cf6ddd565f3f383a03a70120de35fbb890d3ac8177e639f1",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0060",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0060.jpg",
+      "imageHash": "3284ce8a1e16646809111f4f2f57361f4a14d6bd3e7bfb36c0e458e8435641d3",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0061",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0061.jpg",
+      "imageHash": "df87690e5739652386387bb52f6b488de3b0071ae6d412d2d273a93904519956",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0062",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0062.jpg",
+      "imageHash": "4852fbb3a0669505f7f9caf02d1d8df00337319edd19024879dadd0761b2e809",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0063",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0063.jpg",
+      "imageHash": "51b96fc6fd3f515ebe0002f969580254144e9937fb59f9d951f43ab2b6acc3ff",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0064",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0064.jpg",
+      "imageHash": "795ecd16c6e2ba3c2bd1bf44d9c880bb3330b8c8a39d2db8aee70ae0d487fc8d",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0065",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0065.jpg",
+      "imageHash": "91edae7956fc7952126214ca536972b4f1e3de96b0ddba7b3d69f95f4237b91c",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0066",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0066.jpg",
+      "imageHash": "6299c19d4f7393d6431a544ac706f6365b817ee0140e0d288381b348fcf75516",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0067",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0067.jpg",
+      "imageHash": "ea8c0ce37a3ddab7537e157b5c6a0a39d5b57e16d15442802bf3f28df3939008",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0068",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0068.jpg",
+      "imageHash": "cb8764da1d93b09895d47354798cc8b3799da7e8f9dba64573f7dc76a20834be",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0069",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0069.jpg",
+      "imageHash": "10447587d5de6609429bbac899476c0ffd9b7595685d11528ad30e83c0e17565",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0070",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0070.jpg",
+      "imageHash": "bfafb15127ef0ad051789c828020f70e93792517a3e8dcf658082b5049c8bb02",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0071",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0071.jpg",
+      "imageHash": "4fab67c1076a3cac28fdd1399d28f6752373641ae613a2cc2c51629644e996c0",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0072",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0072.jpg",
+      "imageHash": "f00bf6ecbba9325af0b2e2b7b274a6756d097a0abda150dc83c0611ddbd51242",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0073",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0073.jpg",
+      "imageHash": "8caddde75d8e6ffc7de65b60200af1ea56dd723327963b1c4976c1c9e4519287",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0074",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0074.jpg",
+      "imageHash": "c392ec700ac707db2892f4c088f45c89a6d5f76cdc5bfe2c55a1866bc7bb0c45",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0075",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0075.jpg",
+      "imageHash": "37a64a7b79f2017d4b25f233ed40154813e59b9770cc8b9653764e1a8fd1f2b6",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0076",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0076.jpg",
+      "imageHash": "7e2229c4a6473e03622c1fb1ddd3b82edabe379d67ba0c09e2cacacefa856af0",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0077",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0077.jpg",
+      "imageHash": "c221675ad089987eaa05c5e53ae9ea0e046a9ee6cbe7e056d8b34636af9d2e39",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0078",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0078.jpg",
+      "imageHash": "cf42d7ec91ebcb59d442f0be79757ce398f0465e71ac6fc1c56d889e02c99ab2",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0079",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0079.jpg",
+      "imageHash": "b8480010e17861d43a2301efb0a1daac757c6769fac327b829489c12d88b90cf",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0080",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0080.jpg",
+      "imageHash": "35141dce39117911dac4142dc3d2ed59495082718c9204c5749a7dede777facf",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0081",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0081.jpg",
+      "imageHash": "6d5d7d6b3bc423b0ca4fde19a66d53219593c1f0f8034cf0569c766858140877",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0082",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0082.jpg",
+      "imageHash": "4e968bb9fc0073d87cc52b6f168baa070af7506d01c6407038d4deb6fb71afd1",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0083",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0083.jpg",
+      "imageHash": "027733d95d6ebe8304076e9d1d9ed200276b859fb0cd5097e5cd5e001967043e",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0084",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0084.jpg",
+      "imageHash": "9881218dd2f20ce05afae639fbd513e4af0e7728650bc62f9244ffd73dd10793",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0085",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0085.jpg",
+      "imageHash": "fb0312fe2ba72b39b61e1de7931fa5e44a7e5351cdd56a54b3538deceff6a14b",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0086",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0086.jpg",
+      "imageHash": "57313f250850b8511201e065c0ebc2b56bbd5580b2bb2652fe69526b2f25caa8",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0087",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0087.jpg",
+      "imageHash": "a428eef2c452efb5a2a0fda3f832812ae684e1246e020d459986b9fed81593f7",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0088",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0088.jpg",
+      "imageHash": "7ca5ff20d8e834d0f017527a51b676fb814e2fa2b64f1b0f9929cca635428722",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0089",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0089.jpg",
+      "imageHash": "d147ea31faf1c3959cb2f8a80f062946943eaa1bff0e49d28a4b669a2fdfd82f",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0090",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0090.jpg",
+      "imageHash": "718bbd18146f654cdedec5d8d1e4f246457e257cc9c6b05d4250926cf5c75f36",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0091",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0091.jpg",
+      "imageHash": "49cf46f27bcdfb62a0415aeee1e3ffc0911c07d90309941dbd0396816a0e2382",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0092",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0092.jpg",
+      "imageHash": "1829fda9d79e72a90cb043800f5c803cb7519fa35e5d015b1578df2538bb2e10",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0093",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0093.jpg",
+      "imageHash": "5f5d14c01a67987677c637798089ef1fdaddfe5a78d566dea626d8f40b73b7f7",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0094",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0094.jpg",
+      "imageHash": "2400f6e47a4d53595234c3b650734bd4ba12181bf23fbaa5ec500cf31bab0127",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0095",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0095.jpg",
+      "imageHash": "e67d0ea0ffe8bb91469b2e6815c5cd8e078003971b5c4f054abe250b4d13fa1d",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0096",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0096.jpg",
+      "imageHash": "6aa6211e6ed32deb0e08692f0ecc29e96aa039f012747311516e8c17a9568a78",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0097",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0097.jpg",
+      "imageHash": "f489f8b2293a5e175f63244e28839f5275df53e4322f142f6becdcbd6660402d",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0098",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0098.jpg",
+      "imageHash": "76e209d9e1c1656d2dea6fe73642db8b6f794e2c2bf654c9256e68030ffe4c06",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0099",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0099.jpg",
+      "imageHash": "67b0a47bb65d85237c45b8e99161efffee96cb5815d183800c0f8b833b0f041c",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0100",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0100.jpg",
+      "imageHash": "532524006b835aa4af9a1e983f8c949316469d3f64863dd2406b61dbd4e56844",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0101",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0101.jpg",
+      "imageHash": "32f01bb16c8aafdcc66e0111d59708749817762e44d3ef55c6182da2b730f8a5",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0102",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0102.jpg",
+      "imageHash": "49c9d9b965609f4e98875969592d3f5f56112b10f30875f1771b51e2aa647d74",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0103",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0103.jpg",
+      "imageHash": "2b023aa791a809ff72135fa62fa75e30bede38f363f75084d7b1fbc068917af0",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0104",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0104.jpg",
+      "imageHash": "9d742830ba6dd20206515bd6754bfdb752e3a558a18eb36b81fa21b343dc8f30",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0105",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0105.jpg",
+      "imageHash": "114af6f9119cc2ec559e70e15c1fc91ee23fe537aaff798021a9fc901f7cf223",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0106",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0106.jpg",
+      "imageHash": "6c5556296cf01c46c8bcb9d7eb5212c70541a0da5402b9a81168f968e6e88bb4",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0107",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0107.jpg",
+      "imageHash": "3dd09db64030246d3cd7268ea2007da530c25bac7fbb33327652c8e35825660a",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0108",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0108.jpg",
+      "imageHash": "90004b2fd7f3e5cd8e7fb708fdf87efb897d5c16cdde1410f5773a30b155a818",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0109",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0109.jpg",
+      "imageHash": "a1777fbf207d1616ea555e321ae1468fe83b30933885b694e221b688ff3311d3",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0110",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0110.jpg",
+      "imageHash": "b4c715ceab427a1cb375df9edc640e3cb9617fc447734a81c6c798b8e5d2a36d",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0111",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0111.jpg",
+      "imageHash": "0952883649b66b9e76b24ca3898f0ce8236db5fbd31e0d034dbb0cc01ff4a572",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0112",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0112.jpg",
+      "imageHash": "660a70a1c0f4a5d7bffcdebdc22a1ceeae7b0a8c2d2a6ea5313a6cdb84fdbd95",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0113",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0113.jpg",
+      "imageHash": "2a489731e42339ff4407dc50b8876de19b42ebb6b0e0d192fa165ad3f6837f66",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0114",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0114.jpg",
+      "imageHash": "a0b1fab9548e8c2aee00edea1788cf20cb48e970f1bcc88b4d34cb89e56b22d1",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0115",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0115.jpg",
+      "imageHash": "97c5f8ec8effbeb60a7288ded150a57ffe950c115cef7128d0a611bceaf0778e",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0116",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0116.jpg",
+      "imageHash": "57008a1f318f913e3d3ed5177292e97014da306b0e2b05e522138968a739d845",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0117",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0117.jpg",
+      "imageHash": "ba5e049a7aea64a7c84aaea72fd091555a3bba692205b4dc6767cce4fba18261",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0118",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0118.jpg",
+      "imageHash": "3e9350bc32b59e627450d429eca5c5bb27c7c40621c2e4031599c3bf48828c6b",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0119",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0119.jpg",
+      "imageHash": "d4c0b54af7d07c74976258d1d70ca3986b1122262e9b331777049795ca5322c3",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0120",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0120.jpg",
+      "imageHash": "4678d9e3d05384d093268fa576b8f02323e7d3454a0b3e6c2222e4eeafdc735f",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0121",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0121.jpg",
+      "imageHash": "ff995f6925d6638289164c3b82042988edde0009d90cc137c04691755056cac6",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0122",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0122.jpg",
+      "imageHash": "fdf616d18ad8867e6cdfd624a43fceb4e3b218ef19b965077c06557fbded51ec",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0123",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0123.jpg",
+      "imageHash": "a53f597a6c71edb0cd900cb44505a163df017e0a01bd67ade2ed3ff9d0b5d203",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0124",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0124.jpg",
+      "imageHash": "85915a1ca92ed50d42fb1c27ff2d16614ac88e9e9e717f9c15c0a30cc3aeeccf",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0125",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0125.jpg",
+      "imageHash": "dd778032fe67365532adf41113d737cae698aa8d3273d203eb4b51c58b0cd158",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0126",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0126.jpg",
+      "imageHash": "335f68fe7cd20d59a7d5d29a15cff11a7d2a31fdeb11b60bbb82e2ea6c5cbb39",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0127",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0127.jpg",
+      "imageHash": "b4e03740d274a24a95f60bc0539d05420862b36d715b16ae53ddbf3754c3fef3",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0128",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0128.jpg",
+      "imageHash": "049e7d0f7464df2c335fbd315b52a319af2a280a20539fd83c77cb10ceca4778",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0129",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0129.jpg",
+      "imageHash": "28eff13f4fcc0220b0162026a33a4270f3b9d2a0b61cb2dc311f16aacc777233",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0130",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0130.jpg",
+      "imageHash": "76b5f164c735728062d95b6f6b83f2010f15e3a96b86b1b16fba1a3d74200ee7",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0131",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0131.jpg",
+      "imageHash": "58364e63e63169c0271a6e6d608f3ce29f9c80a73017310875155671dd8d67b1",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0132",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0132.jpg",
+      "imageHash": "136fd917466ede118ca6f3413d1eccd1e22a6f29b25232cf22696de6fe5a24e5",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0133",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0133.jpg",
+      "imageHash": "e45d51940b35f060a8a823a57e71352a8b628a96f4da54a9b95f85c6a1bde8aa",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0134",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0134.jpg",
+      "imageHash": "13b265bf1180b7374fff861897c8e2954cac159b2d1c86df56fae23619110f98",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0135",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0135.jpg",
+      "imageHash": "96b73ac32fc3064dc5ca4f6a538bb27886117124a9cd49573dd4c97e1197a6f0",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0136",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0136.jpg",
+      "imageHash": "98c26bb0242dc8b5e2ed89bd3063518d85ac9601c17f531d8ae3b79d9fda8219",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0137",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0137.jpg",
+      "imageHash": "388c3e12474442c7a51ab89c4f54d49c0f3caabeace0782aa468515d9b193870",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0138",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0138.jpg",
+      "imageHash": "aedc28b48c142acdb47f15066f6c0d69d704d94a3aaeb11e8fe9c69fdcad2a34",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0139",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0139.jpg",
+      "imageHash": "83979cf323af98970a51bdd68abc50ecb40ad1205477690eb314d55b74fe90a0",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "gai0140",
+      "source": "AI",
+      "imagePathRelative": "site/assets/images/thumbnails/gai0140.jpg",
+      "imageHash": "3021168c8adec2b81f338c81cec0e0a219eff1c299a43ba99539769422801bfb",
+      "framePolicy": "existing-ai-thumbnail-at-00:00:01"
+    },
+    {
+      "id": "pev0001",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0001.jpg",
+      "imageHash": "839df57e8498b21b0950d2df0859aad58c147350f5b136df9abaa55af918ff8b",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0002",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0002.jpg",
+      "imageHash": "1abd7ede8bf45ebc5de98eade871fd1998cbc0f534a19fcc4697409efe2f48f9",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0003",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0003.jpg",
+      "imageHash": "c4c7e5eb70f0fe97d1daa7119f8a5eb88d246dea9f5179e7c89785d750b5f796",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0004",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0004.jpg",
+      "imageHash": "b8859a95679bfb35b6a02821ec15614e36d191dc8cd3a4c089eef60a5f2932d2",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0005",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0005.jpg",
+      "imageHash": "ecbac9e6cd2922482a52fc9878084692082d430eb61cb1ccc482651c1608bcf8",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0006",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0006.jpg",
+      "imageHash": "754986ce08cfe86e291773b8bdae12c76f7e14fdd0b5ac1aaee455d3426e7783",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0007",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0007.jpg",
+      "imageHash": "6f47c0b4dd0a11c19bedfd5646acb76ee6a89d63998bffcbe8969db7278dd932",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0008",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0008.jpg",
+      "imageHash": "e0529f6dc766cb89853338d2853f108faad2765214871672426d08fff287e79b",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0009",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0009.jpg",
+      "imageHash": "5bf1f6ccf7e4b6e7dea479c1f42d8a37e03196d7d966348d5ce570081defb8d0",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0010",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0010.jpg",
+      "imageHash": "21548cc593633eab52df7bf25445be77fb9edb0edee2f3502f1b3344a197d17d",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0011",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0011.jpg",
+      "imageHash": "17db85d2b481995de3ad89d8cf49637036203225839977aaf77ed446f48e6edc",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0012",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0012.jpg",
+      "imageHash": "bf22917bd01e219b7951a8ba7d55067ae9343efbd8da0a1a7677ada1c4fbcc68",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0013",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0013.jpg",
+      "imageHash": "4cad67c77622d1588b09f0c277aee205d7ece9fd749eb54a5dc46bafd5494c32",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0014",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0014.jpg",
+      "imageHash": "a9eafa79e3308046bfda944bfd742fa105ef5e53843efcf737ec2b312faecac1",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0015",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0015.jpg",
+      "imageHash": "2b16b06c45c4f6a3fe2abad453eb489c19765addef8300e037b450b2980c8411",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0016",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0016.jpg",
+      "imageHash": "08585200d7ae021aa1d4c7a0d977dc6a5061dc208330f709b3d08356cb6c4046",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0017",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0017.jpg",
+      "imageHash": "41545934e19540347dc86bd5515aa535f536ccc8620e15ed2974776b636af87c",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0018",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0018.jpg",
+      "imageHash": "10a084723c932baeae8aad9b97df5b91e519e6cbf6ab69efbde8b1767655bc20",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0019",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0019.jpg",
+      "imageHash": "69c60b7b736ff4e9f7c30cfa7b1d34556d4272030b11e053391d79a1fd8c073a",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0020",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0020.jpg",
+      "imageHash": "2220b03294e6c2910dfcb28eb595a85c4886159e3d6b97bfd89a6a6fb57ffd5d",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0021",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0021.jpg",
+      "imageHash": "fc8189e9c62b7d6f0a9733757cd3839a42ce2898b571c87fa2fa1c56c1549dc1",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0022",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0022.jpg",
+      "imageHash": "1da390421ec72e4c586667d8af57516f370bb3b9b3928180e2afd980a77e0392",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0023",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0023.jpg",
+      "imageHash": "552ed01e8b837a480fd1aec1ac040c81ed7f9ef627d6f07e258b025683131357",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0024",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0024.jpg",
+      "imageHash": "42f38c45fe91d5d13e14d45bc6357dc915d809350d025d79f509e1150e1b1aa9",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0025",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0025.jpg",
+      "imageHash": "0e230fc08fc02c5c9bcbb81f01a594df08332adae32a7180b5263f7065f13c6c",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0026",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0026.jpg",
+      "imageHash": "8d826e18c7482f44c6109647b0dc65ac0b66118d7f5733a0fc371dcb19ebfb0a",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0027",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0027.jpg",
+      "imageHash": "f702728f0cc609552eac296e3ff4e1d6ebf2abd437eb827008c44910bc712db3",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0028",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0028.jpg",
+      "imageHash": "e5fe9926b927342a0c76dd7037f5b21de4890190b961abb89c9d9f25f51fd323",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0029",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0029.jpg",
+      "imageHash": "340c5cf18b6ca8fe01bcfee500138b19b84b489a2c3fff2e1731049f677094fb",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pev0030",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pev0030.jpg",
+      "imageHash": "d4b8accb64262b00d97b7e502942c63e1110c8b5752412a5044dbb68220ae015",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0001",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0001.jpg",
+      "imageHash": "d47c1f6c3b8ed0db93604cf17a6caa0deefd189b192be4337afd25fe2a67b818",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0002",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0002.jpg",
+      "imageHash": "4f035cf952a5a1d195b1f0972cb7dfb7cb6aca53d4eefe6d5b8a0bcadb3ef438",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0003",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0003.jpg",
+      "imageHash": "8ff05a508924878dfa81cb3158e4eac328e6f82c12216ea1ca150d2cd45f7858",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0004",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0004.jpg",
+      "imageHash": "563120609d4730a2b1c6a616f30f3967c9a325a7175f7c6f946045880322e4c4",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0005",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0005.jpg",
+      "imageHash": "bb4cccb40d0debd9f07263094019af2361d7584164f7edefc407e723a94ce5fc",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0006",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0006.jpg",
+      "imageHash": "471386f483a9a621b1e58fbcbadf6991e6c58db2c04067215d7a4029924a4332",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0007",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0007.jpg",
+      "imageHash": "f9091d1193b7b625da9abc8f86d9ac70440325c7390c9c049da69a2580914820",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0008",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0008.jpg",
+      "imageHash": "dea376b0f1253fa67af171f8425b104f62560aa3343ff1168fb8d9dfa6d9c09f",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0009",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0009.jpg",
+      "imageHash": "6fe0c55d11b17141c7a5073ebec18eed87a8210e72d8405047d825fb85a4ce61",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0010",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0010.jpg",
+      "imageHash": "1d2943099aea0dfbe913ede38a18cfb085b29192e0b2a2e013548efeb449e48a",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0011",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0011.jpg",
+      "imageHash": "4347c32fd0a461a12aa1f1ade9c737d0bfe9483196eb86af299c1c1983393e2c",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0012",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0012.jpg",
+      "imageHash": "66bbb002cd2215127d98b3ffc2a3b439f941108264e54a271ba1dcf8671ba9ad",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0013",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0013.jpg",
+      "imageHash": "5d511908d70442fd38dc99dd35aa192f3acd0210a2e319949636318136068fd1",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0014",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0014.jpg",
+      "imageHash": "8cf1c7b32f444e9488da1db74e3ae2c1c45df6a04a5731c769237860fa82efa5",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0015",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0015.jpg",
+      "imageHash": "51895e4e6e11b6b9588f2a40f9f1a9fbc311cc952ff918a19a831bc05baaeda5",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0016",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0016.jpg",
+      "imageHash": "78251411030728c510c8eeb25d5fb5e9d72614999ae5c2075ed45bfb08d7ab7f",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "phy0017",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/phy0017.jpg",
+      "imageHash": "ca2d2be118992137d8421474b0f5b6890608cbe035e0de43c4567ceaafb8f72e",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pjo0001",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pjo0001.jpg",
+      "imageHash": "c49061e4f6e2164fe94b808d824eff9f5a139a8b4ddb793a4f8a903beaf925a7",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "pjo0002",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/pjo0002.jpg",
+      "imageHash": "af3b1a8f0848e2f46de4ef90d6cf7b88d5099f64950fd8c45375f7c8b5d4f73a",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "ple0001",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/ple0001.jpg",
+      "imageHash": "607b736c37268f2ab72fec59341a2cfdf7fa5205b699d7da8aa77948ed62331c",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "ple0002",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/ple0002.jpg",
+      "imageHash": "3a6baa3d2d13e3feedec2b1d233e9c3f66df78effa201026d638ae222530fcde",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "ple0003",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/ple0003.jpg",
+      "imageHash": "9b8565e8c65a9158afc4d53105d5813e32f7a9adaaebb5a2b8304127caacd5b0",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "ple0004",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/ple0004.jpg",
+      "imageHash": "d4c3c0038de9f9a908692d17f014d29ee4d6e6d74c563a734fc1ad22a16bae2c",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "ple0005",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/ple0005.jpg",
+      "imageHash": "fbfca798efae9b1188bec6037bac80b095fad53f61cc49dca8e532fe4f3172d4",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "ple0006",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/ple0006.jpg",
+      "imageHash": "d520b1d786b50795b571fb50c28460ffc19519a5f6b6081156b2e7db0e505eea",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "ple0007",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/ple0007.jpg",
+      "imageHash": "c4a0ad7684a2cf6600f13b4d0853880bf38987da78b439a3c2e2bf8faf330484",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "ple0008",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/ple0008.jpg",
+      "imageHash": "23490e44848b22067c8d9c49e83fd3ad14f12e0f268cd9692ce5661d98e046f1",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "ple0009",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/ple0009.jpg",
+      "imageHash": "3e222870652c0fdfb3b954bbaf9f8f374ee31eab9698547427dcd1affcf4f156",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "ple0010",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/ple0010.jpg",
+      "imageHash": "6d58f8825ae5a2765e4362ff27d15bc94501679d0fffa90806837a2ff2c7ba7c",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    },
+    {
+      "id": "ple0011",
+      "source": "Human",
+      "imagePathRelative": "site/assets/images/thumbnails/participants/ple0011.jpg",
+      "imageHash": "b3d77351a24409de7eb0089055d4a15b161a4725fd84d59347ea90f7def96936",
+      "framePolicy": "participant-first-decodable-frame-at-zero"
+    }
+  ],
+  "csv": {
+    "path": "data/analysis/imageplot-features.v1.csv",
+    "sha256": "652c8dd6a05fc853a3cc9a33974d1dc2e964cc767987b8bca6758d6c052f02ab"
+  }
+}

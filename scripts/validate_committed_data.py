@@ -1133,6 +1133,16 @@ def collect_errors(root: Path = ROOT) -> list[str]:
                 root,
             )
         )
+    imageplot_path = root / "site/assets/data/imageplot-features.v1.json"
+    if imageplot_path.exists():
+        from imageplot_features import validate_public_sidecar
+
+        errors.extend(
+            validate_public_sidecar(
+                load("site/assets/data/imageplot-features.v1.json", root),
+                expected_ids,
+            )
+        )
     return errors
 
 
