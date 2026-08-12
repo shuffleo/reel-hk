@@ -919,22 +919,30 @@ export function layoutFocusColumn(
     ? options.distanceSpan
     : 32;
   const count = neighborIdsOrdered.length;
+  const neighborDistances = neighborIdsOrdered.map((id) => {
+    const rawSimilarity = similarities instanceof Map
+      ? similarities.get(id)
+      : similarities?.[id];
+    const similarity = Number.isFinite(rawSimilarity) ? rawSimilarity : 0;
+    return Math.min(2, Math.max(0, 1 - similarity));
+  });
   const relatedColumnHeight = count === 0
     ? 0
     : count * relatedHalfHeight * 2 + Math.max(0, count - 1) * rowGap;
   const totalHeight = Math.max(focusHalfHeight * 2, relatedColumnHeight);
+  const maxDistance = neighborDistances.length > 0
+    ? Math.max(...neighborDistances)
+    : 0;
+  const relatedWidth = count === 0
+    ? 0
+    : columnGap + relatedHalfWidth * 2 + maxDistance * distanceSpan;
   const totalWidth = (
     focusHalfWidth * 2
-    + columnGap
-    + relatedHalfWidth * 2
-    + distanceSpan * 2
+    + relatedWidth
   );
   const left = cx - totalWidth / 2;
   const focusX = left + focusHalfWidth;
-  const neighborBaseX = left
-    + focusHalfWidth * 2
-    + columnGap
-    + relatedHalfWidth;
+  const neighborBaseX = left + focusHalfWidth * 2 + columnGap + relatedHalfWidth;
   const focusPosition = {
     x: focusX,
     y: cy,
@@ -942,11 +950,8 @@ export function layoutFocusColumn(
   };
   const topY = cy + totalHeight / 2 - relatedHalfHeight;
   const neighbors = neighborIdsOrdered.map((id, index) => {
-    const rawSimilarity = similarities instanceof Map
-      ? similarities.get(id)
-      : similarities?.[id];
-    const similarity = Number.isFinite(rawSimilarity) ? rawSimilarity : 0;
-    const distance = Math.min(2, Math.max(0, 1 - similarity));
+    const distance = neighborDistances[index];
+    const similarity = 1 - distance;
     return {
       id,
       similarity,

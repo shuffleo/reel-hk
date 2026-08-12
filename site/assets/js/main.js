@@ -98,6 +98,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let viewState = createViewState();
     const mouse = new THREE.Vector2();
     let highlightedMesh = null;
+    let hoveredMesh = null;
+    let focusCenterObject = null;
     let hoverHighlight = null;
     let tourHighlight = null;
     let tourController = null;
@@ -1950,6 +1952,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const object = composition.objectsById.get(id);
             if (!object) return;
             const scale = object.userData.baseScale.clone().multiplyScalar(target.scale);
+            object.userData.focusBaseScale = scale.clone();
             if (!animate) {
                 object.position.set(
                     target.position.x,
@@ -1973,6 +1976,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const targetIds = new Set(composition.targets.keys());
         activeObjects().forEach((object) => {
             if (targetIds.has(object.userData.id) || !object.userData.baseScale) return;
+            delete object.userData.focusBaseScale;
             if (!animate) {
                 object.scale.copy(object.userData.baseScale);
                 return;
@@ -2029,6 +2033,8 @@ document.addEventListener('DOMContentLoaded', () => {
         focusActive = true;
         focusTransitioning = false;
         focusCenterId = object.userData.id;
+        focusCenterObject = object;
+        hoveredMesh = null;
         focusNeighborIds = [...neighborhood.neighborIdsOrdered];
         focusHighlight = highlight;
         focusPlaybackUnmuted = false;
@@ -2093,6 +2099,13 @@ document.addEventListener('DOMContentLoaded', () => {
         focusNeighborIds = [];
         focusVisibleIds = null;
         focusHighlight = null;
+        if (hoveredMesh?.userData?.baseScale) {
+            hoveredMesh.scale.copy(
+                hoveredMesh.userData.focusBaseScale ?? hoveredMesh.userData.baseScale,
+            );
+        }
+        hoveredMesh = null;
+        focusCenterObject = null;
         highlightedMesh = null;
         clearSimilarityLines();
         clearFocusSimilarityLabels();
@@ -2105,6 +2118,9 @@ document.addEventListener('DOMContentLoaded', () => {
             document.body.classList.remove('focus-active');
             preFocusCamera = null;
             preFocusPositions = new Map();
+            activeObjects().forEach((object) => {
+                delete object.userData.focusBaseScale;
+            });
             clearLabelHoverState();
             renderSimilarityHighlights();
             applyControlPolicy(viewState.layout);
@@ -2700,10 +2716,22 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
         focusUnmuteButton?.addEventListener('click', () => {
-            if (!focusActive || highlightedMesh?.userData?.kind !== 'video') return;
+            if (!focusActive || focusCenterObject?.userData?.kind !== 'video') return;
             focusPlaybackUnmuted = !focusPlaybackUnmuted;
-            if (hoverPreviewVideo) {
+            if (focusPlaybackUnmuted && (
+                !hoverPreviewVideo
+                || hoverPreviewMesh !== focusCenterObject
+            )) {
+                startHoverVideoPreview(focusCenterObject, { allowUnmute: true });
+            } else if (hoverPreviewVideo) {
                 hoverPreviewVideo.muted = !focusPlaybackUnmuted;
+                if (focusPlaybackUnmuted) {
+                    hoverPreviewVideo.play().catch(() => {
+                        focusPlaybackUnmuted = false;
+                        hoverPreviewVideo.muted = true;
+                        syncFocusUnmuteButton();
+                    });
+                }
             }
             syncFocusUnmuteButton();
         });
@@ -2816,9 +2844,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function onPointerDown(event) {
+        const chromeTarget = event.target?.closest?.(
+            '#view-controls, #filter-controls, #navigation-controls',
+        );
         if (
             event.button !== 0
-            || event.target !== renderer.domElement
+            || (
+                event.target !== renderer.domElement
+                && (!focusActive || chromeTarget)
+            )
             || document.body.classList.contains('tour-active')
             || focusTransitioning
         ) {
@@ -2860,10 +2894,18 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         const isTap = !isPointerDrag(start, current);
         const targetIsCanvas = event.target === renderer.domElement;
+        const chromeTarget = event.target?.closest?.(
+            '#view-controls, #filter-controls, #navigation-controls',
+        );
         const tourActive = document.body.classList.contains('tour-active');
         const welcomeOpen = preloader.style.display !== 'none';
         clearPointerGesture();
-        if (!isTap || !targetIsCanvas || tourActive || welcomeOpen) return;
+        if (!isTap || tourActive || welcomeOpen || chromeTarget) return;
+        if (!targetIsCanvas && focusActive) {
+            exitFocus({ restoreCamera: true });
+            return;
+        }
+        if (!targetIsCanvas) return;
 
         const object = objectAtPointer(event);
         const action = focusTapAction({
@@ -2886,7 +2928,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function setHighlightedMesh(nextMesh) {
-        if (focusActive) return;
+        if (focusActive) {
+            setFocusedHoveredMesh(nextMesh);
+            return;
+        }
         if (nextMesh === highlightedMesh) return;
         if (highlightedMesh) {
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
@@ -2905,10 +2950,43 @@ document.addEventListener('DOMContentLoaded', () => {
         updateHoverDetailHud(highlightedMesh);
     }
 
+    function setFocusedHoveredMesh(nextMesh) {
+        if (
+            nextMesh
+            && nextMesh.userData.id !== focusCenterId
+            && !focusNeighborIds.includes(nextMesh.userData.id)
+        ) {
+            nextMesh = null;
+        }
+        if (nextMesh?.userData.id === focusCenterId) nextMesh = null;
+        if (nextMesh === hoveredMesh) return;
+        if (hoveredMesh) {
+            hoveredMesh.scale.copy(
+                hoveredMesh.userData.focusBaseScale ?? hoveredMesh.userData.baseScale,
+            );
+        }
+        clearHoverVideoPreview();
+        hoveredMesh = nextMesh;
+        if (hoveredMesh) {
+            hoveredMesh.scale.copy(
+                hoveredMesh.userData.focusBaseScale ?? hoveredMesh.userData.baseScale,
+            ).multiplyScalar(1.12);
+            if (focusUnmuteButton) focusUnmuteButton.hidden = true;
+            updateHoverDetailHud(hoveredMesh);
+            startHoverVideoPreview(hoveredMesh);
+            return;
+        }
+        setFocusUnmuteVisible(focusCenterObject?.userData.kind === 'video');
+        syncFocusUnmuteButton();
+        updateHoverDetailHud(focusCenterObject);
+        if (focusCenterObject?.userData.kind === 'video') {
+            startHoverVideoPreview(focusCenterObject, { allowUnmute: true });
+        }
+    }
+
     function checkIntersections() {
         if (
-            focusActive
-            || focusTransitioning
+            focusTransitioning
             || document.body.classList.contains('tour-active')
         ) return;
         raycaster.setFromCamera(mouse, camera);

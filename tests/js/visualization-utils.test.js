@@ -612,4 +612,7 @@ test('focus column keeps the center left and ranks four neighbors vertically', (
   assert.equal(layout.neighbors[0].similarity, 0.9);
   assert.ok(Math.abs(layout.neighbors[0].distance - 0.1) < 1e-9);
   assert.ok(Math.abs(layout.neighbors[3].distance - 0.4) < 1e-9);
+  const solo = layoutFocusColumn({ x: 10, y: 4, z: 0 }, [], new Map());
+  assert.equal(solo.focusPosition.x, 10);
+  assert.equal(solo.focusPosition.y, 4);
 });
