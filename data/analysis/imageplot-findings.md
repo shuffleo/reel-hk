@@ -84,7 +84,9 @@ Direct standardization by primary `B_CatCode` using pooled category shares.
 - Legible candidates: IP_SatMed, IP_BrtEnt
 - Checklist: `{"stable_axes": true, "audience_legible": true, "non_redundant": true, "namespace_safe": true, "maintenance_ok": true, "survives_standardization": true}`
 - Rationale: Ship a curated Pixel view with offline coordinates.
-- **Status:** shipped as Video-only `Pixel` layout using `video-pixel-v1` PCA coordinates and Pixel-feature cosine edges (separate from CLIP `video-v2`).
+- **Status:** shipped as the first-class `Pixel Information` space using
+  `video-pixel-v1` 2D/3D PCA coordinates and Pixel-feature cosine edges
+  (separate from CLIP `video-v2`).
 
 ## Figures
 - `data/analysis/figures/source-counts.png`

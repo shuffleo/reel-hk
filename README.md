@@ -2,24 +2,27 @@
 
 An exploratory artefact from the 20 July 2025 Réel 香港：油麻地 AI 遊 walking tour and workshop. It places 140 Recraft + Kling videos and 60 Human-captured participant videos in a joint Three.js image latent space using CLIP embeddings and t-SNE coordinates.
 
-The site also provides a separate multilingual text-label space for exploring official BEAM(S) labels and approved Human tag projections. Video and Label spaces remain separate; their cosine scores are not cross-comparable.
+The site provides three explicit spaces: Video Embedding, Pixel Information,
+and Text Embedding. Their coordinates and cosine scores remain separate and are
+not cross-comparable.
 
 Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Analytics work and the ImagePlot still-image browser (v2.2). ImagePlot is a methodological reference only: its formulas were independently reimplemented for this repository’s committed thumbnails. ImagePlot itself is a still-image tool, not a video/text backend, and its UI was not copied.
 
 ## Experience
 
-- 3D, 2D scatter, 2D grid, Video-only Pixel (Image Features), and Label-only BEAMS layouts
-- Video and Label representations
+- Video Embedding, Pixel Information, and Text Embedding spaces
+- 3D, 2D Grid, and 2D Scatter layouts for every space
+- Text-only BEAMS layout
 - Orbit and direct mouse navigation
-- True separately reduced 2D Video and Label projections when selected
-- Offline Pixel layout from still-frame ImagePlot-parity features (separate `video-pixel-v1` namespace)
+- True separately reduced 2D Video, Pixel, and Text projections when selected
+- Offline Pixel 2D/3D projections from still-frame ImagePlot-parity features (separate `video-pixel-v1` namespace)
 - Projection-aware 2D grids with configurable items per row
 - BEAMS: five horizontal keyword grids (B/E/A/M/S), three labels per row, sidebar spacing controls
 - BEAM(S), label, AI/Human source, and AI pipeline filters
 - Live label sizing, collision-free grid spacing, scatter spread, cosine-neighborhood threshold, and dim strength
 - Numeric zoom and screen-space pan steppers synchronized with Fit and mouse controls
 - Same-space neighborhood links with configurable threshold and dimming
-- Focus mode: tap a Video or Label to hide unrelated nodes, ring up to 10 neighbors, lock navigation, and restore the exact camera on exit
+- Focus mode: tap a node to enlarge a fixed-size focus on the left, show four ranked neighbors on the right, lock navigation, and restore the exact camera on exit
 - Focused Video muted autoplay with an accessible unmute control (thumbnail fallback if blocked)
 - Native HTML/CSS floating chrome (Explore/Navigation start collapsed for new users; sidebar includes Debug)
 - Driver.js guided tour docked bottom-left with scene-driven focus across views
@@ -36,7 +39,7 @@ private GitHub repository
 │       ├── data/video-index.v2.json  public video runtime index
 │       ├── data/label-index.v1.json  public text-label runtime index
 │       ├── data/imageplot-features.v1.json  compact still-frame feature sidecar
-│       ├── data/projections/        selected 2D coordinates (CLIP/BGE + Pixel)
+│       ├── data/projections/        selected 2D/3D coordinates (CLIP/BGE + Pixel)
 │       ├── data/label-similarity-edges.v1.json
 │       ├── data/video-similarity-edges.v1.json
 │       ├── data/video-pixel-similarity-edges.v1.json
@@ -64,7 +67,7 @@ Folders represent provenance only. JSON stores identity, BEAM(S), tags, author, 
 ### 2D layout and interaction behavior
 
 2D Scatter uses the separately selected two-coordinate projection for the active
-Video or Label space. 2D Grid maps those same coordinates into a fixed grid
+Video, Pixel, or Text space. 2D Grid maps those same coordinates into a fixed grid
 with a lightweight recursive partition, preserving projected neighborhoods as
 far as the requested items-per-row value allows; variable-size thumbnails and
 labels are then spaced collision-free. The Grid control changes the number of
@@ -73,23 +76,26 @@ items per row and relayouts immediately.
 Video thumbnails are billboards and remain camera-facing during orbit, pan, and
 zoom. Fit uses a median-based target for the dominant cluster while retaining
 the full bounds needed to keep valid outliers visible. Canvas taps enter
-**focus mode** (not a modal): unrelated nodes hide, up to 10 same-space
-neighbors ring the selection, navigation locks, and Escape / center / empty
-background restores the exact pre-focus camera. Filter changes exit focus
+**focus mode** (not a modal): the selected node moves left and enlarges to a
+fixed viewport-relative size; up to four same-space neighbors appear in a
+ranked right column. Connector length and white similarity labels communicate
+closeness, unrelated nodes fade out, navigation locks, and Escape / center /
+empty background restores the exact pre-focus camera. Filter changes exit focus
 before applying and fitting.
 
-Pixel mode is Video-only. It uses offline PCA coordinates from curated
-still-frame ImagePlot features (`video-pixel-v1`) and Pixel-feature cosine
-edges. It is never presented as CLIP semantic similarity.
+Pixel Information uses offline PCA coordinates from ten curated still-frame
+ImagePlot features (`video-pixel-v1`) and Pixel-feature cosine edges. It is
+never presented as CLIP semantic similarity. The HUD shows five readable
+features; the full 77-feature sidecar remains an analysis artifact.
 
-BEAMS mode is Label-only. It lays out five category grids horizontally
+BEAMS mode is Text-only. It lays out five category grids horizontally
 (B → E → A → M → S), places every keyword for that category at most three per
 row, and renders dimmed Chinese/English taxonomy headers above each grid.
-Switching to Video while BEAMS is active falls back to 2D Grid. Sidebar
+Switching to Video or Pixel while BEAMS is active falls back to 2D Grid. Sidebar
 inter-grid and within-grid gap controls retune spacing without rebuilding
 artifacts.
 
-Neighborhood edges are loaded separately for Video and Label. Hover and the
+Neighborhood edges are loaded separately for Video, Pixel, and Text. Hover and the
 guided tour can dim unrelated nodes and draw qualifying edges; tour focus and
 pointer hover are independent highlight sources. The welcome screen offers Free
 explore or a Driver.js capability tour that switches representation/layout,

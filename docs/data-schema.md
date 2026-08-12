@@ -115,8 +115,8 @@ and the Video embedding-manifest hash. Build it with:
 npm run build:video-edges
 ```
 
-Video and Label edge artifacts must never be mixed: each graph stays inside its
-own vector space. Shared cosine construction lives in
+Video, Pixel, and Text edge artifacts must never be mixed: each graph stays
+inside its own vector space. Shared cosine construction lives in
 `scripts/similarity_edges.py`.
 
 ## ImagePlot still-frame features and Pixel space
@@ -147,7 +147,7 @@ Model registry: `data/model-pipelines.json`.
 ## Public BEAMS taxonomy
 
 `site/assets/data/beams-taxonomy.v1.json` is the hashed public taxonomy used by
-the Label-only BEAMS layout (category codes, Chinese/English names, and
+the Text-only BEAMS layout (category codes, Chinese/English names, and
 canonical label lists). Runtime never reads private `data/beams-taxonomy.json`
 directly.
 
@@ -157,12 +157,12 @@ At runtime the sidebar threshold is a display filter. Its default is `0.80` for
 Video, `0.61` for Label/Text, and `0.85` for Pixel-feature edges. It can be
 lowered or raised live; it does not recompute embeddings. The separate
 dim-strength control maps `0%` to no dimming and `100%` to fully transparent
-unrelated nodes. Hovering a Video or Label node keeps qualifying visible
+unrelated nodes. Hovering a Video, Pixel, or Text node keeps qualifying visible
 neighbors bright, draws links between their live scene positions, and dims
 other visible nodes in the active representation. Canvas taps enter focus mode
-(capped at 10 same-space neighbors). Guided-tour focus uses the same edge
-artifacts with a separate highlight context so clearing hover does not clear
-tour focus.
+(capped at four same-space neighbors, arranged left/right with similarity
+labels). Guided-tour focus uses the same edge artifacts with a separate
+highlight context so clearing hover does not clear tour focus.
 
 ## Runtime navigation and display controls
 
@@ -170,8 +170,8 @@ Label size, Grid gap (default `4`), BEAMS inter-grid/within-grid gaps (defaults
 `12` / `2`), Grid items per row, Scatter spread (default `45×`, range up to
 `60×`), edge threshold, dimming strength, crosshair preference, numeric zoom,
 and pan step are display parameters and can change live. Grid assignment
-consumes the selected `coordinates2d` records through a deterministic recursive
-partition before applying collision-aware cell measurements. BEAMS assignment
+consumes the active space's selected 2D records through a deterministic
+recursive partition before applying collision-aware cell measurements. BEAMS assignment
 follows taxonomy order inside each of five horizontal category grids (max three
 labels per row). `100%` zoom is the distance from the latest successful Fit;
 larger percentages move closer and smaller percentages move farther away. Fit

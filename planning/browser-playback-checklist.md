@@ -42,9 +42,13 @@ Open <http://127.0.0.1:8000> (or the deployed Pages URL) and confirm:
 - [ ] the browser console has no CORS or MIME errors.
 
 ### Focus / layouts
-- [ ] Video and Label focus work in 3D, 2D Scatter, 2D Grid;
-- [ ] Label focus works in BEAMS;
-- [ ] Pixel layout is Video-only and shows Image Features neighbors;
+- [ ] Video Embedding, Pixel Information, and Text Embedding work in 3D,
+      2D Scatter, and 2D Grid;
+- [ ] Text Embedding works in BEAMS;
+- [ ] Pixel Information shows Image Features neighbors, validated 3D
+      coordinates, and five curated HUD fields;
+- [ ] Focus enlarges the selected node on the left, stacks four related nodes
+      on the right, labels similarity, and fades unrelated nodes smoothly;
 - [ ] Escape / center tap / empty background restores the pre-focus camera;
 - [ ] filter changes exit focus then apply + fit;
 - [ ] Explore and Navigation start collapsed on a fresh profile.

@@ -57,10 +57,12 @@ Before promoting a new semantic bundle:
    BEAMS taxonomy hash, manifest hashes, and atomically replaces
    `site/assets/data`. A failed promotion leaves the previous runtime bundle
    untouched.
-6. Serve the staged/active `site/` locally and check Video and Label 3D, Grid,
-   2D Scatter, Video Pixel, and Label BEAMS views before committing or deploying.
-   Confirm focus mode entry/exit, pipeline + AI/Human filters, and muted
-   focused-video autoplay with unmute.
+6. Serve the staged/active `site/` locally and check Video Embedding, Pixel
+   Information, and Text Embedding in 3D, 2D Grid, and 2D Scatter; check
+   Text-only BEAMS before committing or deploying. Confirm focus mode
+   entry/exit, four-neighbor left/right composition, pipeline + AI/Human
+   filters, curated Pixel HUD fields, and muted focused-video autoplay with
+   unmute.
 
 Do not copy candidate files directly into `site/assets/data`. Do not select a
 new Video encoder or Label model by “first passing” status; any selected model
@@ -79,15 +81,16 @@ Open <http://127.0.0.1:8000> and verify:
 - the runtime manifest and every served artifact load without hash errors;
 - 2D Scatter uses two-coordinate projection records when a selection is
   active;
-- Pixel layout (Video-only) loads `video-pixel-v1` coordinates and does not
-  claim CLIP similarity;
+- Pixel Information loads the validated `video-pixel-v1` 2D/3D coordinates and
+  does not claim CLIP similarity;
 - 2D Grid follows the selected projection, respects the items-per-row control,
   and keeps variable-size objects separated;
 - Label BEAMS shows five horizontal category grids with all keywords visible
   and responds to inter-grid / within-grid spacing;
-- focus mode works for Video and Label (≤10 neighbors, Escape restores camera);
-- Video and Label/Pixel neighborhood threshold, links, configurable dimming,
-  filters, and scene rebuilds restore correctly;
+- focus mode works across Video, Pixel, and Text (four related items, left/right
+  composition, eased entry/exit, Escape restores camera);
+- Video, Pixel, and Text neighborhood thresholds, links, similarity labels,
+  configurable dimming, filters, and scene rebuilds restore correctly;
 - Explore/Navigation start collapsed for a fresh browser profile;
 - sidebar Debug expands in-place (no floating bottom-left Debug button) and
   shows live FPS / frame ms / renderer memory;

@@ -111,7 +111,9 @@ Replace canvas modal (`#video-overlay`) with same-space focus across Video/Label
 
 ### Behavior
 - Hide unrelated nodes; show same-space related nodes + white edges.
-- Neighbors: `edgesForThreshold(..., maxEdges=10)`, similarity DESC then id tie-break; similarity-ordered ring (temporary Three.js positions only).
+- Neighbors: `edgesForThreshold(..., maxEdges=4)`, similarity DESC then id
+  tie-break; four similarity-ordered related nodes in the focus right column
+  (temporary Three.js positions only).
 - Lock orbit/pan/zoom/nav while focused; snapshot exact camera on enter; restore on exit.
 - Exit: tap center/background, Escape; filter changes exit then apply+fit; tour/representation clear focus.
 - Transfer: tap related neighbor; keep original camera snapshot.

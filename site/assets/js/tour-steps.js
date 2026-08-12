@@ -5,8 +5,8 @@ export const DUMMY_TOUR_STEPS = Object.freeze([
     focusIds: [],
     camera: { fit: 'scene' },
     copy: {
-      title: 'Start in the video space',
-      body: 'This tour demonstrates the explorer’s capabilities: switching spaces, focusing neighborhoods, and reading BEAMS.',
+      title: 'Start in Video Embedding',
+      body: 'This tour demonstrates the explorer’s capabilities: switching spaces, focusing neighborhoods, and reading the Text Embedding BEAMS view.',
     },
   },
   {
@@ -24,8 +24,8 @@ export const DUMMY_TOUR_STEPS = Object.freeze([
       pan: { x: 0, y: 0 },
     },
     copy: {
-      title: 'Hover reveals related videos',
-      body: 'A focused cluster shows how similarity neighborhoods connect nearby clips without leaving the scene.',
+      title: 'Read Video Embedding neighbors',
+      body: 'A focused cluster shows how Video Embedding similarity connects nearby clips without leaving the scene.',
     },
   },
   {
@@ -52,7 +52,7 @@ export const DUMMY_TOUR_STEPS = Object.freeze([
       zoomPercentage: 130,
     },
     copy: {
-      title: 'Cross into Label space',
+      title: 'Cross into Text Embedding',
       body: 'Labels live in their own multilingual embedding space. Focusing a few keywords shows related text neighborhoods.',
     },
   },
@@ -86,7 +86,7 @@ export const DUMMY_TOUR_STEPS = Object.freeze([
     camera: { fit: 'scene' },
     copy: {
       title: 'Your turn',
-      body: 'Change representation or layout, hover a node, and follow the relationships that interest you.',
+      body: 'Change space or layout, hover a node, and follow the relationships that interest you.',
     },
   },
 ]);
