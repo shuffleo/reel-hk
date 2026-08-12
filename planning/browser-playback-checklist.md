@@ -48,24 +48,42 @@ Open <http://127.0.0.1:8000> (or the deployed Pages URL) and confirm:
 - [ ] Pixel Information shows Image Features neighbors, validated 3D
       coordinates, and five curated HUD fields;
 - [ ] Design controls show the correct per-space/layout defaults and persist
-      changed thumbnail/label size and spacing values;
-- [ ] topbar expands into two rows, collapses to a top-left icon, and keeps
-      Orbit, Fit, and Mute/Unmute on the second row;
+      changed screen-relative thumbnail/label size, BEAMS title size, and
+      spacing values;
+- [ ] every topbar/sidebar/navigation icon is visible; the topbar has no
+      duplicate Explore title, expands into separate Space/Layout rows, and
+      collapses to a top-left restore icon with its controls hidden;
+- [ ] Orbit and Fit are hidden during focus; mute/unmute is hidden outside
+      focused Video;
 - [ ] Explore header remains visible while Filter/Design content scrolls;
-- [ ] Focus enlarges the selected node on the left, stacks four related nodes
-      on the right, labels similarity, physically shortens close connectors,
-      plays related hover previews, and fades unrelated nodes smoothly;
-- [ ] Escape / center tap / empty background restores the pre-focus camera;
+- [ ] Focus centers the hero above the shorter two-column HUD, stacks three
+      related nodes on the right, labels similarity, physically shortens close
+      connectors, and fades unrelated nodes smoothly;
+- [ ] the HUD gradient is flush edge-to-edge horizontally and does not chop at
+      the sidebar width;
+- [ ] record the focused node scale/camera, dismiss outside, wait for the
+      transition, and confirm the original scale/camera return without
+      re-hovering; repeat in Video 3D and Pixel Grid;
+- [ ] Text focus makes the hero label 2.5× its base size and related labels
+      remain legible;
+- [ ] Escape / center tap / empty background restores pre-focus positions,
+      scales, and camera;
 - [ ] filter changes exit focus then apply + fit;
 - [ ] Explore and Navigation start collapsed on a fresh profile.
+- [ ] Text BEAMS labels settle before category titles fade in; the BEAMS title
+      size slider changes titles live without a corner slide.
 
 ### Provenance
 - [ ] HUD shows AI/Human, pipeline label for AI, and duration as `m:ss`;
 - [ ] pipeline and source filters work;
-- [ ] Label HUD matching-video thumbnails remain available in and out of focus.
+- [ ] Label HUD matching-video thumbnails remain available in and out of
+      focus; hovering a tile enlarges it and plays a muted loop;
+- [ ] clicking a matching-video tile does not transfer focus or switch space;
 - [ ] hovered nodes expose a visible stable ID and `data-node-id`,
       `data-node-kind`, and `data-space` HUD attributes;
-- [ ] Debug contains Stats.js and no competing custom FPS/MS readout.
+- [ ] Debug contains four simultaneous Stats.js charts and the latest 25
+      scrollable interaction/load entries, with no competing custom FPS/MS
+      readout.
 
 Record browser versions, date, and any failures here before calling the public
 experience fully validated.

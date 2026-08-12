@@ -26,10 +26,14 @@ Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Ana
   threshold, and dimming defaults
 - Explore sidebar Filter and Design accordions with a sticky header
 - Hover HUD stable IDs for guided-tour anchoring
-- Focus mode: tap a node to enlarge a fixed-size focus on the left, show four ranked neighbors on the right, lock navigation, and restore the exact camera on exit
+- Focus mode: tap a node to frame a HUD-aware hero with three ranked neighbors
+  on the right, lock navigation, and restore pre-focus position, scale, and
+  camera state on exit
 - Focused Video muted autoplay with an accessible topbar unmute control, plus
-  muted looping previews for related-video hover
-- Stats.js performance monitor inside the collapsed Debug details
+  muted looping previews for related-video hover and label matching-video HUD
+  tiles
+- Four simultaneous Stats.js charts and a scrollable Debug log retaining the
+  latest 25 interaction/load entries
 - Native HTML/CSS floating chrome (Explore/Navigation start collapsed for new users; sidebar includes Debug)
 - Driver.js guided tour docked bottom-left with scene-driven focus across views
 - On-demand WebM playback from Cloudflare R2
@@ -77,19 +81,22 @@ Video, Pixel, or Text space. 2D Grid maps those same coordinates into a fixed gr
 with a lightweight recursive partition, preserving projected neighborhoods as
 far as the requested items-per-row value allows; variable-size thumbnails and
 labels are then spaced collision-free. The Grid control changes the number of
-items per row and relayouts immediately. Thumbnail/label size, gaps, spread,
-threshold, dimming, and BEAMS spacing are stored separately for each valid
-space/layout view and can be changed from Design.
+items per row and relayouts immediately. Thumbnail and label controls are
+screen-relative after Fit, so the same setting reads consistently across Video,
+Pixel, Text, 3D, Grid, and Scatter. Size, gaps, spread, threshold, dimming,
+and BEAMS spacing/title size are stored separately for each valid space/layout
+view and can be changed from Design.
 
 Video thumbnails are billboards and remain camera-facing during orbit, pan, and
 zoom. Fit uses a median-based target for the dominant cluster while retaining
 the full bounds needed to keep valid outliers visible. Canvas taps enter
-**focus mode** (not a modal): the selected node moves left and enlarges to a
-fixed viewport-relative size; up to four same-space neighbors appear in a
-ranked right column. Connector length and white similarity labels communicate
-closeness, unrelated nodes fade out, navigation locks, and Escape / center /
-empty background restores the exact pre-focus camera. Filter changes exit focus
-before applying and fitting.
+**focus mode** (not a modal): the selected node is centered in the usable
+viewport above the HUD and enlarges to a viewport-relative size; three
+same-space neighbors appear in a ranked right column. Connector length and
+white similarity labels communicate closeness, unrelated nodes fade out,
+navigation locks, and Escape / center / empty background restores the exact
+pre-focus position, scale, and camera state. Filter changes exit focus before
+applying and fitting.
 
 Pixel Information uses offline PCA coordinates from ten curated still-frame
 ImagePlot features (`video-pixel-v1`) and Pixel-feature cosine edges. It is
@@ -98,10 +105,9 @@ features; the full 77-feature sidecar remains an analysis artifact.
 
 BEAMS mode is Text-only. It lays out five category grids horizontally
 (B → E → A → M → S), places every keyword for that category at most three per
-row, and renders dimmed Chinese/English taxonomy headers above each grid.
-Switching to Video or Pixel while BEAMS is active falls back to 2D Grid. Sidebar
-inter-grid and within-grid gap controls retune spacing without rebuilding
-artifacts.
+row, and fades dimmed Chinese/English taxonomy headers in after the labels
+settle. The Design sidebar controls title size, inter-grid gap, and within-grid
+gap. Switching to Video or Pixel while BEAMS is active falls back to 2D Grid.
 
 Neighborhood edges are loaded separately for Video, Pixel, and Text. Hover and the
 guided tour can dim unrelated nodes and draw qualifying edges; tour focus and
@@ -109,8 +115,9 @@ pointer hover are independent highlight sources. Hover HUDs expose stable
 `data-node-id`, `data-node-kind`, and `data-space` anchors. The welcome screen
 offers Free explore or a Driver.js capability tour that switches
 representation/layout, focus-zooms stable video/label IDs, and shows forced
-neighborhoods. Stats.js and the timestamped log live in collapsed Debug details
-so the bottom-left corner stays free for the tour coach.
+neighborhoods. Stats.js and the timestamped 25-entry interaction/load log live
+in collapsed Debug details so the bottom-left corner stays free for the tour
+coach.
 
 ## BEAM(S)
 
@@ -306,9 +313,10 @@ Joseph Lin’s 13 JPEG stills are explicitly excluded from indexing, conversion,
 `scripts/build_label_index.py` contains the offline multilingual text-embedding
 pipeline. Their Python/ML dependencies are only needed when regenerating
 embeddings or coordinates—not for hosting. The site sidebar exposes runtime
-display controls (label size, grid/BEAMS gaps, Grid items per row, scatter
-spread, cosine edge threshold, unrelated-node dim strength, crosshair, and
-camera navigation); changing the embedding model or reducer parameters
+display controls (screen-relative thumbnail/label size, grid/BEAMS gaps and
+title size, Grid items per row, scatter spread, cosine edge threshold,
+unrelated-node dim strength, crosshair, and camera navigation); changing the
+embedding model or reducer parameters
 requires an offline rebuild. The default related thresholds are `0.80` for
 Video and `0.61` for Label/Text; both remain adjustable at runtime.
 

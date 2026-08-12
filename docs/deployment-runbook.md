@@ -61,9 +61,11 @@ Before promoting a new semantic bundle:
    Information, and Text Embedding in 3D, 2D Grid, and 2D Scatter; check
    Text-only BEAMS before committing or deploying. Confirm per-space/layout
    Design defaults, persisted slider changes, Filter/Design accordions,
-   compact topbar collapse, focus mode entry/exit, four-neighbor left/right
-   composition, related hover playback, pipeline + AI/Human filters, curated
-   Pixel HUD fields, and muted focused-video autoplay with topbar unmute.
+   compact topbar collapse without a duplicate Explore title, focus mode
+   entry/exit, three-neighbor HUD-aware composition, related hover playback,
+   pipeline + AI/Human filters, curated Pixel HUD fields, screen-relative
+   sizing, BEAMS title fade/size control, and muted focused-video autoplay
+   with topbar unmute.
 
 Do not copy candidate files directly into `site/assets/data`. Do not select a
 new Video encoder or Label model by “first passing” status; any selected model
@@ -88,14 +90,15 @@ Open <http://127.0.0.1:8000> and verify:
   and keeps variable-size objects separated;
 - Label BEAMS shows five horizontal category grids with all keywords visible
   and responds to inter-grid / within-grid spacing;
-- focus mode works across Video, Pixel, and Text (four related items, left/right
-  composition, eased entry/exit, related hover playback, similarity-coded
-  connectors, Escape restores camera);
+- focus mode works across Video, Pixel, and Text (three related items,
+  HUD-aware hero/right composition, eased entry/exit with scale restoration,
+  related hover playback, similarity-coded connectors, Escape restores camera);
 - Video, Pixel, and Text neighborhood thresholds, links, similarity labels,
   configurable dimming, filters, and scene rebuilds restore correctly;
 - Explore/Navigation start collapsed for a fresh browser profile;
-- sidebar Debug expands in-place (no floating bottom-left Debug button) and
-  shows the vendored Stats.js monitor;
+- sidebar Debug expands in-place (no floating bottom-left Debug button), shows
+  four simultaneous Stats.js charts, and retains the latest 25 scrollable
+  interaction/load entries;
 - welcome Free explore vs Guided tour works; the tour coach docks bottom-left
   and demonstrates cross-view focus without covering Debug;
 - Video thumbnails remain camera-facing through orbit, pan, and zoom; Fit
