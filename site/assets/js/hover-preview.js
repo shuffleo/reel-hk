@@ -76,8 +76,11 @@ export function formatHoverDetail(node) {
       }));
     return {
       kind: 'label',
+      id: node.id ?? '',
+      space: node.space ?? 'label',
       title: node.text ?? '',
       lines: [
+        node.id ? `ID: ${node.id}` : null,
         node.category ? `Category: ${node.category}` : null,
         Number.isFinite(node.matchingVideoCount)
           ? `Matching videos: ${node.matchingVideoCount}`
@@ -112,10 +115,13 @@ export function formatHoverDetail(node) {
       : [];
     return {
       kind: 'video',
+      id: node.id ?? '',
+      space: node.space ?? 'video',
       title: labels.length
         ? `最油麻地的 ${labels.join(', ')}`
         : (node.title ?? ''),
       lines: [
+        node.id ? `ID: ${node.id}` : null,
         categories.length ? `Category: ${categories.join(', ')}` : null,
         node.source ? `Source: ${node.source}` : null,
         node.pipelineLabel ? `Pipeline: ${node.pipelineLabel}` : null,

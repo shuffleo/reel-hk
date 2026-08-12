@@ -57,6 +57,7 @@ test('hover detail formatting covers video and label metadata', () => {
   assert.equal(formatHoverDetail(null), null);
   assert.deepEqual(formatHoverDetail({
     kind: 'video',
+    id: 'gai0001',
     title: 'Clip A',
     categories: ['Belief'],
     labels: ['tag', 'neon'],
@@ -65,8 +66,11 @@ test('hover detail formatting covers video and label metadata', () => {
     durationSeconds: 65,
   }), {
     kind: 'video',
+    id: 'gai0001',
+    space: 'video',
     title: '最油麻地的 tag, neon',
     lines: [
+      'ID: gai0001',
       'Category: Belief',
       'Source: AI',
       'Pipeline: Recraft → Kling',
@@ -75,6 +79,7 @@ test('hover detail formatting covers video and label metadata', () => {
   });
   assert.deepEqual(formatHoverDetail({
     kind: 'label',
+    id: 'lbl0001',
     text: '希望',
     category: 'Belief',
     matchingVideoCount: 2,
@@ -89,8 +94,11 @@ test('hover detail formatting covers video and label metadata', () => {
     ],
   }), {
     kind: 'label',
+    id: 'lbl0001',
+    space: 'label',
     title: '希望',
     lines: [
+      'ID: lbl0001',
       'Category: Belief',
       'Matching videos: 2',
     ],

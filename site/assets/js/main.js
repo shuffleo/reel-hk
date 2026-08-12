@@ -584,6 +584,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!mesh || !visible) {
             hoverDetail.classList.remove('is-visible');
             hoverDetail.setAttribute('aria-hidden', 'true');
+            hoverDetail.removeAttribute('data-node-id');
+            hoverDetail.removeAttribute('data-node-kind');
+            hoverDetail.removeAttribute('data-space');
             return;
         }
 
@@ -598,9 +601,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!detail) {
             hoverDetail.classList.remove('is-visible');
             hoverDetail.setAttribute('aria-hidden', 'true');
+            hoverDetail.removeAttribute('data-node-id');
+            hoverDetail.removeAttribute('data-node-kind');
+            hoverDetail.removeAttribute('data-space');
             return;
         }
 
+        hoverDetail.setAttribute('data-node-id', detail.id);
+        hoverDetail.setAttribute('data-node-kind', detail.kind);
+        hoverDetail.setAttribute('data-space', detail.space);
         hoverDetailTitle.textContent = detail.title;
         hoverDetailLines.innerHTML = '';
         detail.lines.forEach((line) => {
@@ -618,6 +627,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const tile = document.createElement('div');
                 tile.className = 'hover-detail-thumbnail';
                 tile.setAttribute('role', 'listitem');
+                tile.setAttribute('data-node-id', video.id);
                 if (video.title) tile.title = video.title;
                 const image = document.createElement('img');
                 image.src = video.thumbnailPath;
