@@ -883,6 +883,13 @@ export function getControlPolicy(layout, autoRotate = false, options = {}) {
   };
 }
 
+export function similarityDistance(similarity) {
+  const safeSimilarity = Number.isFinite(similarity)
+    ? Math.min(1, Math.max(-1, similarity))
+    : 0;
+  return 1 - safeSimilarity;
+}
+
 export function layoutFocusColumn(
   center,
   neighborIdsOrdered = [],
@@ -924,7 +931,7 @@ export function layoutFocusColumn(
       ? similarities.get(id)
       : similarities?.[id];
     const similarity = Number.isFinite(rawSimilarity) ? rawSimilarity : 0;
-    return Math.min(2, Math.max(0, 1 - similarity));
+    return similarityDistance(similarity);
   });
   const relatedColumnHeight = count === 0
     ? 0

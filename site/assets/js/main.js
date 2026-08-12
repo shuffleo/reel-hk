@@ -1580,37 +1580,78 @@ document.addEventListener('DOMContentLoaded', () => {
         const objectsById = new Map(
             activeObjects().map((object) => [object.userData.id, object]),
         );
-        similarityLines.forEach(({ line, sourceId, targetId }) => {
+        similarityLines.forEach((lineEntry) => {
+            const {
+                line,
+                sourceId,
+                targetId,
+                focusConnector = false,
+            } = lineEntry;
             const source = objectsById.get(sourceId);
             const target = objectsById.get(targetId);
             if (!source || !target) {
                 line.visible = false;
                 return;
             }
+            const points = focusConnector
+                ? focusConnectorPoints(source, target)
+                : [source.position, target.position];
             const values = line.geometry.attributes.position.array;
-            values[0] = source.position.x;
-            values[1] = source.position.y;
-            values[2] = source.position.z;
-            values[3] = target.position.x;
-            values[4] = target.position.y;
-            values[5] = target.position.z;
+            values[0] = points[0].x;
+            values[1] = points[0].y;
+            values[2] = points[0].z;
+            values[3] = points[1].x;
+            values[4] = points[1].y;
+            values[5] = points[1].z;
             line.geometry.attributes.position.needsUpdate = true;
             line.visible = true;
         });
+    }
+
+    function focusHalfWidthAtCurrentScale(object) {
+        const baseScale = object.userData.baseScale;
+        const focusScale = object.userData.focusBaseScale ?? baseScale;
+        const scaleRatio = baseScale && Math.abs(baseScale.x) > 0
+            ? Math.abs(focusScale.x / baseScale.x)
+            : 1;
+        return (object.userData.fitHalfWidth ?? meshHalfWidth) * scaleRatio;
+    }
+
+    function focusConnectorPoints(source, target) {
+        const center = source.userData.id === focusCenterId
+            ? source
+            : target.userData.id === focusCenterId
+                ? target
+                : null;
+        const related = center === source ? target : center === target ? source : null;
+        if (!center || !related) return [source.position, target.position];
+        const centerHalfWidth = focusHalfWidthAtCurrentScale(center);
+        const relatedHalfWidth = focusHalfWidthAtCurrentScale(related);
+        const y = related.position.y;
+        const z = Math.min(center.position.z, related.position.z) - 0.04;
+        return [
+            new THREE.Vector3(center.position.x + centerHalfWidth, y, z),
+            new THREE.Vector3(related.position.x - relatedHalfWidth, y, z),
+        ];
     }
 
     function updateFocusSimilarityLabels() {
         const objectsById = new Map(
             activeObjects().map((object) => [object.userData.id, object]),
         );
-        focusSimilarityLabels.forEach(({ sprite, sourceId, targetId }) => {
-            const source = objectsById.get(sourceId);
-            const target = objectsById.get(targetId);
+        focusSimilarityLabels.forEach(({ sprite, line }) => {
+            const values = line.geometry.attributes.position.array;
+            const source = objectsById.get(line.userData.sourceId);
+            const target = objectsById.get(line.userData.targetId);
             if (!source || !target || !focusActive) {
                 sprite.visible = false;
                 return;
             }
-            sprite.position.copy(source.position).lerp(target.position, 0.5);
+            sprite.position.set(
+                (values[0] + values[3]) / 2,
+                (values[1] + values[4]) / 2,
+                (values[2] + values[5]) / 2,
+            );
             sprite.visible = true;
         });
     }
@@ -1674,9 +1715,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const source = objectsById.get(edge.sourceId);
                 const target = objectsById.get(edge.targetId);
                 if (!source || !target) return;
+                const connectorPoints = focusConnectorPoints(source, target);
                 const geometry = new THREE.BufferGeometry().setFromPoints([
-                    source.position.clone(),
-                    target.position.clone(),
+                    connectorPoints[0],
+                    connectorPoints[1],
                 ]);
                 const line = new THREE.Line(
                     geometry,
@@ -1688,11 +1730,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     }),
                 );
                 line.renderOrder = -1;
+                line.userData = {
+                    sourceId: edge.sourceId,
+                    targetId: edge.targetId,
+                };
                 similarityLines.push({
                     line,
                     sourceId: edge.sourceId,
                     targetId: edge.targetId,
                     similarity: edge.similarity,
+                    focusConnector: true,
                 });
                 similarityLineGroup.add(line);
                 if (animateFocus) {
@@ -1708,12 +1755,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 const labelSprite = new THREE.Sprite(labelMaterial);
                 const aspect = texture.image.width / texture.image.height;
-                labelSprite.scale.set(aspect * 8, 8, 1);
+                const labelHeight = 7 + Math.max(0, edge.similarity) * 3;
+                labelSprite.scale.set(aspect * labelHeight, labelHeight, 1);
                 labelSprite.renderOrder = -1;
                 focusSimilarityLabels.push({
                     sprite: labelSprite,
-                    sourceId: edge.sourceId,
-                    targetId: edge.targetId,
+                    line,
                 });
                 focusSimilarityLabelGroup.add(labelSprite);
                 if (animateFocus) {

@@ -24,6 +24,7 @@ import {
   panDeltaForDirection,
   planViewTransition,
   similarityKeyForRepresentation,
+  similarityDistance,
   viewSettingsFor,
   viewSettingsKey,
   normalizeViewSetting,
@@ -615,4 +616,12 @@ test('focus column keeps the center left and ranks four neighbors vertically', (
   const solo = layoutFocusColumn({ x: 10, y: 4, z: 0 }, [], new Map());
   assert.equal(solo.focusPosition.x, 10);
   assert.equal(solo.focusPosition.y, 4);
+});
+
+test('similarity distance is monotonic and bounded by cosine similarity', () => {
+  assert.equal(similarityDistance(1), 0);
+  assert.ok(Math.abs(similarityDistance(0.8) - 0.2) < 1e-9);
+  assert.equal(similarityDistance(-1), 2);
+  assert.equal(similarityDistance(4), 0);
+  assert.equal(similarityDistance(-4), 2);
 });
