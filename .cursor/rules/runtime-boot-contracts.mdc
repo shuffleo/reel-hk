@@ -1,0 +1,52 @@
+---
+description: Avoid easy runtime breakages when changing loaders, edge metadata, or UI init order
+globs: site/assets/js/**/*.{js,mjs}, site/assets/data/**/*.json, site/index.html
+alwaysApply: false
+---
+
+# Runtime Boot & Artifact Contracts (Easy Mistakes)
+
+## Mistake: tightening shared loaders without checking each artifact lineage
+
+Label similarity edges historically **omit** `space`. Video edges set `space: "video"`. Pixel edges set `space: "video-pixel"`.
+
+- Do not require `edgeData.space === space` for every space.
+- For Label, accept missing `space` or `space === "label"`.
+- For Video / Pixel, require an exact `space` match.
+- When validation fails, include **which metadata fields** mismatched—not only edge-pair errors.
+
+## Mistake: conflating the Pixel UI value with the Pixel data namespace
+
+These identifiers have different historical meanings and are not equal:
+
+- `layout: "pixel"` is the legacy UI/layout value that selected Pixel
+  coordinates while the active representation remained `video`.
+- `"video-pixel"` is the canonical Pixel data namespace used by projection and
+  edge metadata, vector-space versions, manifest source keys, and artifact
+  filenames.
+
+When Pixel is represented as a first-class space, use `"video-pixel"` as the
+canonical runtime representation/data ID and display **Pixel Information** as
+the human label. Keep node kinds as `video`; Pixel nodes are still videos.
+Do not introduce a separate `pixel` alias or rename the committed
+`video-pixel` artifact namespace without an explicit migration and validation.
+
+## Mistake: assuming one init failure has one UI symptom
+
+If `loadVideoData()` / `init()` throws, the scene stays empty **and** later UI wiring never runs (`setupEventListeners`, panel toggles, Pixel visibility). Empty videos + dead Explore/Navigation (+) + missing Pixel usually share one boot failure.
+
+After any runtime loader/manifest/projection/edge change:
+
+1. Hard-refresh local `site/` and start Free explore.
+2. Confirm videos render, panels expand, and optional layouts (Pixel) appear when expected.
+
+## Mistake: optional layouts that stay hidden by default
+
+Pixel starts with `hidden` and is revealed only after successful load + `coordinatesPixel2d`. A failed boot looks like “Pixel was never implemented.” Verify optional UI against a successful init path, not only HTML presence.
+
+## Prevention checklist
+
+- Diff loader contracts against **each** committed artifact’s actual keys (`space`, `edgeVersion`, hashes).
+- Prefer additive optional fields; do not invent required keys on old artifacts without a migration.
+- Keep panel toggle setup independent of data load when practical; if it must stay after load, treat load failures as full boot failures and surface them.
+- Run `npm run validate:committed` **and** a local browser smoke after runtime contract edits.

@@ -100,7 +100,10 @@ function createTourSceneSimulator() {
 
   function relayout() {
     const nodes = activeNodes();
-    const positions = layoutNodes(nodes, viewState.layout, layoutOptions());
+    const positions = layoutNodes(nodes, viewState.layout, {
+      ...layoutOptions(),
+      representation: viewState.representation,
+    });
     nodesById = new Map(nodes.map((node) => {
       const positioned = positions.find((item) => item.id === node.id);
       return [

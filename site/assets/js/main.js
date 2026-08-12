@@ -947,17 +947,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const edgeData = await fetchJsonArtifact(spec.path, spec.sha256);
         const edgeErrors = validateSimilarityEdges(edgeData?.edges, expectedIds);
-        if (
-            edgeData?.schemaVersion !== 1
-            || edgeData.edgeVersion !== edgeVersion
-            || edgeData.space !== space
-            || edgeData.vectorSpaceVersion !== vectorVersion
-            || edgeData.metric !== 'cosine'
-            || edgeData.sourceManifestSha256 !== sourceManifestSha256
-            || edgeErrors.length > 0
-        ) {
+        // Label edges historically omit `space`; video / video-pixel require an exact match.
+        const spaceOk = space === 'label'
+            ? (edgeData?.space == null || edgeData.space === 'label')
+            : edgeData?.space === space;
+        const metaErrors = [];
+        if (edgeData?.schemaVersion !== 1) metaErrors.push('schemaVersion');
+        if (edgeData.edgeVersion !== edgeVersion) metaErrors.push('edgeVersion');
+        if (!spaceOk) metaErrors.push(`space(expected=${space},actual=${edgeData?.space})`);
+        if (edgeData.vectorSpaceVersion !== vectorVersion) metaErrors.push('vectorSpaceVersion');
+        if (edgeData.metric !== 'cosine') metaErrors.push('metric');
+        if (edgeData.sourceManifestSha256 !== sourceManifestSha256) {
+            metaErrors.push('sourceManifestSha256');
+        }
+        if (metaErrors.length > 0 || edgeErrors.length > 0) {
             throw new Error(
-                `invalid ${space} similarity edges: ${edgeErrors.join(', ')}`,
+                `invalid ${space} similarity edges: ${[...metaErrors, ...edgeErrors].join(', ')}`,
             );
         }
         return edgeData.edges;

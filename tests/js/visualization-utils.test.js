@@ -4,10 +4,12 @@ import assert from 'node:assert/strict';
 import {
   BEAMS_CODES,
   LAYOUTS,
+  REPRESENTATIONS,
   calculateBounds,
   cameraDistanceForZoom,
   calculateRobustBounds,
   computeFitDistance,
+  coordinateKeyForRepresentation,
   createViewState,
   filterVisualizationNodes,
   fitCameraLimits,
@@ -20,6 +22,7 @@ import {
   layoutNodes,
   panDeltaForDirection,
   planViewTransition,
+  similarityKeyForRepresentation,
   zoomPercentageForDistance,
 } from '../../site/assets/js/visualization-utils.js';
 
@@ -66,11 +69,49 @@ test('createViewState rejects unsupported representation or layout', () => {
   );
 });
 
+test('space contract maps representations to layouts, coordinates, and edges', () => {
+  assert.deepEqual(REPRESENTATIONS, ['video', 'video-pixel', 'label']);
+  assert.deepEqual(LAYOUTS, ['3d', '2d-grid', '2d-scatter', 'beams']);
+  assert.equal(coordinateKeyForRepresentation('video', '3d'), 'coordinates');
+  assert.equal(coordinateKeyForRepresentation('video', '2d-grid'), 'coordinates2d');
+  assert.equal(
+    coordinateKeyForRepresentation('video-pixel', '3d'),
+    'coordinatesPixel',
+  );
+  assert.equal(
+    coordinateKeyForRepresentation('video-pixel', '2d-scatter'),
+    'coordinatesPixel2d',
+  );
+  assert.equal(coordinateKeyForRepresentation('label', '2d-grid'), 'coordinates2d');
+  assert.equal(similarityKeyForRepresentation('video'), 'video');
+  assert.equal(similarityKeyForRepresentation('video-pixel'), 'video-pixel');
+  assert.equal(similarityKeyForRepresentation('label'), 'label');
+});
+
+test('legacy Pixel layout state migrates to the first-class Pixel space', () => {
+  assert.deepEqual(createViewState({ layout: 'pixel' }), {
+    representation: 'video-pixel',
+    layout: '2d-scatter',
+  });
+  assert.deepEqual(createViewState({
+    representation: 'label',
+    layout: 'pixel',
+  }), {
+    representation: 'video-pixel',
+    layout: '2d-scatter',
+  });
+  assert.throws(
+    () => createViewState({ representation: 'video-pixel', layout: 'beams' }),
+    /only available for label/,
+  );
+});
+
 test('BEAMS is a Label-only layout', () => {
   assert.ok(LAYOUTS.includes('beams'));
   assert.deepEqual(BEAMS_CODES, ['B', 'E', 'A', 'M', 'S']);
   assert.equal(isLayoutCompatibleWithRepresentation('beams', 'label'), true);
   assert.equal(isLayoutCompatibleWithRepresentation('beams', 'video'), false);
+  assert.equal(isLayoutCompatibleWithRepresentation('beams', 'video-pixel'), false);
   assert.throws(
     () => createViewState({ representation: 'video', layout: 'beams' }),
     /only available for label/,
@@ -235,7 +276,7 @@ test('layoutNodes creates centered grid positions and preserves 3D coordinates',
 test('layoutNodes requires separate 2D projection coordinates for scatter', () => {
   assert.throws(
     () => layoutNodes(nodes, '2d-scatter', { scale: 10 }),
-    /requires a validated 2D projection/,
+    /requires a validated .*2d projection/i,
   );
 });
 
@@ -284,6 +325,71 @@ test('projection-aware grid keeps nearby projected nodes in nearby cells', () =>
   assert.deepEqual(
     layoutNodes(projected, '2d-grid', { columns: 2 }).map((item) => item.id),
     ['a', 'b', 'c', 'd'],
+  );
+});
+
+test('Pixel grid ordering uses Pixel projection coordinates', () => {
+  const projected = [
+    {
+      id: 'pixel-a',
+      coordinates2d: [0, 0],
+      coordinatesPixel2d: [10, 10],
+    },
+    {
+      id: 'pixel-b',
+      coordinates2d: [10, 10],
+      coordinatesPixel2d: [0, 0],
+    },
+  ];
+  const layout = layoutNodes(projected, '2d-grid', {
+    representation: 'video-pixel',
+    columns: 2,
+    itemSizes: new Map(projected.map((node) => [
+      node.id,
+      { width: 10, height: 10 },
+    ])),
+    horizontalSpacing: 0,
+    verticalSpacing: 0,
+  });
+  assert.deepEqual(layout.map((item) => item.position.x), [5, -5]);
+});
+
+test('Pixel 3D and 2D layouts use Pixel coordinate fields', () => {
+  const pixelNodes = [
+    {
+      id: 'a',
+      coordinates: [100, 100, 100],
+      coordinatesPixel: [1, 2, 3],
+      coordinates2d: [100, 100],
+      coordinatesPixel2d: [4, 5],
+    },
+    {
+      id: 'b',
+      coordinates: [-100, -100, -100],
+      coordinatesPixel: [-2, 0, 1],
+      coordinates2d: [-100, -100],
+      coordinatesPixel2d: [-3, 2],
+    },
+  ];
+  assert.deepEqual(
+    layoutNodes(pixelNodes, '3d', {
+      representation: 'video-pixel',
+      scale: 2,
+    }).map((item) => item.position),
+    [
+      { x: 2, y: 4, z: 6 },
+      { x: -4, y: 0, z: 2 },
+    ],
+  );
+  assert.deepEqual(
+    layoutNodes(pixelNodes, '2d-scatter', {
+      representation: 'video-pixel',
+      scale: 2,
+    }).map((item) => item.position),
+    [
+      { x: 8, y: 10, z: 0 },
+      { x: -6, y: 4, z: -0.01 },
+    ],
   );
 });
 
@@ -338,7 +444,7 @@ test('view transition planning does not commit an invalid layout', () => {
     () => planViewTransition(current, '2d-scatter', [
       { id: 'missing-projection', coordinates: [1, 2, 3] },
     ]),
-    /requires a validated 2D projection/,
+    /requires a validated .*2d projection/i,
   );
   assert.deepEqual(current, { representation: 'video', layout: '3d' });
 });
@@ -462,17 +568,4 @@ test('focus ring positions are deterministic for a fixed neighbor order', () => 
   assert.ok(Math.abs(ring[3].position.x - 10) < 1e-9);
   assert.ok(Math.abs(ring[3].position.y - 10) < 1e-9);
   assert.deepEqual(layoutFocusRing(center, [], 10), []);
-});
-
-test('pixel layout is video-only and uses coordinatesPixel2d', () => {
-  assert.equal(isLayoutCompatibleWithRepresentation('pixel', 'video'), true);
-  assert.equal(isLayoutCompatibleWithRepresentation('pixel', 'label'), false);
-  assert.throws(() => createViewState({ representation: 'label', layout: 'pixel' }));
-  const pixelNodes = [
-    { id: 'a', coordinatesPixel2d: [1, 2] },
-    { id: 'b', coordinatesPixel2d: [3, 4] },
-  ];
-  const positions = layoutNodes(pixelNodes, 'pixel', { scale: 10 });
-  assert.deepEqual(positions[0].position, { x: 10, y: 20, z: 0 });
-  assert.deepEqual(positions[1].position, { x: 30, y: 40, z: -0.01 });
 });

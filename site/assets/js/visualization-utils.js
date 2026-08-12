@@ -1,6 +1,27 @@
-export const REPRESENTATIONS = Object.freeze(['video', 'label']);
-export const LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter', 'pixel', 'beams']);
+export const REPRESENTATIONS = Object.freeze(['video', 'video-pixel', 'label']);
+export const LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter', 'beams']);
 export const BEAMS_CODES = Object.freeze(['B', 'E', 'A', 'M', 'S']);
+
+const REPRESENTATION_COORDINATE_KEYS = Object.freeze({
+  video: Object.freeze({
+    '3d': 'coordinates',
+    '2d': 'coordinates2d',
+  }),
+  'video-pixel': Object.freeze({
+    '3d': 'coordinatesPixel',
+    '2d': 'coordinatesPixel2d',
+  }),
+  label: Object.freeze({
+    '3d': 'coordinates',
+    '2d': 'coordinates2d',
+  }),
+});
+
+const REPRESENTATION_SIMILARITY_KEYS = Object.freeze({
+  video: 'video',
+  'video-pixel': 'video-pixel',
+  label: 'label',
+});
 
 const DEFAULT_LAYOUT_OPTIONS = Object.freeze({
   scale: 2.5,
@@ -18,21 +39,46 @@ export function isLayoutCompatibleWithRepresentation(layout, representation) {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
   if (layout === 'beams') return representation === 'label';
-  if (layout === 'pixel') return representation === 'video';
   return true;
 }
 
-export function createViewState({
-  representation = 'video',
-  layout = '3d',
-} = {}) {
+export function coordinateKeyForRepresentation(representation, layout = '3d') {
+  assertSupported(representation, REPRESENTATIONS, 'representation');
+  assertSupported(layout, LAYOUTS, 'layout');
+  return REPRESENTATION_COORDINATE_KEYS[representation][
+    layout === '3d' ? '3d' : '2d'
+  ];
+}
+
+export function similarityKeyForRepresentation(representation) {
+  assertSupported(representation, REPRESENTATIONS, 'representation');
+  return REPRESENTATION_SIMILARITY_KEYS[representation];
+}
+
+export function migrateViewState(state = {}) {
+  const migrated = { ...state };
+  if (migrated.layout === 'pixel') {
+    return {
+      ...migrated,
+      representation: 'video-pixel',
+      layout: '2d-scatter',
+    };
+  }
+  return migrated;
+}
+
+export function createViewState(options = {}) {
+  const {
+    representation = 'video',
+    layout = '3d',
+  } = migrateViewState(options);
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
   if (!isLayoutCompatibleWithRepresentation(layout, representation)) {
     throw new Error(
       layout === 'beams'
         ? `layout ${layout} is only available for label`
-        : `layout ${layout} is only available for video`,
+        : `layout ${layout} is not available for ${representation}`,
     );
   }
   return { representation, layout };
@@ -40,11 +86,16 @@ export function createViewState({
 
 export function planViewTransition(currentState, layout, nodes, options = {}) {
   const nextState = createViewState({ ...currentState, layout });
-  const positions = layoutNodes(nodes, layout, options);
+  const positions = layoutNodes(nodes, nextState.layout, {
+    ...options,
+    representation: nextState.representation,
+  });
   return {
     viewState: nextState,
     positions,
-    headers: layout === 'beams' ? layoutBeams(nodes, options).headers : [],
+    headers: nextState.layout === 'beams'
+      ? layoutBeams(nodes, options).headers
+      : [],
   };
 }
 
@@ -80,8 +131,16 @@ export function filterVisualizationNodes(nodes, filters = {}) {
   ));
 }
 
-function coordinateFor(node) {
-  const [x = 0, y = 0, z = 0] = node.coordinates ?? [];
+function coordinateFor(node, coordinateKey) {
+  const coordinates = node[coordinateKey];
+  if (
+    !Array.isArray(coordinates)
+    || coordinates.length !== 3
+    || coordinates.some((value) => !Number.isFinite(value))
+  ) {
+    return null;
+  }
+  const [x, y, z] = coordinates;
   return { x, y, z };
 }
 
@@ -95,15 +154,15 @@ function sizeFor(node, itemSizes) {
   };
 }
 
-function projectedCoordinateFor(node) {
+function projectedCoordinateFor(node, coordinateKey = 'coordinates2d') {
   if (
-    !Array.isArray(node.coordinates2d)
-    || node.coordinates2d.length !== 2
-    || node.coordinates2d.some((value) => !Number.isFinite(value))
+    !Array.isArray(node[coordinateKey])
+    || node[coordinateKey].length !== 2
+    || node[coordinateKey].some((value) => !Number.isFinite(value))
   ) {
     return null;
   }
-  return node.coordinates2d;
+  return node[coordinateKey];
 }
 
 function fallbackGridAssignments(nodes, columns) {
@@ -116,13 +175,14 @@ function fallbackGridAssignments(nodes, columns) {
   ]));
 }
 
-export function gridCellAssignments(nodes, columns) {
+export function gridCellAssignments(nodes, columns, options = {}) {
   const safeColumns = Math.max(1, Math.floor(columns || 1));
+  const coordinateKey = options.coordinateKey ?? 'coordinates2d';
   const rows = Math.max(1, Math.ceil(nodes.length / safeColumns));
   const points = nodes.map((node, index) => ({
     node,
     index,
-    coordinates: projectedCoordinateFor(node),
+    coordinates: projectedCoordinateFor(node, coordinateKey),
   }));
   if (points.some((point) => point.coordinates === null)) {
     return fallbackGridAssignments(nodes, safeColumns);
@@ -345,12 +405,27 @@ export function layoutBeams(nodes, options = {}) {
 }
 
 export function layoutNodes(nodes, layout, options = {}) {
+  const representation = options.representation ?? 'video';
+  assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
+  if (!isLayoutCompatibleWithRepresentation(layout, representation)) {
+    throw new Error(
+      layout === 'beams'
+        ? `layout ${layout} is only available for label`
+        : `layout ${layout} is not available for ${representation}`,
+    );
+  }
   const settings = { ...DEFAULT_LAYOUT_OPTIONS, ...options };
 
   if (layout === '3d') {
+    const coordinateKey = coordinateKeyForRepresentation(representation, layout);
     return nodes.map((node) => {
-      const coordinates = coordinateFor(node);
+      const coordinates = coordinateFor(node, coordinateKey);
+      if (!coordinates) {
+        throw new Error(
+          `${representation} 3D layout requires a validated ${coordinateKey} projection`,
+        );
+      }
       return {
         id: node.id,
         position: {
@@ -362,17 +437,15 @@ export function layoutNodes(nodes, layout, options = {}) {
     });
   }
 
-  if (layout === '2d-scatter' || layout === 'pixel') {
-    const coordinateKey = layout === 'pixel' ? 'coordinatesPixel2d' : 'coordinates2d';
+  if (layout === '2d-scatter') {
+    const coordinateKey = coordinateKeyForRepresentation(representation, layout);
     if (!nodes.every((node) => (
       Array.isArray(node[coordinateKey])
       && node[coordinateKey].length === 2
       && node[coordinateKey].every((value) => Number.isFinite(value))
     ))) {
       throw new Error(
-        layout === 'pixel'
-          ? 'Pixel layout requires a validated video-pixel 2D projection'
-          : '2D scatter requires a validated 2D projection',
+        `${representation} 2D scatter requires a validated ${coordinateKey} projection`,
       );
     }
     return nodes.map((node, index) => {
@@ -399,7 +472,9 @@ export function layoutNodes(nodes, layout, options = {}) {
     1,
     Math.floor(settings.columns ?? Math.ceil(Math.sqrt(nodes.length))),
   );
-  const assignments = gridCellAssignments(nodes, columns);
+  const assignments = gridCellAssignments(nodes, columns, {
+    coordinateKey: coordinateKeyForRepresentation(representation, '2d-grid'),
+  });
   const rowCount = Math.max(1, Math.ceil(nodes.length / columns));
   const columnWidths = Array.from({ length: columns }, () => 0);
   const rowHeights = Array.from({ length: rowCount }, () => 0);
