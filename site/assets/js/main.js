@@ -3202,6 +3202,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { focusLocked: locked },
         );
         orbitControlGroup.hidden = !policy.showOrbit;
+        fitViewButton.hidden = !policy.showFit;
         controls.enableRotate = policy.enableRotate;
         controls.enablePan = policy.enablePan;
         controls.enableZoom = policy.enableZoom;

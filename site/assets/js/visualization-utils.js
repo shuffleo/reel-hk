@@ -863,7 +863,8 @@ export function getControlPolicy(layout, autoRotate = false, options = {}) {
   const focusLocked = Boolean(options.focusLocked);
   if (focusLocked) {
     return {
-      showOrbit: is3d,
+      showOrbit: false,
+      showFit: false,
       enableRotate: false,
       enablePan: false,
       enableZoom: false,
@@ -874,6 +875,7 @@ export function getControlPolicy(layout, autoRotate = false, options = {}) {
   }
   return {
     showOrbit: is3d,
+    showFit: true,
     enableRotate: is3d,
     enablePan: true,
     enableZoom: true,

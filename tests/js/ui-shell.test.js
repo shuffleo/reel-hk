@@ -13,14 +13,29 @@ test('topbar uses two rows and keeps focus audio beside layout actions', () => {
   const topbar = html.slice(topbarStart, topbarEnd);
 
   assert.ok(topbar.includes('id="view-controls-toggle"'));
-  assert.ok(topbar.includes('id="control-row-space"') || topbar.includes('control-row-space'));
+  assert.ok(topbar.includes('control-row-space'));
   assert.ok(topbar.includes('control-row-layout'));
   assert.ok(topbar.includes('id="focus-unmute-button"'));
   assert.ok(topbar.indexOf('id="focus-unmute-button"') > topbar.indexOf('control-row-layout'));
+  assert.ok(!topbar.includes('<span class="view-controls-title">Explore</span>'));
   assert.ok(topbar.includes('data-icon="orbit"'));
   assert.ok(topbar.includes('data-icon="fit"'));
   assert.ok(topbar.includes('data-icon="volume-mute"'));
+  assert.ok(topbar.indexOf('id="view-controls-toggle"') < topbar.indexOf('id="space-control-group"'));
   assert.equal(html.lastIndexOf('id="focus-unmute-button"') < html.indexOf('<!-- JS Libraries'), true);
+});
+
+test('all icon placeholders use the shared icon class', () => {
+  const placeholders = [...html.matchAll(/<span([^>]+)data-icon="[^"]+"/g)];
+  assert.ok(placeholders.length > 0);
+  placeholders.forEach(([, attributes]) => {
+    assert.match(attributes, /class="[^"]*\bui-icon\b/);
+  });
+});
+
+test('topbar content has an explicit hidden-state override', () => {
+  const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
+  assert.match(css, /\.view-controls-content\[hidden\]\s*\{\s*display:\s*none\s*!important;/);
 });
 
 test('navigation controls use icon placeholders with accessible labels', () => {

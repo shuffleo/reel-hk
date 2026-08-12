@@ -536,6 +536,7 @@ test('pan steppers move along the camera screen basis', () => {
 test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
   assert.deepEqual(getControlPolicy('3d', true), {
     showOrbit: true,
+    showFit: true,
     enableRotate: true,
     enablePan: true,
     enableZoom: true,
@@ -545,6 +546,7 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
   });
   assert.deepEqual(getControlPolicy('2d-grid', true), {
     showOrbit: false,
+    showFit: true,
     enableRotate: false,
     enablePan: true,
     enableZoom: true,
@@ -554,6 +556,7 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
   });
   assert.deepEqual(getControlPolicy('2d-scatter', false), {
     showOrbit: false,
+    showFit: true,
     enableRotate: false,
     enablePan: true,
     enableZoom: true,
@@ -563,6 +566,7 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
   });
   assert.deepEqual(getControlPolicy('beams', true), {
     showOrbit: false,
+    showFit: true,
     enableRotate: false,
     enablePan: true,
     enableZoom: true,
@@ -571,7 +575,8 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
     autoRotate: false,
   });
   assert.deepEqual(getControlPolicy('3d', true, { focusLocked: true }), {
-    showOrbit: true,
+    showOrbit: false,
+    showFit: false,
     enableRotate: false,
     enablePan: false,
     enableZoom: false,

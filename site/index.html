@@ -30,18 +30,15 @@
     <!-- Main UI Controls -->
     <div class="view-controls" id="view-controls">
         <div class="view-controls-header">
-            <span class="view-controls-title">Explore</span>
-            <button
-                id="view-controls-toggle"
-                class="panel-minimize-button"
-                type="button"
-                aria-label="Minimize topbar"
-                aria-expanded="true"
-                title="Minimize topbar"
-            ><span aria-hidden="true" data-icon="chevron-up"></span></button>
-        </div>
-        <div id="view-controls-content" class="view-controls-content">
             <div class="control-row control-row-space">
+                <button
+                    id="view-controls-toggle"
+                    class="panel-minimize-button"
+                    type="button"
+                    aria-label="Minimize topbar"
+                    aria-expanded="true"
+                    title="Minimize topbar"
+                ><span class="ui-icon" aria-hidden="true" data-icon="chevron-up"></span></button>
                 <div class="control-cluster" id="space-control-group">
                     <span class="control-cluster-label">Space</span>
                     <div class="representation-toggle" role="group" aria-label="Embedding space">
@@ -54,6 +51,8 @@
                     </div>
                 </div>
             </div>
+        </div>
+        <div id="view-controls-content" class="view-controls-content">
             <div class="control-row control-row-layout">
                 <div class="control-cluster" id="layout-control-group">
                     <span class="control-cluster-label">Layout</span>
@@ -109,7 +108,7 @@
                 aria-label="Restore sidebar"
                 aria-expanded="false"
                 title="Restore sidebar"
-            ><span aria-hidden="true" data-icon="chevron-down"></span></button>
+            ><span class="ui-icon" aria-hidden="true" data-icon="chevron-down"></span></button>
         </div>
         <div id="filter-controls-content" class="panel-content" hidden>
         <details id="filter-settings" class="sidebar-accordion" open>
@@ -310,7 +309,7 @@
                 aria-label="Restore navigation controls"
                 aria-expanded="false"
                 title="Restore navigation controls"
-            ><span aria-hidden="true" data-icon="chevron-down"></span></button>
+            ><span class="ui-icon" aria-hidden="true" data-icon="chevron-down"></span></button>
         </div>
         <div id="navigation-controls-content" class="panel-content" hidden>
         <div class="navigation-row">
