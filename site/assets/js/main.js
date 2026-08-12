@@ -238,7 +238,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Debug Panel UI
     const debugPanel = document.getElementById('debug-panel');
     const debugContent = document.getElementById('debug-content');
+    const DEBUG_LOG_LIMIT = 25;
     let statsMonitor = null;
+    let statsMemoryPanel = null;
+    let statsObjectPanel = null;
     let appStarted = false;
     
     // --- DEBUG LOGGING ---
@@ -248,9 +251,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const logEntry = document.createElement('div');
         let logMessage = `[${timestamp}] ${message}`;
         if (data) {
-            logMessage += `: ${JSON.stringify(data, null, 2)}`;
+            logMessage += `: ${JSON.stringify(data)}`;
         }
         logEntry.textContent = logMessage;
+        while (debugContent.childElementCount >= DEBUG_LOG_LIMIT) {
+            debugContent.firstElementChild?.remove();
+        }
         debugContent.appendChild(logEntry);
         debugContent.scrollTop = debugContent.scrollHeight;
     }
@@ -258,9 +264,59 @@ document.addEventListener('DOMContentLoaded', () => {
     function initializeStatsMonitor() {
         if (statsMonitor || !debugPanel || typeof globalThis.Stats !== 'function') return;
         statsMonitor = new globalThis.Stats();
-        statsMonitor.showPanel(0);
         statsMonitor.dom.classList.add('stats-js-panel');
+        statsMonitor.dom.style.pointerEvents = 'none';
         debugPanel.prepend(statsMonitor.dom);
+        if (statsMonitor.dom.children.length < 3 && typeof globalThis.Stats.Panel === 'function') {
+            statsMemoryPanel = statsMonitor.addPanel(
+                new globalThis.Stats.Panel('MB', '#f08', '#201'),
+            );
+        }
+        if (typeof globalThis.Stats.Panel === 'function') {
+            statsObjectPanel = statsMonitor.addPanel(
+                new globalThis.Stats.Panel('Objects', '#ff0', '#220'),
+            );
+        }
+        statsMonitor.showPanel(0);
+        [...statsMonitor.dom.children].forEach((panel) => {
+            panel.style.display = 'block';
+        });
+    }
+
+    function updateStatsCustomPanels() {
+        if (statsMemoryPanel) {
+            const memory = globalThis.performance?.memory;
+            const used = Number(memory?.usedJSHeapSize) || 0;
+            const limit = Number(memory?.jsHeapSizeLimit) || 1;
+            statsMemoryPanel.update(used / 1048576, limit / 1048576);
+        }
+        if (statsObjectPanel) {
+            const objectCount = activeObjects().length;
+            statsObjectPanel.update(objectCount, Math.max(250, objectCount));
+        }
+    }
+
+    function setupDebugInteractionLogging() {
+        ['click', 'change', 'input', 'keydown', 'pointerdown'].forEach((eventName) => {
+            document.addEventListener(eventName, (event) => {
+                const target = event.target;
+                if (!target?.closest) return;
+                const control = target.closest(
+                    'button, input, select, summary, canvas, [role="button"]',
+                );
+                if (!control || control === debugContent) return;
+                const data = {
+                    event: eventName,
+                    target: control.id
+                        || control.getAttribute('aria-label')
+                        || control.tagName.toLowerCase(),
+                };
+                if ('value' in control && control.value !== '') {
+                    data.value = control.value;
+                }
+                debugLog('User interaction', data);
+            }, true);
+        });
     }
 
     function getBrowserStorage() {
@@ -1183,6 +1239,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(`HTTP error! Status: ${manifestResponse.status}`);
             }
             const manifest = await manifestResponse.json();
+            debugLog('Runtime index manifest loaded', {
+                videoIndex: manifest.videoIndex,
+                labelIndex: manifest.labelIndex,
+            });
             if (
                 manifest.videoIndex !== 'video-index.v2.json'
                 || manifest.labelIndex !== 'label-index.v1.json'
@@ -1214,6 +1274,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error(`${label.id ?? 'unknown label'}: ${errors.join(', ')}`);
                 }
                 return label;
+            });
+            debugLog('Runtime indexes validated', {
+                videos: videos.length,
+                labels: labels.length,
             });
             const taxonomySpec = artifacts?.beamsTaxonomy;
             if (
@@ -1283,6 +1347,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                 ),
             ]);
+            debugLog('Projection artifacts loaded', {
+                video2d: videoCoordinates.size,
+                label2d: labelCoordinates.size,
+                videoPixel2d: videoPixelCoordinates2d.size,
+                videoPixel3d: videoPixelCoordinates3d.size,
+            });
             pixelFeaturesById = await loadPixelFeatureData(
                 artifacts?.imageplotFeatures,
                 videos.map((video) => video.id),
@@ -1314,6 +1384,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     manifest.sourceManifests.label,
                 ),
             ]);
+            debugLog('Similarity edge artifacts loaded', {
+                video: videoEdges.length,
+                label: labelEdges.length,
+            });
             let videoPixelEdges = [];
             if (artifacts?.videoPixelEdges && manifest.sourceManifests?.videoPixel) {
                 videoPixelEdges = await loadSimilarityEdges(
@@ -2580,6 +2654,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- EVENT LISTENERS ---
     function setupEventListeners() {
+        setupDebugInteractionLogging();
         setupPanelToggle(
             viewControls,
             viewControlsContent,
@@ -3516,6 +3591,7 @@ document.addEventListener('DOMContentLoaded', () => {
             checkIntersections();
             renderer.render(scene, camera);
             statsMonitor?.end();
+            updateStatsCustomPanels();
         } catch (error) {
             debugLog('ERROR in animate loop', { message: error.message, stack: error.stack });
             // To prevent crashing the browser with continuous errors, we stop the loop

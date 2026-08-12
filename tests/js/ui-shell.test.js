@@ -68,6 +68,8 @@ test('Explore groups filters and design controls into accordions', () => {
 
 test('Stats.js is vendored and mounted inside Debug only', () => {
   const statsScript = 'assets/vendor/stats.min.js';
+  const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
+  const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
   assert.ok(html.includes(`<script src="${statsScript}"></script>`));
   assert.ok(html.indexOf(statsScript) < html.indexOf('assets/js/main.js'));
   assert.ok(html.includes('id="debug-section"'));
@@ -78,4 +80,12 @@ test('Stats.js is vendored and mounted inside Debug only', () => {
     readFileSync(join(root, 'site/assets/vendor/stats.js.LICENSE.txt'), 'utf8'),
     /MIT/i,
   );
+  assert.match(main, /new globalThis\.Stats\.Panel\('Objects'/);
+  assert.match(main, /statsMonitor\.dom\.children\.length < 3/);
+  assert.match(main, /DEBUG_LOG_LIMIT = 25/);
+  assert.match(main, /debugContent\.childElementCount >= DEBUG_LOG_LIMIT/);
+  assert.match(main, /'pointerdown'/);
+  assert.match(main, /button, input, select, summary, canvas/);
+  assert.match(css, /\.stats-js-panel\s*\{[\s\S]*grid-template-columns:\s*repeat\(2/);
+  assert.match(css, /#debug-content\s*\{[\s\S]*max-height:\s*220px/);
 });

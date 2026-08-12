@@ -449,7 +449,8 @@ body {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    max-height: 220px;
+    max-height: 360px;
+    overflow: hidden;
 }
 .stats-js-panel {
     position: static !important;
@@ -457,11 +458,20 @@ body {
     left: auto !important;
     z-index: auto !important;
     opacity: 1 !important;
-    cursor: pointer;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(80px, 1fr));
+    gap: 4px;
+    max-width: 168px;
+    cursor: default;
+    pointer-events: none;
+}
+.stats-js-panel > canvas {
+    display: block !important;
+    position: static !important;
 }
 #debug-content {
     overflow-y: auto;
-    max-height: 160px;
+    max-height: 220px;
     font-size: 0.75rem;
     color: var(--ui-fg-muted);
 }
