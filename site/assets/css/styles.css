@@ -627,14 +627,11 @@ body:not(.tour-active) #tour-anchor {
     padding: 0 24px 28px;
     pointer-events: none;
     opacity: 0;
-    transform: translateY(8px);
     transition:
-        opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
-        transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 #hover-detail.is-visible {
     opacity: 1;
-    transform: translateY(0);
 }
 .hover-detail-gradient {
     position: fixed;
@@ -707,8 +704,26 @@ body:not(.tour-active) #tour-anchor {
 }
 body.tour-active #hover-detail {
     opacity: 0;
-    transform: translateY(8px);
     visibility: hidden;
+}
+body.focus-active #hover-detail {
+    width: min(560px, 100vw);
+    padding-bottom: 18px;
+}
+body.focus-active .hover-detail-gradient {
+    height: min(220px, 32vh);
+}
+body.focus-active .hover-detail-content {
+    max-width: 520px;
+}
+body.focus-active #hover-detail-lines {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+    row-gap: 2px;
+}
+body.focus-active #hover-detail-lines .hover-detail-thumbnails {
+    grid-column: 1 / -1;
 }
 
 #focus-unmute-button {

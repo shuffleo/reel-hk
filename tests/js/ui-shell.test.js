@@ -38,6 +38,22 @@ test('topbar content has an explicit hidden-state override', () => {
   assert.match(css, /\.view-controls-content\[hidden\]\s*\{\s*display:\s*none\s*!important;/);
 });
 
+test('focused HUD uses a viewport gradient and compact metadata grid', () => {
+  const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
+  const hoverDetailStart = css.indexOf('#hover-detail {');
+  const hoverDetailEnd = css.indexOf('#hover-detail.is-visible');
+  const hoverDetail = css.slice(hoverDetailStart, hoverDetailEnd);
+  assert.doesNotMatch(hoverDetail, /transform\s*:/);
+  assert.match(
+    css,
+    /\.hover-detail-gradient\s*\{[\s\S]*position:\s*fixed;[\s\S]*left:\s*0;[\s\S]*right:\s*0;/,
+  );
+  assert.match(
+    css,
+    /body\.focus-active #hover-detail-lines\s*\{[\s\S]*display:\s*grid;[\s\S]*grid-template-columns:\s*repeat\(2/,
+  );
+});
+
 test('navigation controls use icon placeholders with accessible labels', () => {
   const navigationStart = html.indexOf('id="navigation-controls"');
   const navigationEnd = html.indexOf('<!-- WebGL canvas', navigationStart);
