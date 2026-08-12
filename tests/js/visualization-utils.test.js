@@ -15,6 +15,7 @@ import {
   createViewState,
   filterVisualizationNodes,
   fitCameraLimits,
+  focusScalePolicy,
   gridCellAssignments,
   getControlPolicy,
   isLayoutCompatibleWithRepresentation,
@@ -586,7 +587,7 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
   });
 });
 
-test('focus column keeps the center left and ranks four neighbors vertically', () => {
+test('focus column anchors the hero and ranks four neighbors vertically', () => {
   const layout = layoutFocusColumn(
     { x: 0, y: 0, z: 4 },
     ['near', 'mid', 'far', 'last'],
@@ -607,6 +608,8 @@ test('focus column keeps the center left and ranks four neighbors vertically', (
     },
   );
   assert.ok(layout.focusPosition.x < layout.neighbors[0].position.x);
+  assert.equal(layout.focusPosition.x, 0);
+  assert.ok(layout.bounds.center.x > layout.focusPosition.x);
   assert.deepEqual(layout.neighbors.map((item) => item.id), [
     'near',
     'mid',
@@ -621,6 +624,17 @@ test('focus column keeps the center left and ranks four neighbors vertically', (
   const solo = layoutFocusColumn({ x: 10, y: 4, z: 0 }, [], new Map());
   assert.equal(solo.focusPosition.x, 10);
   assert.equal(solo.focusPosition.y, 4);
+});
+
+test('focus scale policy keeps label focus readable and video related nodes full-sized', () => {
+  assert.deepEqual(focusScalePolicy('label', 7), {
+    center: 2.5,
+    related: 1.15,
+  });
+  assert.deepEqual(focusScalePolicy('video', 3.2), {
+    center: 3.2,
+    related: 1,
+  });
 });
 
 test('similarity distance is monotonic and bounded by cosine similarity', () => {

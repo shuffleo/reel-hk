@@ -1,5 +1,5 @@
 export const SIMILARITY_EDGE_SCHEMA_VERSION = 1;
-export const FOCUS_MAX_NEIGHBORS = 4;
+export const FOCUS_MAX_NEIGHBORS = 3;
 
 function isFiniteSimilarity(value) {
   return Number.isFinite(value) && value >= -1 && value <= 1;

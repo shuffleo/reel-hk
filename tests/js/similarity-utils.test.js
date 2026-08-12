@@ -50,20 +50,20 @@ test('threshold matching includes the boundary and limits to visible nodes', () 
   );
 });
 
-test('focus neighborhood caps at four and keeps a stable similarity order', () => {
+test('focus neighborhood caps at three and keeps a stable similarity order', () => {
   const neighborhood = focusNeighborhood(
     manyEdges,
     'center',
     0.7,
     ['center', ...manyEdges.map((edge) => edge.targetId)],
   );
-  assert.equal(neighborhood.neighborIdsOrdered.length, 4);
+  assert.equal(neighborhood.neighborIdsOrdered.length, 3);
   assert.deepEqual(
     neighborhood.neighborIdsOrdered,
-    manyEdges.slice(0, 4).map((edge) => edge.targetId),
+    manyEdges.slice(0, 3).map((edge) => edge.targetId),
   );
   assert.ok(neighborhood.nodeIds.has('center'));
-  assert.equal(neighborhood.edges.length, 4);
+  assert.equal(neighborhood.edges.length, 3);
   assert.deepEqual(
     focusNeighborhood(edges, 'lbla', 0.7, ['lbla', 'lblb']).neighborIdsOrdered,
     ['lblb'],

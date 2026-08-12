@@ -892,6 +892,20 @@ export function similarityDistance(similarity) {
   return 1 - safeSimilarity;
 }
 
+export function focusScalePolicy(kind, viewportScale = 1) {
+  const safeViewportScale = Number.isFinite(viewportScale) ? viewportScale : 1;
+  if (kind === 'label') {
+    return {
+      center: 2.5,
+      related: 1.15,
+    };
+  }
+  return {
+    center: safeViewportScale,
+    related: 1,
+  };
+}
+
 export function layoutFocusColumn(
   center,
   neighborIdsOrdered = [],
@@ -949,9 +963,9 @@ export function layoutFocusColumn(
     focusHalfWidth * 2
     + relatedWidth
   );
-  const left = cx - totalWidth / 2;
-  const focusX = left + focusHalfWidth;
-  const neighborBaseX = left + focusHalfWidth * 2 + columnGap + relatedHalfWidth;
+  const left = cx - focusHalfWidth;
+  const focusX = cx;
+  const neighborBaseX = cx + focusHalfWidth + columnGap + relatedHalfWidth;
   const focusPosition = {
     x: focusX,
     y: cy,
@@ -978,7 +992,7 @@ export function layoutFocusColumn(
     bounds: {
       width: totalWidth,
       height: totalHeight,
-      center: { x: cx, y: cy, z: cz },
+      center: { x: left + totalWidth / 2, y: cy, z: cz },
     },
   };
 }

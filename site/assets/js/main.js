@@ -26,8 +26,10 @@ import {
     hoverDetailVisibleForState,
     isPointerDrag,
     panDirectionForKey,
+    restoreFocusScales,
     setCrosshairPreference,
     setPanelMinimizedPreference,
+    snapshotFocusScales,
     shouldPauseOrbitForHover,
     syncBillboardQuaternions,
 } from './interaction-utils.js';
@@ -48,6 +50,7 @@ import {
     createViewState,
     filterVisualizationNodes,
     fitCameraLimits,
+    focusScalePolicy,
     getControlPolicy,
     isLayoutCompatibleWithRepresentation,
     layoutBeams,
@@ -144,10 +147,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let focusHighlight = null;
     let preFocusCamera = null;
     let preFocusPositions = new Map();
+    let preFocusScales = new Map();
     let focusPlaybackUnmuted = false;
     let focusOpacityTweens = [];
     const FOCUS_VIEWPORT_FRACTION = 0.52;
-    const FOCUS_RELATED_SCALE = 0.62;
     const FOCUS_COLUMN_GAP = 24;
     const FOCUS_ROW_GAP = 12;
     const FOCUS_DISTANCE_SPAN = 32;
@@ -2024,7 +2027,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 edge.similarity,
             ]),
         );
-        const focusScale = focusScaleForViewport(centerObject);
+        const { center: focusScale, related: relatedScale } = focusScalePolicy(
+            centerObject.userData.kind,
+            focusScaleForViewport(centerObject),
+        );
         const layout = layoutFocusColumn(
             centerObject.position,
             neighborIdsOrdered,
@@ -2033,9 +2039,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 focusHalfWidth: (centerObject.userData.fitHalfWidth ?? meshHalfWidth) * focusScale,
                 focusHalfHeight: (centerObject.userData.fitHalfHeight ?? meshHalfHeight) * focusScale,
                 relatedHalfWidth: (centerObject.userData.fitHalfWidth ?? meshHalfWidth)
-                    * FOCUS_RELATED_SCALE,
+                    * relatedScale,
                 relatedHalfHeight: (centerObject.userData.fitHalfHeight ?? meshHalfHeight)
-                    * FOCUS_RELATED_SCALE,
+                    * relatedScale,
                 columnGap: FOCUS_COLUMN_GAP,
                 rowGap: FOCUS_ROW_GAP,
                 distanceSpan: FOCUS_DISTANCE_SPAN,
@@ -2050,11 +2056,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }],
             ...layout.neighbors.map((item) => [item.id, {
                 position: item.position,
-                scale: FOCUS_RELATED_SCALE,
+                scale: relatedScale,
                 halfWidth: (centerObject.userData.fitHalfWidth ?? meshHalfWidth)
-                    * FOCUS_RELATED_SCALE,
+                    * relatedScale,
                 halfHeight: (centerObject.userData.fitHalfHeight ?? meshHalfHeight)
-                    * FOCUS_RELATED_SCALE,
+                    * relatedScale,
             }]),
         ]);
         return { layout, targets, objectsById };
@@ -2138,13 +2144,23 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!object?.userData?.id) return;
         if (document.body.classList.contains('tour-active')) return;
 
+        const enteringFreshFocus = !focusActive;
         unlockOrbitForHover();
         clearHoverVideoPreview();
         clearLabelHoverState();
+        if (enteringFreshFocus) {
+            if (highlightedMesh?.userData?.baseScale) {
+                highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
+            }
+            if (hoveredMesh?.userData?.baseScale) {
+                hoveredMesh.scale.copy(hoveredMesh.userData.baseScale);
+            }
+        }
 
         if (snapshotCamera || !preFocusCamera) {
             preFocusCamera = snapshotCameraForFocus();
             preFocusPositions = snapshotFocusPositions();
+            preFocusScales = snapshotFocusScales(activeObjects());
             focusVisibleIds = activeObjects()
                 .filter((activeObject) => activeObject.visible)
                 .map((activeObject) => activeObject.userData.id);
@@ -2183,6 +2199,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const isVideo = object.userData.kind === 'video';
         setFocusUnmuteVisible(isVideo);
         syncFocusUnmuteButton();
+        debugLog('Focus entered', {
+            id: object.userData.id,
+            kind: object.userData.kind,
+            scaleX: object.scale.x,
+            cameraDistance: camera?.position.distanceTo(controls?.target),
+        });
         if (isVideo) {
             startHoverVideoPreview(object, { allowUnmute: true });
         }
@@ -2214,34 +2236,50 @@ document.addEventListener('DOMContentLoaded', () => {
         setFocusUnmuteVisible(false);
         const cameraSnapshot = preFocusCamera;
         const savedPositions = preFocusPositions;
-
-        focusActive = false;
-        focusCenterId = null;
-        focusNeighborIds = [];
-        focusVisibleIds = null;
-        focusHighlight = null;
-        if (hoveredMesh?.userData?.baseScale) {
-            hoveredMesh.scale.copy(
-                hoveredMesh.userData.focusBaseScale ?? hoveredMesh.userData.baseScale,
-            );
-        }
-        hoveredMesh = null;
-        focusCenterObject = null;
-        highlightedMesh = null;
-        clearSimilarityLines();
-        clearFocusSimilarityLabels();
+        const savedScales = preFocusScales;
+        debugLog('Focus exiting', {
+            id: focusCenterId,
+            scaleX: focusCenterObject?.scale?.x,
+            cameraDistance: camera?.position.distanceTo(controls?.target),
+        });
+        focusTransitioning = true;
         stopFocusOpacityTweens();
         stopViewTweens();
 
         const finishExit = () => {
             stopFocusOpacityTweens();
+            restoreFocusPositions(savedPositions);
+            restoreFocusScales(activeObjects(), savedScales);
+            activeObjects().forEach((object) => {
+                if (!savedScales.has(object.userData.id) && object.userData.baseScale) {
+                    object.scale.copy(object.userData.baseScale);
+                }
+                object.visible = true;
+                object.userData.focusPickable = true;
+                object.material.opacity = 1;
+                delete object.userData.focusBaseScale;
+            });
+            if (restoreCamera) restoreCameraFromFocusSnapshot(cameraSnapshot);
+            debugLog('Focus restored', {
+                id: focusCenterId,
+                scaleX: savedScales.get(focusCenterId)?.x,
+                cameraDistance: camera?.position.distanceTo(controls?.target),
+            });
+            clearSimilarityLines();
+            clearFocusSimilarityLabels();
+            focusActive = false;
+            focusCenterId = null;
+            focusNeighborIds = [];
+            focusVisibleIds = null;
+            focusHighlight = null;
+            hoveredMesh = null;
+            focusCenterObject = null;
+            highlightedMesh = null;
             focusTransitioning = false;
             document.body.classList.remove('focus-active');
             preFocusCamera = null;
             preFocusPositions = new Map();
-            activeObjects().forEach((object) => {
-                delete object.userData.focusBaseScale;
-            });
+            preFocusScales = new Map();
             clearLabelHoverState();
             renderSimilarityHighlights();
             applyControlPolicy(viewState.layout);
@@ -2251,23 +2289,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!animate) {
             restoreFocusPositions(savedPositions);
-            activeObjects().forEach((object) => {
-                object.visible = true;
-                object.userData.focusPickable = true;
-                object.material.opacity = 1;
-                if (object.userData.baseScale) {
-                    object.scale.copy(object.userData.baseScale);
-                }
-            });
             beamsHeaderSprites.forEach((sprite) => {
                 sprite.visible = true;
             });
-            if (restoreCamera) restoreCameraFromFocusSnapshot(cameraSnapshot);
             finishExit();
             return;
         }
 
-        focusTransitioning = true;
+        restoreFocusPositions(savedPositions, {
+            animate: true,
+            duration: FOCUS_TRANSITION_DURATION,
+        });
         activeObjects().forEach((object) => {
             object.visible = true;
             object.userData.focusPickable = true;
@@ -2280,10 +2312,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     .start();
                 objectPositionTweens.push(scaleTween);
             }
-        });
-        restoreFocusPositions(savedPositions, {
-            animate: true,
-            duration: FOCUS_TRANSITION_DURATION,
         });
         if (restoreCamera) {
             restoreCameraFromFocusSnapshot(cameraSnapshot, {
@@ -3431,9 +3459,30 @@ document.addEventListener('DOMContentLoaded', () => {
             .start();
     }
 
+    function focusHudVerticalInsetWorld(distance) {
+        const gradient = document.querySelector('.hover-detail-gradient');
+        const viewportHeight = window.innerHeight;
+        if (!gradient || !Number.isFinite(viewportHeight) || viewportHeight <= 0) {
+            return 0;
+        }
+        const hudHeight = gradient.getBoundingClientRect().height;
+        if (!Number.isFinite(hudHeight) || hudHeight <= 0) return 0;
+        const fov = camera?.fov
+            ? camera.fov * (Math.PI / 180)
+            : Math.PI / 3;
+        const visibleHeight = 2 * distance * Math.tan(fov / 2);
+        return visibleHeight * Math.min(0.5, hudHeight / viewportHeight) / 2;
+    }
+
     function fitCameraToPositions(
         positions,
-        { animate = true, duration = 500, preserveZoom = false } = {},
+        {
+            animate = true,
+            duration = 500,
+            preserveZoom = false,
+            targetCenter = null,
+            avoidHud = false,
+        } = {},
     ) {
         if (!camera || !controls || positions.length === 0) return false;
         const bounds = expandedBoundsForPositions(positions);
@@ -3447,11 +3496,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const fov = camera.fov * (Math.PI / 180);
         const distance = computeFitDistance(bounds, fov, camera.aspect, 1.15);
-        const center = new THREE.Vector3(
-            bounds.center.x,
-            bounds.center.y,
-            bounds.center.z,
-        );
+        const center = targetCenter
+            ? new THREE.Vector3(
+                Number.isFinite(targetCenter.x) ? targetCenter.x : bounds.center.x,
+                Number.isFinite(targetCenter.y) ? targetCenter.y : bounds.center.y,
+                Number.isFinite(targetCenter.z) ? targetCenter.z : bounds.center.z,
+            )
+            : new THREE.Vector3(
+                bounds.center.x,
+                bounds.center.y,
+                bounds.center.z,
+            );
+        if (avoidHud) {
+            center.y -= focusHudVerticalInsetWorld(distance);
+        }
         const targetPosition = {
             x: center.x,
             y: center.y,
@@ -3524,7 +3582,12 @@ document.addEventListener('DOMContentLoaded', () => {
             halfWidth: target.halfWidth,
             halfHeight: target.halfHeight,
         }));
-        return fitCameraToPositions(positions, { animate, duration });
+        return fitCameraToPositions(positions, {
+            animate,
+            duration,
+            targetCenter: composition.layout.focusPosition,
+            avoidHud: true,
+        });
     }
 
     function fitFocus(focusIds) {

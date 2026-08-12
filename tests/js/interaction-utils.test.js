@@ -15,7 +15,9 @@ import {
   hoverDetailVisibleForState,
   isPointerDrag,
   panDirectionForKey,
+  restoreFocusScales,
   setPanelMinimizedPreference,
+  snapshotFocusScales,
   shouldPauseOrbitForHover,
   syncBillboardQuaternions,
 } from '../../site/assets/js/interaction-utils.js';
@@ -93,13 +95,55 @@ test('focus tap actions cover enter, transfer, and exit', () => {
 test('focus locks controls and Escape can exit while focused', () => {
   assert.equal(focusControlsLocked(true), true);
   assert.equal(focusControlsLocked(false), false);
-  assert.equal(FOCUS_MAX_NEIGHBORS, 4);
+  assert.equal(FOCUS_MAX_NEIGHBORS, 3);
   assert.equal(canExitFocusWithEscape({ focusActive: true }), true);
   assert.equal(canExitFocusWithEscape({
     focusActive: true,
     tourActive: true,
   }), false);
   assert.equal(canExitFocusWithEscape({ focusActive: false }), false);
+});
+
+test('focus scale snapshots restore interrupted focus transforms', () => {
+  const objects = [
+    {
+      userData: { id: 'a' },
+      scale: {
+        x: 2,
+        y: 3,
+        z: 1,
+        set(x, y, z) {
+          this.x = x;
+          this.y = y;
+          this.z = z;
+        },
+      },
+    },
+    {
+      userData: { id: 'b' },
+      scale: {
+        x: 4,
+        y: 4,
+        z: 4,
+        set(x, y, z) {
+          this.x = x;
+          this.y = y;
+          this.z = z;
+        },
+      },
+    },
+  ];
+  const snapshot = snapshotFocusScales(objects);
+  objects[0].scale.set(20, 30, 10);
+  objects[1].scale.set(40, 40, 40);
+  restoreFocusScales(objects, snapshot);
+  assert.deepEqual(
+    objects.map(({ scale }) => ({ x: scale.x, y: scale.y, z: scale.z })),
+    [
+      { x: 2, y: 3, z: 1 },
+      { x: 4, y: 4, z: 4 },
+    ],
+  );
 });
 
 test('video billboards copy the camera quaternion', () => {

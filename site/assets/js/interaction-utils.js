@@ -58,6 +58,36 @@ export function focusControlsLocked(focusActive) {
   return Boolean(focusActive);
 }
 
+export function snapshotFocusScales(objects = []) {
+  const snapshot = new Map();
+  objects.forEach((object) => {
+    const id = object?.userData?.id;
+    const scale = object?.scale;
+    if (!id || !scale) return;
+    snapshot.set(id, {
+      x: scale.x,
+      y: scale.y,
+      z: scale.z,
+    });
+  });
+  return snapshot;
+}
+
+export function restoreFocusScales(objects = [], snapshot = new Map()) {
+  if (!(snapshot instanceof Map)) return;
+  objects.forEach((object) => {
+    const saved = snapshot.get(object?.userData?.id);
+    if (!saved || !object?.scale) return;
+    if (typeof object.scale.set === 'function') {
+      object.scale.set(saved.x, saved.y, saved.z);
+    } else {
+      object.scale.x = saved.x;
+      object.scale.y = saved.y;
+      object.scale.z = saved.z;
+    }
+  });
+}
+
 export function canExitFocusWithEscape({ focusActive, tourActive = false }) {
   return Boolean(focusActive && !tourActive);
 }
