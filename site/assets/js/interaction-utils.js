@@ -4,6 +4,7 @@ export const DEFAULT_POINTER_DRAG_THRESHOLD = 6;
 export const CROSSHAIR_STORAGE_KEY = 'ui.crosshair';
 export const EXPLORE_MINIMIZED_STORAGE_KEY = 'ui.exploreMinimized';
 export const NAV_MINIMIZED_STORAGE_KEY = 'ui.navMinimized';
+export const VIEW_CONTROLS_MINIMIZED_STORAGE_KEY = 'ui.viewControlsMinimized';
 export { FOCUS_MAX_NEIGHBORS };
 
 export function isPointerDrag(start, end, threshold = DEFAULT_POINTER_DRAG_THRESHOLD) {

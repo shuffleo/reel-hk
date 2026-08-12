@@ -28,39 +28,74 @@
     </div>
 
     <!-- Main UI Controls -->
-    <div class="view-controls">
-        <div class="control-cluster" id="space-control-group">
-            <span class="control-cluster-label">Space</span>
-            <div class="representation-toggle" role="group" aria-label="Embedding space">
-            <input type="radio" id="mode-video" name="representation" value="video" checked>
-            <label for="mode-video">Video Embedding</label>
-            <input type="radio" id="mode-pixel" name="representation" value="video-pixel">
-            <label for="mode-pixel">Pixel Information</label>
-            <input type="radio" id="mode-label" name="representation" value="label">
-            <label for="mode-label">Text Embedding</label>
+    <div class="view-controls" id="view-controls">
+        <div class="view-controls-header">
+            <span class="view-controls-title">Explore</span>
+            <button
+                id="view-controls-toggle"
+                class="panel-minimize-button"
+                type="button"
+                aria-label="Minimize topbar"
+                aria-expanded="true"
+                title="Minimize topbar"
+            ><span aria-hidden="true" data-icon="chevron-up"></span></button>
+        </div>
+        <div id="view-controls-content" class="view-controls-content">
+            <div class="control-row control-row-space">
+                <div class="control-cluster" id="space-control-group">
+                    <span class="control-cluster-label">Space</span>
+                    <div class="representation-toggle" role="group" aria-label="Embedding space">
+                        <input type="radio" id="mode-video" name="representation" value="video" checked>
+                        <label for="mode-video">Video Embedding</label>
+                        <input type="radio" id="mode-pixel" name="representation" value="video-pixel">
+                        <label for="mode-pixel">Pixel Information</label>
+                        <input type="radio" id="mode-label" name="representation" value="label">
+                        <label for="mode-label">Text Embedding</label>
+                    </div>
+                </div>
+            </div>
+            <div class="control-row control-row-layout">
+                <div class="control-cluster" id="layout-control-group">
+                    <span class="control-cluster-label">Layout</span>
+                    <div class="visualization-toggle" role="group" aria-label="Space layout">
+                        <input type="radio" id="viz-3d" name="visualization" value="3d" checked>
+                        <label for="viz-3d">3D</label>
+                        <input type="radio" id="viz-2d-grid" name="visualization" value="2d-grid">
+                        <label for="viz-2d-grid">2D Grid</label>
+                        <input type="radio" id="viz-2d-scatter" name="visualization" value="2d-scatter">
+                        <label for="viz-2d-scatter">2D Scatter</label>
+                        <span id="beams-layout-option" hidden>
+                            <input type="radio" id="viz-beams" name="visualization" value="beams">
+                            <label for="viz-beams">BEAMS</label>
+                        </span>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <div class="toggle-switch" id="orbit-control-group">
+                        <input type="checkbox" id="auto-rotate-toggle" class="toggle-input" checked>
+                        <label for="auto-rotate-toggle" class="toggle-label">
+                            <span class="ui-icon" data-icon="orbit" aria-hidden="true"></span>
+                            <span>Orbit</span>
+                        </label>
+                    </div>
+                    <button id="fit-view-button" type="button" class="topbar-action">
+                        <span class="ui-icon" data-icon="fit" aria-hidden="true"></span>
+                        <span>Fit</span>
+                    </button>
+                    <button
+                        id="focus-unmute-button"
+                        type="button"
+                        class="topbar-action"
+                        hidden
+                        aria-pressed="false"
+                        aria-label="Unmute focused video"
+                    >
+                        <span class="ui-icon" data-icon="volume-mute" aria-hidden="true"></span>
+                        <span id="focus-unmute-label">Unmute</span>
+                    </button>
+                </div>
             </div>
         </div>
-        <div class="control-cluster" id="layout-control-group">
-            <span class="control-cluster-label">Layout</span>
-            <div class="visualization-toggle" role="group" aria-label="Space layout">
-                <input type="radio" id="viz-3d" name="visualization" value="3d" checked>
-                <label for="viz-3d">3D</label>
-                <input type="radio" id="viz-2d-grid" name="visualization" value="2d-grid">
-                <label for="viz-2d-grid">2D Grid</label>
-                <input type="radio" id="viz-2d-scatter" name="visualization" value="2d-scatter">
-                <label for="viz-2d-scatter">2D Scatter</label>
-                <span id="beams-layout-option" hidden>
-                    <input type="radio" id="viz-beams" name="visualization" value="beams">
-                    <label for="viz-beams">BEAMS</label>
-                </span>
-            </div>
-        </div>
-        <!-- Auto-Rotate Toggle -->
-        <div class="toggle-switch" id="orbit-control-group">
-            <input type="checkbox" id="auto-rotate-toggle" class="toggle-input" checked>
-            <label for="auto-rotate-toggle" class="toggle-label">Orbit</label>
-        </div>
-        <button id="fit-view-button" type="button">Fit</button>
     </div>
 
     <!-- Filter Controls -->
@@ -74,7 +109,7 @@
                 aria-label="Restore sidebar"
                 aria-expanded="false"
                 title="Restore sidebar"
-            ><span aria-hidden="true">+</span></button>
+            ><span aria-hidden="true" data-icon="chevron-down"></span></button>
         </div>
         <div id="filter-controls-content" class="panel-content" hidden>
         <div class="filter-group">
@@ -266,11 +301,11 @@
                 aria-label="Restore navigation controls"
                 aria-expanded="false"
                 title="Restore navigation controls"
-            ><span aria-hidden="true">+</span></button>
+            ><span aria-hidden="true" data-icon="chevron-down"></span></button>
         </div>
         <div id="navigation-controls-content" class="panel-content" hidden>
         <div class="navigation-row">
-            <button id="zoom-out-button" type="button" aria-label="Zoom out">−</button>
+            <button id="zoom-out-button" type="button" aria-label="Zoom out"><span class="ui-icon" data-icon="zoom-out" aria-hidden="true"></span></button>
             <label for="zoom-percentage-input">Zoom
                 <input
                     id="zoom-percentage-input"
@@ -282,13 +317,13 @@
                     inputmode="decimal"
                 >%
             </label>
-            <button id="zoom-in-button" type="button" aria-label="Zoom in">+</button>
+            <button id="zoom-in-button" type="button" aria-label="Zoom in"><span class="ui-icon" data-icon="zoom-in" aria-hidden="true"></span></button>
         </div>
         <div class="pan-controls" aria-label="Pan controls">
-            <button id="pan-up-button" type="button" aria-label="Pan up">↑</button>
-            <button id="pan-left-button" type="button" aria-label="Pan left">←</button>
-            <button id="pan-down-button" type="button" aria-label="Pan down">↓</button>
-            <button id="pan-right-button" type="button" aria-label="Pan right">→</button>
+            <button id="pan-up-button" type="button" aria-label="Pan up"><span class="ui-icon" data-icon="arrow-up" aria-hidden="true"></span></button>
+            <button id="pan-left-button" type="button" aria-label="Pan left"><span class="ui-icon" data-icon="arrow-left" aria-hidden="true"></span></button>
+            <button id="pan-down-button" type="button" aria-label="Pan down"><span class="ui-icon" data-icon="arrow-down" aria-hidden="true"></span></button>
+            <button id="pan-right-button" type="button" aria-label="Pan right"><span class="ui-icon" data-icon="arrow-right" aria-hidden="true"></span></button>
         </div>
         <div class="pan-shortcuts-hint">WASD / arrow keys</div>
         <label for="pan-step-input">Pan step
@@ -302,7 +337,7 @@
                 inputmode="decimal"
             >
         </label>
-        <button id="navigation-fit-button" type="button">Fit / Reset</button>
+        <button id="navigation-fit-button" type="button"><span class="ui-icon" data-icon="fit" aria-hidden="true"></span><span>Fit / Reset</span></button>
         </div>
     </div>
     
@@ -321,14 +356,6 @@
             <div id="hover-detail-lines"></div>
         </div>
     </aside>
-
-    <button
-        id="focus-unmute-button"
-        type="button"
-        hidden
-        aria-pressed="false"
-        aria-label="Unmute focused video"
-    >Unmute</button>
 
     <!-- JS Libraries and main script -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

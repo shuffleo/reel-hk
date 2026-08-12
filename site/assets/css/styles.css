@@ -83,14 +83,58 @@ body {
     left: 20px;
     background: var(--ui-bg);
     border: 1px solid var(--ui-border);
-    padding: 8px;
+    padding: 6px;
     border-radius: var(--ui-radius);
+    z-index: 100;
+    font-size: var(--ui-font-size);
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
+}
+.view-controls-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 28px;
+    gap: 8px;
+}
+.view-controls-title {
+    color: var(--ui-fg-muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.view-controls-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.control-row {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 4px;
-    z-index: 100;
-    font-size: var(--ui-font-size);
+}
+.control-row-layout {
+    justify-content: space-between;
+}
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.view-controls.panel-minimized {
+    padding: 4px;
+    width: auto;
+}
+.view-controls.panel-minimized .view-controls-title {
+    display: none;
+}
+.view-controls.panel-minimized .view-controls-header {
+    justify-content: center;
+}
+.view-controls.panel-minimized .panel-minimize-button {
+    margin: 0;
 }
 .control-cluster {
     display: flex;
@@ -111,10 +155,12 @@ body {
 .representation-toggle {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
 }
 .visualization-toggle {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
 }
 .visualization-toggle label,
 .representation-toggle label {
@@ -136,9 +182,12 @@ body {
     display: none;
 }
 .toggle-switch {
-    margin-left: 8px;
+    margin-left: 0;
 }
 .toggle-switch .toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     padding: 6px 10px;
     cursor: pointer;
     border-radius: 4px;
@@ -154,8 +203,10 @@ body {
 .toggle-switch[hidden] {
     display: none;
 }
-#fit-view-button {
-    margin-left: 8px;
+.topbar-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     padding: 6px 10px;
     background: var(--ui-bg-soft);
     color: var(--ui-fg);
@@ -164,8 +215,23 @@ body {
     cursor: pointer;
     transition: background-color 0.2s;
 }
-#fit-view-button:hover {
+.topbar-action:hover,
+.topbar-action:focus-visible,
+.toggle-switch .toggle-label:hover {
     background: #4a4d54;
+}
+.ui-icon,
+.ui-icon svg {
+    display: inline-flex;
+    width: 1em;
+    height: 1em;
+}
+.ui-icon svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
 }
 
 /* Filter Controls */
@@ -586,24 +652,13 @@ body.tour-active #hover-detail {
 }
 
 #focus-unmute-button {
-    position: fixed;
-    left: 25%;
-    top: 58%;
-    z-index: 95;
-    transform: translate(-50%, -50%);
-    padding: 0.55rem 0.9rem;
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    border-radius: var(--ui-radius);
-    background: rgba(12, 13, 16, 0.82);
-    color: #fff;
-    font: inherit;
-    font-size: 0.85rem;
-    cursor: pointer;
-    pointer-events: auto;
+    position: static;
+    z-index: auto;
+    transform: none;
 }
 #focus-unmute-button:hover,
 #focus-unmute-button:focus-visible {
-    border-color: rgba(255, 255, 255, 0.85);
+    border-color: var(--ui-border);
     outline: none;
 }
 #focus-unmute-button[aria-pressed="true"] {

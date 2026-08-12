@@ -16,6 +16,7 @@ import {
     EXPLORE_MINIMIZED_STORAGE_KEY,
     FOCUS_MAX_NEIGHBORS,
     NAV_MINIMIZED_STORAGE_KEY,
+    VIEW_CONTROLS_MINIMIZED_STORAGE_KEY,
     canExitFocusWithEscape,
     crosshairVisibleForState,
     focusControlsLocked,
@@ -168,6 +169,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const hoverDetailTitle = document.getElementById('hover-detail-title');
     const hoverDetailLines = document.getElementById('hover-detail-lines');
     const focusUnmuteButton = document.getElementById('focus-unmute-button');
+    const focusUnmuteLabel = document.getElementById('focus-unmute-label');
+    const viewControls = document.getElementById('view-controls');
+    const viewControlsContent = document.getElementById('view-controls-content');
+    const viewControlsToggle = document.getElementById('view-controls-toggle');
     const beamsLayoutOption = document.getElementById('beams-layout-option');
     const beamsSettingsGroup = document.getElementById('beams-settings-group');
     const beamsInterGapSlider = document.getElementById('beams-inter-gap-slider');
@@ -498,7 +503,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!visible) {
             focusPlaybackUnmuted = false;
             focusUnmuteButton.setAttribute('aria-pressed', 'false');
-            focusUnmuteButton.textContent = 'Unmute';
+            if (focusUnmuteLabel) focusUnmuteLabel.textContent = 'Unmute';
+            renderIcon(focusUnmuteButton.querySelector('[data-icon]'), 'volume-mute');
             focusUnmuteButton.setAttribute('aria-label', 'Unmute focused video');
             if (hoverPreviewVideo) hoverPreviewVideo.muted = true;
         }
@@ -507,7 +513,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function syncFocusUnmuteButton() {
         if (!focusUnmuteButton) return;
         focusUnmuteButton.setAttribute('aria-pressed', String(focusPlaybackUnmuted));
-        focusUnmuteButton.textContent = focusPlaybackUnmuted ? 'Mute' : 'Unmute';
+        if (focusUnmuteLabel) {
+            focusUnmuteLabel.textContent = focusPlaybackUnmuted ? 'Mute' : 'Unmute';
+        }
+        renderIcon(
+            focusUnmuteButton.querySelector('[data-icon]'),
+            focusPlaybackUnmuted ? 'volume' : 'volume-mute',
+        );
         focusUnmuteButton.setAttribute(
             'aria-label',
             focusPlaybackUnmuted ? 'Mute focused video' : 'Unmute focused video',
@@ -797,7 +809,43 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function setupPanelToggle(panel, content, toggle, label, storageKey) {
+    const ICON_MARKUP = Object.freeze({
+        plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+        minus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
+        'chevron-up': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>',
+        'chevron-down': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+        orbit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8.5A8 8 0 0 1 18 5l1.5 1.5M19.5 15.5A8 8 0 0 1 6 19l-1.5-1.5M19.5 6.5v4h-4M4.5 17.5v-4h4"/></svg>',
+        fit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5"/></svg>',
+        'volume-mute': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4M18 9l3 3m0-3-3 3"/></svg>',
+        volume: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4M17 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg>',
+        'zoom-in': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M10.5 7.5v6M7.5 10.5h6"/></svg>',
+        'zoom-out': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7.5 10.5h6"/></svg>',
+        'arrow-up': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7M12 5v14"/></svg>',
+        'arrow-down': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7 7 7-7M12 19V5"/></svg>',
+        'arrow-left': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14"/></svg>',
+        'arrow-right': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5 7 7-7 7M19 12H5"/></svg>',
+    });
+
+    function renderIcon(element, name) {
+        if (!element || !ICON_MARKUP[name]) return;
+        element.innerHTML = ICON_MARKUP[name];
+        element.dataset.icon = name;
+    }
+
+    function hydrateIcons(root = document) {
+        root.querySelectorAll('[data-icon]').forEach((element) => {
+            renderIcon(element, element.dataset.icon);
+        });
+    }
+
+    function setupPanelToggle(
+        panel,
+        content,
+        toggle,
+        label,
+        storageKey,
+        defaultMinimized = true,
+    ) {
         if (!panel || !content || !toggle) return;
         const applyMinimized = (minimized) => {
             panel.classList.toggle('panel-minimized', minimized);
@@ -809,13 +857,19 @@ document.addEventListener('DOMContentLoaded', () => {
             );
             toggle.title = `${minimized ? 'Restore' : 'Minimize'} ${label}`;
             const icon = toggle.querySelector('[aria-hidden="true"]');
-            if (icon) icon.textContent = minimized ? '+' : '−';
+            if (icon) {
+                renderIcon(icon, minimized ? 'chevron-down' : 'chevron-up');
+            }
             if (storageKey) {
                 setPanelMinimizedPreference(getBrowserStorage(), storageKey, minimized);
             }
         };
         const initialMinimized = storageKey
-            ? getPanelMinimizedPreference(getBrowserStorage(), storageKey, true)
+            ? getPanelMinimizedPreference(
+                getBrowserStorage(),
+                storageKey,
+                defaultMinimized,
+            )
             : panel.classList.contains('panel-minimized');
         applyMinimized(initialMinimized);
         toggle.addEventListener('click', () => {
@@ -858,6 +912,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    hydrateIcons();
     initializeViewSettings();
     startButton.addEventListener('click', () => startApplication('free'));
     guidedTourButton.addEventListener('click', () => startApplication('guided'));
@@ -2489,6 +2544,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- EVENT LISTENERS ---
     function setupEventListeners() {
+        setupPanelToggle(
+            viewControls,
+            viewControlsContent,
+            viewControlsToggle,
+            'topbar',
+            VIEW_CONTROLS_MINIMIZED_STORAGE_KEY,
+            false,
+        );
         setupPanelToggle(
             filterControls,
             filterControlsContent,
