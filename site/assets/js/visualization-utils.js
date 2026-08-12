@@ -783,6 +783,32 @@ export function computeFitDistance(bounds, verticalFovRadians, aspect, margin = 
   return Math.max(verticalDistance, horizontalDistance, depthDistance, 1) * margin;
 }
 
+export function worldHeightForScreenPixels(
+  pixels,
+  distance,
+  verticalFovRadians,
+  viewportHeight,
+) {
+  if (
+    !Number.isFinite(pixels)
+    || pixels <= 0
+    || !Number.isFinite(distance)
+    || distance <= 0
+    || !Number.isFinite(verticalFovRadians)
+    || verticalFovRadians <= 0
+    || !Number.isFinite(viewportHeight)
+    || viewportHeight <= 0
+  ) {
+    return 0;
+  }
+  return (
+    2
+    * distance
+    * Math.tan(verticalFovRadians / 2)
+    * (pixels / viewportHeight)
+  );
+}
+
 export function fitCameraLimits(
   distance,
   {

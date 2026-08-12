@@ -36,6 +36,7 @@ import {
 import {
     createPreviewSession,
     formatHoverDetail,
+    shouldAttachHtmlVideoPreview,
     shouldAttachVideoTexture,
     shouldRestoreThumbnail,
 } from './hover-preview.js';
@@ -66,6 +67,7 @@ import {
     zoomPercentageForDistance,
     viewSettingsFor,
     viewSettingsKey,
+    worldHeightForScreenPixels,
 } from './visualization-utils.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -111,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastTourFocusIds = [];
     const meshHalfWidth = 16;
     const meshHalfHeight = meshHalfWidth * (455 / 256);
+    const thumbnailBaseScreenPixels = 56;
     const defaultLabelFontSize = 56;
     const defaultLabelSpriteHeight = 30;
     let labelTextSize = defaultLabelFontSize;
@@ -160,6 +163,9 @@ document.addEventListener('DOMContentLoaded', () => {
         start: null,
         current: null,
     };
+    const hoverDetailPreviewSession = createPreviewSession();
+    let hoverDetailPreviewTile = null;
+    let hoverDetailPreviewVideo = null;
 
     // DOM Elements
     const preloader = document.getElementById('preloader-modal');
@@ -501,7 +507,64 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function clearHoverDetailTilePreview() {
+        hoverDetailPreviewSession.invalidate();
+        if (hoverDetailPreviewVideo) {
+            hoverDetailPreviewVideo.pause();
+            hoverDetailPreviewVideo.removeAttribute('src');
+            hoverDetailPreviewVideo.load();
+            hoverDetailPreviewVideo.remove();
+        }
+        hoverDetailPreviewTile?.classList.remove('is-previewing');
+        hoverDetailPreviewTile = null;
+        hoverDetailPreviewVideo = null;
+    }
+
+    function startHoverDetailTilePreview(tile, videoRecord) {
+        clearHoverDetailTilePreview();
+        if (!videoRecord?.videoPath) return;
+        const requestId = hoverDetailPreviewSession.nextId();
+        const video = document.createElement('video');
+        video.className = 'hover-detail-thumbnail-video';
+        video.muted = true;
+        video.defaultMuted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        video.crossOrigin = 'anonymous';
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+        video.setAttribute('aria-hidden', 'true');
+        video.src = videoRecord.videoPath;
+        tile.appendChild(video);
+        tile.classList.add('is-previewing');
+        hoverDetailPreviewTile = tile;
+        hoverDetailPreviewVideo = video;
+        const clearIfCurrent = () => {
+            if (
+                hoverDetailPreviewTile === tile
+                && hoverDetailPreviewVideo === video
+            ) {
+                clearHoverDetailTilePreview();
+            }
+        };
+        tile.addEventListener('pointerleave', clearIfCurrent, { once: true });
+        video.addEventListener('loadeddata', () => {
+            if (!shouldAttachHtmlVideoPreview({
+                requestId,
+                activeRequestId: hoverDetailPreviewSession.currentId(),
+                videoPath: videoRecord.videoPath,
+            })) {
+                return;
+            }
+            video.play().catch(clearIfCurrent);
+        }, { once: true });
+        video.addEventListener('error', clearIfCurrent, { once: true });
+        video.load();
+    }
+
     function clearHoverVideoPreview() {
+        clearHoverDetailTilePreview();
         hoverPreviewSession.invalidate();
         if (hoverPreviewVideo) {
             hoverPreviewVideo.onloadeddata = null;
@@ -627,6 +690,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tourActive: document.body.classList.contains('tour-active'),
         });
         if (!mesh || !visible) {
+            clearHoverDetailTilePreview();
             hoverDetail.classList.remove('is-visible');
             hoverDetail.setAttribute('aria-hidden', 'true');
             hoverDetail.removeAttribute('data-node-id');
@@ -634,6 +698,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hoverDetail.removeAttribute('data-space');
             return;
         }
+        clearHoverDetailTilePreview();
 
         const node = {
             ...mesh.userData,
@@ -682,6 +747,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 image.loading = 'eager';
                 image.decoding = 'async';
                 image.addEventListener('error', () => tile.remove(), { once: true });
+                tile.addEventListener('pointerenter', () => {
+                    startHoverDetailTilePreview(tile, video);
+                });
                 tile.appendChild(image);
                 thumbnailStrip.appendChild(tile);
             });
@@ -2588,6 +2656,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sprite.userData = {
                 ...label,
                 kind: 'label',
+                aspect,
                 baseScale: sprite.scale.clone(),
                 fitHalfWidth: (aspect * height) / 2,
                 fitHalfHeight: height / 2,
@@ -2629,9 +2698,63 @@ document.addEventListener('DOMContentLoaded', () => {
             sprite.material.needsUpdate = true;
             previousTexture?.dispose();
             sprite.scale.set(aspect * height, height, 1);
+            sprite.userData.aspect = aspect;
             sprite.userData.baseScale = sprite.scale.clone();
             sprite.userData.fitHalfWidth = (aspect * height) / 2;
             sprite.userData.fitHalfHeight = height / 2;
+        });
+    }
+
+    function applyScreenRelativeObjectScales(
+        distance = camera && controls
+            ? camera.position.distanceTo(controls.target)
+            : 0,
+    ) {
+        if (
+            focusActive
+            || focusTransitioning
+            || !Number.isFinite(distance)
+            || distance <= 0
+            || !camera
+        ) return;
+        const viewportHeight = window.innerHeight;
+        const fov = camera.fov * (Math.PI / 180);
+        const settings = settingsForView();
+        const thumbnailHeight = worldHeightForScreenPixels(
+            thumbnailBaseScreenPixels * settings.thumbnailScale,
+            distance,
+            fov,
+            viewportHeight,
+        );
+        if (thumbnailHeight > 0) {
+            const thumbnailScale = thumbnailHeight / (meshHalfHeight * 2);
+            videoMeshes.forEach((mesh) => {
+                const unitScale = mesh.userData.unitScale ?? new THREE.Vector3(1, 1, 1);
+                mesh.userData.baseScale = unitScale.clone().multiplyScalar(thumbnailScale);
+                mesh.userData.thumbnailScale = settings.thumbnailScale;
+                mesh.userData.fitHalfWidth = meshHalfWidth * thumbnailScale;
+                mesh.userData.fitHalfHeight = meshHalfHeight * thumbnailScale;
+                mesh.scale.copy(mesh.userData.baseScale);
+            });
+        }
+        const labelHeight = worldHeightForScreenPixels(
+            labelTextSize,
+            distance,
+            fov,
+            viewportHeight,
+        );
+        if (labelHeight <= 0) return;
+        labelSprites.forEach((sprite) => {
+            const aspect = sprite.userData.aspect
+                ?? (sprite.userData.fitHalfWidth / sprite.userData.fitHalfHeight);
+            sprite.userData.baseScale = new THREE.Vector3(
+                aspect * labelHeight,
+                labelHeight,
+                1,
+            );
+            sprite.userData.fitHalfWidth = (aspect * labelHeight) / 2;
+            sprite.userData.fitHalfHeight = labelHeight / 2;
+            sprite.scale.copy(sprite.userData.baseScale);
         });
     }
 
@@ -2995,7 +3118,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function onPointerDown(event) {
         const chromeTarget = event.target?.closest?.(
-            '#view-controls, #filter-controls, #navigation-controls',
+            '#view-controls, #filter-controls, #navigation-controls, #hover-detail',
         );
         if (
             event.button !== 0
@@ -3045,7 +3168,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isTap = !isPointerDrag(start, current);
         const targetIsCanvas = event.target === renderer.domElement;
         const chromeTarget = event.target?.closest?.(
-            '#view-controls, #filter-controls, #navigation-controls',
+            '#view-controls, #filter-controls, #navigation-controls, #hover-detail',
         );
         const tourActive = document.body.classList.contains('tour-active');
         const welcomeOpen = preloader.style.display !== 'none';
@@ -3138,6 +3261,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (
             focusTransitioning
             || document.body.classList.contains('tour-active')
+            || hoverDetail?.matches(':hover')
         ) return;
         raycaster.setFromCamera(mouse, camera);
         const intersects = raycaster.intersectObjects(
@@ -3280,7 +3404,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     halfHeight: object?.userData.fitHalfHeight,
                 };
             });
-        fitCameraToPositions(
+        const fitSucceeded = fitCameraToPositions(
             fitPositions.concat(
                 (transition.headers ?? []).map((header) => ({
                     ...header.position,
@@ -3290,6 +3414,9 @@ document.addEventListener('DOMContentLoaded', () => {
             ),
             { animate: fitAnimate, duration },
         );
+        if (fitSucceeded) {
+            applyScreenRelativeObjectScales(navigationSettings.fitDistance);
+        }
         return true;
     }
 
@@ -3569,7 +3696,17 @@ document.addEventListener('DOMContentLoaded', () => {
             }))
             : [];
         stopViewTweens();
-        return fitCameraToPositions(positions.concat(headerPositions), fitOptions);
+        const fitted = fitCameraToPositions(
+            positions.concat(headerPositions),
+            fitOptions,
+        );
+        if (fitted) {
+            const distance = fitOptions.preserveZoom && camera && controls
+                ? camera.position.distanceTo(controls.target)
+                : navigationSettings.fitDistance;
+            applyScreenRelativeObjectScales(distance);
+        }
+        return fitted;
     }
 
     function fitFocusComposition(

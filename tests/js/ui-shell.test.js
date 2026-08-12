@@ -54,6 +54,24 @@ test('focused HUD uses a viewport gradient and compact metadata grid', () => {
   );
 });
 
+test('label HUD tiles preview muted video without becoming focus targets', () => {
+  const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
+  const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
+  assert.match(main, /shouldAttachHtmlVideoPreview/);
+  assert.match(main, /#view-controls, #filter-controls, #navigation-controls, #hover-detail/);
+  assert.match(main, /hoverDetailPreviewVideo/);
+  assert.match(css, /\.hover-detail-thumbnail\s*\{[\s\S]*pointer-events:\s*auto;/);
+  assert.match(css, /\.hover-detail-thumbnail-video\s*\{/);
+  assert.match(css, /\.hover-detail-thumbnail:hover\s*\{[\s\S]*scale\(1\.12\)/);
+});
+
+test('object sizing has one screen-relative calibration path', () => {
+  const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
+  assert.match(main, /worldHeightForScreenPixels/);
+  assert.match(main, /function applyScreenRelativeObjectScales/);
+  assert.match(main, /focusActive\s*\|\|\s*focusTransitioning/);
+});
+
 test('navigation controls use icon placeholders with accessible labels', () => {
   const navigationStart = html.indexOf('id="navigation-controls"');
   const navigationEnd = html.indexOf('<!-- WebGL canvas', navigationStart);

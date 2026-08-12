@@ -46,6 +46,17 @@ export function shouldRestoreThumbnail({ leaving, attached }) {
   return Boolean(leaving && attached);
 }
 
+export function shouldAttachHtmlVideoPreview({
+  requestId,
+  activeRequestId,
+  videoPath,
+}) {
+  return Boolean(
+    videoPath
+    && requestId === activeRequestId,
+  );
+}
+
 export function formatDurationSeconds(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return null;
   const total = Math.round(seconds);
@@ -69,11 +80,15 @@ export function formatHoverDetail(node) {
     const matchingVideos = matching
       .filter((video) => video && typeof video === 'object')
       .slice(0, 6)
-      .map((video) => ({
-        id: video.id ?? '',
-        title: video.title ?? video.id ?? '',
-        thumbnailPath: video.thumbnailPath ?? video.thumbnail ?? '',
-      }));
+      .map((video) => {
+        const result = {
+          id: video.id ?? '',
+          title: video.title ?? video.id ?? '',
+          thumbnailPath: video.thumbnailPath ?? video.thumbnail ?? '',
+        };
+        if (video.videoPath) result.videoPath = video.videoPath;
+        return result;
+      });
     return {
       kind: 'label',
       id: node.id ?? '',

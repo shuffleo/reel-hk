@@ -28,6 +28,7 @@ import {
   similarityDistance,
   viewSettingsFor,
   viewSettingsKey,
+  worldHeightForScreenPixels,
   normalizeViewSetting,
   zoomPercentageForDistance,
 } from '../../site/assets/js/visualization-utils.js';
@@ -635,6 +636,18 @@ test('focus scale policy keeps label focus readable and video related nodes full
     center: 3.2,
     related: 1,
   });
+});
+
+test('screen-relative world height is monotonic and viewport-calibrated', () => {
+  const oneHundredPixels = worldHeightForScreenPixels(100, 200, Math.PI / 3, 1000);
+  assert.ok(oneHundredPixels > 0);
+  assert.ok(
+    worldHeightForScreenPixels(200, 200, Math.PI / 3, 1000) > oneHundredPixels,
+  );
+  assert.ok(
+    worldHeightForScreenPixels(100, 400, Math.PI / 3, 1000) > oneHundredPixels,
+  );
+  assert.equal(worldHeightForScreenPixels(100, 0, Math.PI / 3, 1000), 0);
 });
 
 test('similarity distance is monotonic and bounded by cosine similarity', () => {

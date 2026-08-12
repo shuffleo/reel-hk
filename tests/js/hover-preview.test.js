@@ -7,6 +7,7 @@ import {
   createPreviewSession,
   formatDurationSeconds,
   formatHoverDetail,
+  shouldAttachHtmlVideoPreview,
   shouldAttachVideoTexture,
   shouldRestoreThumbnail,
 } from '../../site/assets/js/hover-preview.js';
@@ -42,6 +43,24 @@ test('thumbnail restore only happens when leaving an attached preview', () => {
   assert.equal(shouldRestoreThumbnail({ leaving: true, attached: true }), true);
   assert.equal(shouldRestoreThumbnail({ leaving: true, attached: false }), false);
   assert.equal(shouldRestoreThumbnail({ leaving: false, attached: true }), false);
+});
+
+test('HTML HUD previews attach only for the current video request', () => {
+  assert.equal(shouldAttachHtmlVideoPreview({
+    requestId: 2,
+    activeRequestId: 2,
+    videoPath: 'https://example.test/video.webm',
+  }), true);
+  assert.equal(shouldAttachHtmlVideoPreview({
+    requestId: 2,
+    activeRequestId: 3,
+    videoPath: 'https://example.test/video.webm',
+  }), false);
+  assert.equal(shouldAttachHtmlVideoPreview({
+    requestId: 2,
+    activeRequestId: 2,
+    videoPath: '',
+  }), false);
 });
 
 test('preview session generation invalidates stale hover loads', () => {
@@ -84,7 +103,11 @@ test('hover detail formatting covers video and label metadata', () => {
     category: 'Belief',
     matchingVideoCount: 2,
     matchingVideos: [
-      { title: 'One', thumbnail: 'assets/images/thumbnails/one.jpg' },
+      {
+        title: 'One',
+        thumbnail: 'assets/images/thumbnails/one.jpg',
+        videoPath: 'https://example.test/one.webm',
+      },
       { title: 'Two' },
       { title: 'Three' },
       { title: 'Four' },
@@ -103,7 +126,12 @@ test('hover detail formatting covers video and label metadata', () => {
       'Matching videos: 2',
     ],
     matchingVideos: [
-      { id: '', title: 'One', thumbnailPath: 'assets/images/thumbnails/one.jpg' },
+      {
+        id: '',
+        title: 'One',
+        thumbnailPath: 'assets/images/thumbnails/one.jpg',
+        videoPath: 'https://example.test/one.webm',
+      },
       { id: '', title: 'Two', thumbnailPath: '' },
       { id: '', title: 'Three', thumbnailPath: '' },
       { id: '', title: 'Four', thumbnailPath: '' },
