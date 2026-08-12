@@ -3,6 +3,8 @@
  * Keeps popover rendering from resetting the scene camera.
  */
 
+import { createViewState } from './visualization-utils.js';
+
 export function planTourStepActions(step, currentView = {}) {
   if (!step?.view) {
     throw new Error('tour step requires a view');
@@ -12,25 +14,34 @@ export function planTourStepActions(step, currentView = {}) {
   let representation = currentView.representation ?? 'video';
   let layout = currentView.layout ?? '3d';
 
-  if (step.view.representation && step.view.representation !== representation) {
+  let requestedRepresentation = step.view.representation ?? representation;
+  let requestedLayout = step.view.layout ?? layout;
+  if (requestedRepresentation !== 'label' && requestedLayout === 'beams') {
+    requestedLayout = '2d-grid';
+  }
+  const nextView = createViewState({
+    representation: requestedRepresentation,
+    layout: requestedLayout,
+  });
+  requestedRepresentation = nextView.representation;
+  requestedLayout = nextView.layout;
+
+  if (requestedRepresentation !== representation) {
     actions.push({
       type: 'setRepresentation',
-      representation: step.view.representation,
+      representation: requestedRepresentation,
     });
-    representation = step.view.representation;
-    if (representation === 'video' && layout === 'beams') {
-      layout = '2d-grid';
-    }
+    representation = requestedRepresentation;
   }
 
-  if (step.view.layout && step.view.layout !== layout) {
+  if (requestedLayout !== layout) {
     actions.push({
       type: 'transformView',
-      layout: step.view.layout,
+      layout: requestedLayout,
       animate: false,
       fitAnimate: false,
     });
-    layout = step.view.layout;
+    layout = requestedLayout;
   }
 
   actions.push({ type: 'setTourHighlight', step });

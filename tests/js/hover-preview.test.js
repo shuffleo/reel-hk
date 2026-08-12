@@ -105,6 +105,28 @@ test('hover detail formatting covers video and label metadata', () => {
   });
 });
 
+test('Pixel HUD formats only the curated still-frame fields', () => {
+  assert.deepEqual(formatHoverDetail({
+    kind: 'video',
+    space: 'video-pixel',
+    title: 'Pixel clip',
+    pixelFeatures: {
+      IP_BrtMed: 0.2686,
+      IP_SatMed: 0.4123,
+      IP_HueMean: 187.2345,
+      IP_EdgeDen: 0.525,
+      IP_LocCon: 0.0812,
+      IP_BrtEnt: 4.56,
+    },
+  }).lines, [
+    'Brightness median: 0.269',
+    'Saturation median: 0.412',
+    'Mean hue: 187.234°',
+    'Edge density: 0.525',
+    'Local contrast: 0.081',
+  ]);
+});
+
 test('duration formatting uses m:ss', () => {
   assert.equal(formatDurationSeconds(0), '0:00');
   assert.equal(formatDurationSeconds(9.4), '0:09');

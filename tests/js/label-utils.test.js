@@ -56,5 +56,9 @@ test('Label mode keeps category filtering and hides label/source/pipeline filter
     showLabelSize: true,
     showSimilarityThreshold: true,
   });
+  assert.deepEqual(
+    getRepresentationFilterVisibility('video-pixel'),
+    getRepresentationFilterVisibility('video'),
+  );
 });
 

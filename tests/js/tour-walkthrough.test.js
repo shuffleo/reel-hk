@@ -69,7 +69,7 @@ function createTourSceneSimulator() {
       const size = nodeSize(viewState.representation);
       return {
         ...node,
-        kind: viewState.representation,
+        kind: viewState.representation === 'label' ? 'label' : 'video',
         coordinates2d: coordinates2d.get(node.id),
         fitHalfWidth: size.width / 2,
         fitHalfHeight: size.height / 2,
@@ -183,7 +183,7 @@ function createTourSceneSimulator() {
         case 'setRepresentation':
           viewState = createViewState({
             representation: action.representation,
-            layout: action.representation === 'video' && viewState.layout === 'beams'
+            layout: action.representation !== 'label' && viewState.layout === 'beams'
               ? '2d-grid'
               : viewState.layout,
           });
@@ -260,6 +260,26 @@ test('tour step planner requests focus before zoom and never skips layout change
   );
   assert.deepEqual(plan.expectedView, {
     representation: 'video',
+    layout: '2d-scatter',
+  });
+});
+
+test('tour step planner migrates legacy Pixel layout state', () => {
+  const plan = planTourStepActions(
+    {
+      id: 'legacy-pixel',
+      view: { representation: 'video', layout: 'pixel' },
+      focusIds: [],
+      camera: { fit: 'scene' },
+    },
+    { representation: 'video', layout: '3d' },
+  );
+  assert.deepEqual(
+    plan.actions.map((action) => action.type),
+    ['setRepresentation', 'transformView', 'setTourHighlight', 'fitView'],
+  );
+  assert.deepEqual(plan.expectedView, {
+    representation: 'video-pixel',
     layout: '2d-scatter',
   });
 });

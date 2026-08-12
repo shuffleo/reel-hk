@@ -54,6 +54,10 @@ export function formatDurationSeconds(seconds) {
   return `${minutes}:${String(remainder).padStart(2, '0')}`;
 }
 
+function formatPixelFeature(value, suffix = '') {
+  return `${Number(value).toFixed(3)}${suffix}`;
+}
+
 export function formatHoverDetail(node) {
   if (!node || typeof node !== 'object') {
     return null;
@@ -87,6 +91,25 @@ export function formatHoverDetail(node) {
     const categories = node.categories ?? (node.category ? [node.category] : []);
     const labels = node.labels ?? (node.label ? [node.label] : []);
     const duration = formatDurationSeconds(node.durationSeconds);
+    const pixelFeatures = node.space === 'video-pixel' && node.pixelFeatures
+      ? [
+        Number.isFinite(node.pixelFeatures.IP_BrtMed)
+          ? `Brightness median: ${formatPixelFeature(node.pixelFeatures.IP_BrtMed)}`
+          : null,
+        Number.isFinite(node.pixelFeatures.IP_SatMed)
+          ? `Saturation median: ${formatPixelFeature(node.pixelFeatures.IP_SatMed)}`
+          : null,
+        Number.isFinite(node.pixelFeatures.IP_HueMean)
+          ? `Mean hue: ${formatPixelFeature(node.pixelFeatures.IP_HueMean, '°')}`
+          : null,
+        Number.isFinite(node.pixelFeatures.IP_EdgeDen)
+          ? `Edge density: ${formatPixelFeature(node.pixelFeatures.IP_EdgeDen)}`
+          : null,
+        Number.isFinite(node.pixelFeatures.IP_LocCon)
+          ? `Local contrast: ${formatPixelFeature(node.pixelFeatures.IP_LocCon)}`
+          : null,
+      ].filter(Boolean)
+      : [];
     return {
       kind: 'video',
       title: labels.length
@@ -97,6 +120,7 @@ export function formatHoverDetail(node) {
         node.source ? `Source: ${node.source}` : null,
         node.pipelineLabel ? `Pipeline: ${node.pipelineLabel}` : null,
         duration ? `Duration: ${duration}` : null,
+        ...pixelFeatures,
       ].filter(Boolean),
     };
   }

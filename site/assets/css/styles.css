@@ -87,12 +87,34 @@ body {
     border-radius: var(--ui-radius);
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 4px;
     z-index: 100;
     font-size: var(--ui-font-size);
 }
+.control-cluster {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--ui-border);
+    border-radius: 6px;
+}
+.control-cluster-label {
+    padding: 0 5px;
+    color: var(--ui-fg-muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
 .representation-toggle {
-    margin-right: 8px;
+    display: flex;
+    align-items: center;
+}
+.visualization-toggle {
+    display: flex;
+    align-items: center;
 }
 .visualization-toggle label,
 .representation-toggle label {

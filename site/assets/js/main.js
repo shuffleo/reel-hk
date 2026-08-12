@@ -54,6 +54,7 @@ import {
     layoutNodes,
     panDeltaForDirection,
     planViewTransition,
+    similarityKeyForRepresentation,
     zoomPercentageForDistance,
 } from './visualization-utils.js';
 
@@ -86,6 +87,14 @@ document.addEventListener('DOMContentLoaded', () => {
         label: 0.65,
         'video-pixel': 0.65,
     };
+    const PIXEL_HUD_FEATURES = Object.freeze([
+        'IP_BrtMed',
+        'IP_SatMed',
+        'IP_HueMean',
+        'IP_EdgeDen',
+        'IP_LocCon',
+    ]);
+    let pixelFeaturesById = new Map();
     let runtimeManifest = null;
     let viewState = createViewState();
     const mouse = new THREE.Vector2();
@@ -119,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const gridColumnsByRepresentation = {
         video: 15,
+        'video-pixel': 15,
         label: 10,
     };
     let activeFilters = {
@@ -163,7 +173,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const hoverDetailLines = document.getElementById('hover-detail-lines');
     const focusUnmuteButton = document.getElementById('focus-unmute-button');
     const beamsLayoutOption = document.getElementById('beams-layout-option');
-    const pixelLayoutOption = document.getElementById('pixel-layout-option');
     const beamsSettingsGroup = document.getElementById('beams-settings-group');
     const beamsInterGapSlider = document.getElementById('beams-inter-gap-slider');
     const beamsInterGapValue = document.getElementById('beams-inter-gap-value');
@@ -476,7 +485,10 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const node = { ...mesh.userData };
+        const node = {
+            ...mesh.userData,
+            space: viewState.representation,
+        };
         if (node.kind === 'label') {
             node.matchingVideos = matchingVideosForLabel(node, videos);
         }
@@ -874,6 +886,50 @@ document.addEventListener('DOMContentLoaded', () => {
         return coordinates;
     }
 
+    function validatePixelFeatureData(artifact, expectedIds) {
+        if (
+            artifact?.schemaVersion !== 1
+            || artifact.featureCount !== 77
+            || artifact.assetCount !== expectedIds.length
+            || !Array.isArray(artifact.featureNames)
+            || !PIXEL_HUD_FEATURES.every((name) => artifact.featureNames.includes(name))
+            || !Array.isArray(artifact.records)
+        ) {
+            throw new Error('Pixel feature sidecar metadata is invalid');
+        }
+        const expected = new Set(expectedIds);
+        const seen = new Set();
+        const featuresById = new Map();
+        artifact.records.forEach((record) => {
+            if (
+                !record
+                || typeof record.id !== 'string'
+                || seen.has(record.id)
+                || !expected.has(record.id)
+                || PIXEL_HUD_FEATURES.some((name) => !Number.isFinite(record[name]))
+            ) {
+                throw new Error('Pixel feature sidecar has an invalid ID join');
+            }
+            seen.add(record.id);
+            featuresById.set(record.id, Object.fromEntries(
+                PIXEL_HUD_FEATURES.map((name) => [name, Number(record[name])]),
+            ));
+        });
+        if (seen.size !== expected.size) {
+            throw new Error('Pixel feature sidecar is incomplete');
+        }
+        return featuresById;
+    }
+
+    async function loadPixelFeatureData(spec, expectedIds) {
+        const expectedPath = 'assets/data/imageplot-features.v1.json';
+        if (!spec || spec.path !== expectedPath) {
+            throw new Error('Pixel feature sidecar selection is missing or unsafe');
+        }
+        const artifact = await fetchJsonArtifact(spec.path, spec.sha256);
+        return validatePixelFeatureData(artifact, expectedIds);
+    }
+
     function validateBeamsTaxonomy(artifact) {
         const codes = ['B', 'E', 'A', 'M', 'S'];
         if (
@@ -1082,11 +1138,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                 ),
             ]);
+            pixelFeaturesById = await loadPixelFeatureData(
+                artifacts?.imageplotFeatures,
+                videos.map((video) => video.id),
+            );
             videos = videos.map((video) => ({
                 ...video,
                 coordinates2d: videoCoordinates.get(video.id),
                 coordinatesPixel2d: videoPixelCoordinates2d.get(video.id) ?? null,
                 coordinatesPixel: videoPixelCoordinates3d.get(video.id) ?? null,
+                pixelFeatures: pixelFeaturesById.get(video.id) ?? null,
             }));
             labels = labels.map((label) => ({
                 ...label,
@@ -1214,24 +1275,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateVideoCount() {
-        const total = viewState.representation === 'video' ? videos.length : labels.length;
-        const visible = viewState.representation === 'video'
-            ? filteredVideos.length
-            : filteredLabels.length;
-        const noun = viewState.representation === 'video' ? 'videos' : 'labels';
+        const isTextSpace = viewState.representation === 'label';
+        const total = isTextSpace ? labels.length : videos.length;
+        const visible = isTextSpace ? filteredLabels.length : filteredVideos.length;
+        const noun = isTextSpace ? 'labels' : 'videos';
         videoCountEl.textContent = `${total} ${noun}`;
         filteredCountEl.textContent = `${visible} visible`;
     }
 
     function activeSimilarityEdges() {
-        if (viewState.layout === 'pixel') {
-            return similarityEdgesByRepresentation['video-pixel'] ?? [];
-        }
-        return similarityEdgesByRepresentation[viewState.representation] ?? [];
+        return similarityEdgesByRepresentation[activeSimilarityKey()] ?? [];
     }
 
     function activeSimilarityKey() {
-        return viewState.layout === 'pixel' ? 'video-pixel' : viewState.representation;
+        return similarityKeyForRepresentation(viewState.representation);
     }
 
     function syncSimilarityControlsForRepresentation() {
@@ -1323,18 +1380,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         labelSizeGroup.hidden = !visibility.showLabelSize;
         gridSettingsGroup.hidden = viewState.layout !== '2d-grid';
-        scatterSettingsGroup.hidden = !(
-            viewState.layout === '2d-scatter' || viewState.layout === 'pixel'
-        );
+        scatterSettingsGroup.hidden = viewState.layout !== '2d-scatter';
         if (beamsSettingsGroup) {
             beamsSettingsGroup.hidden = viewState.layout !== 'beams';
         }
         if (beamsLayoutOption) {
             beamsLayoutOption.hidden = viewState.representation !== 'label';
-        }
-        if (pixelLayoutOption) {
-            pixelLayoutOption.hidden = viewState.representation !== 'video'
-                || !videos.some((video) => Array.isArray(video.coordinatesPixel2d));
         }
         similaritySettingsGroup.hidden = (
             !visibility.showSimilarityThreshold || activeSimilarityEdges().length === 0
@@ -2060,7 +2111,7 @@ document.addEventListener('DOMContentLoaded', () => {
         scatterScaleSlider.addEventListener('input', (event) => {
             visualizationSettings.scatterScale = Number(event.target.value);
             scatterScaleValue.textContent = `${visualizationSettings.scatterScale}×`;
-            if (viewState.layout === '2d-scatter' || viewState.layout === 'pixel') {
+            if (viewState.layout === '2d-scatter') {
                 transformView(viewState.layout, { animate: false, fitAnimate: false });
             }
         });
@@ -2234,10 +2285,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function setRepresentation(representation) {
         exitFocus({ restoreCamera: false });
         let nextLayout = viewState.layout;
-        if (representation === 'video' && viewState.layout === 'beams') {
+        if (representation !== 'label' && viewState.layout === 'beams') {
             nextLayout = '2d-grid';
-        } else if (representation === 'label' && viewState.layout === 'pixel') {
-            nextLayout = '2d-scatter';
         }
         viewState = createViewState({
             ...viewState,
@@ -2402,11 +2451,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- VIEW TRANSFORMATIONS ---
     function layoutOptionsFor(layout) {
         const options = {
-            scale: (
-                layout === '2d-scatter' || layout === 'pixel'
-                    ? visualizationSettings.scatterScale
-                    : 2.5
-            ),
+            representation: viewState.representation,
+            scale: layout === '2d-scatter'
+                ? visualizationSettings.scatterScale
+                : 2.5,
             horizontalSpacing: 40,
             verticalSpacing: 80,
         };
@@ -2485,11 +2533,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         viewState = transition.viewState;
-        selectRadio('visualization', type);
-        applyControlPolicy(type);
+        selectRadio('visualization', viewState.layout);
+        applyControlPolicy(viewState.layout);
         syncSimilarityControlsForRepresentation();
         updateFilterVisibility();
-        debugLog(`Transforming to ${type} view`);
+        debugLog(`Transforming to ${viewState.layout} view`);
         const positions = transition.positions;
         renderBeamsHeaders(transition.headers ?? []);
         const positionsById = new Map(positions.map((item) => [item.id, item.position]));

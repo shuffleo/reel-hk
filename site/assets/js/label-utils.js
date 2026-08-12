@@ -28,14 +28,15 @@ export function matchingVideosForLabel(label, videos) {
 }
 
 export function getRepresentationFilterVisibility(representation) {
-  if (!['video', 'label'].includes(representation)) {
+  if (!['video', 'video-pixel', 'label'].includes(representation)) {
     throw new Error(`unsupported representation: ${representation}`);
   }
+  const isVideoSpace = representation !== 'label';
   return {
     showCategory: true,
-    showLabel: representation === 'video',
-    showSource: representation === 'video',
-    showPipeline: representation === 'video',
+    showLabel: isVideoSpace,
+    showSource: isVideoSpace,
+    showPipeline: isVideoSpace,
     showLabelSize: representation === 'label',
     showSimilarityThreshold: true,
   };
