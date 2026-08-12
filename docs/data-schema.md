@@ -132,10 +132,15 @@ features from committed site thumbnails (never ignored `media/`). Outputs:
 namespace from curated `IP_*` axes:
 
 - `site/assets/data/projections/video-pixel-2d-v1.json`
+- `site/assets/data/projections/video-pixel-3d-v1.json`
 - `site/assets/data/video-pixel-similarity-edges.v1.json`
 
 Pixel coordinates and edges must never be joined by cosine to CLIP `video-v2`
-or BGE-M3 `label-v1`. The browser does not run PCA.
+or BGE-M3 `label-v1`. The 2D and 3D projections use the same standardized
+ten-feature source vector and source-manifest hash; the browser does not run
+PCA. Runtime attaches the projections to video records as
+`coordinatesPixel2d` and `coordinatesPixel`, while the canonical runtime
+space/edge namespace remains `video-pixel`.
 
 Model registry: `data/model-pipelines.json`.
 

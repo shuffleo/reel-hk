@@ -391,6 +391,28 @@ class CommittedDataValidationTests(unittest.TestCase):
             ),
             [],
         )
+        artifact_3d = {
+            **artifact,
+            "projectionVersion": "video-pixel-3d-v1",
+            "space": "video-pixel",
+            "vectorSpaceVersion": "video-pixel-v1",
+            "coordinates": [
+                {"id": "lbla", "coordinates": [1.0, 2.0, 3.0]},
+                {"id": "lblb", "coordinates": [3.0, 4.0, 5.0]},
+            ],
+        }
+        self.assertEqual(
+            validate_projection_artifact(
+                artifact_3d,
+                {"lbla", "lblb"},
+                "video-pixel-v1",
+                "a" * 64,
+                expected_projection_version="video-pixel-3d-v1",
+                expected_space="video-pixel",
+                expected_coordinate_dimensions=3,
+            ),
+            [],
+        )
         stale = {**artifact, "sourceManifestSha256": "b" * 64}
         self.assertTrue(
             any(

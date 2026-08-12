@@ -58,6 +58,11 @@
       "path": "assets/data/projections/video-pixel-2d-v1.json",
       "sha256": "91ba7212daece9a0ee9f8afa4cd16e2bf6ba16f2b3dbb2b2058e379a48271224",
       "sourceManifestSha256": "2ff22101cbc66e6e7d05e741f043594e02b1b330d5f94ad307471767fb9761f9"
+    },
+    "videoPixel3d": {
+      "path": "assets/data/projections/video-pixel-3d-v1.json",
+      "sha256": "dd16122be8f5a00c71360968fee397b89b8474e81f05c96edf486f09c9edf871",
+      "sourceManifestSha256": "2ff22101cbc66e6e7d05e741f043594e02b1b330d5f94ad307471767fb9761f9"
     }
   }
 }

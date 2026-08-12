@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build offline video-pixel-v1 2D projection and cosine edges from ImagePlot features."""
+"""Build offline video-pixel-v1 projections and cosine edges from ImagePlot features."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RANDOM_SEED = 42
 VECTOR_SPACE_VERSION = "video-pixel-v1"
 PROJECTION_VERSION = "video-pixel-2d-v1"
+PROJECTION_3D_VERSION = "video-pixel-3d-v1"
 EDGE_VERSION = "video-pixel-cosine-edges-v1"
 CURATED_AXES = [
     "IP_SatMed",
@@ -57,42 +58,48 @@ def build_pixel_artifacts(root: Path = ROOT) -> dict[str, Path]:
     if not np.isfinite(matrix).all():
         raise ValueError("non-finite ImagePlot features in curated axes")
     scaled = StandardScaler().fit_transform(matrix)
-    pca = PCA(n_components=2, random_state=RANDOM_SEED)
-    coords = pca.fit_transform(scaled)
+    pca_2d = PCA(n_components=2, random_state=RANDOM_SEED)
+    coords_2d = pca_2d.fit_transform(scaled)
+    pca_3d = PCA(n_components=3, random_state=RANDOM_SEED)
+    coords_3d = pca_3d.fit_transform(scaled)
 
     source_hash = sha256_file(features_manifest)
-    projection = {
-        "schemaVersion": 1,
-        "projectionVersion": PROJECTION_VERSION,
-        "space": "video-pixel",
-        "vectorSpaceVersion": VECTOR_SPACE_VERSION,
-        "sourceManifestPath": "data/analysis/imageplot-features.v1.json",
-        "sourceManifestSha256": source_hash,
-        "embeddingDimensions": len(CURATED_AXES),
-        "method": "PCA",
-        "reducer": {
+    def build_projection(projection_version: str, pca: PCA, coordinates: np.ndarray) -> dict[str, Any]:
+        return {
+            "schemaVersion": 1,
+            "projectionVersion": projection_version,
+            "space": "video-pixel",
+            "vectorSpaceVersion": VECTOR_SPACE_VERSION,
+            "sourceManifestPath": "data/analysis/imageplot-features.v1.json",
+            "sourceManifestSha256": source_hash,
+            "embeddingDimensions": len(CURATED_AXES),
             "method": "PCA",
-            "components": 2,
-            "features": CURATED_AXES,
-            "standardize": True,
-            "randomState": RANDOM_SEED,
-            "explainedVarianceRatio": pca.explained_variance_ratio_.tolist(),
-            "dependencyVersion": "1.6.1",
-        },
-        "assetCount": len(df),
-        "coordinates": [
-            {
-                "id": video_id,
-                "coordinates": [float(coords[index, 0]), float(coords[index, 1])],
-            }
-            for index, video_id in enumerate(df["V_Id"].tolist())
-        ],
-        "notes": [
-            "Offline Image Features / Pixel layout from still-frame ImagePlot features.",
-            "Separate from CLIP video-v2 and BGE-M3 label-v1 spaces.",
-            "Not semantic similarity; visual still-frame structure only.",
-        ],
-    }
+            "reducer": {
+                "method": "PCA",
+                "components": int(pca.n_components_),
+                "features": CURATED_AXES,
+                "standardize": True,
+                "randomState": RANDOM_SEED,
+                "explainedVarianceRatio": pca.explained_variance_ratio_.tolist(),
+                "dependencyVersion": "1.6.1",
+            },
+            "assetCount": len(df),
+            "coordinates": [
+                {
+                    "id": video_id,
+                    "coordinates": [float(value) for value in coordinates[index]],
+                }
+                for index, video_id in enumerate(df["V_Id"].tolist())
+            ],
+            "notes": [
+                "Offline Image Features / Pixel layout from still-frame ImagePlot features.",
+                "Separate from CLIP video-v2 and BGE-M3 label-v1 spaces.",
+                "Not semantic similarity; visual still-frame structure only.",
+            ],
+        }
+
+    projection_2d = build_projection(PROJECTION_VERSION, pca_2d, coords_2d)
+    projection_3d = build_projection(PROJECTION_3D_VERSION, pca_3d, coords_3d)
 
     # Cosine similarity edges on standardized curated features (not CLIP).
     norms = np.linalg.norm(scaled, axis=1, keepdims=True)
@@ -133,15 +140,23 @@ def build_pixel_artifacts(root: Path = ROOT) -> dict[str, Path]:
     }
 
     projection_path = root / "site/assets/data/projections/video-pixel-2d-v1.json"
+    projection_3d_path = root / "site/assets/data/projections/video-pixel-3d-v1.json"
     edges_path = root / "site/assets/data/video-pixel-similarity-edges.v1.json"
     projection_path.parent.mkdir(parents=True, exist_ok=True)
     projection_path.write_text(
-        json.dumps(projection, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(projection_2d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    projection_3d_path.write_text(
+        json.dumps(projection_3d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     edges_path.write_text(
         json.dumps(edge_artifact, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    return {"projection": projection_path, "edges": edges_path}
+    return {
+        "projection": projection_path,
+        "projection3d": projection_3d_path,
+        "edges": edges_path,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -152,6 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         "Wrote "
         f"{paths['projection'].relative_to(args.root)} "
+        f"{paths['projection3d'].relative_to(args.root)} "
         f"{paths['edges'].relative_to(args.root)}"
     )
     return 0

@@ -837,6 +837,8 @@ document.addEventListener('DOMContentLoaded', () => {
         options = {},
     ) {
         const expectedProjectionVersion = options.projectionVersion ?? 'projection-2d-v1';
+        const coordinateDimensions = options.coordinateDimensions ?? 2;
+        const dimensionLabel = `${coordinateDimensions}D`;
         if (
             artifact?.schemaVersion !== 1
             || artifact.projectionVersion !== expectedProjectionVersion
@@ -846,7 +848,7 @@ document.addEventListener('DOMContentLoaded', () => {
             || artifact.assetCount !== expectedIds.length
             || !Array.isArray(artifact.coordinates)
         ) {
-            throw new Error(`${space} 2D projection metadata is invalid`);
+            throw new Error(`${space} ${dimensionLabel} projection metadata is invalid`);
         }
         const expected = new Set(expectedIds);
         const seen = new Set();
@@ -858,16 +860,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 || seen.has(item.id)
                 || !expected.has(item.id)
                 || !Array.isArray(item.coordinates)
-                || item.coordinates.length !== 2
+                || item.coordinates.length !== coordinateDimensions
                 || item.coordinates.some((value) => !Number.isFinite(value))
             ) {
-                throw new Error(`${space} 2D projection has an invalid ID join`);
+                throw new Error(`${space} ${dimensionLabel} projection has an invalid ID join`);
             }
             seen.add(item.id);
             coordinates.set(item.id, item.coordinates.map(Number));
         });
         if (seen.size !== expected.size) {
-            throw new Error(`${space} 2D projection is incomplete`);
+            throw new Error(`${space} ${dimensionLabel} projection is incomplete`);
         }
         return coordinates;
     }
@@ -911,7 +913,8 @@ document.addEventListener('DOMContentLoaded', () => {
             || spec.path !== expectedPath
             || spec.sourceManifestSha256 !== sourceManifestSha256
         ) {
-            throw new Error(`${space} 2D projection selection is missing or unsafe`);
+            const dimensionLabel = `${options.coordinateDimensions ?? 2}D`;
+            throw new Error(`${space} ${dimensionLabel} projection selection is missing or unsafe`);
         }
         const artifact = await fetchJsonArtifact(spec.path, spec.sha256);
         return validateProjectionData(
@@ -920,7 +923,10 @@ document.addEventListener('DOMContentLoaded', () => {
             expectedIds,
             vectorVersion,
             sourceManifestSha256,
-            { projectionVersion: options.projectionVersion },
+            {
+                projectionVersion: options.projectionVersion,
+                coordinateDimensions: options.coordinateDimensions,
+            },
         );
     }
 
@@ -1024,12 +1030,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 || typeof selectedProjections !== 'object'
                 || !selectedProjections.video2d
                 || !selectedProjections.label2d
+                || !selectedProjections.videoPixel2d
+                || !selectedProjections.videoPixel3d
                 || typeof manifest.sourceManifests?.video !== 'string'
                 || typeof manifest.sourceManifests?.label !== 'string'
+                || typeof manifest.sourceManifests?.videoPixel !== 'string'
             ) {
-                throw new Error('runtime requires both selected 2D projections');
+                throw new Error('runtime requires Video, Text, and Pixel projections');
             }
-            const [videoCoordinates, labelCoordinates] = await Promise.all([
+            const [
+                videoCoordinates,
+                labelCoordinates,
+                videoPixelCoordinates2d,
+                videoPixelCoordinates3d,
+            ] = await Promise.all([
                 loadSelectedProjection(
                     selectedProjections.video2d,
                     'video',
@@ -1044,10 +1058,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     manifest.labelVectorSpaceVersion,
                     manifest.sourceManifests.label,
                 ),
-            ]);
-            let videoPixelCoordinates = new Map();
-            if (selectedProjections.videoPixel2d && manifest.sourceManifests?.videoPixel) {
-                videoPixelCoordinates = await loadSelectedProjection(
+                loadSelectedProjection(
                     selectedProjections.videoPixel2d,
                     'video-pixel',
                     videos.map((video) => video.id),
@@ -1057,12 +1068,25 @@ document.addEventListener('DOMContentLoaded', () => {
                         path: 'assets/data/projections/video-pixel-2d-v1.json',
                         projectionVersion: 'video-pixel-2d-v1',
                     },
-                );
-            }
+                ),
+                loadSelectedProjection(
+                    selectedProjections.videoPixel3d,
+                    'video-pixel',
+                    videos.map((video) => video.id),
+                    'video-pixel-v1',
+                    manifest.sourceManifests.videoPixel,
+                    {
+                        path: 'assets/data/projections/video-pixel-3d-v1.json',
+                        projectionVersion: 'video-pixel-3d-v1',
+                        coordinateDimensions: 3,
+                    },
+                ),
+            ]);
             videos = videos.map((video) => ({
                 ...video,
                 coordinates2d: videoCoordinates.get(video.id),
-                coordinatesPixel2d: videoPixelCoordinates.get(video.id) ?? null,
+                coordinatesPixel2d: videoPixelCoordinates2d.get(video.id) ?? null,
+                coordinatesPixel: videoPixelCoordinates3d.get(video.id) ?? null,
             }));
             labels = labels.map((label) => ({
                 ...label,

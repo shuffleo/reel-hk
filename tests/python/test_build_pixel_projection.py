@@ -25,6 +25,11 @@ class PixelProjectionTests(unittest.TestCase):
                 encoding="utf-8"
             )
         )
+        projection_3d = json.loads(
+            (ROOT / "site/assets/data/projections/video-pixel-3d-v1.json").read_text(
+                encoding="utf-8"
+            )
+        )
         edges = json.loads(
             (ROOT / "site/assets/data/video-pixel-similarity-edges.v1.json").read_text(
                 encoding="utf-8"
@@ -43,6 +48,16 @@ class PixelProjectionTests(unittest.TestCase):
             {item["id"] for item in projection["coordinates"]},
             video_ids,
         )
+        self.assertEqual(projection_3d["projectionVersion"], "video-pixel-3d-v1")
+        self.assertEqual(projection_3d["reducer"]["components"], 3)
+        self.assertEqual(projection_3d["reducer"]["features"], CURATED_AXES)
+        self.assertEqual(
+            {item["id"] for item in projection_3d["coordinates"]},
+            video_ids,
+        )
+        self.assertTrue(
+            all(len(item["coordinates"]) == 3 for item in projection_3d["coordinates"])
+        )
         self.assertEqual(edges["space"], "video-pixel")
         self.assertGreater(edges["edgeCount"], 0)
         for edge in edges["edges"]:
@@ -52,9 +67,11 @@ class PixelProjectionTests(unittest.TestCase):
     def test_builder_is_deterministic(self) -> None:
         first = build_pixel_artifacts(ROOT)
         first_proj = first["projection"].read_bytes()
+        first_proj_3d = first["projection3d"].read_bytes()
         first_edges = first["edges"].read_bytes()
         second = build_pixel_artifacts(ROOT)
         self.assertEqual(first_proj, second["projection"].read_bytes())
+        self.assertEqual(first_proj_3d, second["projection3d"].read_bytes())
         self.assertEqual(first_edges, second["edges"].read_bytes())
 
 

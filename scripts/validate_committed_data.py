@@ -460,6 +460,7 @@ def validate_projection_artifact(
     *,
     expected_projection_version: str = "projection-2d-v1",
     expected_space: str | None = None,
+    expected_coordinate_dimensions: int = 2,
 ) -> list[str]:
     errors: list[str] = []
     if artifact.get("schemaVersion") != 1:
@@ -485,6 +486,10 @@ def validate_projection_artifact(
     ):
         errors.append("projection embedding dimensions must be positive")
 
+    if not isinstance(expected_coordinate_dimensions, int) or expected_coordinate_dimensions <= 0:
+        errors.append("projection coordinate dimensions must be positive")
+        expected_coordinate_dimensions = 2
+
     coordinates = artifact.get("coordinates")
     if not isinstance(coordinates, list):
         return errors + ["projection coordinates must be a list"]
@@ -504,7 +509,7 @@ def validate_projection_artifact(
         values = item.get("coordinates")
         if (
             not isinstance(values, list)
-            or len(values) != 2
+            or len(values) != expected_coordinate_dimensions
             or any(
                 isinstance(value, bool)
                 or not isinstance(value, (int, float))
@@ -512,7 +517,9 @@ def validate_projection_artifact(
                 for value in values
             )
         ):
-            errors.append(f"{prefix}: must contain two finite values")
+            errors.append(
+                f"{prefix}: must contain {expected_coordinate_dimensions} finite values"
+            )
     errors.extend(
         f"projection missing coordinate for {asset_id}"
         for asset_id in sorted(expected_ids - seen)
@@ -782,31 +789,49 @@ def validate_index_manifest(
                 errors.append(f"runtime index manifest missing {name} projection file")
             elif hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash:
                 errors.append(f"runtime index manifest {name} projection hash mismatch")
-        pixel_item = projections.get("videoPixel2d")
-        if pixel_item is not None:
-            expected_path = "assets/data/projections/video-pixel-2d-v1.json"
+        has_pixel_lineage = (
+            isinstance(source_manifests, dict)
+            and isinstance(source_manifests.get("videoPixel"), str)
+        )
+        pixel_projection_specs = {
+            "videoPixel2d": (
+                "assets/data/projections/video-pixel-2d-v1.json",
+                has_pixel_lineage,
+            ),
+            "videoPixel3d": (
+                "assets/data/projections/video-pixel-3d-v1.json",
+                has_pixel_lineage,
+            ),
+        }
+        for name, (expected_path, required) in pixel_projection_specs.items():
+            pixel_item = projections.get(name)
+            if pixel_item is None:
+                if required:
+                    errors.append(f"runtime index manifest missing {name} projection")
+                continue
             if not isinstance(pixel_item, dict):
-                errors.append("runtime index manifest videoPixel2d must be an object")
-            elif pixel_item.get("path") != expected_path:
-                errors.append("runtime index manifest has unsafe videoPixel2d path")
-            else:
-                expected_hash = pixel_item.get("sha256")
-                path = asset_root / expected_path
-                if not isinstance(expected_hash, str) or not re.fullmatch(
-                    r"[a-f0-9]{64}", expected_hash
-                ):
-                    errors.append("runtime index manifest has invalid videoPixel2d hash")
-                elif not path.is_file():
-                    errors.append("runtime index manifest missing videoPixel2d file")
-                elif hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash:
-                    errors.append("runtime index manifest videoPixel2d hash mismatch")
-                source_hash = (
-                    source_manifests.get("videoPixel")
-                    if isinstance(source_manifests, dict)
-                    else None
-                )
-                if pixel_item.get("sourceManifestSha256") != source_hash:
-                    errors.append("runtime index manifest videoPixel2d source hash mismatch")
+                errors.append(f"runtime index manifest {name} must be an object")
+                continue
+            if pixel_item.get("path") != expected_path:
+                errors.append(f"runtime index manifest has unsafe {name} path")
+                continue
+            expected_hash = pixel_item.get("sha256")
+            path = asset_root / expected_path
+            if not isinstance(expected_hash, str) or not re.fullmatch(
+                r"[a-f0-9]{64}", expected_hash
+            ):
+                errors.append(f"runtime index manifest has invalid {name} hash")
+            elif not path.is_file():
+                errors.append(f"runtime index manifest missing {name} file")
+            elif hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash:
+                errors.append(f"runtime index manifest {name} hash mismatch")
+            source_hash = (
+                source_manifests.get("videoPixel")
+                if isinstance(source_manifests, dict)
+                else None
+            )
+            if pixel_item.get("sourceManifestSha256") != source_hash:
+                errors.append(f"runtime index manifest {name} source hash mismatch")
     return errors
 
 
@@ -1190,6 +1215,22 @@ def collect_errors(root: Path = ROOT) -> list[str]:
                 analysis_hash,
                 expected_projection_version="video-pixel-2d-v1",
                 expected_space="video-pixel",
+            )
+        )
+    pixel_projection_3d_path = root / "site/assets/data/projections/video-pixel-3d-v1.json"
+    if pixel_projection_3d_path.exists():
+        analysis_hash = hashlib.sha256(
+            (root / "data/analysis/imageplot-features.v1.json").read_bytes()
+        ).hexdigest()
+        errors.extend(
+            validate_projection_artifact(
+                load("site/assets/data/projections/video-pixel-3d-v1.json", root),
+                expected_ids,
+                "video-pixel-v1",
+                analysis_hash,
+                expected_projection_version="video-pixel-3d-v1",
+                expected_space="video-pixel",
+                expected_coordinate_dimensions=3,
             )
         )
     pixel_edges_path = root / "site/assets/data/video-pixel-similarity-edges.v1.json"
