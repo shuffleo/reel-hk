@@ -585,7 +585,7 @@ body.tour-active #hover-detail {
 
 #focus-unmute-button {
     position: fixed;
-    left: 50%;
+    left: 25%;
     top: 58%;
     z-index: 95;
     transform: translate(-50%, -50%);

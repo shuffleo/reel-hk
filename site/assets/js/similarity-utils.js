@@ -1,4 +1,5 @@
 export const SIMILARITY_EDGE_SCHEMA_VERSION = 1;
+export const FOCUS_MAX_NEIGHBORS = 4;
 
 function isFiniteSimilarity(value) {
   return Number.isFinite(value) && value >= -1 && value <= 1;
@@ -88,8 +89,6 @@ export function relatedNodeIds(edges, sourceId, threshold, visibleIds = null) {
   });
   return related;
 }
-
-export const FOCUS_MAX_NEIGHBORS = 10;
 
 export function focusNeighborhood(
   edges,

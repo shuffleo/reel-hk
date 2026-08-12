@@ -13,12 +13,11 @@ import {
   createViewState,
   filterVisualizationNodes,
   fitCameraLimits,
-  focusRingRadius,
   gridCellAssignments,
   getControlPolicy,
   isLayoutCompatibleWithRepresentation,
   layoutBeams,
-  layoutFocusRing,
+  layoutFocusColumn,
   layoutNodes,
   panDeltaForDirection,
   planViewTransition,
@@ -548,24 +547,36 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
   });
 });
 
-test('focus ring positions are deterministic for a fixed neighbor order', () => {
-  const center = { x: 10, y: 20, z: 3 };
-  const neighbors = ['a', 'b', 'c', 'd'];
-  const radius = focusRingRadius(center, [
-    { x: 20, y: 20, z: 3 },
-    { x: 10, y: 30, z: 3 },
-  ], 40);
-  assert.equal(radius, 10);
-  const ring = layoutFocusRing(center, neighbors, 10);
-  assert.equal(ring.length, 4);
-  assert.deepEqual(ring.map((item) => item.id), neighbors);
-  assert.ok(Math.abs(ring[0].position.x - 20) < 1e-9);
-  assert.ok(Math.abs(ring[0].position.y - 20) < 1e-9);
-  assert.ok(Math.abs(ring[1].position.x - 10) < 1e-9);
-  assert.ok(Math.abs(ring[1].position.y - 30) < 1e-9);
-  assert.ok(Math.abs(ring[2].position.x - 0) < 1e-9);
-  assert.ok(Math.abs(ring[2].position.y - 20) < 1e-9);
-  assert.ok(Math.abs(ring[3].position.x - 10) < 1e-9);
-  assert.ok(Math.abs(ring[3].position.y - 10) < 1e-9);
-  assert.deepEqual(layoutFocusRing(center, [], 10), []);
+test('focus column keeps the center left and ranks four neighbors vertically', () => {
+  const layout = layoutFocusColumn(
+    { x: 0, y: 0, z: 4 },
+    ['near', 'mid', 'far', 'last'],
+    new Map([
+      ['near', 0.9],
+      ['mid', 0.8],
+      ['far', 0.7],
+      ['last', 0.6],
+    ]),
+    {
+      focusHalfWidth: 40,
+      focusHalfHeight: 60,
+      relatedHalfWidth: 12,
+      relatedHalfHeight: 16,
+      columnGap: 20,
+      rowGap: 8,
+      distanceSpan: 30,
+    },
+  );
+  assert.ok(layout.focusPosition.x < layout.neighbors[0].position.x);
+  assert.deepEqual(layout.neighbors.map((item) => item.id), [
+    'near',
+    'mid',
+    'far',
+    'last',
+  ]);
+  assert.ok(layout.neighbors[0].position.y > layout.neighbors[1].position.y);
+  assert.ok(layout.neighbors[0].position.x < layout.neighbors[1].position.x);
+  assert.equal(layout.neighbors[0].similarity, 0.9);
+  assert.ok(Math.abs(layout.neighbors[0].distance - 0.1) < 1e-9);
+  assert.ok(Math.abs(layout.neighbors[3].distance - 0.4) < 1e-9);
 });

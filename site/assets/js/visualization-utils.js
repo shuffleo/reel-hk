@@ -724,44 +724,88 @@ export function getControlPolicy(layout, autoRotate = false, options = {}) {
   };
 }
 
-function medianDistance(values) {
-  if (!values.length) return null;
-  const sorted = [...values].sort((left, right) => left - right);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0
-    ? (sorted[mid - 1] + sorted[mid]) / 2
-    : sorted[mid];
-}
-
-export function focusRingRadius(center, neighborPositions = [], fallback = 48) {
-  const distances = neighborPositions
-    .map((position) => Math.hypot(
-      (position.x ?? 0) - (center.x ?? 0),
-      (position.y ?? 0) - (center.y ?? 0),
-      (position.z ?? 0) - (center.z ?? 0),
-    ))
-    .filter((distance) => Number.isFinite(distance) && distance > 0);
-  const median = medianDistance(distances);
-  if (Number.isFinite(median) && median > 0) return median;
-  return Number.isFinite(fallback) && fallback > 0 ? fallback : 48;
-}
-
-export function layoutFocusRing(center, neighborIdsOrdered = [], radius = 48) {
+export function layoutFocusColumn(
+  center,
+  neighborIdsOrdered = [],
+  similarities = new Map(),
+  options = {},
+) {
+  const safeCenter = center ?? {};
+  const cx = Number.isFinite(safeCenter.x) ? safeCenter.x : 0;
+  const cy = Number.isFinite(safeCenter.y) ? safeCenter.y : 0;
+  const cz = Number.isFinite(safeCenter.z) ? safeCenter.z : 0;
+  const focusHalfWidth = Number.isFinite(options.focusHalfWidth)
+    && options.focusHalfWidth > 0
+    ? options.focusHalfWidth
+    : 48;
+  const focusHalfHeight = Number.isFinite(options.focusHalfHeight)
+    && options.focusHalfHeight > 0
+    ? options.focusHalfHeight
+    : 48;
+  const relatedHalfWidth = Number.isFinite(options.relatedHalfWidth)
+    && options.relatedHalfWidth > 0
+    ? options.relatedHalfWidth
+    : 16;
+  const relatedHalfHeight = Number.isFinite(options.relatedHalfHeight)
+    && options.relatedHalfHeight > 0
+    ? options.relatedHalfHeight
+    : 28;
+  const columnGap = Number.isFinite(options.columnGap) && options.columnGap > 0
+    ? options.columnGap
+    : 24;
+  const rowGap = Number.isFinite(options.rowGap) && options.rowGap >= 0
+    ? options.rowGap
+    : 12;
+  const distanceSpan = Number.isFinite(options.distanceSpan) && options.distanceSpan >= 0
+    ? options.distanceSpan
+    : 32;
   const count = neighborIdsOrdered.length;
-  if (count === 0) return [];
-  const safeRadius = Number.isFinite(radius) && radius > 0 ? radius : 48;
-  const cx = center?.x ?? 0;
-  const cy = center?.y ?? 0;
-  const cz = center?.z ?? 0;
-  return neighborIdsOrdered.map((id, index) => {
-    const angle = (2 * Math.PI * index) / count;
+  const relatedColumnHeight = count === 0
+    ? 0
+    : count * relatedHalfHeight * 2 + Math.max(0, count - 1) * rowGap;
+  const totalHeight = Math.max(focusHalfHeight * 2, relatedColumnHeight);
+  const totalWidth = (
+    focusHalfWidth * 2
+    + columnGap
+    + relatedHalfWidth * 2
+    + distanceSpan * 2
+  );
+  const left = cx - totalWidth / 2;
+  const focusX = left + focusHalfWidth;
+  const neighborBaseX = left
+    + focusHalfWidth * 2
+    + columnGap
+    + relatedHalfWidth;
+  const focusPosition = {
+    x: focusX,
+    y: cy,
+    z: cz,
+  };
+  const topY = cy + totalHeight / 2 - relatedHalfHeight;
+  const neighbors = neighborIdsOrdered.map((id, index) => {
+    const rawSimilarity = similarities instanceof Map
+      ? similarities.get(id)
+      : similarities?.[id];
+    const similarity = Number.isFinite(rawSimilarity) ? rawSimilarity : 0;
+    const distance = Math.min(2, Math.max(0, 1 - similarity));
     return {
       id,
+      similarity,
+      distance,
       position: {
-        x: cx + safeRadius * Math.cos(angle),
-        y: cy + safeRadius * Math.sin(angle),
-        z: cz,
+        x: neighborBaseX + distance * distanceSpan,
+        y: topY - index * (relatedHalfHeight * 2 + rowGap),
+        z: cz - 0.02 - index * 0.01,
       },
     };
   });
+  return {
+    focusPosition,
+    neighbors,
+    bounds: {
+      width: totalWidth,
+      height: totalHeight,
+      center: { x: cx, y: cy, z: cz },
+    },
+  };
 }

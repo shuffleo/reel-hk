@@ -93,7 +93,7 @@ test('focus tap actions cover enter, transfer, and exit', () => {
 test('focus locks controls and Escape can exit while focused', () => {
   assert.equal(focusControlsLocked(true), true);
   assert.equal(focusControlsLocked(false), false);
-  assert.equal(FOCUS_MAX_NEIGHBORS, 10);
+  assert.equal(FOCUS_MAX_NEIGHBORS, 4);
   assert.equal(canExitFocusWithEscape({ focusActive: true }), true);
   assert.equal(canExitFocusWithEscape({
     focusActive: true,
