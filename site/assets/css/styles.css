@@ -456,10 +456,13 @@ body {
     gap: 8px;
     max-height: 220px;
 }
-#debug-stats {
-    color: var(--ui-fg-muted);
-    font-size: 11px;
-    white-space: nowrap;
+.stats-js-panel {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    z-index: auto !important;
+    opacity: 1 !important;
+    cursor: pointer;
 }
 #debug-content {
     overflow-y: auto;

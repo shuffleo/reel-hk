@@ -235,15 +235,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Debug Panel UI
     const debugPanel = document.getElementById('debug-panel');
-    const debugStats = document.getElementById('debug-stats');
     const debugContent = document.getElementById('debug-content');
+    let statsMonitor = null;
     let appStarted = false;
-    const performanceStats = {
-        lastFrameAt: null,
-        lastReportAt: null,
-        frameMs: 0,
-        fps: 0,
-    };
     
     // --- DEBUG LOGGING ---
     function debugLog(message, data = null) {
@@ -259,34 +253,12 @@ document.addEventListener('DOMContentLoaded', () => {
         debugContent.scrollTop = debugContent.scrollHeight;
     }
 
-    function performanceNow() {
-        return globalThis.performance?.now?.() ?? Date.now();
-    }
-
-    function updateDebugPerformanceStats(now) {
-        if (!debugStats || !renderer) return;
-        if (performanceStats.lastFrameAt !== null) {
-            const frameMs = Math.max(0, now - performanceStats.lastFrameAt);
-            performanceStats.frameMs = frameMs;
-            const instantFps = frameMs > 0 ? 1000 / frameMs : 0;
-            performanceStats.fps = performanceStats.fps === 0
-                ? instantFps
-                : (performanceStats.fps * 0.9) + (instantFps * 0.1);
-        }
-        performanceStats.lastFrameAt = now;
-        if (
-            performanceStats.lastReportAt !== null
-            && now - performanceStats.lastReportAt < 1000
-        ) {
-            return;
-        }
-        performanceStats.lastReportAt = now;
-        const memory = renderer.info?.memory ?? {};
-        debugStats.textContent = [
-            `FPS ${performanceStats.fps.toFixed(1)}`,
-            `MS ${performanceStats.frameMs.toFixed(1)}`,
-            `MEM geoms ${memory.geometries ?? 0} / textures ${memory.textures ?? 0}`,
-        ].join('  ·  ');
+    function initializeStatsMonitor() {
+        if (statsMonitor || !debugPanel || typeof globalThis.Stats !== 'function') return;
+        statsMonitor = new globalThis.Stats();
+        statsMonitor.showPanel(0);
+        statsMonitor.dom.classList.add('stats-js-panel');
+        debugPanel.prepend(statsMonitor.dom);
     }
 
     function getBrowserStorage() {
@@ -934,6 +906,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         canvasContainer.appendChild(renderer.domElement);
+        initializeStatsMonitor();
         
         // Controls
         controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -3401,6 +3374,7 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(animate);
         
         try {
+            statsMonitor?.begin();
             TWEEN.update();
             controls.update();
             if (hoverPreviewTexture) {
@@ -3415,7 +3389,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             checkIntersections();
             renderer.render(scene, camera);
-            updateDebugPerformanceStats(performanceNow());
+            statsMonitor?.end();
         } catch (error) {
             debugLog('ERROR in animate loop', { message: error.message, stack: error.stack });
             // To prevent crashing the browser with continuous errors, we stop the loop

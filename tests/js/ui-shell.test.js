@@ -50,3 +50,17 @@ test('Explore groups filters and design controls into accordions', () => {
     'similarity-threshold-slider', 'similarity-dim-slider', 'crosshair-toggle']
     .forEach((id) => assert.ok(design.includes(`id="${id}"`)));
 });
+
+test('Stats.js is vendored and mounted inside Debug only', () => {
+  const statsScript = 'assets/vendor/stats.min.js';
+  assert.ok(html.includes(`<script src="${statsScript}"></script>`));
+  assert.ok(html.indexOf(statsScript) < html.indexOf('assets/js/main.js'));
+  assert.ok(html.includes('id="debug-section"'));
+  assert.ok(!html.includes('id="debug-stats"'));
+  const statsSource = readFileSync(join(root, 'site', statsScript), 'utf8');
+  assert.match(statsSource, /stats\.js/);
+  assert.match(
+    readFileSync(join(root, 'site/assets/vendor/stats.js.LICENSE.txt'), 'utf8'),
+    /MIT/i,
+  );
+});
