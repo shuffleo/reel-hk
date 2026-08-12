@@ -22,8 +22,14 @@ Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Ana
 - Live label sizing, collision-free grid spacing, scatter spread, cosine-neighborhood threshold, and dim strength
 - Numeric zoom and screen-space pan steppers synchronized with Fit and mouse controls
 - Same-space neighborhood links with configurable threshold and dimming
+- Per-space/layout visual settings with persisted thumbnail/label size, spacing,
+  threshold, and dimming defaults
+- Explore sidebar Filter and Design accordions with a sticky header
+- Hover HUD stable IDs for guided-tour anchoring
 - Focus mode: tap a node to enlarge a fixed-size focus on the left, show four ranked neighbors on the right, lock navigation, and restore the exact camera on exit
-- Focused Video muted autoplay with an accessible unmute control (thumbnail fallback if blocked)
+- Focused Video muted autoplay with an accessible topbar unmute control, plus
+  muted looping previews for related-video hover
+- Stats.js performance monitor inside the collapsed Debug details
 - Native HTML/CSS floating chrome (Explore/Navigation start collapsed for new users; sidebar includes Debug)
 - Driver.js guided tour docked bottom-left with scene-driven focus across views
 - On-demand WebM playback from Cloudflare R2
@@ -71,7 +77,9 @@ Video, Pixel, or Text space. 2D Grid maps those same coordinates into a fixed gr
 with a lightweight recursive partition, preserving projected neighborhoods as
 far as the requested items-per-row value allows; variable-size thumbnails and
 labels are then spaced collision-free. The Grid control changes the number of
-items per row and relayouts immediately.
+items per row and relayouts immediately. Thumbnail/label size, gaps, spread,
+threshold, dimming, and BEAMS spacing are stored separately for each valid
+space/layout view and can be changed from Design.
 
 Video thumbnails are billboards and remain camera-facing during orbit, pan, and
 zoom. Fit uses a median-based target for the dominant cluster while retaining
@@ -97,11 +105,12 @@ artifacts.
 
 Neighborhood edges are loaded separately for Video, Pixel, and Text. Hover and the
 guided tour can dim unrelated nodes and draw qualifying edges; tour focus and
-pointer hover are independent highlight sources. The welcome screen offers Free
-explore or a Driver.js capability tour that switches representation/layout,
-focus-zooms stable video/label IDs, and shows forced neighborhoods. Debug live
-stats and the timestamped log live in a collapsed sidebar section so the
-bottom-left corner stays free for the tour coach.
+pointer hover are independent highlight sources. Hover HUDs expose stable
+`data-node-id`, `data-node-kind`, and `data-space` anchors. The welcome screen
+offers Free explore or a Driver.js capability tour that switches
+representation/layout, focus-zooms stable video/label IDs, and shows forced
+neighborhoods. Stats.js and the timestamped log live in collapsed Debug details
+so the bottom-left corner stays free for the tour coach.
 
 ## BEAM(S)
 

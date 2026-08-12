@@ -161,23 +161,33 @@ unrelated nodes. Hovering a Video, Pixel, or Text node keeps qualifying visible
 neighbors bright, draws links between their live scene positions, and dims
 other visible nodes in the active representation. Canvas taps enter focus mode
 (capped at four same-space neighbors, arranged left/right with similarity
-labels). Guided-tour focus uses the same edge artifacts with a separate
+labels and distance-coded connector segments). Related thumbnails remain
+hoverable and play muted loops; the focused center remains the audio/unmute
+target. Guided-tour focus uses the same edge artifacts with a separate
 highlight context so clearing hover does not clear tour focus.
 
 ## Runtime navigation and display controls
 
-Label size, Grid gap (default `4`), BEAMS inter-grid/within-grid gaps (defaults
-`12` / `2`), Grid items per row, Scatter spread (default `45×`, range up to
-`60×`), edge threshold, dimming strength, crosshair preference, numeric zoom,
-and pan step are display parameters and can change live. Grid assignment
-consumes the active space's selected 2D records through a deterministic
-recursive partition before applying collision-aware cell measurements. BEAMS assignment
+Design settings are stored per canonical space/layout view. Thumbnail scale is
+`0.5×–2.5×`; Video defaults are `1.00×` in 3D, `0.70×` in Grid, and `0.85×`
+in Scatter; Pixel defaults are `1.00×`, `0.65×`, and `0.80×`. Text uses label
+size `6–96px`, default `56px`. Grid gap is `4–96` (default `4`), BEAMS
+inter-grid/within-grid gaps default to `12` / `2`, Grid items per row defaults
+to Video/Pixel `15` and Text `10`, and Scatter spread defaults to `45×` with a
+`0.5–60×` range. Threshold, dimming, crosshair preference, numeric zoom, and
+pan step are display parameters and can change live. Grid assignment consumes
+the active space's selected 2D records through a deterministic recursive
+partition before applying collision-aware cell measurements. BEAMS assignment
 follows taxonomy order inside each of five horizontal category grids (max three
 labels per row). `100%` zoom is the distance from the latest successful Fit;
 larger percentages move closer and smaller percentages move farther away. Fit
 and layout changes reset that baseline, while resize preserves the current
 percentage when possible. Model, frame, embedding, and reducer settings are
 offline artifact choices, not live sliders.
+
+Hovered objects expose stable `data-node-id`, `data-node-kind`, and
+`data-space` attributes on the HUD. Stats.js is vendored under
+`site/assets/vendor/` and mounted only while the Debug details are opened.
 
 ## Editing rules
 

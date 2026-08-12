@@ -36,7 +36,7 @@ Open <http://127.0.0.1:8000> (or the deployed Pages URL) and confirm:
 - [ ] Firefox — B, E, A, M, and S clips play and seek.
 - [ ] Safari — B, E, A, M, and S clips play and seek.
 - [ ] thumbnails remain visible while a clip is loading;
-- [ ] focused Video starts muted with an unmute control;
+- [ ] focused Video starts muted with the topbar unmute control;
 - [ ] if autoplay is blocked, the thumbnail remains;
 - [ ] exiting focus stops playback;
 - [ ] the browser console has no CORS or MIME errors.
@@ -47,8 +47,14 @@ Open <http://127.0.0.1:8000> (or the deployed Pages URL) and confirm:
 - [ ] Text Embedding works in BEAMS;
 - [ ] Pixel Information shows Image Features neighbors, validated 3D
       coordinates, and five curated HUD fields;
+- [ ] Design controls show the correct per-space/layout defaults and persist
+      changed thumbnail/label size and spacing values;
+- [ ] topbar expands into two rows, collapses to a top-left icon, and keeps
+      Orbit, Fit, and Mute/Unmute on the second row;
+- [ ] Explore header remains visible while Filter/Design content scrolls;
 - [ ] Focus enlarges the selected node on the left, stacks four related nodes
-      on the right, labels similarity, and fades unrelated nodes smoothly;
+      on the right, labels similarity, physically shortens close connectors,
+      plays related hover previews, and fades unrelated nodes smoothly;
 - [ ] Escape / center tap / empty background restores the pre-focus camera;
 - [ ] filter changes exit focus then apply + fit;
 - [ ] Explore and Navigation start collapsed on a fresh profile.
@@ -57,6 +63,9 @@ Open <http://127.0.0.1:8000> (or the deployed Pages URL) and confirm:
 - [ ] HUD shows AI/Human, pipeline label for AI, and duration as `m:ss`;
 - [ ] pipeline and source filters work;
 - [ ] Label HUD matching-video thumbnails remain available in and out of focus.
+- [ ] hovered nodes expose a visible stable ID and `data-node-id`,
+      `data-node-kind`, and `data-space` HUD attributes;
+- [ ] Debug contains Stats.js and no competing custom FPS/MS readout.
 
 Record browser versions, date, and any failures here before calling the public
 experience fully validated.
