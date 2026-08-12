@@ -262,6 +262,7 @@ body {
     border-radius: 4px;
     max-height: 150px;
 }
+#thumbnail-scale-slider,
 #label-size-slider,
 #grid-gap-slider,
 #scatter-scale-slider,
@@ -272,6 +273,7 @@ body {
     width: 100%;
     accent-color: var(--ui-accent);
 }
+#thumbnail-scale-value,
 #label-size-value,
 #grid-gap-value,
 #scatter-scale-value,

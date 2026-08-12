@@ -2,6 +2,137 @@ export const REPRESENTATIONS = Object.freeze(['video', 'video-pixel', 'label']);
 export const LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter', 'beams']);
 export const BEAMS_CODES = Object.freeze(['B', 'E', 'A', 'M', 'S']);
 
+export const VIEW_SETTING_RANGES = Object.freeze({
+  thumbnailScale: Object.freeze({ min: 0.5, max: 2.5, step: 0.05 }),
+  labelSize: Object.freeze({ min: 6, max: 96, step: 1 }),
+  gridGap: Object.freeze({ min: 4, max: 96, step: 1 }),
+  gridColumns: Object.freeze({ min: 1, max: 100, step: 1 }),
+  scatterScale: Object.freeze({ min: 0.5, max: 60, step: 0.5 }),
+  beamsInterGridGap: Object.freeze({ min: 4, max: 96, step: 1 }),
+  beamsWithinGridGap: Object.freeze({ min: 2, max: 96, step: 1 }),
+  similarityThreshold: Object.freeze({ min: 0.25, max: 0.85, step: 0.01 }),
+  similarityDim: Object.freeze({ min: 0, max: 1, step: 0.05 }),
+});
+
+export const VIEW_SETTING_DEFAULTS = Object.freeze({
+  video: Object.freeze({
+    '3d': Object.freeze({
+      thumbnailScale: 1,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 15,
+      scatterScale: 45,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.8,
+      similarityDim: 0.65,
+    }),
+    '2d-grid': Object.freeze({
+      thumbnailScale: 0.7,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 15,
+      scatterScale: 45,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.8,
+      similarityDim: 0.65,
+    }),
+    '2d-scatter': Object.freeze({
+      thumbnailScale: 0.85,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 15,
+      scatterScale: 45,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.8,
+      similarityDim: 0.65,
+    }),
+  }),
+  'video-pixel': Object.freeze({
+    '3d': Object.freeze({
+      thumbnailScale: 1,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 15,
+      scatterScale: 45,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.85,
+      similarityDim: 0.65,
+    }),
+    '2d-grid': Object.freeze({
+      thumbnailScale: 0.65,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 15,
+      scatterScale: 45,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.85,
+      similarityDim: 0.65,
+    }),
+    '2d-scatter': Object.freeze({
+      thumbnailScale: 0.8,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 15,
+      scatterScale: 45,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.85,
+      similarityDim: 0.65,
+    }),
+  }),
+  label: Object.freeze({
+    '3d': Object.freeze({
+      thumbnailScale: 1,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 10,
+      scatterScale: 45,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.61,
+      similarityDim: 0.65,
+    }),
+    '2d-grid': Object.freeze({
+      thumbnailScale: 1,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 10,
+      scatterScale: 45,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.61,
+      similarityDim: 0.65,
+    }),
+    '2d-scatter': Object.freeze({
+      thumbnailScale: 1,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 10,
+      scatterScale: 45,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.61,
+      similarityDim: 0.65,
+    }),
+    beams: Object.freeze({
+      thumbnailScale: 1,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 10,
+      scatterScale: 45,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.61,
+      similarityDim: 0.65,
+    }),
+  }),
+});
+
 const REPRESENTATION_COORDINATE_KEYS = Object.freeze({
   video: Object.freeze({
     '3d': 'coordinates',
@@ -28,6 +159,34 @@ const DEFAULT_LAYOUT_OPTIONS = Object.freeze({
   horizontalSpacing: 40,
   verticalSpacing: 80,
 });
+
+export function viewSettingsKey(representation, layout) {
+  assertSupported(representation, REPRESENTATIONS, 'representation');
+  assertSupported(layout, LAYOUTS, 'layout');
+  if (!isLayoutCompatibleWithRepresentation(layout, representation)) {
+    throw new Error(
+      layout === 'beams'
+        ? `layout ${layout} is only available for label`
+        : `layout ${layout} is not available for ${representation}`,
+    );
+  }
+  return `${representation}/${layout}`;
+}
+
+export function viewSettingsFor(representation, layout) {
+  viewSettingsKey(representation, layout);
+  return { ...VIEW_SETTING_DEFAULTS[representation][layout] };
+}
+
+export function normalizeViewSetting(name, value) {
+  const range = VIEW_SETTING_RANGES[name];
+  if (!range) throw new Error(`unsupported view setting: ${name}`);
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return range.min;
+  const clamped = Math.min(range.max, Math.max(range.min, numeric));
+  const steps = Math.round((clamped - range.min) / range.step);
+  return Number((range.min + steps * range.step).toFixed(4));
+}
 
 function assertSupported(value, values, name) {
   if (!values.includes(value)) {

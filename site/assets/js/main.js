@@ -48,13 +48,20 @@ import {
     filterVisualizationNodes,
     fitCameraLimits,
     getControlPolicy,
+    isLayoutCompatibleWithRepresentation,
     layoutBeams,
     layoutFocusColumn,
     layoutNodes,
     panDeltaForDirection,
     planViewTransition,
+    REPRESENTATIONS,
+    LAYOUTS,
     similarityKeyForRepresentation,
+    VIEW_SETTING_RANGES,
+    normalizeViewSetting,
     zoomPercentageForDistance,
+    viewSettingsFor,
+    viewSettingsKey,
 } from './visualization-utils.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -78,16 +85,6 @@ document.addEventListener('DOMContentLoaded', () => {
         'video-pixel': [],
     };
     let beamsTaxonomy = null;
-    const similarityThresholdByRepresentation = {
-        video: 0.8,
-        label: 0.61,
-        'video-pixel': 0.85,
-    };
-    const similarityDimByRepresentation = {
-        video: 0.65,
-        label: 0.65,
-        'video-pixel': 0.65,
-    };
     const PIXEL_HUD_FEATURES = Object.freeze([
         'IP_BrtMed',
         'IP_SatMed',
@@ -114,23 +111,13 @@ document.addEventListener('DOMContentLoaded', () => {
     let objectPositionTweens = [];
     let cameraPositionTween = null;
     let targetTween = null;
-    const visualizationSettings = {
-        scatterScale: 45,
-        gridGap: 4,
-        gridColumns: 15,
-        beamsInterGridGap: 12,
-        beamsWithinGridGap: 2,
-    };
+    const VIEW_SETTINGS_STORAGE_KEY = 'ui.viewSettings.v1';
+    let viewSettingsByKey = {};
     const navigationSettings = {
         fitDistance: null,
         zoomStep: 10,
         panStep: 20,
         panDuration: 280,
-    };
-    const gridColumnsByRepresentation = {
-        video: 15,
-        'video-pixel': 15,
-        label: 10,
     };
     let activeFilters = {
         category: [],
@@ -206,6 +193,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const labelFilterGroup = document.getElementById('label-filter-group');
     const sourceFilterGroup = document.getElementById('source-filter-group');
     const pipelineFilterGroup = document.getElementById('pipeline-filter-group');
+    const thumbnailSizeGroup = document.getElementById('thumbnail-size-group');
+    const thumbnailScaleSlider = document.getElementById('thumbnail-scale-slider');
+    const thumbnailScaleValue = document.getElementById('thumbnail-scale-value');
     const labelSizeGroup = document.getElementById('label-size-group');
     const labelSizeSlider = document.getElementById('label-size-slider');
     const labelSizeValue = document.getElementById('label-size-value');
@@ -300,6 +290,109 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch {
             return null;
         }
+    }
+
+    function initializeViewSettings() {
+        const defaults = {};
+        REPRESENTATIONS.forEach((representation) => {
+            LAYOUTS.forEach((layout) => {
+                if (!isLayoutCompatibleWithRepresentation(layout, representation)) return;
+                defaults[viewSettingsKey(representation, layout)] = viewSettingsFor(
+                    representation,
+                    layout,
+                );
+            });
+        });
+        const storage = getBrowserStorage();
+        let stored = {};
+        try {
+            stored = JSON.parse(storage?.getItem(VIEW_SETTINGS_STORAGE_KEY) ?? '{}');
+        } catch {
+            stored = {};
+        }
+        Object.entries(stored ?? {}).forEach(([key, values]) => {
+            if (!defaults[key] || !values || typeof values !== 'object') return;
+            Object.keys(VIEW_SETTING_RANGES).forEach((name) => {
+                if (Object.prototype.hasOwnProperty.call(values, name)) {
+                    defaults[key][name] = normalizeViewSetting(name, values[name]);
+                }
+            });
+        });
+        viewSettingsByKey = defaults;
+        syncActiveViewSettings();
+    }
+
+    function persistViewSettings() {
+        try {
+            getBrowserStorage()?.setItem(
+                VIEW_SETTINGS_STORAGE_KEY,
+                JSON.stringify(viewSettingsByKey),
+            );
+        } catch {
+            // UI settings remain usable when browser storage is unavailable.
+        }
+    }
+
+    function settingsForView(representation = viewState.representation, layout = viewState.layout) {
+        const key = viewSettingsKey(representation, layout);
+        if (!viewSettingsByKey[key]) {
+            viewSettingsByKey[key] = viewSettingsFor(representation, layout);
+        }
+        return viewSettingsByKey[key];
+    }
+
+    function syncSettingControls(settings = settingsForView()) {
+        if (thumbnailScaleSlider) {
+            thumbnailScaleSlider.value = String(settings.thumbnailScale);
+            thumbnailScaleValue.textContent = `${Number(settings.thumbnailScale).toFixed(2)}×`;
+        }
+        if (labelSizeSlider) {
+            labelSizeSlider.value = String(settings.labelSize);
+            labelSizeValue.textContent = `${settings.labelSize}px`;
+        }
+        if (gridGapSlider) {
+            gridGapSlider.value = String(settings.gridGap);
+            gridGapValue.textContent = String(settings.gridGap);
+        }
+        if (gridColumnsInput) {
+            gridColumnsInput.value = String(settings.gridColumns);
+            gridColumnsValue.textContent = String(settings.gridColumns);
+        }
+        if (scatterScaleSlider) {
+            scatterScaleSlider.value = String(settings.scatterScale);
+            scatterScaleValue.textContent = `${settings.scatterScale}×`;
+        }
+        if (beamsInterGapSlider) {
+            beamsInterGapSlider.value = String(settings.beamsInterGridGap);
+            beamsInterGapValue.textContent = String(settings.beamsInterGridGap);
+        }
+        if (beamsWithinGapSlider) {
+            beamsWithinGapSlider.value = String(settings.beamsWithinGridGap);
+            beamsWithinGapValue.textContent = String(settings.beamsWithinGridGap);
+        }
+        if (similarityThresholdSlider) {
+            similarityThresholdSlider.value = String(settings.similarityThreshold);
+            similarityThresholdValue.textContent = Number(settings.similarityThreshold).toFixed(2);
+        }
+        if (similarityDimSlider) {
+            similarityDimSlider.value = String(settings.similarityDim);
+            similarityDimValue.textContent = `${Math.round(settings.similarityDim * 100)}%`;
+        }
+    }
+
+    function syncActiveViewSettings() {
+        const settings = settingsForView();
+        labelTextSize = settings.labelSize;
+        syncSettingControls(settings);
+        return settings;
+    }
+
+    function updateActiveViewSetting(name, value, { persist = true } = {}) {
+        const settings = settingsForView();
+        settings[name] = normalizeViewSetting(name, value);
+        if (persist) persistViewSettings();
+        syncActiveViewSettings();
+        return settings[name];
     }
 
     function setCrosshairEnabled(enabled) {
@@ -755,6 +848,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    initializeViewSettings();
     startButton.addEventListener('click', () => startApplication('free'));
     guidedTourButton.addEventListener('click', () => startApplication('guided'));
 
@@ -1303,9 +1397,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function syncSimilarityControlsForRepresentation() {
-        const key = activeSimilarityKey();
-        const threshold = similarityThresholdByRepresentation[key];
-        const dimStrength = similarityDimByRepresentation[key];
+        const settings = settingsForView();
+        const threshold = settings.similarityThreshold;
+        const dimStrength = settings.similarityDim;
         similarityThresholdSlider.value = String(threshold);
         similarityThresholdValue.textContent = threshold.toFixed(2);
         similarityDimSlider.value = String(dimStrength);
@@ -1371,15 +1465,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function syncGridColumnsControl() {
-        const count = viewState.representation === 'label'
-            ? labels.length
-            : videos.length;
-        const defaultColumns = Math.max(1, Math.ceil(Math.sqrt(count)));
-        const current = gridColumnsByRepresentation[viewState.representation]
-            || defaultColumns;
-        visualizationSettings.gridColumns = current;
-        gridColumnsInput.value = String(current);
-        gridColumnsValue.textContent = String(current);
+        const settings = settingsForView();
+        gridColumnsInput.value = String(settings.gridColumns);
+        gridColumnsValue.textContent = String(settings.gridColumns);
     }
 
     function updateFilterVisibility() {
@@ -1388,6 +1476,9 @@ document.addEventListener('DOMContentLoaded', () => {
         sourceFilterGroup.hidden = !visibility.showSource;
         if (pipelineFilterGroup) {
             pipelineFilterGroup.hidden = !visibility.showPipeline;
+        }
+        if (thumbnailSizeGroup) {
+            thumbnailSizeGroup.hidden = viewState.representation === 'label';
         }
         labelSizeGroup.hidden = !visibility.showLabelSize;
         gridSettingsGroup.hidden = viewState.layout !== '2d-grid';
@@ -2054,7 +2145,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         const threshold = Number(
             step.highlight?.threshold
-                ?? similarityThresholdByRepresentation[activeSimilarityKey()],
+                ?? settingsForView().similarityThreshold,
         );
         const edges = activeSimilarityEdges()
             .filter((edge) => (
@@ -2070,7 +2161,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edges,
             dimStrength: Number(
                 step.highlight?.dimStrength
-                    ?? similarityDimByRepresentation[activeSimilarityKey()],
+                    ?? settingsForView().similarityDim,
             ),
         };
         renderSimilarityHighlights();
@@ -2115,6 +2206,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 depthWrite: false // Disable depth writing to prevent z-fighting
             });
             const mesh = new THREE.Mesh(geometry, material);
+            const thumbnailScale = settingsForView().thumbnailScale;
+            mesh.scale.setScalar(thumbnailScale);
 
             // Keep the legacy 3D coordinate scale until the new vector index is ready.
             const scale = 2.5;
@@ -2146,9 +2239,10 @@ document.addEventListener('DOMContentLoaded', () => {
             mesh.userData = {
                 ...video,
                 kind: 'video',
+                unitScale: new THREE.Vector3(1, 1, 1),
                 baseScale: mesh.scale.clone(),
-                fitHalfWidth: meshHalfWidth,
-                fitHalfHeight: meshHalfHeight,
+                fitHalfWidth: meshHalfWidth * thumbnailScale,
+                fitHalfHeight: meshHalfHeight * thumbnailScale,
             };
             videoMeshes.push(mesh);
             scene.add(mesh);
@@ -2301,23 +2395,28 @@ document.addEventListener('DOMContentLoaded', () => {
         debugLog(`Created ${labelSprites.length} label sprites.`);
     }
 
-    function updateLabelTextSize(value) {
-        const min = Number(labelSizeSlider.min);
-        const max = Number(labelSizeSlider.max);
-        const nextSize = Math.min(max, Math.max(min, Number(value)));
-        if (!Number.isFinite(nextSize)) return;
+    function applyThumbnailGeometry(scale) {
+        videoMeshes.forEach((mesh) => {
+            const unitScale = mesh.userData.unitScale ?? new THREE.Vector3(1, 1, 1);
+            mesh.userData.baseScale = unitScale.clone().multiplyScalar(scale);
+            mesh.userData.thumbnailScale = scale;
+            mesh.userData.fitHalfWidth = meshHalfWidth * scale;
+            mesh.userData.fitHalfHeight = meshHalfHeight * scale;
+            mesh.scale.copy(mesh.userData.baseScale);
+        });
+    }
 
-        labelTextSize = nextSize;
-        labelSizeSlider.value = String(nextSize);
-        labelSizeValue.textContent = `${nextSize}px`;
-        if (viewState.representation !== 'label') return;
-
-        clearLabelHoverState();
-        if (highlightedMesh) {
-            highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
-            highlightedMesh = null;
+    function applyThumbnailScale(value, { relayout = true } = {}) {
+        if (viewState.representation === 'label') return;
+        const scale = updateActiveViewSetting('thumbnailScale', value);
+        applyThumbnailGeometry(scale);
+        if (relayout) {
+            transformView(viewState.layout, { animate: false, fitAnimate: false });
         }
+    }
 
+    function resizeLabelSpritesToSize(nextSize) {
+        labelTextSize = nextSize;
         labelSprites.forEach((sprite) => {
             const previousTexture = sprite.material.map;
             const texture = createLabelTexture(sprite.userData);
@@ -2331,7 +2430,25 @@ document.addEventListener('DOMContentLoaded', () => {
             sprite.userData.fitHalfWidth = (aspect * height) / 2;
             sprite.userData.fitHalfHeight = height / 2;
         });
-        transformView(viewState.layout, { animate: false, fitAnimate: false });
+    }
+
+    function updateLabelTextSize(value, { relayout = true } = {}) {
+        const nextSize = updateActiveViewSetting('labelSize', value);
+        labelTextSize = nextSize;
+        if (labelSizeSlider) labelSizeSlider.value = String(nextSize);
+        if (labelSizeValue) labelSizeValue.textContent = `${nextSize}px`;
+        if (viewState.representation !== 'label') return;
+
+        clearLabelHoverState();
+        if (highlightedMesh) {
+            highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
+            highlightedMesh = null;
+        }
+
+        resizeLabelSpritesToSize(nextSize);
+        if (relayout) {
+            transformView(viewState.layout, { animate: false, fitAnimate: false });
+        }
     }
 
     function renderActiveNodes() {
@@ -2390,44 +2507,39 @@ document.addEventListener('DOMContentLoaded', () => {
                 transformView(e.target.value);
             });
         });
+        thumbnailScaleSlider?.addEventListener('input', (event) => {
+            exitFocus({ restoreCamera: false });
+            applyThumbnailScale(event.target.value);
+        });
         labelSizeSlider.addEventListener('input', (event) => {
             updateLabelTextSize(event.target.value);
         });
         gridGapSlider.addEventListener('input', (event) => {
-            visualizationSettings.gridGap = Number(event.target.value);
-            gridGapValue.textContent = String(visualizationSettings.gridGap);
+            updateActiveViewSetting('gridGap', event.target.value);
             if (viewState.layout === '2d-grid') {
                 transformView(viewState.layout, { animate: false, fitAnimate: false });
             }
         });
         gridColumnsInput.addEventListener('change', (event) => {
-            const min = Number(gridColumnsInput.min);
-            const max = Number(gridColumnsInput.max);
             const requested = Number(event.target.value);
             if (!Number.isFinite(requested)) {
                 syncGridColumnsControl();
                 return;
             }
-            const value = Math.min(max, Math.max(min, Math.floor(requested)));
-            gridColumnsByRepresentation[viewState.representation] = value;
-            visualizationSettings.gridColumns = value;
-            gridColumnsInput.value = String(value);
-            gridColumnsValue.textContent = String(value);
+            const value = normalizeViewSetting('gridColumns', requested);
+            updateActiveViewSetting('gridColumns', value);
             if (viewState.layout === '2d-grid') {
                 transformView(viewState.layout, { animate: false, fitAnimate: false });
             }
         });
         scatterScaleSlider.addEventListener('input', (event) => {
-            visualizationSettings.scatterScale = Number(event.target.value);
-            scatterScaleValue.textContent = `${visualizationSettings.scatterScale}×`;
+            updateActiveViewSetting('scatterScale', event.target.value);
             if (viewState.layout === '2d-scatter') {
                 transformView(viewState.layout, { animate: false, fitAnimate: false });
             }
         });
         similarityThresholdSlider.addEventListener('input', (event) => {
-            const value = Number(event.target.value);
-            similarityThresholdByRepresentation[activeSimilarityKey()] = value;
-            similarityThresholdValue.textContent = value.toFixed(2);
+            updateActiveViewSetting('similarityThreshold', event.target.value);
             if (focusActive && focusCenterId) {
                 const center = activeObjects().find(
                     (object) => object.userData.id === focusCenterId,
@@ -2444,9 +2556,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
         similarityDimSlider.addEventListener('input', (event) => {
-            const value = Number(event.target.value);
-            similarityDimByRepresentation[activeSimilarityKey()] = value;
-            similarityDimValue.textContent = `${Math.round(value * 100)}%`;
+            updateActiveViewSetting('similarityDim', event.target.value);
             if (highlightedMesh && !focusActive) {
                 applyLabelHoverState(highlightedMesh);
             } else if (!focusActive) {
@@ -2562,8 +2672,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         if (beamsInterGapSlider) {
             beamsInterGapSlider.addEventListener('input', (event) => {
-                visualizationSettings.beamsInterGridGap = Number(event.target.value);
-                beamsInterGapValue.textContent = String(visualizationSettings.beamsInterGridGap);
+                updateActiveViewSetting('beamsInterGridGap', event.target.value);
                 if (viewState.layout === 'beams') {
                     transformView(viewState.layout, { animate: false, fitAnimate: false });
                 }
@@ -2571,8 +2680,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (beamsWithinGapSlider) {
             beamsWithinGapSlider.addEventListener('input', (event) => {
-                visualizationSettings.beamsWithinGridGap = Number(event.target.value);
-                beamsWithinGapValue.textContent = String(visualizationSettings.beamsWithinGridGap);
+                updateActiveViewSetting('beamsWithinGridGap', event.target.value);
                 if (viewState.layout === 'beams') {
                     transformView(viewState.layout, { animate: false, fitAnimate: false });
                 }
@@ -2602,6 +2710,7 @@ document.addEventListener('DOMContentLoaded', () => {
             representation,
             layout: nextLayout,
         });
+        syncActiveViewSettings();
         selectRadio('representation', representation);
         selectRadio('visualization', nextLayout);
         if (representation === 'label') {
@@ -2767,19 +2876,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     // --- VIEW TRANSFORMATIONS ---
-    function layoutOptionsFor(layout) {
+    function layoutOptionsFor(layout, settings = settingsForView(
+        viewState.representation,
+        layout,
+    )) {
         const options = {
             representation: viewState.representation,
             scale: layout === '2d-scatter'
-                ? visualizationSettings.scatterScale
+                ? settings.scatterScale
                 : 2.5,
             horizontalSpacing: 40,
             verticalSpacing: 80,
         };
         if (layout === '2d-grid') {
-            options.columns = visualizationSettings.gridColumns;
-            options.horizontalSpacing = visualizationSettings.gridGap;
-            options.verticalSpacing = visualizationSettings.gridGap;
+            options.columns = settings.gridColumns;
+            options.horizontalSpacing = settings.gridGap;
+            options.verticalSpacing = settings.gridGap;
             options.itemSizes = new Map(
                 activeObjects().map((object) => [
                     object.userData.id,
@@ -2792,9 +2904,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (layout === 'beams') {
             options.columns = 3;
-            options.horizontalSpacing = visualizationSettings.beamsWithinGridGap;
-            options.verticalSpacing = visualizationSettings.beamsWithinGridGap;
-            options.interGridGap = visualizationSettings.beamsInterGridGap;
+            options.horizontalSpacing = settings.beamsWithinGridGap;
+            options.verticalSpacing = settings.beamsWithinGridGap;
+            options.interGridGap = settings.beamsInterGridGap;
             options.taxonomy = beamsTaxonomy;
             options.itemSizes = new Map(
                 activeObjects().map((object) => [
@@ -2827,6 +2939,16 @@ document.addEventListener('DOMContentLoaded', () => {
         { animate = true, fitAnimate = animate, duration = 1500 } = {},
     ) {
         const currentLayout = viewState.layout;
+        const targetView = createViewState({ ...viewState, layout: type });
+        const targetSettings = settingsForView(
+            targetView.representation,
+            targetView.layout,
+        );
+        if (targetView.representation === 'label') {
+            resizeLabelSpritesToSize(targetSettings.labelSize);
+        } else {
+            applyThumbnailGeometry(targetSettings.thumbnailScale);
+        }
         const nodes = viewState.representation === 'label' ? filteredLabels : filteredVideos;
         const objects = activeObjects();
         const objectsById = new Map(objects.map((object) => [object.userData.id, object]));
@@ -2834,9 +2956,9 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             transition = planViewTransition(
                 viewState,
-                type,
+                targetView.layout,
                 nodes,
-                layoutOptionsFor(type),
+                layoutOptionsFor(targetView.layout, targetSettings),
             );
         } catch (error) {
             debugLog('Unable to apply view transition', {
@@ -2851,6 +2973,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         viewState = transition.viewState;
+        syncActiveViewSettings();
         selectRadio('visualization', viewState.layout);
         applyControlPolicy(viewState.layout);
         syncSimilarityControlsForRepresentation();

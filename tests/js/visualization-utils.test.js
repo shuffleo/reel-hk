@@ -5,6 +5,8 @@ import {
   BEAMS_CODES,
   LAYOUTS,
   REPRESENTATIONS,
+  VIEW_SETTING_DEFAULTS,
+  VIEW_SETTING_RANGES,
   calculateBounds,
   cameraDistanceForZoom,
   calculateRobustBounds,
@@ -22,6 +24,9 @@ import {
   panDeltaForDirection,
   planViewTransition,
   similarityKeyForRepresentation,
+  viewSettingsFor,
+  viewSettingsKey,
+  normalizeViewSetting,
   zoomPercentageForDistance,
 } from '../../site/assets/js/visualization-utils.js';
 
@@ -85,6 +90,34 @@ test('space contract maps representations to layouts, coordinates, and edges', (
   assert.equal(similarityKeyForRepresentation('video'), 'video');
   assert.equal(similarityKeyForRepresentation('video-pixel'), 'video-pixel');
   assert.equal(similarityKeyForRepresentation('label'), 'label');
+});
+
+test('view settings keep explicit per-space and per-layout defaults', () => {
+  assert.equal(VIEW_SETTING_RANGES.thumbnailScale.min, 0.5);
+  assert.equal(VIEW_SETTING_RANGES.thumbnailScale.max, 2.5);
+  assert.equal(VIEW_SETTING_RANGES.thumbnailScale.step, 0.05);
+  assert.equal(VIEW_SETTING_RANGES.gridGap.min, 4);
+  assert.equal(VIEW_SETTING_RANGES.scatterScale.max, 60);
+  assert.equal(VIEW_SETTING_DEFAULTS.video['3d'].thumbnailScale, 1);
+  assert.equal(VIEW_SETTING_DEFAULTS.video['2d-grid'].thumbnailScale, 0.7);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].thumbnailScale, 0.65);
+  assert.equal(VIEW_SETTING_DEFAULTS.label.beams.labelSize, 56);
+  assert.equal(viewSettingsKey('video-pixel', '2d-scatter'), 'video-pixel/2d-scatter');
+  assert.deepEqual(viewSettingsFor('video', '2d-grid'), {
+    thumbnailScale: 0.7,
+    gridGap: 4,
+    gridColumns: 15,
+    scatterScale: 45,
+    beamsInterGridGap: 12,
+    beamsWithinGridGap: 2,
+    labelSize: 56,
+    similarityThreshold: 0.8,
+    similarityDim: 0.65,
+  });
+  assert.equal(normalizeViewSetting('thumbnailScale', 0.73), 0.75);
+  assert.equal(normalizeViewSetting('thumbnailScale', 4), 2.5);
+  assert.equal(normalizeViewSetting('gridColumns', 12.8), 13);
+  assert.throws(() => viewSettingsFor('video', 'beams'), /only available for label/);
 });
 
 test('legacy Pixel layout state migrates to the first-class Pixel space', () => {

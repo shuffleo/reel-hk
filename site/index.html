@@ -93,6 +93,20 @@
             <label for="pipeline-filter">Pipeline:</label>
             <select id="pipeline-filter" multiple></select>
         </div>
+        <div class="filter-group" id="thumbnail-size-group">
+            <label for="thumbnail-scale-slider">
+                Thumbnail size:
+                <output id="thumbnail-scale-value" for="thumbnail-scale-slider">1.00×</output>
+            </label>
+            <input
+                id="thumbnail-scale-slider"
+                type="range"
+                min="0.5"
+                max="2.5"
+                step="0.05"
+                value="1"
+            >
+        </div>
         <div class="filter-group" id="label-size-group" hidden>
             <label for="label-size-slider">
                 Label text size:
