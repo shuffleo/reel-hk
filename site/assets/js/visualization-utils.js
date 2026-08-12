@@ -10,6 +10,7 @@ export const VIEW_SETTING_RANGES = Object.freeze({
   scatterScale: Object.freeze({ min: 0.5, max: 60, step: 0.5 }),
   beamsInterGridGap: Object.freeze({ min: 4, max: 96, step: 1 }),
   beamsWithinGridGap: Object.freeze({ min: 2, max: 96, step: 1 }),
+  beamsTitleSize: Object.freeze({ min: 12, max: 64, step: 1 }),
   similarityThreshold: Object.freeze({ min: 0.25, max: 0.85, step: 0.01 }),
   similarityDim: Object.freeze({ min: 0, max: 1, step: 0.05 }),
 });
@@ -127,6 +128,7 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       scatterScale: 45,
       beamsInterGridGap: 12,
       beamsWithinGridGap: 2,
+      beamsTitleSize: 22,
       similarityThreshold: 0.61,
       similarityDim: 0.65,
     }),

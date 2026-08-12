@@ -72,6 +72,14 @@ test('object sizing has one screen-relative calibration path', () => {
   assert.match(main, /focusActive\s*\|\|\s*focusTransitioning/);
 });
 
+test('BEAMS titles fade after the existing label transition', () => {
+  const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
+  assert.match(main, /beamsTitleSize/);
+  assert.match(main, /opacity: 0/);
+  assert.match(main, /fadeBeamsHeadersIn\(\{\s*delay: animate \? duration : 0/);
+  assert.match(main, /options\.headerHeight = settings\.beamsTitleSize \* 2/);
+});
+
 test('navigation controls use icon placeholders with accessible labels', () => {
   const navigationStart = html.indexOf('id="navigation-controls"');
   const navigationEnd = html.indexOf('<!-- WebGL canvas', navigationStart);
@@ -96,7 +104,8 @@ test('Explore groups filters and design controls into accordions', () => {
   const designEnd = html.indexOf('</details>', designStart);
   const design = html.slice(designStart, designEnd);
   ['thumbnail-scale-slider', 'grid-gap-slider', 'scatter-scale-slider',
-    'similarity-threshold-slider', 'similarity-dim-slider', 'crosshair-toggle']
+    'beams-title-size-slider', 'similarity-threshold-slider',
+    'similarity-dim-slider', 'crosshair-toggle']
     .forEach((id) => assert.ok(design.includes(`id="${id}"`)));
 });
 

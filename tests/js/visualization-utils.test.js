@@ -101,10 +101,13 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.equal(VIEW_SETTING_RANGES.thumbnailScale.step, 0.05);
   assert.equal(VIEW_SETTING_RANGES.gridGap.min, 4);
   assert.equal(VIEW_SETTING_RANGES.scatterScale.max, 60);
+  assert.equal(VIEW_SETTING_RANGES.beamsTitleSize.min, 12);
+  assert.equal(VIEW_SETTING_RANGES.beamsTitleSize.max, 64);
   assert.equal(VIEW_SETTING_DEFAULTS.video['3d'].thumbnailScale, 1);
   assert.equal(VIEW_SETTING_DEFAULTS.video['2d-grid'].thumbnailScale, 0.7);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].thumbnailScale, 0.65);
   assert.equal(VIEW_SETTING_DEFAULTS.label.beams.labelSize, 56);
+  assert.equal(VIEW_SETTING_DEFAULTS.label.beams.beamsTitleSize, 22);
   assert.equal(viewSettingsKey('video-pixel', '2d-scatter'), 'video-pixel/2d-scatter');
   assert.deepEqual(viewSettingsFor('video', '2d-grid'), {
     thumbnailScale: 0.7,
@@ -120,6 +123,7 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.equal(normalizeViewSetting('thumbnailScale', 0.73), 0.75);
   assert.equal(normalizeViewSetting('thumbnailScale', 4), 2.5);
   assert.equal(normalizeViewSetting('gridColumns', 12.8), 13);
+  assert.equal(normalizeViewSetting('beamsTitleSize', 70), 64);
   assert.throws(() => viewSettingsFor('video', 'beams'), /only available for label/);
 });
 

@@ -81,6 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let labelSprites = [];
     let beamsHeaderGroup = null;
     let beamsHeaderSprites = [];
+    let beamsHeaderTweens = [];
     let similarityLineGroup = null;
     let similarityLines = [];
     let focusSimilarityLabelGroup = null;
@@ -186,6 +187,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const viewControlsToggle = document.getElementById('view-controls-toggle');
     const beamsLayoutOption = document.getElementById('beams-layout-option');
     const beamsSettingsGroup = document.getElementById('beams-settings-group');
+    const beamsTitleSizeSlider = document.getElementById('beams-title-size-slider');
+    const beamsTitleSizeValue = document.getElementById('beams-title-size-value');
     const beamsInterGapSlider = document.getElementById('beams-inter-gap-slider');
     const beamsInterGapValue = document.getElementById('beams-inter-gap-value');
     const beamsWithinGapSlider = document.getElementById('beams-within-gap-slider');
@@ -413,6 +416,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (beamsWithinGapSlider) {
             beamsWithinGapSlider.value = String(settings.beamsWithinGridGap);
             beamsWithinGapValue.textContent = String(settings.beamsWithinGridGap);
+        }
+        if (
+            beamsTitleSizeSlider
+            && Number.isFinite(settings.beamsTitleSize)
+        ) {
+            beamsTitleSizeSlider.value = String(settings.beamsTitleSize);
+            beamsTitleSizeValue.textContent = `${settings.beamsTitleSize}px`;
         }
         if (similarityThresholdSlider) {
             similarityThresholdSlider.value = String(settings.similarityThreshold);
@@ -2540,7 +2550,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return new THREE.CanvasTexture(canvas);
     }
 
+    function stopBeamsHeaderTweens() {
+        beamsHeaderTweens.forEach((tween) => tween.stop());
+        beamsHeaderTweens = [];
+    }
+
     function clearBeamsHeaders() {
+        stopBeamsHeaderTweens();
         beamsHeaderSprites.forEach((sprite) => {
             beamsHeaderGroup?.remove(sprite);
             sprite.material.map?.dispose();
@@ -2569,12 +2585,14 @@ document.addEventListener('DOMContentLoaded', () => {
         return new THREE.CanvasTexture(canvas);
     }
 
-    function createBeamsHeaderTexture(header) {
+    function createBeamsHeaderTexture(
+        header,
+        titleFontSize = settingsForView().beamsTitleSize ?? 22,
+    ) {
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
         const padding = 12;
-        const titleFontSize = 22;
-        const subtitleFontSize = 13;
+        const subtitleFontSize = Math.max(9, Math.round(titleFontSize * (13 / 22)));
         const titleFont = `700 ${titleFontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
         const subtitleFont = `500 ${subtitleFontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
         context.font = titleFont;
@@ -2603,18 +2621,19 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderBeamsHeaders(headers) {
         clearBeamsHeaders();
         if (viewState.layout !== 'beams' || !beamsHeaderGroup) return;
+        const titleSize = settingsForView().beamsTitleSize ?? 22;
         headers.forEach((header) => {
-            const texture = createBeamsHeaderTexture(header);
+            const texture = createBeamsHeaderTexture(header, titleSize);
             const material = new THREE.SpriteMaterial({
                 map: texture,
                 transparent: true,
                 depthTest: false,
                 depthWrite: false,
-                opacity: 0.72,
+                opacity: 0,
             });
             const sprite = new THREE.Sprite(material);
             const aspect = texture.image.width / texture.image.height;
-            const height = 18;
+            const height = titleSize * (18 / 22);
             sprite.scale.set(aspect * height, height, 1);
             sprite.position.set(
                 header.position.x,
@@ -2622,12 +2641,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 header.position.z,
             );
             sprite.userData = {
+                header,
                 kind: 'beams-header',
                 fitHalfWidth: (aspect * height) / 2,
                 fitHalfHeight: height / 2,
             };
             beamsHeaderSprites.push(sprite);
             beamsHeaderGroup.add(sprite);
+        });
+    }
+
+    function fadeBeamsHeadersIn({ delay = 0, duration = 360 } = {}) {
+        if (beamsHeaderSprites.length === 0) return;
+        stopBeamsHeaderTweens();
+        beamsHeaderSprites.forEach((sprite) => {
+            sprite.material.opacity = 0;
+            const tween = new TWEEN.Tween(sprite.material)
+                .to({ opacity: 0.72 }, duration)
+                .delay(delay)
+                .easing(TWEEN.Easing.Quadratic.Out)
+                .start();
+            beamsHeaderTweens.push(tween);
         });
     }
 
@@ -3033,6 +3067,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
+        if (beamsTitleSizeSlider) {
+            beamsTitleSizeSlider.addEventListener('input', (event) => {
+                updateActiveViewSetting('beamsTitleSize', event.target.value);
+                if (viewState.layout === 'beams') {
+                    transformView(viewState.layout, { animate: false, fitAnimate: false });
+                }
+            });
+        }
     }
 
     function handleFilterChange(filterKey, selectEl) {
@@ -3305,6 +3347,7 @@ document.addEventListener('DOMContentLoaded', () => {
             options.horizontalSpacing = settings.beamsWithinGridGap;
             options.verticalSpacing = settings.beamsWithinGridGap;
             options.interGridGap = settings.beamsInterGridGap;
+            options.headerHeight = settings.beamsTitleSize * 2;
             options.taxonomy = beamsTaxonomy;
             options.itemSizes = new Map(
                 activeObjects().map((object) => [
@@ -3416,6 +3459,11 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         if (fitSucceeded) {
             applyScreenRelativeObjectScales(navigationSettings.fitDistance);
+            if (viewState.layout === 'beams') {
+                fadeBeamsHeadersIn({
+                    delay: animate ? duration : 0,
+                });
+            }
         }
         return true;
     }
