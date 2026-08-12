@@ -33,3 +33,20 @@ test('navigation controls use icon placeholders with accessible labels', () => {
   ['Zoom out', 'Zoom in', 'Pan up', 'Pan left', 'Pan down', 'Pan right']
     .forEach((label) => assert.ok(navigation.includes(`aria-label="${label}"`)));
 });
+
+test('Explore groups filters and design controls into accordions', () => {
+  assert.ok(html.includes('id="filter-settings" class="sidebar-accordion"'));
+  assert.ok(html.includes('id="design-settings" class="sidebar-accordion"'));
+  const filterStart = html.indexOf('id="filter-settings"');
+  const filterEnd = html.indexOf('</details>', filterStart);
+  const filter = html.slice(filterStart, filterEnd);
+  assert.ok(filter.includes('id="category-filter"'));
+  assert.ok(filter.includes('id="pipeline-filter"'));
+  assert.ok(filter.includes('id="filtered-count"'));
+  const designStart = html.indexOf('id="design-settings"');
+  const designEnd = html.indexOf('</details>', designStart);
+  const design = html.slice(designStart, designEnd);
+  ['thumbnail-scale-slider', 'grid-gap-slider', 'scatter-scale-slider',
+    'similarity-threshold-slider', 'similarity-dim-slider', 'crosshair-toggle']
+    .forEach((id) => assert.ok(design.includes(`id="${id}"`)));
+});

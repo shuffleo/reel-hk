@@ -11,6 +11,7 @@
     --ui-border: rgba(255, 255, 255, 0.14);
     --ui-radius: 6px;
     --ui-font-size: 12px;
+    --navigation-collapsed-zone: 76px;
 }
 
 body {
@@ -241,13 +242,31 @@ body {
     right: 20px;
     background: var(--ui-bg);
     border: 1px solid var(--ui-border);
-    padding: 12px;
+    padding: 0;
     border-radius: var(--ui-radius);
     z-index: 100;
     width: min(420px, calc(100vw - 40px));
-    max-height: calc(100vh - 40px);
-    overflow-y: auto;
+    max-height: calc(100vh - 20px - var(--navigation-collapsed-zone));
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     font-size: var(--ui-font-size);
+}
+#filter-controls .panel-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 12px;
+    background: var(--ui-bg);
+    border-bottom: 1px solid var(--ui-border);
+}
+#filter-controls-content {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px;
 }
 .panel-header {
     display: flex;
@@ -296,12 +315,45 @@ body {
 #navigation-controls.panel-minimized .panel-header {
     margin-bottom: 0;
 }
+#filter-controls.panel-minimized .panel-header {
+    padding: 0;
+    border-bottom: 0;
+}
 #filter-controls.panel-minimized .panel-title,
 #navigation-controls.panel-minimized .panel-title {
     display: none;
 }
 .filter-group {
     margin-bottom: 10px;
+}
+.sidebar-accordion {
+    margin: 0 0 10px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-bg-soft);
+}
+.sidebar-accordion > summary {
+    padding: 8px 10px;
+    color: var(--ui-fg);
+    cursor: pointer;
+    font-weight: 700;
+    list-style: none;
+}
+.sidebar-accordion > summary::-webkit-details-marker {
+    display: none;
+}
+.sidebar-accordion > summary::before {
+    content: '›';
+    display: inline-block;
+    width: 1em;
+    color: var(--ui-fg-muted);
+    transition: transform 160ms ease;
+}
+.sidebar-accordion[open] > summary::before {
+    transform: rotate(90deg);
+}
+.sidebar-accordion-content {
+    padding: 0 10px 10px;
 }
 .filter-group[hidden] {
     display: none;

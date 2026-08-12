@@ -112,6 +112,9 @@
             ><span aria-hidden="true" data-icon="chevron-down"></span></button>
         </div>
         <div id="filter-controls-content" class="panel-content" hidden>
+        <details id="filter-settings" class="sidebar-accordion" open>
+            <summary>Filter</summary>
+            <div class="sidebar-accordion-content">
         <div class="filter-group">
             <label for="category-filter">Category:</label>
             <select id="category-filter" multiple></select>
@@ -128,6 +131,15 @@
             <label for="pipeline-filter">Pipeline:</label>
             <select id="pipeline-filter" multiple></select>
         </div>
+        <div class="stats">
+            <span id="video-count">0 videos</span>
+            <span id="filtered-count">0 visible</span>
+        </div>
+            </div>
+        </details>
+        <details id="design-settings" class="sidebar-accordion">
+            <summary>Design</summary>
+            <div class="sidebar-accordion-content">
         <div class="filter-group" id="thumbnail-size-group">
             <label for="thumbnail-scale-slider">
                 Thumbnail size:
@@ -255,6 +267,8 @@
                 Crosshair
             </label>
         </div>
+            </div>
+        </details>
         <details id="explorer-help" class="explorer-help">
             <summary>How to read this space</summary>
             <div class="explorer-help-body">
@@ -272,10 +286,6 @@
         </details>
         <button id="replay-tour-button" type="button">Replay guided tour</button>
         <button id="clear-filters" type="button">Show All</button>
-        <div class="stats">
-            <span id="video-count">0 videos</span>
-            <span id="filtered-count">0 visible</span>
-        </div>
         <details id="debug-section">
             <summary>Debug</summary>
             <div id="debug-panel">
