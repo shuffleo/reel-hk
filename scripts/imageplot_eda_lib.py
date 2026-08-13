@@ -438,7 +438,7 @@ def write_findings(
     decision: dict[str, Any],
     figure_paths: list[Path],
 ) -> Path:
-    out = root / "data/analysis/imageplot-findings.md"
+    out = root / "data/analysis/imageplot-stats.md"
     source_counts = video["V_Source"].value_counts().to_dict()
     top_raw = raw_table[raw_table["formal"]].head(12)
     top_std = std_table.head(12)
@@ -454,7 +454,9 @@ def write_findings(
                 formal_keywords += 1
 
     lines = [
-        "# ImagePlot EDA Findings (v1 still-frame)",
+        "# ImagePlot EDA Stats (v1 still-frame)",
+        "",
+        "Machine census and test tables. Cultural reading: `data/analysis/imageplot-findings.md`.",
         "",
         "## Metadata",
         f"- Videos: {len(video)} (AI={source_counts.get('AI', 0)}, Human={source_counts.get('Human', 0)})",

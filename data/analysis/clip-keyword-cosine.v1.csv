@@ -1,0 +1,7 @@
+family,contrast,n_pairs,mean_cosine,source,margin
+keyword,AI-within,210,0.7578883427274499,AI,
+keyword,AI-across,9520,0.6612300331869324,AI,0.09665830954051746
+keyword,Human-within,156,0.6765711807770766,Human,
+keyword,Human-across,1614,0.6287238525773386,Human,0.047847328199737915
+keyword,all-within,710,0.6698039460136662,all,
+keyword,all-across,19190,0.621949096206498,all,0.047854849807168254

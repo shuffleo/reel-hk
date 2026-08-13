@@ -1,0 +1,4 @@
+family,contrast,n_pairs,mean_cosine
+source,AI-AI,9730,0.6633161837525552
+source,Human-Human,1770,0.6329409052322308
+source,AI-Human,8400,0.5757609628213082

@@ -1,0 +1,5 @@
+family,contrast,n_pairs,mean_cosine,subset,margin
+label-beams,all-within,748,0.4779786683939163,all,
+label-beams,all-across,2907,0.44924000262391794,all,0.02873866576999834
+label-beams,official-within,105,0.45808098290043714,official,
+label-beams,official-across,490,0.43434854011195023,official,0.023732442788486907

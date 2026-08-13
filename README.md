@@ -147,7 +147,8 @@ Artifacts:
 
 - `data/analysis/imageplot-features.v1.csv` + `.json` — canonical analysis table/manifest (`V_*`, `IP_*`)
 - `site/assets/data/imageplot-features.v1.json` — public compact sidecar (`id` + `IP_*`)
-- `data/analysis/imageplot-findings.md` — EDA report with limitations and Pixel decision
+- `data/analysis/imageplot-stats.md` — machine census, Pixel tests, and Pixel-view decision
+- `data/analysis/imageplot-findings.md` — Evidence › Finding › Meaning reading (Pixel, CLIP, BGE; spaces unmerged)
 - `notebooks/imageplot_eda.ipynb` — classic Jupyter + Plotly compare mode (no animation)
 
 Analysis dependencies (not required by the static site):
@@ -155,11 +156,12 @@ Analysis dependencies (not required by the static site):
 ```bash
 python3 -m pip install -r scripts/requirements-analysis.txt
 PYTHONPATH=scripts python3 scripts/imageplot_eda_lib.py
+PYTHONPATH=scripts python3 scripts/embedding_pattern_lib.py
 ```
 
 Model provenance lives in `data/model-pipelines.json`. AI public records expose `imageModel` / `videoModel` / `pipelineSlug` / `pipelineLabel`; Human records omit model fields. Durations come from `data/manifests/conversion.json` as `durationSeconds`.
 
-Findings summary: AI and Human still frames differ on saturation, brightness entropy, hue, and edge orientation even after BEAMS-category standardization; keyword formal tests are mostly unavailable under the `n≥5` gate today; only one AI pipeline exists so model fields stay filter metadata. Full tables and figures: [`data/analysis/imageplot-findings.md`](data/analysis/imageplot-findings.md).
+Pixel stills differ on saturation, grey-histogram tails, and vertical edges after BEAMS standardization; CLIP almost never mixes AI and Human neighborhoods; Pixel and CLIP kNN mostly disagree; BGE holds 51 walker-invented labels beside the 35 official keywords. Formal per-keyword AI∩Human tests remain unavailable under the `n≥5` gate; one AI pipeline only. Reading: [`data/analysis/imageplot-findings.md`](data/analysis/imageplot-findings.md). Tables: [`data/analysis/imageplot-stats.md`](data/analysis/imageplot-stats.md).
 
 ## Local development
 

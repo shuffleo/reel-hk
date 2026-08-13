@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "randomSeed": 42,
+  "knnK": [
+    5,
+    10
+  ],
+  "nVideo": 200,
+  "nAI": 140,
+  "nHuman": 60,
+  "nMultiLabel": 50,
+  "officialAttachments": 226,
+  "extraAttachments": 93,
+  "nOfficialLabels": 35,
+  "nExtraLabels": 51,
+  "duration": {
+    "median": {
+      "AI": 10.063,
+      "Human": 13.6765
+    },
+    "mean": {
+      "AI": 10.0559,
+      "Human": 17.1324
+    },
+    "std": {
+      "AI": 0.0128,
+      "Human": 10.2174
+    },
+    "min": {
+      "AI": 10.033,
+      "Human": 5.464
+    },
+    "max": {
+      "AI": 10.063,
+      "Human": 50.866
+    }
+  },
+  "clip": {
+    "sourceMean": {
+      "AI-AI": 0.6633161837525552,
+      "Human-Human": 0.6329409052322308,
+      "AI-Human": 0.5757609628213082
+    },
+    "sourcePairs": {
+      "AI-AI": 9730,
+      "Human-Human": 1770,
+      "AI-Human": 8400
+    },
+    "homogeneity": {
+      "n_ai": 140,
+      "n_human": 60,
+      "mean_ai_to_ai": 0.6633161837525552,
+      "mean_human_to_human": 0.6329409052322308,
+      "cliffs_delta": 0.3657142857142857,
+      "p_value": 4.247722397811926e-05,
+      "formal": true
+    },
+    "knnPurityAt10": {
+      "AI": 0.9914285714285715,
+      "Human": 0.8416666666666667,
+      "all": 0.9465
+    },
+    "beams": {
+      "allWithin": 0.6307605259931415,
+      "allAcross": 0.6219082711784192,
+      "allMargin": 0.008852254814722293,
+      "AIMargin": 0.015299991109860134,
+      "HumanMargin": 0.008255097474019535
+    },
+    "keyword": {
+      "allWithin": 0.6698039460136662,
+      "allAcross": 0.621949096206498,
+      "allMargin": 0.047854849807168254,
+      "AIMargin": 0.09665830954051746,
+      "HumanMargin": 0.047847328199737915
+    },
+    "formalKeywordAIHuman": 0
+  },
+  "pixel": {
+    "knnOverlapWithClip": {
+      "5": {
+        "k": 5,
+        "mean_overlap": 0.09,
+        "chance": 0.02512562814070352
+      },
+      "10": {
+        "k": 10,
+        "mean_overlap": 0.126,
+        "chance": 0.05025125628140704
+      }
+    }
+  },
+  "label": {
+    "beamsAllMargin": 0.02873866576999834,
+    "beamsOfficialMargin": 0.023732442788486907,
+    "nExtra": 51,
+    "nExtraCrossCategoryNearest": 23,
+    "nCrossBoxNearestNeighbor": 37
+  }
+}
