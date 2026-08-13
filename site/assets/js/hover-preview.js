@@ -79,7 +79,6 @@ export function formatHoverDetail(node) {
       : [];
     const matchingVideos = matching
       .filter((video) => video && typeof video === 'object')
-      .slice(0, 6)
       .map((video) => {
         const result = {
           id: video.id ?? '',

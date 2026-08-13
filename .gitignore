@@ -17,3 +17,4 @@ public/video/
 
 # Generated validation output.
 reports/
+tmp/

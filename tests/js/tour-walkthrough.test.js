@@ -15,8 +15,11 @@ import {
   cameraDistanceForZoom,
   computeFitDistance,
   createViewState,
+  defaultLayoutForRepresentation,
+  isTaxonomyLayout,
   layoutBeams,
   layoutNodes,
+  representationUsesLabelNodes,
   zoomPercentageForDistance,
 } from '../../site/assets/js/visualization-utils.js';
 
@@ -61,15 +64,15 @@ function createTourSceneSimulator() {
   let highlightFocusIds = [];
 
   function activeNodes() {
-    const source = viewState.representation === 'label' ? labels : videos;
+    const source = representationUsesLabelNodes(viewState.representation) ? labels : videos;
     const coordinates2d = viewState.representation === 'label'
       ? labelCoordinates2d
       : videoCoordinates2d;
     return source.map((node) => {
-      const size = nodeSize(viewState.representation);
+      const size = nodeSize(representationUsesLabelNodes(viewState.representation) ? 'label' : 'video');
       return {
         ...node,
-        kind: viewState.representation === 'label' ? 'label' : 'video',
+        kind: representationUsesLabelNodes(viewState.representation) ? 'label' : 'video',
         coordinates2d: coordinates2d.get(node.id),
         fitHalfWidth: size.width / 2,
         fitHalfHeight: size.height / 2,
@@ -89,9 +92,9 @@ function createTourSceneSimulator() {
     );
     return {
       scale: viewState.layout === '2d-scatter' ? 45 : 2.5,
-      columns: viewState.layout === 'beams' ? 3 : 15,
-      horizontalSpacing: viewState.layout === 'beams' ? 2 : 4,
-      verticalSpacing: viewState.layout === 'beams' ? 2 : 4,
+      columns: isTaxonomyLayout(viewState.layout) ? 3 : 15,
+      horizontalSpacing: isTaxonomyLayout(viewState.layout) ? 2 : 4,
+      verticalSpacing: isTaxonomyLayout(viewState.layout) ? 2 : 4,
       interGridGap: 12,
       taxonomy,
       itemSizes,
@@ -183,9 +186,7 @@ function createTourSceneSimulator() {
         case 'setRepresentation':
           viewState = createViewState({
             representation: action.representation,
-            layout: action.representation !== 'label' && viewState.layout === 'beams'
-              ? '2d-grid'
-              : viewState.layout,
+            layout: defaultLayoutForRepresentation(action.representation, viewState.layout),
           });
           relayout();
           return;
@@ -301,7 +302,7 @@ test('guided tour walkthrough brings the simulated camera to each planned view a
       ['video-neighborhood', 'video', '3d', 'focus', 120],
       ['video-scatter-overview', 'video', '2d-scatter', 'scene', 100],
       ['cross-to-labels', 'label', '3d', 'focus', 130],
-      ['beams-taxonomy', 'label', 'beams', 'focus', 110],
+      ['beams-taxonomy', 'beams', 'keyword', 'focus', 110],
       ['free-explore', 'label', '2d-grid', 'scene', 100],
     ],
   );
@@ -385,7 +386,9 @@ test('all tour focus IDs exist in the published runtime indexes', () => {
   const videoIds = new Set(videos.map((video) => video.id));
   const labelIds = new Set(labels.map((label) => label.id));
   DUMMY_TOUR_STEPS.forEach((step) => {
-    const pool = step.view.representation === 'label' ? labelIds : videoIds;
+    const pool = representationUsesLabelNodes(step.view.representation)
+      ? labelIds
+      : videoIds;
     (step.focusIds ?? []).forEach((id) => {
       assert.ok(pool.has(id), `${step.id} references missing ${id}`);
     });

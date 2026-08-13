@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  contrastRatio,
   getCategoryColor,
   getNodeCategories,
   getNodeLabels,
   getRepresentationFilterVisibility,
+  LABEL_SCENE_DARK,
   matchingVideosForLabel,
 } from '../../site/assets/js/label-utils.js';
 
@@ -13,6 +15,9 @@ test('getCategoryColor returns distinct dark-mode-safe BEAM(S) colors', () => {
   const colors = ['B', 'E', 'A', 'M', 'S'].map(getCategoryColor);
   assert.equal(new Set(colors).size, 5);
   assert.ok(colors.every((color) => /^#[0-9a-f]{6}$/i.test(color)));
+  colors.forEach((color) => {
+    assert.ok(contrastRatio(color, LABEL_SCENE_DARK) >= 3);
+  });
 });
 
 test('node helpers preserve exact participant raw labels and categories', () => {
@@ -60,5 +65,13 @@ test('Label mode keeps category filtering and hides label/source/pipeline filter
     getRepresentationFilterVisibility('video-pixel'),
     getRepresentationFilterVisibility('video'),
   );
+  assert.deepEqual(getRepresentationFilterVisibility('beams'), {
+    showCategory: true,
+    showLabel: false,
+    showSource: false,
+    showPipeline: false,
+    showLabelSize: true,
+    showSimilarityThreshold: true,
+  });
 });
 

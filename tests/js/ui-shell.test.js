@@ -36,9 +36,42 @@ test('all icon placeholders use the shared icon class', () => {
 test('topbar content has an explicit hidden-state override', () => {
   const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
   assert.match(css, /\.view-controls-content\[hidden\]\s*\{\s*display:\s*none\s*!important;/);
+  assert.match(css, /\.topbar-action\[hidden\]\s*\{\s*display:\s*none;/);
 });
 
-test('focused HUD uses a viewport gradient and compact metadata grid', () => {
+test('panel toggles use plus when minimized and minus when expanded', () => {
+  const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
+  assert.match(main, /renderIcon\(icon, minimized \? 'plus' : 'minus'\)/);
+  assert.ok(html.includes('id="view-controls-toggle"'));
+  assert.match(
+    html.slice(html.indexOf('id="view-controls-toggle"'), html.indexOf('id="view-controls-toggle"') + 800),
+    /data-icon="minus"/,
+  );
+  assert.match(
+    html.slice(html.indexOf('id="filter-panel-toggle"'), html.indexOf('id="filter-panel-toggle"') + 700),
+    /data-icon="plus"/,
+  );
+  assert.match(
+    html.slice(html.indexOf('id="navigation-panel-toggle"'), html.indexOf('id="navigation-panel-toggle"') + 800),
+    /data-icon="plus"/,
+  );
+});
+
+test('motion tokens and chrome type floors are defined', () => {
+  const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
+  const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
+  assert.match(css, /--motion-duration-fast:\s*160ms;/);
+  assert.match(css, /--motion-duration-ui:\s*220ms;/);
+  assert.match(css, /--motion-duration-panel:\s*320ms;/);
+  assert.match(css, /--motion-ease-out:\s*cubic-bezier\(0\.22, 1, 0\.36, 1\)/);
+  assert.match(css, /--ui-font-size:\s*12px;/);
+  assert.match(css, /--ui-font-size-label:\s*14px;/);
+  assert.match(css, /\.control-cluster-label\s*\{[\s\S]*font-size:\s*var\(--ui-font-size\)/);
+  assert.match(main, /FOCUS_TRANSITION_DURATION = MOTION\.focusMs/);
+  assert.match(main, /ui\.viewSettings\.v2/);
+});
+
+test('HUD uses a two-column metadata grid at rest', () => {
   const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
   const hoverDetailStart = css.indexOf('#hover-detail {');
   const hoverDetailEnd = css.indexOf('#hover-detail.is-visible');
@@ -50,8 +83,11 @@ test('focused HUD uses a viewport gradient and compact metadata grid', () => {
   );
   assert.match(
     css,
-    /body\.focus-active #hover-detail-lines\s*\{[\s\S]*display:\s*grid;[\s\S]*grid-template-columns:\s*repeat\(2/,
+    /#hover-detail-lines\s*\{[\s\S]*display:\s*grid;[\s\S]*grid-template-columns:\s*repeat\(2/,
   );
+  assert.match(css, /\.hover-detail-content\[data-hud-kind="label"\]/);
+  assert.match(css, /\.hover-detail-thumbnails\s*\{[\s\S]*overflow-x:\s*auto;/);
+  assert.match(html, /class="hover-detail-copy"/);
 });
 
 test('label HUD tiles preview muted video without becoming focus targets', () => {
@@ -62,7 +98,28 @@ test('label HUD tiles preview muted video without becoming focus targets', () =>
   assert.match(main, /hoverDetailPreviewVideo/);
   assert.match(css, /\.hover-detail-thumbnail\s*\{[\s\S]*pointer-events:\s*auto;/);
   assert.match(css, /\.hover-detail-thumbnail-video\s*\{/);
-  assert.match(css, /\.hover-detail-thumbnail:hover\s*\{[\s\S]*scale\(1\.12\)/);
+  assert.match(css, /\.hover-detail-thumbnail:hover[\s\S]*scale\(1\.12\)/);
+  assert.match(css, /\.hover-detail-thumbnails\s*\{[\s\S]*overflow-x:\s*auto;/);
+  assert.match(css, /\.hover-detail-thumbnail\.is-previewing/);
+  assert.match(css, /\.hover-detail-thumbnail\s*\{[^}]*border:\s*0;/);
+  assert.match(css, /\.hover-detail-thumbnail\s*\{[^}]*border-radius:\s*0;/);
+  assert.doesNotMatch(css, /\.hover-detail-thumbnail\s*\{[^}]*border:\s*1px/);
+  assert.doesNotMatch(css, /\.hover-detail-thumbnail\s*\{[^}]*border-radius:\s*[1-9]/);
+});
+
+test('text focus uses ribbon connectors and screen-relative similarity badges', () => {
+  const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
+  assert.match(main, /focusRibbon: true/);
+  assert.match(main, /function orientFocusRibbon/);
+  assert.match(main, /screenWorldHeight\(28\)/);
+  assert.match(main, /screenWorldHeight\(3\)/);
+  assert.match(main, /const fontSize = 24;/);
+  assert.match(main, /focusPresentationForViewport/);
+  assert.match(main, /focusBadgePosition/);
+  assert.match(main, /dismissFocusOverlays/);
+  assert.match(main, /MOTION_EASE\[MOTION\.overlayEase\]/);
+  assert.match(main, /highlightedMesh \|\| hoveredMesh/);
+  assert.match(main, /MOTION_EASE\[MOTION\.focusEase\]/);
 });
 
 test('object sizing has one screen-relative calibration path', () => {
@@ -70,6 +127,18 @@ test('object sizing has one screen-relative calibration path', () => {
   assert.match(main, /worldHeightForScreenPixels/);
   assert.match(main, /function applyScreenRelativeObjectScales/);
   assert.match(main, /focusActive\s*\|\|\s*focusTransitioning/);
+  assert.match(main, /spaceEntranceActive/);
+  assert.match(main, /function maybePlaySpaceEntrance/);
+  assert.match(main, /visitedSpaces/);
+  assert.match(main, /ensureExplorerData/);
+  assert.match(main, /MOTION\.entranceStartScale/);
+  assert.match(main, /waitForEntranceMaps/);
+  assert.match(main, /controls\.minDistance = Math\.min\(minimumZoom, controls\.maxDistance\)/);
+  assert.match(main, /function applySeededLayoutPositions/);
+  assert.match(main, /duration = MOTION\.layoutMs/);
+  assert.match(main, /MOTION_EASE\[MOTION\.layoutEase\]/);
+  assert.match(main, /configureCanvasTexture/);
+  assert.match(main, /generateMipmaps = false/);
 });
 
 test('BEAMS titles fade after the existing label transition', () => {
@@ -78,6 +147,17 @@ test('BEAMS titles fade after the existing label transition', () => {
   assert.match(main, /opacity: 0/);
   assert.match(main, /fadeBeamsHeadersIn\(\{\s*delay: animate \? duration : 0/);
   assert.match(main, /options\.headerHeight = settings\.beamsTitleSize \* 2/);
+  assert.match(html, /id="mode-beams"/);
+  assert.match(html, /id="viz-keyword"/);
+  assert.match(html, /value="video"/);
+  assert.match(html, /id="beams-layout-options"/);
+  assert.doesNotMatch(html, /id="viz-beams"/);
+  const labelTexture = main.slice(
+    main.indexOf('function createLabelTexture'),
+    main.indexOf('function stopBeamsHeaderTweens'),
+  );
+  assert.match(labelTexture, /shadowBlur/);
+  assert.doesNotMatch(labelTexture, /fillRect/);
 });
 
 test('navigation controls use icon placeholders with accessible labels', () => {

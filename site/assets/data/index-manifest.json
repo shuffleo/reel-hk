@@ -61,7 +61,7 @@
     },
     "videoPixel3d": {
       "path": "assets/data/projections/video-pixel-3d-v1.json",
-      "sha256": "dd16122be8f5a00c71360968fee397b89b8474e81f05c96edf486f09c9edf871",
+      "sha256": "d3dfda96d82c45ddeac61d83066b71c88ec09413954edaa183a260917dff398f",
       "sourceManifestSha256": "2ff22101cbc66e6e7d05e741f043594e02b1b330d5f94ad307471767fb9761f9"
     }
   }

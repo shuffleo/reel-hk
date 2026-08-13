@@ -16,7 +16,7 @@ const EXPECTED = [
   { id: 'video-neighborhood', representation: 'video', layout: '3d', fit: 'focus', zoom: 120 },
   { id: 'video-scatter-overview', representation: 'video', layout: '2d-scatter', fit: 'scene', zoom: 100 },
   { id: 'cross-to-labels', representation: 'label', layout: '3d', fit: 'focus', zoom: 130 },
-  { id: 'beams-taxonomy', representation: 'label', layout: 'beams', fit: 'focus', zoom: 110 },
+  { id: 'beams-taxonomy', representation: 'beams', layout: 'keyword', fit: 'focus', zoom: 110 },
   { id: 'free-explore', representation: 'label', layout: '2d-grid', fit: 'scene', zoom: 100 },
 ];
 

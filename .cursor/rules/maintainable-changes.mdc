@@ -14,5 +14,6 @@ For non-trivial work, map dependencies, data lineage, invariants, and risks befo
 - Choose the smallest maintainable dependency; avoid unnecessary rewrites.
 - Add focused tests for affected boundaries before broad cleanup.
 - Do not copy external implementation code without a clear license.
+- Before changing explorer size or distance defaults, consult `planning/explorer-design-defaults.md` and only update values the user explicitly gave.
 
 Skip the full checklist for tiny edits (typos, comments, one-line copy). After each gated phase: test, inspect the diff, and commit before the next step.

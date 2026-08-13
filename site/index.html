@@ -13,8 +13,8 @@
     <div id="preloader-modal">
         <h2>Réel 香港：油麻地 AI 遊</h2>
         <p id="description">
-            以三個相似度空間探索油麻地的生成影像：Video Embedding、Pixel Information，以及 Text Embedding。
-            每個空間都可以用 3D、2D Grid 或 2D Scatter 閱讀；Text Embedding 另有 BEAMS 分類視圖。
+            以四個空間探索油麻地的生成影像：Video Embedding、Pixel Information、Text Embedding，以及 BEAMS。
+            Video / Pixel / Text 各有 3D、2D Grid 與 2D Scatter；BEAMS 另有 Keyword 與 Video 分類視圖。
             <br><br>點選節點進入焦點模式：左側放大焦點影片，右側排列四個最相關影片。按 Esc 或點空白處離開。
             <br><br>使用滑鼠探索，或切換 Orbit 自動旋轉模式。
         </p>
@@ -38,7 +38,7 @@
                     aria-label="Minimize topbar"
                     aria-expanded="true"
                     title="Minimize topbar"
-                ><span class="ui-icon" aria-hidden="true" data-icon="chevron-up"></span></button>
+                ><span class="ui-icon" aria-hidden="true" data-icon="minus"></span></button>
                 <div class="control-cluster" id="space-control-group">
                     <span class="control-cluster-label">Space</span>
                     <div class="representation-toggle" role="group" aria-label="Embedding space">
@@ -48,6 +48,8 @@
                         <label for="mode-pixel">Pixel Information</label>
                         <input type="radio" id="mode-label" name="representation" value="label">
                         <label for="mode-label">Text Embedding</label>
+                        <input type="radio" id="mode-beams" name="representation" value="beams">
+                        <label for="mode-beams">BEAMS</label>
                     </div>
                 </div>
             </div>
@@ -57,15 +59,19 @@
                 <div class="control-cluster" id="layout-control-group">
                     <span class="control-cluster-label">Layout</span>
                     <div class="visualization-toggle" role="group" aria-label="Space layout">
-                        <input type="radio" id="viz-3d" name="visualization" value="3d" checked>
-                        <label for="viz-3d">3D</label>
-                        <input type="radio" id="viz-2d-grid" name="visualization" value="2d-grid">
-                        <label for="viz-2d-grid">2D Grid</label>
-                        <input type="radio" id="viz-2d-scatter" name="visualization" value="2d-scatter">
-                        <label for="viz-2d-scatter">2D Scatter</label>
-                        <span id="beams-layout-option" hidden>
-                            <input type="radio" id="viz-beams" name="visualization" value="beams">
-                            <label for="viz-beams">BEAMS</label>
+                        <span id="embedding-layout-options">
+                            <input type="radio" id="viz-3d" name="visualization" value="3d" checked>
+                            <label for="viz-3d">3D</label>
+                            <input type="radio" id="viz-2d-grid" name="visualization" value="2d-grid">
+                            <label for="viz-2d-grid">2D Grid</label>
+                            <input type="radio" id="viz-2d-scatter" name="visualization" value="2d-scatter">
+                            <label for="viz-2d-scatter">2D Scatter</label>
+                        </span>
+                        <span id="beams-layout-options" hidden>
+                            <input type="radio" id="viz-keyword" name="visualization" value="keyword">
+                            <label for="viz-keyword">Keyword</label>
+                            <input type="radio" id="viz-video" name="visualization" value="video">
+                            <label for="viz-video">Video</label>
                         </span>
                     </div>
                 </div>
@@ -108,7 +114,7 @@
                 aria-label="Restore sidebar"
                 aria-expanded="false"
                 title="Restore sidebar"
-            ><span class="ui-icon" aria-hidden="true" data-icon="chevron-down"></span></button>
+            ><span class="ui-icon" aria-hidden="true" data-icon="plus"></span></button>
         </div>
         <div id="filter-controls-content" class="panel-content" hidden>
         <details id="filter-settings" class="sidebar-accordion" open>
@@ -287,8 +293,8 @@
                 <p><strong>Video Embedding</strong> — clips are positioned from CLIP video coordinates. Nearby clips look or feel semantically similar.</p>
                 <p><strong>Pixel Information</strong> — clips are positioned from ten standardized still-frame ImagePlot features. Nearby clips share visual surface properties such as brightness, saturation, hue, edges, and contrast; this is not CLIP similarity.</p>
                 <p><strong>Text Embedding</strong> — keywords live in a separate BGE text-embedding space. Matching-video thumbnails stay in the HUD.</p>
-                <p><strong>Layouts</strong> — 3D preserves the selected 3D coordinates; 2D Grid packs items into readable cells using the selected space’s 2D projection; 2D Scatter shows that projection directly.</p>
-                <p><strong>BEAMS</strong> — Belief, Everyday life, Arts, Memories, Subjective experience: five category grids available only in Text Embedding.</p>
+                <p><strong>BEAMS</strong> — Belief, Everyday life, Arts, Memories, Subjective experience. Keyword is the five-category taxonomy grid; Video places matching thumbs under each keyword.</p>
+                <p><strong>Layouts</strong> — 3D preserves the selected 3D coordinates; 2D Grid packs items into readable cells using the selected space’s 2D projection; 2D Scatter shows that projection directly. Embedding spaces use 3D / Grid / Scatter; BEAMS uses Keyword / Video.</p>
                 <p><strong>77 ImagePlot dimensions</strong> — the full feature sidecar is an analysis artifact. Pixel HUD shows only five readable fields: brightness median, saturation median, mean hue, edge density, and local contrast.</p>
                 <p><strong>Similarity</strong> — white links use the active space’s similarity graph above the Related threshold. Pixel links are feature-space similarity, not semantic similarity.</p>
                 <p><strong>Provenance</strong> — Source is AI or Human. Pipeline is the AI image→video chain when present.</p>
@@ -321,7 +327,7 @@
                 aria-label="Restore navigation controls"
                 aria-expanded="false"
                 title="Restore navigation controls"
-            ><span class="ui-icon" aria-hidden="true" data-icon="chevron-down"></span></button>
+            ><span class="ui-icon" aria-hidden="true" data-icon="plus"></span></button>
         </div>
         <div id="navigation-controls-content" class="panel-content" hidden>
         <div class="navigation-row">
@@ -372,8 +378,10 @@
     <aside id="hover-detail" aria-live="polite" aria-hidden="true">
         <div class="hover-detail-gradient" aria-hidden="true"></div>
         <div class="hover-detail-content">
-            <h2 id="hover-detail-title"></h2>
-            <div id="hover-detail-lines"></div>
+            <div class="hover-detail-copy">
+                <h2 id="hover-detail-title"></h2>
+                <div id="hover-detail-lines"></div>
+            </div>
         </div>
     </aside>
 

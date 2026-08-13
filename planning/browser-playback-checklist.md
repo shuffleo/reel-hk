@@ -12,6 +12,8 @@ Run:
 npm run smoke
 npm run validate:committed
 npm test
+npm run test:hover-ui
+npm run test:focus-ui
 ```
 
 The latest successful local gate checked:
@@ -19,6 +21,8 @@ The latest successful local gate checked:
 - committed JSON/taxonomy/manifest/thumbnail validation;
 - ImagePlot public sidecar + Pixel projection/edge lineage;
 - JS interaction/focus/HUD/filter unit tests;
+- Playwright hover preview and Text-focus connector/badge checks
+  (`test:hover-ui`, `test:focus-ui`; Node ≥22);
 - Pages entry point and runtime index hashes (when smoke is configured).
 
 ## Manual browser checks
@@ -43,10 +47,14 @@ Open <http://127.0.0.1:8000> (or the deployed Pages URL) and confirm:
 
 ### Focus / layouts
 - [ ] Video Embedding, Pixel Information, and Text Embedding work in 3D,
-      2D Scatter, and 2D Grid;
-- [ ] Text Embedding works in BEAMS;
-- [ ] Pixel Information shows Image Features neighbors, validated 3D
-      coordinates, and five curated HUD fields;
+      2D Scatter, and 2D Grid only;
+- [ ] BEAMS is a fourth space: Keyword matches the former Text BEAMS taxonomy
+      grid; Video places matching thumbs under keywords (hover-play, Video HUD,
+      solo focus, no connectors/dimming);
+- [ ] stored `label/beams` opens as BEAMS Keyword;
+- [ ] Pixel Information 3D is a t-SNE cloud like Video (layout scale still 2.5);
+      Pixel 2D stays PCA; focus size/gaps match Video at the same viewport;
+- [ ] Pixel HUD shows five curated still-frame fields;
 - [ ] Design controls show the correct per-space/layout defaults and persist
       changed screen-relative thumbnail/label size, BEAMS title size, and
       spacing values;
@@ -54,23 +62,33 @@ Open <http://127.0.0.1:8000> (or the deployed Pages URL) and confirm:
       duplicate Explore title, expands into separate Space/Layout rows, and
       collapses to a top-left restore icon with its controls hidden;
 - [ ] Orbit and Fit are hidden during focus; mute/unmute is hidden outside
-      focused Video;
+      focused Video (the Unmute control uses `hidden` plus
+      `.topbar-action[hidden] { display: none; }`);
+- [ ] first visit to each space starts at 10× settled size, holds until
+      thumbnails are on the meshes (or 8s), then shrinks once; returning to that
+      space, or changing layout inside it, stays settled;
+- [ ] chrome essential text is at least 12px; scene labels use drop shadow (no
+      gray plate); BEAMS titles and focus similarity badges stay sharp;
+- [ ] Text/Video/Pixel focus connectors are visible ribbons; similarity numbers
+      sit to the right of related thumbs; overlays fade in ~160ms on exit;
+- [ ] HUD is two columns at rest; Label HUD has copy left and all matching
+      thumbs scrolling on the right; HUD matching thumbs have no radius/stroke
+      and enlarge as a tile;
 - [ ] Explore header remains visible while Filter/Design content scrolls;
-- [ ] Focus centers the hero above the shorter two-column HUD, stacks three
-      related nodes on the right, labels similarity, physically shortens close
-      connectors, and fades unrelated nodes smoothly;
+- [ ] Focus uses one shared enlarged size for the column (solo nodes keep the
+      large single-item fraction), stacks related nodes on the right, and fades
+      unrelated nodes smoothly (except BEAMS Video, which stays solo);
 - [ ] the HUD gradient is flush edge-to-edge horizontally and does not chop at
       the sidebar width;
 - [ ] record the focused node scale/camera, dismiss outside, wait for the
       transition, and confirm the original scale/camera return without
       re-hovering; repeat in Video 3D and Pixel Grid;
-- [ ] Text focus makes the hero label 2.5× its base size and related labels
-      remain legible;
+- [ ] focused tiles keep their image aspect (no vertical stretch);
 - [ ] Escape / center tap / empty background restores pre-focus positions,
       scales, and camera;
 - [ ] filter changes exit focus then apply + fit;
 - [ ] Explore and Navigation start collapsed on a fresh profile.
-- [ ] Text BEAMS labels settle before category titles fade in; the BEAMS title
+- [ ] BEAMS Keyword labels settle before category titles fade in; the BEAMS title
       size slider changes titles live without a corner slide.
 
 ### Provenance

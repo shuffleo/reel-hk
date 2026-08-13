@@ -14,6 +14,11 @@ import pandas as pd
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
+try:
+    from build_video_index import REDUCER_SETTINGS, reduce_embeddings
+except ModuleNotFoundError:
+    from scripts.build_video_index import REDUCER_SETTINGS, reduce_embeddings
+
 ROOT = Path(__file__).resolve().parents[1]
 RANDOM_SEED = 42
 VECTOR_SPACE_VERSION = "video-pixel-v1"
@@ -60,11 +65,25 @@ def build_pixel_artifacts(root: Path = ROOT) -> dict[str, Path]:
     scaled = StandardScaler().fit_transform(matrix)
     pca_2d = PCA(n_components=2, random_state=RANDOM_SEED)
     coords_2d = pca_2d.fit_transform(scaled)
-    pca_3d = PCA(n_components=3, random_state=RANDOM_SEED)
-    coords_3d = pca_3d.fit_transform(scaled)
+    embedding_rows = [
+        {"id": video_id, "embedding": scaled[index].tolist()}
+        for index, video_id in enumerate(df["V_Id"].tolist())
+    ]
+    coords_3d_by_id, reducer_3d = reduce_embeddings(
+        embedding_rows,
+        {**REDUCER_SETTINGS, "components": 3},
+    )
+    coords_3d = np.asarray(
+        [coords_3d_by_id[video_id] for video_id in df["V_Id"].tolist()],
+        dtype=np.float64,
+    )
 
     source_hash = sha256_file(features_manifest)
-    def build_projection(projection_version: str, pca: PCA, coordinates: np.ndarray) -> dict[str, Any]:
+    def build_pca_projection(
+        projection_version: str,
+        pca: PCA,
+        coordinates: np.ndarray,
+    ) -> dict[str, Any]:
         return {
             "schemaVersion": 1,
             "projectionVersion": projection_version,
@@ -98,8 +117,35 @@ def build_pixel_artifacts(root: Path = ROOT) -> dict[str, Path]:
             ],
         }
 
-    projection_2d = build_projection(PROJECTION_VERSION, pca_2d, coords_2d)
-    projection_3d = build_projection(PROJECTION_3D_VERSION, pca_3d, coords_3d)
+    projection_2d = build_pca_projection(PROJECTION_VERSION, pca_2d, coords_2d)
+    projection_3d = {
+        "schemaVersion": 1,
+        "projectionVersion": PROJECTION_3D_VERSION,
+        "space": "video-pixel",
+        "vectorSpaceVersion": VECTOR_SPACE_VERSION,
+        "sourceManifestPath": "data/analysis/imageplot-features.v1.json",
+        "sourceManifestSha256": source_hash,
+        "embeddingDimensions": len(CURATED_AXES),
+        "method": "t-SNE",
+        "reducer": {
+            **reducer_3d,
+            "features": CURATED_AXES,
+            "standardize": True,
+        },
+        "assetCount": len(df),
+        "coordinates": [
+            {
+                "id": video_id,
+                "coordinates": [float(value) for value in coords_3d[index]],
+            }
+            for index, video_id in enumerate(df["V_Id"].tolist())
+        ],
+        "notes": [
+            "Offline Image Features / Pixel 3D orbit from the same t-SNE helper as Video Embedding.",
+            "2D Pixel scatter remains PCA; edges remain cosine on standardized ImagePlot features.",
+            "Not semantic similarity; visual still-frame structure only.",
+        ],
+    }
 
     # Cosine similarity edges on standardized curated features (not CLIP).
     norms = np.linalg.norm(scaled, axis=1, keepdims=True)

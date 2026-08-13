@@ -11,7 +11,14 @@
     --ui-border: rgba(255, 255, 255, 0.14);
     --ui-radius: 6px;
     --ui-font-size: 12px;
+    --ui-font-size-label: 14px;
     --navigation-collapsed-zone: 76px;
+    --motion-duration-fast: 160ms;
+    --motion-duration-ui: 220ms;
+    --motion-duration-panel: 320ms;
+    --motion-duration-color: 200ms;
+    --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-ease-standard: ease;
 }
 
 body {
@@ -65,7 +72,8 @@ body {
     border-radius: var(--ui-radius);
     cursor: pointer;
     font-size: 1rem;
-    transition: background-color 0.2s, border-color 0.2s;
+    transition: background-color var(--motion-duration-color) var(--motion-ease-standard),
+        border-color var(--motion-duration-color) var(--motion-ease-standard);
 }
 #guided-tour-button {
     background: var(--ui-accent);
@@ -143,7 +151,7 @@ body {
 .control-cluster-label {
     padding: 0 5px;
     color: var(--ui-fg-muted);
-    font-size: 0.65rem;
+    font-size: var(--ui-font-size);
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -160,10 +168,10 @@ body {
 }
 .visualization-toggle label,
 .representation-toggle label {
-    padding: 6px 10px;
+    padding: 6px 8px;
     cursor: pointer;
     border-radius: 4px;
-    transition: background-color 0.2s;
+    transition: background-color var(--motion-duration-color) var(--motion-ease-standard);
 }
 .visualization-toggle input[type="radio"],
 .representation-toggle input[type="radio"] {
@@ -174,7 +182,8 @@ body {
     background-color: var(--ui-accent);
     color: var(--ui-accent-ink);
 }
-#beams-layout-option[hidden] {
+#embedding-layout-options[hidden],
+#beams-layout-options[hidden] {
     display: none;
 }
 .toggle-switch {
@@ -187,7 +196,7 @@ body {
     padding: 6px 10px;
     cursor: pointer;
     border-radius: 4px;
-    transition: background-color 0.2s;
+    transition: background-color var(--motion-duration-color) var(--motion-ease-standard);
 }
 .toggle-switch .toggle-input {
     display: none;
@@ -209,7 +218,10 @@ body {
     border: 1px solid var(--ui-border);
     border-radius: 4px;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: background-color var(--motion-duration-color) var(--motion-ease-standard);
+}
+.topbar-action[hidden] {
+    display: none;
 }
 .topbar-action:hover,
 .topbar-action:focus-visible,
@@ -272,7 +284,7 @@ body {
 }
 .panel-title {
     color: var(--ui-fg);
-    font-size: 0.85rem;
+    font-size: var(--ui-font-size-label);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -342,7 +354,7 @@ body {
     display: inline-block;
     width: 1em;
     color: var(--ui-fg-muted);
-    transition: transform 160ms ease;
+    transition: transform var(--motion-duration-fast) var(--motion-ease-standard);
 }
 .sidebar-accordion[open] > summary::before {
     transform: rotate(90deg);
@@ -417,7 +429,7 @@ body {
     border: 1px solid var(--ui-border);
     border-radius: 4px;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: background-color var(--motion-duration-color) var(--motion-ease-standard);
 }
 #replay-tour-button:hover,
 #clear-filters:hover {
@@ -472,7 +484,7 @@ body {
 #debug-content {
     overflow-y: auto;
     max-height: 220px;
-    font-size: 0.75rem;
+    font-size: var(--ui-font-size);
     color: var(--ui-fg-muted);
 }
 
@@ -531,7 +543,7 @@ body {
     justify-content: space-between;
     gap: 6px;
     margin-top: 8px;
-    font-size: 0.85rem;
+    font-size: var(--ui-font-size-label);
 }
 .navigation-row {
     display: flex;
@@ -551,7 +563,7 @@ body {
 .pan-shortcuts-hint {
     margin-top: 6px;
     color: var(--ui-fg-muted);
-    font-size: 0.7rem;
+    font-size: var(--ui-font-size);
     text-align: center;
 }
 #navigation-fit-button {
@@ -581,7 +593,7 @@ body {
     position: absolute;
     background: var(--ui-crosshair);
     opacity: 0.45;
-    transition: transform 120ms ease-out;
+    transition: transform var(--motion-duration-fast) ease-out;
 }
 
 #crosshair-horizontal {
@@ -623,12 +635,11 @@ body:not(.tour-active) #tour-anchor {
     left: 0;
     bottom: 0;
     z-index: 90;
-    width: min(420px, 100vw);
+    width: min(720px, 100vw);
     padding: 0 24px 28px;
     pointer-events: none;
     opacity: 0;
-    transition:
-        opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity var(--motion-duration-panel) var(--motion-ease-out);
 }
 #hover-detail.is-visible {
     opacity: 1;
@@ -651,9 +662,19 @@ body:not(.tour-active) #tour-anchor {
 }
 .hover-detail-content {
     position: relative;
-    max-width: 380px;
+    max-width: 680px;
     color: #fff;
     text-align: left;
+    overflow: visible;
+}
+.hover-detail-content[data-hud-kind="label"] {
+    display: grid;
+    grid-template-columns: minmax(11rem, 0.42fr) minmax(0, 1.4fr);
+    column-gap: 18px;
+    align-items: start;
+}
+.hover-detail-copy {
+    min-width: 0;
 }
 #hover-detail-title {
     margin: 0 0 8px;
@@ -663,22 +684,32 @@ body:not(.tour-active) #tour-anchor {
     color: #fff;
 }
 #hover-detail-lines {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+    row-gap: 2px;
+    font-size: var(--ui-font-size-label);
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.88);
+}
+.hover-detail-content[data-hud-kind="label"] #hover-detail-lines {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 0.8rem;
-    line-height: 1.45;
-    color: rgba(255, 255, 255, 0.88);
 }
 #hover-detail-lines p {
     margin: 0;
 }
 .hover-detail-thumbnails {
     display: flex;
+    flex-wrap: nowrap;
     gap: 6px;
     max-width: 100%;
-    margin-top: 6px;
-    overflow: hidden;
+    margin-top: 0;
+    padding: 10px 4px 8px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    pointer-events: auto;
 }
 .hover-detail-thumbnail {
     position: relative;
@@ -686,24 +717,26 @@ body:not(.tour-active) #tour-anchor {
     width: 42px;
     height: 64px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.38);
-    border-radius: 3px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
     background: rgba(255, 255, 255, 0.08);
     pointer-events: auto;
-    transition:
-        border-color 180ms ease,
-        transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: center bottom;
+    transition: transform var(--motion-duration-ui) var(--motion-ease-out);
 }
-.hover-detail-thumbnail:hover {
-    border-color: rgba(255, 255, 255, 0.8);
-    transform: translateY(-2px) scale(1.12);
-    z-index: 1;
+.hover-detail-thumbnail:hover,
+.hover-detail-thumbnail.is-previewing {
+    transform: scale(1.12);
+    z-index: 3;
 }
 .hover-detail-thumbnail img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border: 0;
+    border-radius: 0;
 }
 .hover-detail-thumbnail-video {
     position: absolute;
@@ -714,7 +747,7 @@ body:not(.tour-active) #tour-anchor {
     object-fit: cover;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 160ms ease;
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
 }
 .hover-detail-thumbnail.is-previewing .hover-detail-thumbnail-video {
     opacity: 1;
@@ -724,23 +757,14 @@ body.tour-active #hover-detail {
     visibility: hidden;
 }
 body.focus-active #hover-detail {
-    width: min(560px, 100vw);
+    width: min(720px, 100vw);
     padding-bottom: 18px;
 }
 body.focus-active .hover-detail-gradient {
     height: min(220px, 32vh);
 }
 body.focus-active .hover-detail-content {
-    max-width: 520px;
-}
-body.focus-active #hover-detail-lines {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 18px;
-    row-gap: 2px;
-}
-body.focus-active #hover-detail-lines .hover-detail-thumbnails {
-    grid-column: 1 / -1;
+    max-width: 680px;
 }
 
 #focus-unmute-button {
@@ -778,7 +802,7 @@ body.focus-active #hover-detail-lines .hover-detail-thumbnails {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    font-size: 0.78rem;
+    font-size: var(--ui-font-size);
     line-height: 1.45;
 }
 .explorer-help-body p {

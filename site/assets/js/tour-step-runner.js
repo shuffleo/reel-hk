@@ -16,9 +16,6 @@ export function planTourStepActions(step, currentView = {}) {
 
   let requestedRepresentation = step.view.representation ?? representation;
   let requestedLayout = step.view.layout ?? layout;
-  if (requestedRepresentation !== 'label' && requestedLayout === 'beams') {
-    requestedLayout = '2d-grid';
-  }
   const nextView = createViewState({
     representation: requestedRepresentation,
     layout: requestedLayout,

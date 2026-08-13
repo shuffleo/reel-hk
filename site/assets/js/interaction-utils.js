@@ -61,7 +61,7 @@ export function focusControlsLocked(focusActive) {
 export function snapshotFocusScales(objects = []) {
   const snapshot = new Map();
   objects.forEach((object) => {
-    const id = object?.userData?.id;
+    const id = object?.userData?.instanceId ?? object?.userData?.id;
     const scale = object?.scale;
     if (!id || !scale) return;
     snapshot.set(id, {
@@ -76,7 +76,7 @@ export function snapshotFocusScales(objects = []) {
 export function restoreFocusScales(objects = [], snapshot = new Map()) {
   if (!(snapshot instanceof Map)) return;
   objects.forEach((object) => {
-    const saved = snapshot.get(object?.userData?.id);
+    const saved = snapshot.get(object?.userData?.instanceId ?? object?.userData?.id);
     if (!saved || !object?.scale) return;
     if (typeof object.scale.set === 'function') {
       object.scale.set(saved.x, saved.y, saved.z);

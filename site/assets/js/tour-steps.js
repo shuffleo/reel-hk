@@ -6,7 +6,7 @@ export const DUMMY_TOUR_STEPS = Object.freeze([
     camera: { fit: 'scene' },
     copy: {
       title: 'Start in Video Embedding',
-      body: 'This tour demonstrates the explorer’s capabilities: switching spaces, focusing neighborhoods, and reading the Text Embedding BEAMS view.',
+      body: 'This tour demonstrates the explorer’s capabilities: switching spaces, focusing neighborhoods, and reading the BEAMS keyword grid.',
     },
   },
   {
@@ -58,7 +58,7 @@ export const DUMMY_TOUR_STEPS = Object.freeze([
   },
   {
     id: 'beams-taxonomy',
-    view: { representation: 'label', layout: 'beams' },
+    view: { representation: 'beams', layout: 'keyword' },
     focusIds: [
       'lbl3e2b0c578db1',
       'lbl94f2a4f6f3eb',

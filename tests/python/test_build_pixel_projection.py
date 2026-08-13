@@ -49,6 +49,8 @@ class PixelProjectionTests(unittest.TestCase):
             video_ids,
         )
         self.assertEqual(projection_3d["projectionVersion"], "video-pixel-3d-v1")
+        self.assertEqual(projection_3d["method"], "t-SNE")
+        self.assertEqual(projection_3d["reducer"]["method"], "t-SNE")
         self.assertEqual(projection_3d["reducer"]["components"], 3)
         self.assertEqual(projection_3d["reducer"]["features"], CURATED_AXES)
         self.assertEqual(
@@ -58,6 +60,27 @@ class PixelProjectionTests(unittest.TestCase):
         self.assertTrue(
             all(len(item["coordinates"]) == 3 for item in projection_3d["coordinates"])
         )
+        radii = [
+            (item["coordinates"][0] ** 2 + item["coordinates"][1] ** 2 + item["coordinates"][2] ** 2)
+            ** 0.5
+            for item in projection_3d["coordinates"]
+        ]
+        mean_radius = sum(radii) / len(radii)
+        self.assertGreater(mean_radius, 20)
+        video_coords = [
+            record["coordinates"]
+            for record in json.loads(
+                (ROOT / "site/assets/data/video-index.v2.json").read_text(encoding="utf-8")
+            )
+            if isinstance(record.get("coordinates"), list) and len(record["coordinates"]) == 3
+        ]
+        video_radii = [
+            (coords[0] ** 2 + coords[1] ** 2 + coords[2] ** 2) ** 0.5
+            for coords in video_coords
+        ]
+        video_mean = sum(video_radii) / len(video_radii)
+        self.assertGreater(mean_radius, video_mean * 0.05)
+        self.assertLess(mean_radius, video_mean * 20)
         self.assertEqual(edges["space"], "video-pixel")
         self.assertGreater(edges["edgeCount"], 0)
         for edge in edges["edges"]:

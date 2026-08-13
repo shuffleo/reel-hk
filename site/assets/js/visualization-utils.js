@@ -1,5 +1,7 @@
-export const REPRESENTATIONS = Object.freeze(['video', 'video-pixel', 'label']);
-export const LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter', 'beams']);
+export const REPRESENTATIONS = Object.freeze(['video', 'video-pixel', 'label', 'beams']);
+export const LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter', 'keyword', 'video']);
+export const EMBEDDING_LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter']);
+export const BEAMS_LAYOUTS = Object.freeze(['keyword', 'video']);
 export const BEAMS_CODES = Object.freeze(['B', 'E', 'A', 'M', 'S']);
 
 export const VIEW_SETTING_RANGES = Object.freeze({
@@ -14,6 +16,44 @@ export const VIEW_SETTING_RANGES = Object.freeze({
   similarityThreshold: Object.freeze({ min: 0.25, max: 0.85, step: 0.01 }),
   similarityDim: Object.freeze({ min: 0, max: 1, step: 0.05 }),
 });
+
+export const MOTION = Object.freeze({
+  layoutMs: 1500,
+  layoutEase: 'quadraticOut',
+  entranceMs: 1500,
+  entranceEase: 'quadraticOut',
+  focusMs: 720,
+  focusEase: 'cubicOut',
+  fadeMs: 360,
+  fadeEase: 'quadraticOut',
+  overlayMs: 160,
+  overlayEase: 'quadraticOut',
+  panMs: 280,
+  entranceStartScale: 10,
+  entranceMapTimeoutMs: 8000,
+});
+
+export const FOCUS_PRESENTATION_SCREEN = Object.freeze({
+  soloViewportFraction: 0.52,
+  columnViewportFraction: 0.72,
+  columnGapPx: 24,
+  rowGapPx: 12,
+  distanceSpanPx: 32,
+  badgePadPx: 8,
+  badgeHeightPx: 28,
+  minScale: 0.5,
+  maxScale: 8,
+});
+
+export function canvasPixelRatio(devicePixelRatio = 1, focusHeadroom = 2) {
+  const dpr = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0
+    ? devicePixelRatio
+    : 1;
+  const headroom = Number.isFinite(focusHeadroom) && focusHeadroom > 0
+    ? focusHeadroom
+    : 2;
+  return Math.min(4, Math.max(2, dpr) * headroom);
+}
 
 export const VIEW_SETTING_DEFAULTS = Object.freeze({
   video: Object.freeze({
@@ -64,10 +104,10 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
     '2d-grid': Object.freeze({
-      thumbnailScale: 0.65,
+      thumbnailScale: 1,
       labelSize: 56,
       gridGap: 4,
-      gridColumns: 15,
+      gridColumns: 20,
       scatterScale: 45,
       beamsInterGridGap: 12,
       beamsWithinGridGap: 2,
@@ -75,11 +115,11 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
     '2d-scatter': Object.freeze({
-      thumbnailScale: 0.8,
+      thumbnailScale: 0.5,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,
-      scatterScale: 45,
+      scatterScale: 20,
       beamsInterGridGap: 12,
       beamsWithinGridGap: 2,
       similarityThreshold: 0.85,
@@ -89,7 +129,7 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
   label: Object.freeze({
     '3d': Object.freeze({
       thumbnailScale: 1,
-      labelSize: 56,
+      labelSize: 24,
       gridGap: 4,
       gridColumns: 10,
       scatterScale: 45,
@@ -100,7 +140,7 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
     }),
     '2d-grid': Object.freeze({
       thumbnailScale: 1,
-      labelSize: 56,
+      labelSize: 32,
       gridGap: 4,
       gridColumns: 10,
       scatterScale: 45,
@@ -111,24 +151,38 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
     }),
     '2d-scatter': Object.freeze({
       thumbnailScale: 1,
-      labelSize: 56,
+      labelSize: 24,
       gridGap: 4,
       gridColumns: 10,
-      scatterScale: 45,
+      scatterScale: 16,
       beamsInterGridGap: 12,
       beamsWithinGridGap: 2,
       similarityThreshold: 0.61,
       similarityDim: 0.65,
     }),
-    beams: Object.freeze({
+  }),
+  beams: Object.freeze({
+    keyword: Object.freeze({
       thumbnailScale: 1,
-      labelSize: 56,
+      labelSize: 24,
       gridGap: 4,
       gridColumns: 10,
       scatterScale: 45,
-      beamsInterGridGap: 12,
+      beamsInterGridGap: 32,
       beamsWithinGridGap: 2,
-      beamsTitleSize: 22,
+      beamsTitleSize: 24,
+      similarityThreshold: 0.61,
+      similarityDim: 0.65,
+    }),
+    video: Object.freeze({
+      thumbnailScale: 1,
+      labelSize: 24,
+      gridGap: 4,
+      gridColumns: 10,
+      scatterScale: 45,
+      beamsInterGridGap: 32,
+      beamsWithinGridGap: 2,
+      beamsTitleSize: 24,
       similarityThreshold: 0.61,
       similarityDim: 0.65,
     }),
@@ -154,6 +208,7 @@ const REPRESENTATION_SIMILARITY_KEYS = Object.freeze({
   video: 'video',
   'video-pixel': 'video-pixel',
   label: 'label',
+  beams: 'label',
 });
 
 const DEFAULT_LAYOUT_OPTIONS = Object.freeze({
@@ -162,15 +217,18 @@ const DEFAULT_LAYOUT_OPTIONS = Object.freeze({
   verticalSpacing: 80,
 });
 
+function incompatibleLayoutMessage(layout, representation) {
+  if (layout === 'keyword' || layout === 'video' || representation === 'beams') {
+    return `layout ${layout} is only available for beams`;
+  }
+  return `layout ${layout} is not available for ${representation}`;
+}
+
 export function viewSettingsKey(representation, layout) {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
   if (!isLayoutCompatibleWithRepresentation(layout, representation)) {
-    throw new Error(
-      layout === 'beams'
-        ? `layout ${layout} is only available for label`
-        : `layout ${layout} is not available for ${representation}`,
-    );
+    throw new Error(incompatibleLayoutMessage(layout, representation));
   }
   return `${representation}/${layout}`;
 }
@@ -196,16 +254,38 @@ function assertSupported(value, values, name) {
   }
 }
 
+export function isTaxonomyLayout(layout) {
+  return layout === 'keyword' || layout === 'video';
+}
+
+export function representationUsesLabelNodes(representation) {
+  return representation === 'label' || representation === 'beams';
+}
+
 export function isLayoutCompatibleWithRepresentation(layout, representation) {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
-  if (layout === 'beams') return representation === 'label';
-  return true;
+  if (representation === 'beams') return isTaxonomyLayout(layout);
+  return layout === '3d' || layout === '2d-grid' || layout === '2d-scatter';
+}
+
+export function defaultLayoutForRepresentation(representation, currentLayout) {
+  assertSupported(representation, REPRESENTATIONS, 'representation');
+  if (
+    LAYOUTS.includes(currentLayout)
+    && isLayoutCompatibleWithRepresentation(currentLayout, representation)
+  ) {
+    return currentLayout;
+  }
+  return representation === 'beams' ? 'keyword' : '3d';
 }
 
 export function coordinateKeyForRepresentation(representation, layout = '3d') {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
+  if (representation === 'beams') {
+    throw new Error('BEAMS layouts do not use embedding coordinates');
+  }
   return REPRESENTATION_COORDINATE_KEYS[representation][
     layout === '3d' ? '3d' : '2d'
   ];
@@ -225,7 +305,36 @@ export function migrateViewState(state = {}) {
       layout: '2d-scatter',
     };
   }
+  if (migrated.layout === 'beams') {
+    if (
+      migrated.representation === 'label'
+      || migrated.representation === 'beams'
+      || migrated.representation == null
+    ) {
+      return {
+        ...migrated,
+        representation: 'beams',
+        layout: 'keyword',
+      };
+    }
+    return {
+      ...migrated,
+      layout: '2d-grid',
+    };
+  }
   return migrated;
+}
+
+export function migrateStoredViewSettings(stored = {}) {
+  const next = { ...(stored ?? {}) };
+  if (next['label/beams']) {
+    next['beams/keyword'] = {
+      ...(next['beams/keyword'] ?? {}),
+      ...next['label/beams'],
+    };
+    delete next['label/beams'];
+  }
+  return next;
 }
 
 export function createViewState(options = {}) {
@@ -236,11 +345,7 @@ export function createViewState(options = {}) {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
   if (!isLayoutCompatibleWithRepresentation(layout, representation)) {
-    throw new Error(
-      layout === 'beams'
-        ? `layout ${layout} is only available for label`
-        : `layout ${layout} is not available for ${representation}`,
-    );
+    throw new Error(incompatibleLayoutMessage(layout, representation));
   }
   return { representation, layout };
 }
@@ -254,7 +359,7 @@ export function planViewTransition(currentState, layout, nodes, options = {}) {
   return {
     viewState: nextState,
     positions,
-    headers: nextState.layout === 'beams'
+    headers: isTaxonomyLayout(nextState.layout)
       ? layoutBeams(nodes, options).headers
       : [],
   };
@@ -440,6 +545,63 @@ function beamSortOrder(node, taxonomy) {
   ];
 }
 
+function stackItemsFor(nodeId, stacks) {
+  if (!stacks) return [];
+  const items = stacks instanceof Map ? stacks.get(nodeId) : stacks[nodeId];
+  return Array.isArray(items) ? items : [];
+}
+
+function wrapStack(items, columns, horizontalSpacing, verticalSpacing) {
+  if (!Array.isArray(items) || items.length === 0) {
+    return { width: 0, height: 0, placements: [] };
+  }
+  const columnCount = Math.max(1, Math.min(columns, items.length));
+  const rows = Math.ceil(items.length / columns);
+  const columnWidths = Array.from({ length: columns }, () => 0);
+  const rowHeights = Array.from({ length: rows }, () => 0);
+  items.forEach((item, index) => {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    const width = Number.isFinite(item.width) && item.width > 0 ? item.width : 0;
+    const height = Number.isFinite(item.height) && item.height > 0 ? item.height : 0;
+    columnWidths[column] = Math.max(columnWidths[column], width);
+    rowHeights[row] = Math.max(rowHeights[row], height);
+  });
+  const width = columnWidths.reduce((total, value) => total + value, 0)
+    + Math.max(0, columnCount - 1) * horizontalSpacing;
+  const height = rowHeights.reduce((total, value) => total + value, 0)
+    + Math.max(0, rows - 1) * verticalSpacing;
+  const columnOffsets = [];
+  let columnCursor = 0;
+  columnWidths.forEach((columnWidth) => {
+    columnOffsets.push(columnCursor);
+    columnCursor += columnWidth + horizontalSpacing;
+  });
+  let rowCursor = 0;
+  const rowCentersFromTop = rowHeights.map((rowHeight) => {
+    const center = rowCursor + rowHeight / 2;
+    rowCursor += rowHeight + verticalSpacing;
+    return center;
+  });
+  const placements = items.map((item, index) => {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    const itemWidth = Number.isFinite(item.width) && item.width > 0 ? item.width : 0;
+    const itemHeight = Number.isFinite(item.height) && item.height > 0 ? item.height : 0;
+    return {
+      id: item.id,
+      videoId: item.videoId ?? item.id,
+      width: itemWidth,
+      height: itemHeight,
+      row,
+      column,
+      localX: columnOffsets[column] + columnWidths[column] / 2 - width / 2,
+      localY: rowCentersFromTop[row],
+    };
+  });
+  return { width, height, placements };
+}
+
 export function layoutBeams(nodes, options = {}) {
   const taxonomy = options.taxonomy;
   if (!taxonomy || typeof taxonomy !== 'object') {
@@ -477,12 +639,30 @@ export function layoutBeams(nodes, options = {}) {
     const rows = Math.max(1, Math.ceil(Math.max(group.length, 1) / columns));
     const columnWidths = Array.from({ length: columns }, () => 0);
     const rowHeights = Array.from({ length: rows }, () => 0);
-    group.forEach((node, index) => {
+    const cellPlans = group.map((node, index) => {
       const column = index % columns;
       const row = Math.floor(index / columns);
-      const size = sizeFor(node, options.itemSizes);
-      columnWidths[column] = Math.max(columnWidths[column], size.width);
-      rowHeights[row] = Math.max(rowHeights[row], size.height);
+      const labelSize = sizeFor(node, options.itemSizes);
+      const stack = wrapStack(
+        stackItemsFor(node.id, options.stacks),
+        columns,
+        horizontalSpacing,
+        verticalSpacing,
+      );
+      const width = Math.max(labelSize.width, stack.width);
+      const height = labelSize.height
+        + (stack.height > 0 ? verticalSpacing + stack.height : 0);
+      columnWidths[column] = Math.max(columnWidths[column], width);
+      rowHeights[row] = Math.max(rowHeights[row], height);
+      return {
+        node,
+        column,
+        row,
+        labelSize,
+        stack,
+        width,
+        height,
+      };
     });
     const width = columnWidths.reduce((total, value) => total + value, 0)
       + Math.max(0, columns - 1) * horizontalSpacing;
@@ -492,6 +672,7 @@ export function layoutBeams(nodes, options = {}) {
     return {
       code,
       group,
+      cellPlans,
       rows,
       columnWidths,
       rowHeights,
@@ -507,6 +688,7 @@ export function layoutBeams(nodes, options = {}) {
   let cursorX = -totalWidth / 2;
   let zIndex = 0;
   const items = [];
+  const stackItems = [];
   const headers = [];
   const topY = totalHeight / 2;
 
@@ -539,30 +721,53 @@ export function layoutBeams(nodes, options = {}) {
       return center;
     });
 
-    grid.group.forEach((node, index) => {
-      const column = index % columns;
-      const row = Math.floor(index / columns);
-      const size = sizeFor(node, options.itemSizes);
+    grid.cellPlans.forEach((cell) => {
+      const cellHeight = grid.rowHeights[cell.row];
+      const cellWidth = grid.columnWidths[cell.column];
+      const cellCenterX = columnOffsets[cell.column] + cellWidth / 2;
+      const cellCenterY = rowCenters[cell.row];
+      const cellTop = cellCenterY + cellHeight / 2;
+      const hasStack = cell.stack.placements.length > 0;
       items.push({
-        id: node.id,
+        id: cell.node.id,
         categoryCode: grid.code,
-        row,
-        column,
+        row: cell.row,
+        column: cell.column,
         position: {
-          x: columnOffsets[column] + grid.columnWidths[column] / 2,
-          y: rowCenters[row],
+          x: cellCenterX,
+          y: hasStack ? cellTop - cell.labelSize.height / 2 : cellCenterY,
           z: zIndex === 0 ? 0 : -zIndex * 0.01,
         },
-        width: size.width,
-        height: size.height,
+        width: cell.labelSize.width,
+        height: cell.labelSize.height,
       });
       zIndex += 1;
+      if (!hasStack) return;
+      const stackTop = cellTop - cell.labelSize.height - verticalSpacing;
+      cell.stack.placements.forEach((placement) => {
+        stackItems.push({
+          id: `${cell.node.id}:${placement.videoId}`,
+          videoId: placement.videoId,
+          labelId: cell.node.id,
+          categoryCode: grid.code,
+          row: placement.row,
+          column: placement.column,
+          position: {
+            x: cellCenterX + placement.localX,
+            y: stackTop - placement.localY,
+            z: zIndex === 0 ? 0 : -zIndex * 0.01,
+          },
+          width: placement.width,
+          height: placement.height,
+        });
+        zIndex += 1;
+      });
     });
 
     cursorX += grid.width + interGridGap;
   });
 
-  return { items, headers };
+  return { items, headers, stackItems };
 }
 
 export function layoutNodes(nodes, layout, options = {}) {
@@ -570,11 +775,7 @@ export function layoutNodes(nodes, layout, options = {}) {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
   if (!isLayoutCompatibleWithRepresentation(layout, representation)) {
-    throw new Error(
-      layout === 'beams'
-        ? `layout ${layout} is only available for label`
-        : `layout ${layout} is not available for ${representation}`,
-    );
+    throw new Error(incompatibleLayoutMessage(layout, representation));
   }
   const settings = { ...DEFAULT_LAYOUT_OPTIONS, ...options };
 
@@ -622,11 +823,19 @@ export function layoutNodes(nodes, layout, options = {}) {
     });
   }
 
-  if (layout === 'beams') {
-    return layoutBeams(nodes, options).items.map((item) => ({
+  if (isTaxonomyLayout(layout)) {
+    const result = layoutBeams(nodes, options);
+    const positions = result.items.map((item) => ({
       id: item.id,
       position: item.position,
     }));
+    if (layout === 'video') {
+      positions.push(...result.stackItems.map((item) => ({
+        id: item.id,
+        position: item.position,
+      })));
+    }
+    return positions;
   }
 
   const columns = Math.max(
@@ -920,17 +1129,106 @@ export function similarityDistance(similarity) {
   return 1 - safeSimilarity;
 }
 
-export function focusScalePolicy(kind, viewportScale = 1) {
-  const safeViewportScale = Number.isFinite(viewportScale) ? viewportScale : 1;
-  if (kind === 'label') {
-    return {
-      center: 2.5,
-      related: 1.15,
-    };
+export function unitScaleForImageAspect(imageAspect, planeAspect = 256 / 455) {
+  const plane = Number.isFinite(planeAspect) && planeAspect > 0
+    ? planeAspect
+    : 256 / 455;
+  if (!Number.isFinite(imageAspect) || imageAspect <= 0) {
+    return { x: 1, y: 1, z: 1 };
   }
+  return { x: imageAspect / plane, y: 1, z: 1 };
+}
+
+export function focusScalePolicy(viewportScale = 1) {
+  const safeViewportScale = Number.isFinite(viewportScale) && viewportScale > 0
+    ? viewportScale
+    : 1;
   return {
     center: safeViewportScale,
-    related: 1,
+    related: safeViewportScale,
+  };
+}
+
+export function focusPresentationForViewport({
+  distance,
+  verticalFovRadians,
+  viewportHeight,
+  neighborCount = 0,
+  baseHalfHeight,
+} = {}) {
+  const count = Math.max(0, Math.floor(Number(neighborCount) || 0));
+  const columnGap = worldHeightForScreenPixels(
+    FOCUS_PRESENTATION_SCREEN.columnGapPx,
+    distance,
+    verticalFovRadians,
+    viewportHeight,
+  );
+  const rowGap = worldHeightForScreenPixels(
+    FOCUS_PRESENTATION_SCREEN.rowGapPx,
+    distance,
+    verticalFovRadians,
+    viewportHeight,
+  );
+  const distanceSpan = worldHeightForScreenPixels(
+    FOCUS_PRESENTATION_SCREEN.distanceSpanPx,
+    distance,
+    verticalFovRadians,
+    viewportHeight,
+  );
+  const badgePad = worldHeightForScreenPixels(
+    FOCUS_PRESENTATION_SCREEN.badgePadPx,
+    distance,
+    verticalFovRadians,
+    viewportHeight,
+  );
+  const visibleHeight = Number.isFinite(distance)
+    && distance > 0
+    && Number.isFinite(verticalFovRadians)
+    && verticalFovRadians > 0
+    ? 2 * distance * Math.tan(verticalFovRadians / 2)
+    : 0;
+  const fraction = count === 0
+    ? FOCUS_PRESENTATION_SCREEN.soloViewportFraction
+    : FOCUS_PRESENTATION_SCREEN.columnViewportFraction;
+  const available = visibleHeight * fraction;
+  const itemHeight = count === 0
+    ? available
+    : Math.max(0, (available - Math.max(0, count - 1) * rowGap) / count);
+  const settledHeight = Number.isFinite(baseHalfHeight) && baseHalfHeight > 0
+    ? baseHalfHeight * 2
+    : 0;
+  const rawScale = settledHeight > 0 && itemHeight > 0
+    ? itemHeight / settledHeight
+    : 1;
+  const scale = Math.min(
+    FOCUS_PRESENTATION_SCREEN.maxScale,
+    Math.max(FOCUS_PRESENTATION_SCREEN.minScale, rawScale),
+  );
+  return {
+    scale,
+    columnGap,
+    rowGap,
+    distanceSpan,
+    badgePad,
+  };
+}
+
+export function focusBadgePosition(
+  relatedPosition,
+  relatedHalfWidth,
+  badgeHalfWidth,
+  badgePad,
+) {
+  const x = Number(relatedPosition?.x) || 0;
+  const y = Number(relatedPosition?.y) || 0;
+  const z = Number(relatedPosition?.z) || 0;
+  const half = Number.isFinite(relatedHalfWidth) ? relatedHalfWidth : 0;
+  const badge = Number.isFinite(badgeHalfWidth) ? badgeHalfWidth : 0;
+  const pad = Number.isFinite(badgePad) ? badgePad : 0;
+  return {
+    x: x + half + pad + badge,
+    y,
+    z,
   };
 }
 

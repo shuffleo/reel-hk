@@ -137,6 +137,7 @@ test('hover detail formatting covers video and label metadata', () => {
       { id: '', title: 'Four', thumbnailPath: '' },
       { id: '', title: 'Five', thumbnailPath: '' },
       { id: '', title: 'Six', thumbnailPath: '' },
+      { id: '', title: 'Seven', thumbnailPath: '' },
     ],
   });
 });
