@@ -1077,6 +1077,82 @@ export function zoomPercentageForDistance(fitDistance, distance) {
   return (fitDistance / distance) * 100;
 }
 
+function finiteVec3(value) {
+  const x = Number(value?.x);
+  const y = Number(value?.y);
+  const z = Number(value?.z);
+  if (![x, y, z].every(Number.isFinite)) return null;
+  return { x, y, z };
+}
+
+export function parseCameraPose(text) {
+  if (typeof text !== 'string') return null;
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  const positionMatch = trimmed.match(
+    /\bp\s*:\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/i,
+  );
+  const targetMatch = trimmed.match(
+    /\bt\s*:\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/i,
+  );
+  if (!positionMatch || !targetMatch) return null;
+  const pose = {
+    position: {
+      x: Number(positionMatch[1]),
+      y: Number(positionMatch[2]),
+      z: Number(positionMatch[3]),
+    },
+    target: {
+      x: Number(targetMatch[1]),
+      y: Number(targetMatch[2]),
+      z: Number(targetMatch[3]),
+    },
+  };
+  const zoomMatch = trimmed.match(/\bz\s*:\s*(-?\d+(?:\.\d+)?)/i);
+  if (zoomMatch) pose.zoomPercentage = Number(zoomMatch[1]);
+  return pose;
+}
+
+export function normalizeCameraPose(pose) {
+  if (pose == null) return null;
+  if (typeof pose === 'string') return parseCameraPose(pose);
+  const position = finiteVec3(pose.position);
+  const target = finiteVec3(pose.target);
+  if (!position || !target) return null;
+  const normalized = { position, target };
+  if (Number.isFinite(Number(pose.zoomPercentage))) {
+    normalized.zoomPercentage = Number(pose.zoomPercentage);
+  }
+  return normalized;
+}
+
+export function serializeCameraPose(pose) {
+  const normalized = normalizeCameraPose(pose);
+  if (!normalized) return '';
+  const formatVec = ({ x, y, z }) => `${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)}`;
+  const parts = [
+    `p:${formatVec(normalized.position)}`,
+    `t:${formatVec(normalized.target)}`,
+  ];
+  if (Number.isFinite(normalized.zoomPercentage)) {
+    parts.push(`z:${Math.round(normalized.zoomPercentage)}`);
+  }
+  return parts.join(' ');
+}
+
+export function cameraPoseMatches(actual, expected, epsilon = 0.05) {
+  const left = normalizeCameraPose(actual);
+  const right = normalizeCameraPose(expected);
+  if (!left || !right) return false;
+  const limit = Number.isFinite(epsilon) && epsilon >= 0 ? epsilon : 0.05;
+  const close = (first, second) => (
+    Math.abs(first.x - second.x) <= limit
+    && Math.abs(first.y - second.y) <= limit
+    && Math.abs(first.z - second.z) <= limit
+  );
+  return close(left.position, right.position) && close(left.target, right.target);
+}
+
 export function panDeltaForDirection(direction, step, right, up) {
   if (!['up', 'down', 'left', 'right'].includes(direction)) {
     throw new Error(`unsupported pan direction: ${direction}`);

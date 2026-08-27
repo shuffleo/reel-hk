@@ -33,6 +33,10 @@ import {
   migrateStoredViewSettings,
   migrateViewState,
   panDeltaForDirection,
+  parseCameraPose,
+  cameraPoseMatches,
+  normalizeCameraPose,
+  serializeCameraPose,
   planViewTransition,
   representationUsesLabelNodes,
   similarityKeyForRepresentation,
@@ -652,6 +656,58 @@ test('numeric zoom uses the latest fit as a 100 percent baseline', () => {
   assert.throws(
     () => cameraDistanceForZoom(0, 100),
     /fit distance must be positive/,
+  );
+});
+
+test('camera pose round-trips through a pasteable line', () => {
+  const pose = {
+    position: { x: 12.4, y: -3.1, z: 280 },
+    target: { x: 0.2, y: 1.5, z: 0 },
+    zoomPercentage: 142.4,
+  };
+  const line = serializeCameraPose(pose);
+  assert.equal(line, 'p:12.40,-3.10,280.00 t:0.20,1.50,0.00 z:142');
+  assert.deepEqual(parseCameraPose(line), {
+    position: { x: 12.4, y: -3.1, z: 280 },
+    target: { x: 0.2, y: 1.5, z: 0 },
+    zoomPercentage: 142,
+  });
+  assert.deepEqual(parseCameraPose(serializeCameraPose(parseCameraPose(line))), {
+    position: { x: 12.4, y: -3.1, z: 280 },
+    target: { x: 0.2, y: 1.5, z: 0 },
+    zoomPercentage: 142,
+  });
+});
+
+test('camera pose parse rejects incomplete input and accepts objects', () => {
+  assert.equal(parseCameraPose(''), null);
+  assert.equal(parseCameraPose('p:1,2,3'), null);
+  assert.equal(parseCameraPose('zoom 120'), null);
+  assert.equal(normalizeCameraPose({ position: { x: 1, y: 2, z: 3 } }), null);
+  const fromObject = normalizeCameraPose({
+    position: { x: '1', y: 2, z: 3 },
+    target: { x: 4, y: 5, z: 6 },
+  });
+  assert.deepEqual(fromObject, {
+    position: { x: 1, y: 2, z: 3 },
+    target: { x: 4, y: 5, z: 6 },
+  });
+  assert.equal(serializeCameraPose({ position: { x: 1 }, target: { x: 0, y: 0, z: 0 } }), '');
+  assert.equal(
+    cameraPoseMatches(
+      { position: { x: 1, y: 2, z: 3 }, target: { x: 0, y: 0, z: 0 } },
+      { position: { x: 1.01, y: 2, z: 3 }, target: { x: 0, y: 0, z: 0 } },
+      0.05,
+    ),
+    true,
+  );
+  assert.equal(
+    cameraPoseMatches(
+      { position: { x: 1, y: 2, z: 3 }, target: { x: 0, y: 0, z: 0 } },
+      { position: { x: 2, y: 2, z: 3 }, target: { x: 0, y: 0, z: 0 } },
+      0.05,
+    ),
+    false,
   );
 });
 

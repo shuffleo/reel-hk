@@ -545,6 +545,15 @@ body {
     margin-top: 8px;
     font-size: var(--ui-font-size-label);
 }
+#navigation-controls label.camera-pose-field {
+    flex-direction: column;
+    align-items: stretch;
+}
+#navigation-controls #camera-pose-input {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
 .navigation-row {
     display: flex;
     align-items: center;

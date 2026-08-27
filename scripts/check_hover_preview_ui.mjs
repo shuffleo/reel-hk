@@ -92,8 +92,27 @@ async function main() {
         const hits = originalIntersect.apply(this, args);
         const object = hits[0]?.object;
         window.__hoverHit = object
-          ? { id: object.userData?.id, kind: object.userData?.kind }
+          ? {
+            id: object.userData?.id,
+            kind: object.userData?.kind,
+            scale: {
+              x: object.scale.x,
+              y: object.scale.y,
+              z: object.scale.z,
+            },
+            unitScale: object.userData?.unitScale
+              ? {
+                x: object.userData.unitScale.x,
+                y: object.userData.unitScale.y,
+                z: object.userData.unitScale.z,
+              }
+              : null,
+          }
           : null;
+        if (object?.userData?.id) {
+          window.__hoverMeshes ??= new Map();
+          window.__hoverMeshes.set(object.userData.id, object);
+        }
         return hits;
       };
     });
@@ -115,6 +134,13 @@ async function main() {
     if (!hoverPoint) {
       throw new Error('Could not locate a video thumbnail in the canvas');
     }
+    if (!hoverPoint.hit.scale || !hoverPoint.hit.unitScale) {
+      throw new Error('Could not read thumbnail scale before hover preview');
+    }
+    const scaleBefore = {
+      scale: hoverPoint.hit.scale,
+      unitScale: hoverPoint.hit.unitScale,
+    };
 
     await page.mouse.move(hoverPoint.x, hoverPoint.y);
     await page.waitForFunction(() => {
@@ -128,6 +154,31 @@ async function main() {
         && document.getElementById('hover-detail')?.classList.contains('is-visible'),
       );
     }, null, { timeout: 15000 });
+
+    const scaleAfter = await page.evaluate((id) => {
+      const mesh = window.__hoverMeshes?.get(id);
+      if (!mesh) return null;
+      return {
+        scale: { x: mesh.scale.x, y: mesh.scale.y, z: mesh.scale.z },
+        unitScale: {
+          x: mesh.userData.unitScale.x,
+          y: mesh.userData.unitScale.y,
+          z: mesh.userData.unitScale.z,
+        },
+      };
+    }, hoverPoint.hit.id);
+    if (!scaleAfter) {
+      throw new Error('Could not read thumbnail scale after hover preview');
+    }
+    const scaleChanged = ['x', 'y', 'z'].some((axis) => (
+      Math.abs(scaleAfter.scale[axis] - scaleBefore.scale[axis]) > 1e-6
+      || Math.abs(scaleAfter.unitScale[axis] - scaleBefore.unitScale[axis]) > 1e-6
+    ));
+    if (scaleChanged) {
+      throw new Error(
+        `Hover preview changed mesh scale from ${JSON.stringify(scaleBefore)} to ${JSON.stringify(scaleAfter)}`,
+      );
+    }
 
     await page.locator('label[for="mode-label"]').click();
     await page.waitForTimeout(1800);

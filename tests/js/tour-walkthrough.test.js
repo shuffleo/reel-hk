@@ -61,6 +61,7 @@ function createTourSceneSimulator() {
   let fitDistance = 200;
   let cameraDistance = 200;
   let target = { x: 0, y: 0, z: 0 };
+  let cameraPosition = { x: 0, y: 0, z: 200 };
   let highlightFocusIds = [];
 
   function activeNodes() {
@@ -140,6 +141,11 @@ function createTourSceneSimulator() {
     fitDistance = computeFitDistance(bounds, Math.PI / 3, 16 / 9, 1.15);
     cameraDistance = fitDistance;
     target = { ...bounds.center };
+    cameraPosition = {
+      x: target.x,
+      y: target.y,
+      z: target.z + fitDistance,
+    };
     lastFitMode = mode;
     return true;
   }
@@ -228,6 +234,19 @@ function createTourSceneSimulator() {
             5000,
           );
           return;
+        case 'setCameraPose': {
+          const pose = action.pose;
+          cameraPosition = { ...pose.position };
+          target = { ...pose.target };
+          cameraDistance = Math.hypot(
+            cameraPosition.x - target.x,
+            cameraPosition.y - target.y,
+            cameraPosition.z - target.z,
+          ) || cameraDistance;
+          lastFitMode = 'pose';
+          lastFocusIds = [...(action.focusIds ?? [])];
+          return;
+        }
         case 'pan':
           target.x += action.x;
           target.y += action.y;
@@ -243,6 +262,11 @@ function createTourSceneSimulator() {
       lastFitMode,
       focusContained: focusContained(),
       zoomPercentage: zoomPercentageForDistance(fitDistance, cameraDistance),
+      cameraPose: {
+        position: { ...cameraPosition },
+        target: { ...target },
+        zoomPercentage: zoomPercentageForDistance(fitDistance, cameraDistance),
+      },
       cameraTarget: { ...target },
       cameraDistance,
       highlightFocusIds: [...highlightFocusIds],
@@ -263,6 +287,44 @@ test('tour step planner requests focus before zoom and never skips layout change
     representation: 'video',
     layout: '2d-scatter',
   });
+});
+
+test('tour step planner uses camera.pose instead of fit zoom and pan', () => {
+  const plan = planTourStepActions(
+    {
+      id: 'posed-cluster',
+      view: { representation: 'video', layout: '3d' },
+      focusIds: ['gai0001', 'gai0002'],
+      camera: {
+        fit: 'focus',
+        zoomPercentage: 120,
+        pan: { x: 10, y: 0 },
+        pose: 'p:12.40,-3.10,280.00 t:0.20,1.50,0.00 z:142',
+      },
+    },
+    { representation: 'video', layout: '3d' },
+  );
+  assert.deepEqual(
+    plan.actions.map((action) => action.type),
+    ['setTourHighlight', 'setCameraPose'],
+  );
+  assert.deepEqual(plan.actions[1].pose, {
+    position: { x: 12.4, y: -3.1, z: 280 },
+    target: { x: 0.2, y: 1.5, z: 0 },
+    zoomPercentage: 142,
+  });
+  assert.deepEqual(plan.actions[1].focusIds, ['gai0001', 'gai0002']);
+});
+
+test('tour step planner rejects an invalid camera.pose', () => {
+  assert.throws(
+    () => planTourStepActions({
+      id: 'bad-pose',
+      view: { representation: 'video', layout: '3d' },
+      camera: { pose: 'zoom 120' },
+    }),
+    /invalid camera.pose/,
+  );
 });
 
 test('tour step planner migrates legacy Pixel layout state', () => {
@@ -321,6 +383,25 @@ test('guided tour walkthrough brings the simulated camera to each planned view a
     beamsStep.snapshot.highlightFocusIds,
     DUMMY_TOUR_STEPS.find((step) => step.id === 'beams-taxonomy').focusIds,
   );
+});
+
+test('guided tour pose action restores the exact camera', async () => {
+  const scene = createTourSceneSimulator();
+  const snapshot = await applyTourStepActions({
+    id: 'posed-cluster',
+    view: { representation: 'video', layout: '3d' },
+    focusIds: ['gai0001', 'gai0002', 'gai0003'],
+    camera: {
+      pose: {
+        position: { x: 12.4, y: -3.1, z: 280 },
+        target: { x: 0.2, y: 1.5, z: 0 },
+        zoomPercentage: 142,
+      },
+    },
+  }, scene);
+  assert.equal(snapshot.lastFitMode, 'pose');
+  assert.deepEqual(snapshot.cameraPose.position, { x: 12.4, y: -3.1, z: 280 });
+  assert.deepEqual(snapshot.cameraPose.target, { x: 0.2, y: 1.5, z: 0 });
 });
 
 test('popover re-render must not re-fit after a focus step (regression)', async () => {

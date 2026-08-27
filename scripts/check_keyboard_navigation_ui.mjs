@@ -78,6 +78,12 @@ async function main() {
 
     const initial = await page.evaluate(() => ({
       zoomMax: document.getElementById('zoom-percentage-input')?.max,
+      pose: document.getElementById('camera-pose-input')?.value,
+      position: {
+        x: window.__orbitControls.object.position.x,
+        y: window.__orbitControls.object.position.y,
+        z: window.__orbitControls.object.position.z,
+      },
       target: {
         x: window.__orbitControls.target.x,
         y: window.__orbitControls.target.y,
@@ -86,6 +92,9 @@ async function main() {
     }));
     if (initial.zoomMax !== '800') {
       throw new Error(`Zoom max was ${initial.zoomMax}, expected 800`);
+    }
+    if (!/^p:-?\d/.test(initial.pose ?? '')) {
+      throw new Error(`View pose was missing after start: ${initial.pose}`);
     }
 
     await page.keyboard.down('ArrowRight');
@@ -124,6 +133,22 @@ async function main() {
     if (zoomValue !== '800') {
       throw new Error(`Zoom input settled at ${zoomValue}, expected 800`);
     }
+
+    const zoomedPose = await page.locator('#camera-pose-input').inputValue();
+    if (zoomedPose === initial.pose) {
+      throw new Error('View pose did not update after zoom');
+    }
+
+    await page.locator('#camera-pose-input').fill(initial.pose);
+    await page.locator('#camera-pose-input').press('Enter');
+    await page.waitForFunction((before) => {
+      const position = window.__orbitControls.object.position;
+      const target = window.__orbitControls.target;
+      const close = (actual, expected) => ['x', 'y', 'z'].every((axis) => (
+        Math.abs(actual[axis] - expected[axis]) <= 0.05
+      ));
+      return close(position, before.position) && close(target, before.target);
+    }, { position: initial.position, target: initial.target }, { timeout: 2000 });
 
     if (pageErrors.length > 0) {
       throw new Error(`Page errors: ${pageErrors.join('; ')}`);

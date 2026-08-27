@@ -167,8 +167,10 @@ test('navigation controls use icon placeholders with accessible labels', () => {
 
   ['zoom-out', 'zoom-in', 'arrow-up', 'arrow-left', 'arrow-down', 'arrow-right', 'fit']
     .forEach((icon) => assert.ok(navigation.includes(`data-icon="${icon}"`)));
-  ['Zoom out', 'Zoom in', 'Pan up', 'Pan left', 'Pan down', 'Pan right']
+    ['Zoom out', 'Zoom in', 'Pan up', 'Pan left', 'Pan down', 'Pan right']
     .forEach((label) => assert.ok(navigation.includes(`aria-label="${label}"`)));
+  assert.ok(navigation.includes('id="camera-pose-input"'));
+  assert.ok(navigation.includes('View pose'));
 });
 
 test('Explore groups filters and design controls into accordions', () => {

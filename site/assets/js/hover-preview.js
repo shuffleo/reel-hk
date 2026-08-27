@@ -46,6 +46,14 @@ export function shouldRestoreThumbnail({ leaving, attached }) {
   return Boolean(leaving && attached);
 }
 
+/**
+ * Hover maps the video onto the mesh already sized from the thumbnail.
+ * Re-measure from the <video> only when the still has not loaded yet.
+ */
+export function shouldApplyHoverSourceAspect({ hasThumbnailTexture } = {}) {
+  return !hasThumbnailTexture;
+}
+
 export function shouldAttachHtmlVideoPreview({
   requestId,
   activeRequestId,

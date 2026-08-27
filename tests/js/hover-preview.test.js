@@ -7,6 +7,7 @@ import {
   createPreviewSession,
   formatDurationSeconds,
   formatHoverDetail,
+  shouldApplyHoverSourceAspect,
   shouldAttachHtmlVideoPreview,
   shouldAttachVideoTexture,
   shouldRestoreThumbnail,
@@ -43,6 +44,12 @@ test('thumbnail restore only happens when leaving an attached preview', () => {
   assert.equal(shouldRestoreThumbnail({ leaving: true, attached: true }), true);
   assert.equal(shouldRestoreThumbnail({ leaving: true, attached: false }), false);
   assert.equal(shouldRestoreThumbnail({ leaving: false, attached: true }), false);
+});
+
+test('hover keeps the thumbnail silhouette once the still has loaded', () => {
+  assert.equal(shouldApplyHoverSourceAspect({ hasThumbnailTexture: true }), false);
+  assert.equal(shouldApplyHoverSourceAspect({ hasThumbnailTexture: false }), true);
+  assert.equal(shouldApplyHoverSourceAspect({}), true);
 });
 
 test('HTML HUD previews attach only for the current video request', () => {

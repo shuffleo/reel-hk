@@ -36,6 +36,7 @@ import {
 import {
     createPreviewSession,
     formatHoverDetail,
+    shouldApplyHoverSourceAspect,
     shouldAttachHtmlVideoPreview,
     shouldAttachVideoTexture,
     shouldRestoreThumbnail,
@@ -73,6 +74,9 @@ import {
     MOTION,
     canvasPixelRatio,
     normalizeViewSetting,
+    parseCameraPose,
+    serializeCameraPose,
+    normalizeCameraPose,
     zoomPercentageForDistance,
     viewSettingsFor,
     viewSettingsKey,
@@ -255,6 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const zoomInButton = document.getElementById('zoom-in-button');
     const zoomPercentageInput = document.getElementById('zoom-percentage-input');
     const panStepInput = document.getElementById('pan-step-input');
+    const cameraPoseInput = document.getElementById('camera-pose-input');
     const navigationFitButton = document.getElementById('navigation-fit-button');
     const panButtons = {
         up: document.getElementById('pan-up-button'),
@@ -613,10 +618,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ) {
             hoverPreviewMesh.material.map = hoverPreviewMesh.userData.thumbnailTexture;
             hoverPreviewMesh.material.needsUpdate = true;
-            applyVideoMeshAspect(
-                hoverPreviewMesh,
-                hoverPreviewMesh.userData.thumbnailTexture.image,
-            );
         }
         if (hoverPreviewTexture) {
             hoverPreviewTexture.dispose();
@@ -688,7 +689,11 @@ document.addEventListener('DOMContentLoaded', () => {
             mesh.material.map = hoverPreviewTexture;
             mesh.material.needsUpdate = true;
             hoverPreviewAttached = true;
-            applyVideoMeshAspect(mesh, video);
+            if (shouldApplyHoverSourceAspect({
+                hasThumbnailTexture: Boolean(mesh.userData.thumbnailTexture),
+            })) {
+                applyVideoMeshAspect(mesh, video);
+            }
         };
 
         video.onloadeddata = tryAttach;
@@ -882,6 +887,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 camera.position.distanceTo(controls.target),
             )
             : Number(zoomPercentageInput.value);
+        const cameraPose = camera && controls
+            ? {
+                position: {
+                    x: camera.position.x,
+                    y: camera.position.y,
+                    z: camera.position.z,
+                },
+                target: {
+                    x: controls.target.x,
+                    y: controls.target.y,
+                    z: controls.target.z,
+                },
+                zoomPercentage,
+            }
+            : null;
         return {
             representation: viewState.representation,
             layout: viewState.layout,
@@ -889,6 +909,7 @@ document.addEventListener('DOMContentLoaded', () => {
             lastFitMode: lastTourFitMode,
             focusContained,
             zoomPercentage,
+            cameraPose,
             cameraTarget: controls
                 ? {
                     x: controls.target.x,
@@ -934,6 +955,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             case 'setZoomPercentage':
                 setZoomPercentage(action.zoomPercentage);
+                return;
+            case 'setCameraPose':
+                lastTourFocusIds = [...(action.focusIds ?? [])];
+                if (!setCameraPose(action.pose)) {
+                    throw new Error('tour camera pose could not be applied');
+                }
+                lastTourFitMode = 'pose';
                 return;
             case 'pan': {
                 const panDirection = (direction, amount) => {
@@ -3456,6 +3484,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 panStepInput.value = String(value);
             }
         });
+        cameraPoseInput?.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            applyCameraPoseFromInput();
+        });
+        cameraPoseInput?.addEventListener('blur', () => {
+            applyCameraPoseFromInput();
+        });
         Object.entries(panButtons).forEach(([direction, button]) => {
             button.addEventListener('click', () => {
                 if (focusControlsLocked(focusActive)) return;
@@ -4078,6 +4114,65 @@ document.addEventListener('DOMContentLoaded', () => {
         const max = Number(zoomPercentageInput.max);
         const displayed = Math.min(max, Math.max(min, percentage));
         zoomPercentageInput.value = String(Math.round(displayed));
+        syncNavigationPose();
+    }
+
+    function writeNavigationPose() {
+        if (!cameraPoseInput || !camera || !controls) return;
+        cameraPoseInput.value = serializeCameraPose({
+            position: camera.position,
+            target: controls.target,
+            zoomPercentage: Number(zoomPercentageInput.value),
+        });
+    }
+
+    function syncNavigationPose() {
+        if (document.activeElement === cameraPoseInput) return;
+        writeNavigationPose();
+    }
+
+    function setCameraPose(poseInput) {
+        const pose = normalizeCameraPose(poseInput);
+        if (!pose || !camera || !controls) return false;
+        stopCameraTweens();
+        const distance = Math.hypot(
+            pose.position.x - pose.target.x,
+            pose.position.y - pose.target.y,
+            pose.position.z - pose.target.z,
+        );
+        if (distance > 0) {
+            const cameraLimits = fitCameraLimits(distance);
+            controls.maxDistance = Math.max(
+                controls.maxDistance,
+                cameraLimits.maxDistance,
+                distance,
+            );
+            camera.far = Math.max(camera.far, cameraLimits.far);
+            camera.updateProjectionMatrix();
+            if (distance < controls.minDistance) {
+                controls.minDistance = Math.min(distance, controls.maxDistance);
+            }
+        }
+        camera.position.set(pose.position.x, pose.position.y, pose.position.z);
+        controls.target.set(pose.target.x, pose.target.y, pose.target.z);
+        controls.update();
+        syncNavigationZoom();
+        return true;
+    }
+
+    function applyCameraPoseFromInput() {
+        if (!cameraPoseInput) return;
+        if (focusControlsLocked(focusActive)) {
+            writeNavigationPose();
+            return;
+        }
+        const parsed = parseCameraPose(cameraPoseInput.value);
+        if (!parsed) {
+            writeNavigationPose();
+            return;
+        }
+        setCameraPose(parsed);
+        writeNavigationPose();
     }
 
     function setZoomPercentage(value) {

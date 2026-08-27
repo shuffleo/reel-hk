@@ -3,7 +3,7 @@
  * Keeps popover rendering from resetting the scene camera.
  */
 
-import { createViewState } from './visualization-utils.js';
+import { createViewState, cameraPoseMatches, normalizeCameraPose } from './visualization-utils.js';
 
 export function planTourStepActions(step, currentView = {}) {
   if (!step?.view) {
@@ -43,7 +43,20 @@ export function planTourStepActions(step, currentView = {}) {
 
   actions.push({ type: 'setTourHighlight', step });
 
-  if (step.camera?.fit === 'focus') {
+  const pose = step.camera?.pose != null
+    ? normalizeCameraPose(step.camera.pose)
+    : null;
+  if (step.camera?.pose != null && !pose) {
+    throw new Error(`tour step ${step.id ?? '(unknown)'} has invalid camera.pose`);
+  }
+
+  if (pose) {
+    actions.push({
+      type: 'setCameraPose',
+      pose,
+      focusIds: [...(step.focusIds ?? [])],
+    });
+  } else if (step.camera?.fit === 'focus') {
     const focusIds = [...(step.focusIds ?? [])];
     if (focusIds.length === 0) {
       throw new Error(`tour step ${step.id ?? '(unknown)'} requests focus fit without focusIds`);
@@ -53,7 +66,7 @@ export function planTourStepActions(step, currentView = {}) {
     actions.push({ type: 'fitView', animate: false });
   }
 
-  if (Number.isFinite(step.camera?.zoomPercentage)) {
+  if (!pose && Number.isFinite(step.camera?.zoomPercentage)) {
     actions.push({
       type: 'setZoomPercentage',
       zoomPercentage: Number(step.camera.zoomPercentage),
@@ -61,7 +74,7 @@ export function planTourStepActions(step, currentView = {}) {
   }
 
   const pan = step.camera?.pan;
-  if (pan && (Number(pan.x) || Number(pan.y))) {
+  if (!pose && pan && (Number(pan.x) || Number(pan.y))) {
     actions.push({
       type: 'pan',
       x: Number(pan.x) || 0,
@@ -96,7 +109,18 @@ export async function applyTourStepActions(step, scene) {
     );
   }
 
-  if (step.camera?.fit === 'focus') {
+  if (step.camera?.pose != null) {
+    const expectedPose = normalizeCameraPose(step.camera.pose);
+    if (!cameraPoseMatches(snapshot.cameraPose, expectedPose)) {
+      throw new Error(`tour step ${step.id} camera pose did not match`);
+    }
+    const missing = (step.focusIds ?? []).filter((id) => !snapshot.visibleIds.includes(id));
+    if (missing.length > 0) {
+      throw new Error(
+        `tour step ${step.id} focus IDs are not visible: ${missing.join(', ')}`,
+      );
+    }
+  } else if (step.camera?.fit === 'focus') {
     const missing = (step.focusIds ?? []).filter((id) => !snapshot.visibleIds.includes(id));
     if (missing.length > 0) {
       throw new Error(
@@ -116,7 +140,8 @@ export async function applyTourStepActions(step, scene) {
   }
 
   if (
-    Number.isFinite(step.camera?.zoomPercentage)
+    step.camera?.pose == null
+    && Number.isFinite(step.camera?.zoomPercentage)
     && Math.round(snapshot.zoomPercentage) !== Math.round(step.camera.zoomPercentage)
   ) {
     throw new Error(
