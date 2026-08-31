@@ -167,6 +167,9 @@ test('BEAMS titles fade after the existing label transition', () => {
   assert.match(html, /id="viz-keyword"/);
   assert.match(html, /value="video"/);
   assert.match(html, /id="beams-layout-options"/);
+  assert.match(html, /id="viz-analysis"/);
+  assert.match(html, /id="analysis-panel"/);
+  assert.match(html, /id="pixel-analysis-layout-option"/);
   assert.doesNotMatch(html, /id="viz-beams"/);
   const labelTexture = main.slice(
     main.indexOf('function createLabelTexture'),

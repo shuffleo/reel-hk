@@ -63,6 +63,11 @@ import {
     welcomePercent,
     WELCOME_JSON_STEPS,
 } from './welcome-load.js';
+import {
+    renderPixelAnalysis,
+    unmountPixelAnalysis,
+    validatePixelAnalysisArtifact,
+} from './pixel-analysis.js';
 import { SITE_CONFIG } from './site-config.js';
 import { createTourController } from './tour-controller.js';
 import { applyTourStepActions } from './tour-step-runner.js';
@@ -87,6 +92,7 @@ import {
     getControlPolicy,
     isLayoutCompatibleWithRepresentation,
     isTaxonomyLayout,
+    isAnalysisLayout,
     layoutBeams,
     layoutFocusColumn,
     layoutNodes,
@@ -142,6 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ]);
     let pixelFeaturesById = new Map();
     let thumbnailPlaceholdersById = new Map();
+    let pixelAnalysisArtifact = null;
     const placeholderTexturesById = new Map();
     let runtimeManifest = null;
     let viewState = createViewState();
@@ -226,6 +233,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const loadingBarFill = document.getElementById('loading-bar-fill');
     const loadingBarPercent = document.getElementById('loading-bar-percent');
     const canvasContainer = document.getElementById('canvas-container');
+    const analysisPanel = document.getElementById('analysis-panel');
+    const pixelAnalysisLayoutOption = document.getElementById('pixel-analysis-layout-option');
     const crosshairOverlay = document.getElementById('crosshair-overlay');
     const crosshairHorizontal = document.getElementById('crosshair-horizontal');
     const crosshairVertical = document.getElementById('crosshair-vertical');
@@ -1590,6 +1599,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 await fetchJsonArtifact(placeholderSpec.path, placeholderSpec.sha256),
                 videos.map((video) => video.id),
             );
+            const analysisSpec = artifacts?.pixelAnalysis;
+            if (
+                !analysisSpec
+                || analysisSpec.path !== 'assets/data/pixel-analysis.v1.json'
+            ) {
+                throw new Error('runtime requires Pixel analysis');
+            }
+            pixelAnalysisArtifact = validatePixelAnalysisArtifact(
+                await fetchJsonArtifact(analysisSpec.path, analysisSpec.sha256),
+            );
             markWelcomeStep();
             videos = videos.map((video) => ({
                 ...video,
@@ -1932,11 +1951,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (beamsLayoutOptions) {
             beamsLayoutOptions.hidden = viewState.representation !== 'beams';
         }
+        if (pixelAnalysisLayoutOption) {
+            pixelAnalysisLayoutOption.hidden = viewState.representation !== 'video-pixel';
+        }
         similaritySettingsGroup.hidden = (
-            !visibility.showSimilarityThreshold
+            isAnalysisLayout(viewState.layout)
+            || !visibility.showSimilarityThreshold
             || activeSimilarityEdges().length === 0
             || isBeamsVideoLayout()
         );
+        if (isAnalysisLayout(viewState.layout)) {
+            if (thumbnailSizeGroup) thumbnailSizeGroup.hidden = true;
+            labelSizeGroup.hidden = true;
+            gridSettingsGroup.hidden = true;
+            scatterSettingsGroup.hidden = true;
+            if (beamsSettingsGroup) beamsSettingsGroup.hidden = true;
+        }
     }
 
     function syncColorizeToggleUi() {
@@ -3858,6 +3888,10 @@ document.addEventListener('DOMContentLoaded', () => {
             visibleLabels: filteredLabels.length,
         });
         updateVideoCount();
+        if (isAnalysisLayout(viewState.layout)) {
+            enterAnalysisLayout();
+            return;
+        }
         renderActiveNodes();
         transformView(viewState.layout, { animate: false, fitAnimate: false });
     }
@@ -4101,6 +4135,18 @@ document.addEventListener('DOMContentLoaded', () => {
     ) {
         const currentLayout = viewState.layout;
         const targetView = createViewState({ ...viewState, layout: type });
+        if (isAnalysisLayout(targetView.layout)) {
+            viewState = targetView;
+            syncActiveViewSettings();
+            selectRadio('visualization', viewState.layout);
+            applyControlPolicy(viewState.layout);
+            updateFilterVisibility();
+            enterAnalysisLayout();
+            return true;
+        }
+        if (isAnalysisLayout(currentLayout)) {
+            exitAnalysisLayout();
+        }
         const targetSettings = settingsForView(
             targetView.representation,
             targetView.layout,
@@ -4256,6 +4302,33 @@ document.addEventListener('DOMContentLoaded', () => {
         controls.touches.ONE = policy.primaryMouseAction === 'pan'
             ? THREE.TOUCH.PAN
             : THREE.TOUCH.ROTATE;
+        if (navigationControls) {
+            navigationControls.hidden = isAnalysisLayout(layout);
+        }
+    }
+
+    function enterAnalysisLayout() {
+        exitFocus({ restoreCamera: false });
+        clearHoverVideoPreview();
+        unlockOrbitForHover();
+        updateHoverDetailHud(null);
+        document.body.classList.add('analysis-layout');
+        if (analysisPanel) analysisPanel.hidden = false;
+        applyControlPolicy('analysis');
+        updateCrosshairVisibility();
+        if (!pixelAnalysisArtifact || !analysisPanel) return;
+        renderPixelAnalysis(analysisPanel, pixelAnalysisArtifact).catch((error) => {
+            debugLog('Unable to render Pixel analysis', { message: error.message });
+        });
+    }
+
+    function exitAnalysisLayout() {
+        document.body.classList.remove('analysis-layout');
+        if (analysisPanel) {
+            analysisPanel.hidden = true;
+            unmountPixelAnalysis(analysisPanel);
+        }
+        if (navigationControls) navigationControls.hidden = false;
     }
 
     function expandedBoundsForPositions(positions) {
@@ -4608,6 +4681,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function fitView(options = {}) {
+        if (isAnalysisLayout(viewState.layout)) return false;
         const { snapObjects = true, ...fitOptions } = options;
         const nodes = layoutSourceNodes();
         const objects = activeObjects();
@@ -4706,6 +4780,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- UTILITIES ---
     function onWindowResize() {
+        if (isAnalysisLayout(viewState.layout)) return;
         if (!camera || !renderer) return;
         exitFocus({ restoreCamera: false });
         camera.aspect = window.innerWidth / window.innerHeight;
@@ -4719,6 +4794,10 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(animate);
         
         try {
+            if (isAnalysisLayout(viewState.layout)) {
+                TWEEN.update();
+                return;
+            }
             statsMonitor?.begin();
             TWEEN.update();
             controls.update();

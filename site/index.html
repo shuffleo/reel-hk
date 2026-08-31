@@ -69,6 +69,10 @@
                             <label for="viz-2d-grid">2D Grid</label>
                             <input type="radio" id="viz-2d-scatter" name="visualization" value="2d-scatter">
                             <label for="viz-2d-scatter">2D Scatter</label>
+                            <span id="pixel-analysis-layout-option" hidden>
+                                <input type="radio" id="viz-analysis" name="visualization" value="analysis">
+                                <label for="viz-analysis">Analysis</label>
+                            </span>
                         </span>
                         <span id="beams-layout-options" hidden>
                             <input type="radio" id="viz-keyword" name="visualization" value="keyword">
@@ -402,6 +406,7 @@
     
     <!-- WebGL canvas will be inserted here by Three.js -->
     <div id="canvas-container"></div>
+    <section id="analysis-panel" hidden aria-label="Pixel Information analysis"></section>
     <div id="crosshair-overlay" aria-hidden="true" hidden>
         <div id="crosshair-horizontal"></div>
         <div id="crosshair-vertical"></div>

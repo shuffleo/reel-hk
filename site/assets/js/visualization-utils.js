@@ -1,7 +1,15 @@
 export const REPRESENTATIONS = Object.freeze(['video', 'video-pixel', 'label', 'beams']);
-export const LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter', 'keyword', 'video']);
+export const LAYOUTS = Object.freeze([
+  '3d',
+  '2d-grid',
+  '2d-scatter',
+  'keyword',
+  'video',
+  'analysis',
+]);
 export const EMBEDDING_LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter']);
 export const BEAMS_LAYOUTS = Object.freeze(['keyword', 'video']);
+export const PIXEL_ANALYSIS_LAYOUT = 'analysis';
 export const BEAMS_CODES = Object.freeze(['B', 'E', 'A', 'M', 'S']);
 
 export const VIEW_SETTING_RANGES = Object.freeze({
@@ -142,6 +150,17 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityThreshold: 0.85,
       similarityDim: 0.65,
     }),
+    analysis: Object.freeze({
+      thumbnailScale: 1,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 15,
+      scatterScale: 45,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.85,
+      similarityDim: 0.65,
+    }),
   }),
   label: Object.freeze({
     '3d': Object.freeze({
@@ -235,6 +254,9 @@ const DEFAULT_LAYOUT_OPTIONS = Object.freeze({
 });
 
 function incompatibleLayoutMessage(layout, representation) {
+  if (layout === 'analysis') {
+    return 'layout analysis is only available for video-pixel';
+  }
   if (layout === 'keyword' || layout === 'video' || representation === 'beams') {
     return `layout ${layout} is only available for beams`;
   }
@@ -275,6 +297,10 @@ export function isTaxonomyLayout(layout) {
   return layout === 'keyword' || layout === 'video';
 }
 
+export function isAnalysisLayout(layout) {
+  return layout === 'analysis';
+}
+
 export function beamsVideoKeywordHoverContext(
   labelId,
   instanceIds = [],
@@ -306,6 +332,7 @@ export function isLayoutCompatibleWithRepresentation(layout, representation) {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
   if (representation === 'beams') return isTaxonomyLayout(layout);
+  if (layout === 'analysis') return representation === 'video-pixel';
   return layout === '3d' || layout === '2d-grid' || layout === '2d-scatter';
 }
 
@@ -323,8 +350,12 @@ export function defaultLayoutForRepresentation(representation, currentLayout) {
 export function coordinateKeyForRepresentation(representation, layout = '3d') {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
-  if (representation === 'beams') {
-    throw new Error('BEAMS layouts do not use embedding coordinates');
+  if (representation === 'beams' || layout === 'analysis') {
+    throw new Error(
+      layout === 'analysis'
+        ? 'Analysis layout does not use embedding coordinates'
+        : 'BEAMS layouts do not use embedding coordinates',
+    );
   }
   return REPRESENTATION_COORDINATE_KEYS[representation][
     layout === '3d' ? '3d' : '2d'
@@ -822,6 +853,9 @@ export function layoutNodes(nodes, layout, options = {}) {
   if (!isLayoutCompatibleWithRepresentation(layout, representation)) {
     throw new Error(incompatibleLayoutMessage(layout, representation));
   }
+  if (layout === 'analysis') {
+    return [];
+  }
   const settings = { ...DEFAULT_LAYOUT_OPTIONS, ...options };
 
   if (layout === '3d') {
@@ -1267,6 +1301,18 @@ export function getControlPolicy(layout, autoRotate = false, options = {}) {
   assertSupported(layout, LAYOUTS, 'layout');
   const is3d = layout === '3d';
   const focusLocked = Boolean(options.focusLocked);
+  if (layout === 'analysis') {
+    return {
+      showOrbit: false,
+      showFit: false,
+      enableRotate: false,
+      enablePan: false,
+      enableZoom: false,
+      screenSpacePanning: true,
+      primaryMouseAction: 'pan',
+      autoRotate: false,
+    };
+  }
   if (focusLocked) {
     return {
       showOrbit: false,

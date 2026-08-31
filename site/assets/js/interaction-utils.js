@@ -229,6 +229,12 @@ export function setColorizePreference(storage, mode) {
 }
 
 export function colorizeToggleVisibility(representation, layout) {
+  if (layout === 'analysis') {
+    return {
+      showColorizeSource: false,
+      showColorizeCategory: false,
+    };
+  }
   const isVideoSpace = representation === 'video' || representation === 'video-pixel';
   const hasVideoMeshes = isVideoSpace
     || (representation === 'beams' && layout === 'video');

@@ -695,6 +695,7 @@ def validate_index_manifest(
         "imageplotFeatures": "assets/data/imageplot-features.v1.json",
         "thumbnailPlaceholders": "assets/data/thumbnail-placeholders.v1.json",
         "videoPixelEdges": "assets/data/video-pixel-similarity-edges.v1.json",
+        "pixelAnalysis": "assets/data/pixel-analysis.v1.json",
     }
     artifacts = manifest.get("artifacts")
     if not isinstance(artifacts, dict):
@@ -747,7 +748,7 @@ def validate_index_manifest(
             expected_source = source_manifests.get("video")
         elif name == "videoPixelEdges":
             expected_source = source_manifests.get("videoPixel")
-        if name not in {"beamsTaxonomy", "imageplotFeatures", "thumbnailPlaceholders"} and artifact.get(
+        if name not in {"beamsTaxonomy", "imageplotFeatures", "thumbnailPlaceholders", "pixelAnalysis"} and artifact.get(
             "sourceManifestSha256"
         ) != expected_source:
             errors.append(
