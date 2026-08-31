@@ -144,6 +144,10 @@ test('object sizing has one screen-relative calibration path', () => {
   assert.match(main, /MOTION_EASE\[MOTION\.layoutEase\]/);
   assert.match(main, /configureCanvasTexture/);
   assert.match(main, /generateMipmaps = false/);
+  assert.doesNotMatch(main, /0x555555/);
+  assert.match(main, /placeholderTextureForVideo/);
+  assert.match(main, /meshTintFromImageplotMeans/);
+  assert.match(main, /thumbnail-placeholders\.v1\.json/);
 });
 
 test('BEAMS titles fade after the existing label transition', () => {

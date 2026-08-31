@@ -90,6 +90,11 @@ function assertStable(label, before, after) {
   if (before.videos.length > 0) compare('video', before.videos, after.videos);
   if (before.labels.length > 0) compare('label', before.labels, after.labels);
   if (before.headers.length > 0) compare('header', before.headers, after.headers);
+  before.videos.forEach((item) => {
+    if (item.color === 0x555555) {
+      throw new Error(`${label}: video ${item.id} still uses gray 0x555555`);
+    }
+  });
   const beforeKeys = before.videos.slice(0, 3).map(scaleKey).join('|');
   const afterKeys = after.videos.slice(0, 3).map(scaleKey).join('|');
   if (before.videos.length > 0 && beforeKeys !== afterKeys) {
@@ -114,6 +119,7 @@ async function probeScene(page) {
         sy: object.scale.y,
         layoutH: object.userData.layoutFitHalfHeight ?? null,
         visH: object.userData.fitHalfHeight ?? null,
+        color: object.material?.color?.getHex?.() ?? null,
       };
       if (kind === 'video') videos.push(sample);
       if (kind === 'label') labels.push(sample);

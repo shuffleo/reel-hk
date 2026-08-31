@@ -18,6 +18,25 @@ export const VIEW_SETTING_RANGES = Object.freeze({
 });
 
 export const MAX_ZOOM_PERCENT = 1500;
+export const PLACEHOLDER_TINT_FEATURES = Object.freeze([
+  'IP_RMean',
+  'IP_GMean',
+  'IP_BMean',
+]);
+
+export function meshTintFromImageplotMeans(record) {
+  const r = Number(record?.IP_RMean);
+  const g = Number(record?.IP_GMean);
+  const b = Number(record?.IP_BMean);
+  if (![r, g, b].every((value) => Number.isFinite(value))) {
+    return { r: 1, g: 1, b: 1 };
+  }
+  return {
+    r: Math.min(1, Math.max(0, r)),
+    g: Math.min(1, Math.max(0, g)),
+    b: Math.min(1, Math.max(0, b)),
+  };
+}
 
 export const MOTION = Object.freeze({
   layoutMs: 1500,

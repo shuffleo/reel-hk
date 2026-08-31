@@ -19,7 +19,7 @@
     "migrate:dry-run": "python3 scripts/media_pipeline.py migrate --dry-run",
     "migrate": "python3 scripts/media_pipeline.py migrate --apply",
     "media:first-frames": "python3 scripts/media_pipeline.py first-frames",
-    "build:video-index": "python3 scripts/build_video_index.py",
+    "build:placeholders": "python3 scripts/build_thumbnail_placeholders.py",
     "build:video-edges": "python3 scripts/build_video_edges.py",
     "benchmark:video-encoders": "python3 scripts/benchmark_video_encoders.py",
     "benchmark:2d-projections": "python3 scripts/build_projection_candidates.py",

@@ -22,6 +22,7 @@ import {
   MAX_ZOOM_PERCENT,
   stampLayoutFitExtents,
   fitExtentsForUserData,
+  meshTintFromImageplotMeans,
   focusScalePolicy,
   focusPresentationForViewport,
   focusBadgePosition,
@@ -184,6 +185,18 @@ test('motion tokens lock layout, focus, overlay, fade, and pan durations', () =>
   assert.equal(MOTION.entranceStartScale, undefined);
   assert.equal(MOTION.entranceMapTimeoutMs, undefined);
   assert.equal(MOTION.entranceMs, undefined);
+});
+
+test('mesh tint uses ImagePlot RGB means and never falls back to gray', () => {
+  assert.deepEqual(
+    meshTintFromImageplotMeans({ IP_RMean: 0.2, IP_GMean: 0.4, IP_BMean: 0.6 }),
+    { r: 0.2, g: 0.4, b: 0.6 },
+  );
+  assert.deepEqual(meshTintFromImageplotMeans(null), { r: 1, g: 1, b: 1 });
+  assert.deepEqual(
+    meshTintFromImageplotMeans({ IP_RMean: 1.4, IP_GMean: -0.2, IP_BMean: 0.5 }),
+    { r: 1, g: 0, b: 0.5 },
+  );
 });
 
 test('canvas pixel ratio covers retina and focus headroom without exceeding 4', () => {

@@ -1,4 +1,5 @@
 # Minimal dependencies required by the Python unit and validation suites.
 numpy>=1.26,<3
+pillow>=9.0.0
 scikit-learn==1.6.1
 umap-learn==0.5.7

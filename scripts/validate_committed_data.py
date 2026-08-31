@@ -693,6 +693,7 @@ def validate_index_manifest(
         "videoEdges": "assets/data/video-similarity-edges.v1.json",
         "beamsTaxonomy": "assets/data/beams-taxonomy.v1.json",
         "imageplotFeatures": "assets/data/imageplot-features.v1.json",
+        "thumbnailPlaceholders": "assets/data/thumbnail-placeholders.v1.json",
         "videoPixelEdges": "assets/data/video-pixel-similarity-edges.v1.json",
     }
     artifacts = manifest.get("artifacts")
@@ -746,7 +747,7 @@ def validate_index_manifest(
             expected_source = source_manifests.get("video")
         elif name == "videoPixelEdges":
             expected_source = source_manifests.get("videoPixel")
-        if name not in {"beamsTaxonomy", "imageplotFeatures"} and artifact.get(
+        if name not in {"beamsTaxonomy", "imageplotFeatures", "thumbnailPlaceholders"} and artifact.get(
             "sourceManifestSha256"
         ) != expected_source:
             errors.append(
@@ -1200,6 +1201,25 @@ def collect_errors(root: Path = ROOT) -> list[str]:
             validate_public_sidecar(
                 load("site/assets/data/imageplot-features.v1.json", root),
                 expected_ids,
+            )
+        )
+    placeholder_path = root / "site/assets/data/thumbnail-placeholders.v1.json"
+    if placeholder_path.exists():
+        try:
+            from build_thumbnail_placeholders import validate_placeholder_sidecar
+        except ModuleNotFoundError:
+            from scripts.build_thumbnail_placeholders import validate_placeholder_sidecar
+
+        imageplot = (
+            load("site/assets/data/imageplot-features.v1.json", root)
+            if imageplot_path.exists()
+            else None
+        )
+        errors.extend(
+            validate_placeholder_sidecar(
+                load("site/assets/data/thumbnail-placeholders.v1.json", root),
+                expected_ids,
+                imageplot,
             )
         )
     pixel_projection_path = root / "site/assets/data/projections/video-pixel-2d-v1.json"

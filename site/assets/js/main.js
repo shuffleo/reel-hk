@@ -55,6 +55,8 @@ import {
     minDistanceForMaxZoom,
     stampLayoutFitExtents,
     fitExtentsForUserData,
+    meshTintFromImageplotMeans,
+    PLACEHOLDER_TINT_FEATURES,
     focusScalePolicy,
     focusPresentationForViewport,
     focusBadgePosition,
@@ -116,6 +118,8 @@ document.addEventListener('DOMContentLoaded', () => {
         'IP_LocCon',
     ]);
     let pixelFeaturesById = new Map();
+    let thumbnailPlaceholdersById = new Map();
+    const placeholderTexturesById = new Map();
     let runtimeManifest = null;
     let viewState = createViewState();
     const mouse = new THREE.Vector2();
@@ -1227,12 +1231,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function validatePixelFeatureData(artifact, expectedIds) {
+        const requiredNames = [...PIXEL_HUD_FEATURES, ...PLACEHOLDER_TINT_FEATURES];
         if (
             artifact?.schemaVersion !== 1
             || artifact.featureCount !== 77
             || artifact.assetCount !== expectedIds.length
             || !Array.isArray(artifact.featureNames)
-            || !PIXEL_HUD_FEATURES.every((name) => artifact.featureNames.includes(name))
+            || !requiredNames.every((name) => artifact.featureNames.includes(name))
             || !Array.isArray(artifact.records)
         ) {
             throw new Error('Pixel feature sidecar metadata is invalid');
@@ -1246,19 +1251,53 @@ document.addEventListener('DOMContentLoaded', () => {
                 || typeof record.id !== 'string'
                 || seen.has(record.id)
                 || !expected.has(record.id)
-                || PIXEL_HUD_FEATURES.some((name) => !Number.isFinite(record[name]))
+                || requiredNames.some((name) => !Number.isFinite(record[name]))
             ) {
                 throw new Error('Pixel feature sidecar has an invalid ID join');
             }
             seen.add(record.id);
             featuresById.set(record.id, Object.fromEntries(
-                PIXEL_HUD_FEATURES.map((name) => [name, Number(record[name])]),
+                requiredNames.map((name) => [name, Number(record[name])]),
             ));
         });
         if (seen.size !== expected.size) {
             throw new Error('Pixel feature sidecar is incomplete');
         }
         return featuresById;
+    }
+
+    function validatePlaceholderData(artifact, expectedIds) {
+        if (
+            artifact?.schemaVersion !== 1
+            || artifact.placeholderVersion !== 'thumbnail-placeholders-v1'
+            || artifact.size !== 8
+            || artifact.assetCount !== expectedIds.length
+            || !Array.isArray(artifact.records)
+        ) {
+            throw new Error('Thumbnail placeholder sidecar metadata is invalid');
+        }
+        const expected = new Set(expectedIds);
+        const seen = new Set();
+        const placeholdersById = new Map();
+        artifact.records.forEach((record) => {
+            if (
+                !record
+                || typeof record.id !== 'string'
+                || seen.has(record.id)
+                || !expected.has(record.id)
+                || typeof record.jpegBase64 !== 'string'
+                || record.jpegBase64.length === 0
+                || PLACEHOLDER_TINT_FEATURES.some((name) => !Number.isFinite(record[name]))
+            ) {
+                throw new Error('Thumbnail placeholder sidecar has an invalid ID join');
+            }
+            seen.add(record.id);
+            placeholdersById.set(record.id, record);
+        });
+        if (seen.size !== expected.size) {
+            throw new Error('Thumbnail placeholder sidecar is incomplete');
+        }
+        return placeholdersById;
     }
 
     async function loadPixelFeatureData(spec, expectedIds) {
@@ -1494,6 +1533,17 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             pixelFeaturesById = await loadPixelFeatureData(
                 artifacts?.imageplotFeatures,
+                videos.map((video) => video.id),
+            );
+            const placeholderSpec = artifacts?.thumbnailPlaceholders;
+            if (
+                !placeholderSpec
+                || placeholderSpec.path !== 'assets/data/thumbnail-placeholders.v1.json'
+            ) {
+                throw new Error('runtime requires thumbnail placeholders');
+            }
+            thumbnailPlaceholdersById = validatePlaceholderData(
+                await fetchJsonArtifact(placeholderSpec.path, placeholderSpec.sha256),
                 videos.map((video) => video.id),
             );
             videos = videos.map((video) => ({
@@ -2720,6 +2770,28 @@ document.addEventListener('DOMContentLoaded', () => {
         return texture;
     }
 
+    function placeholderTextureForVideo(videoId) {
+        if (placeholderTexturesById.has(videoId)) {
+            return placeholderTexturesById.get(videoId);
+        }
+        const record = thumbnailPlaceholdersById.get(videoId);
+        if (typeof record?.jpegBase64 !== 'string' || !record.jpegBase64) return null;
+        const image = new Image();
+        const texture = new THREE.Texture(image);
+        configureCanvasTexture(texture);
+        image.onload = () => {
+            texture.needsUpdate = true;
+        };
+        image.src = `data:image/jpeg;base64,${record.jpegBase64}`;
+        placeholderTexturesById.set(videoId, texture);
+        return texture;
+    }
+
+    function meshTintColorForVideo(videoId) {
+        const tint = meshTintFromImageplotMeans(pixelFeaturesById.get(videoId));
+        return new THREE.Color(tint.r, tint.g, tint.b);
+    }
+
     function isBeamsVideoLayout() {
         return viewState.representation === 'beams' && viewState.layout === 'video';
     }
@@ -2907,8 +2979,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         placements.forEach(({ video, instanceId }) => {
-            const material = new THREE.MeshBasicMaterial({ 
-                color: 0x555555,
+            const material = new THREE.MeshBasicMaterial({
+                color: meshTintColorForVideo(video.id),
+                map: placeholderTextureForVideo(video.id),
                 side: THREE.DoubleSide,
                 transparent: true,
                 opacity: 1,
