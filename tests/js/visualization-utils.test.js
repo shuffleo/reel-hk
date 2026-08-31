@@ -23,9 +23,10 @@ import {
   stampLayoutFitExtents,
   fitExtentsForUserData,
   meshTintFromImageplotMeans,
-  focusScalePolicy,
-  focusPresentationForViewport,
-  focusBadgePosition,
+    focusScalePolicy,
+    focusPresentationForViewport,
+    focusRelatedHeaderCopy,
+    focusBadgePosition,
   unitScaleForImageAspect,
   gridCellAssignments,
   getControlPolicy,
@@ -888,10 +889,10 @@ test('focus column anchors the hero and ranks four neighbors vertically', () => 
   assert.equal(solo.focusPosition.y, 4);
 });
 
-test('focus scale policy uses the same multiplier for center and related', () => {
-  assert.deepEqual(focusScalePolicy(3.2), {
+test('focus scale policy can size the hero and related tiles independently', () => {
+  assert.deepEqual(focusScalePolicy(3.2, 1.1), {
     center: 3.2,
-    related: 3.2,
+    related: 1.1,
   });
   assert.deepEqual(focusScalePolicy(2.5), {
     center: 2.5,
@@ -899,7 +900,7 @@ test('focus scale policy uses the same multiplier for center and related', () =>
   });
 });
 
-test('focus presentation is screen-space and identical across embedding spaces', () => {
+test('focus presentation uses 60% hero and 20% related viewport heights', () => {
   const viewport = {
     distance: 200,
     verticalFovRadians: Math.PI / 3,
@@ -907,20 +908,35 @@ test('focus presentation is screen-space and identical across embedding spaces',
     neighborCount: 3,
     baseHalfHeight: 16,
   };
+  const visibleHeight = 2 * 200 * Math.tan((Math.PI / 3) / 2);
   const video = focusPresentationForViewport(viewport);
   const pixel = focusPresentationForViewport(viewport);
-  assert.equal(video.scale, pixel.scale);
+  assert.equal(video.centerScale, pixel.centerScale);
+  assert.equal(video.relatedScale, pixel.relatedScale);
+  assert.equal(FOCUS_PRESENTATION_SCREEN.centerViewportFraction, 0.6);
+  assert.equal(FOCUS_PRESENTATION_SCREEN.relatedViewportFraction, 0.2);
+  assert.ok(Math.abs(video.centerScale * 32 - visibleHeight * 0.6) < 1e-6);
+  assert.ok(Math.abs(video.relatedScale * 32 - visibleHeight * 0.2) < 1e-6);
+  assert.ok(video.centerScale > video.relatedScale);
   assert.equal(video.columnGap, pixel.columnGap);
-  assert.equal(video.rowGap, pixel.rowGap);
-  assert.equal(video.distanceSpan, pixel.distanceSpan);
   assert.ok(video.columnGap > 0);
   assert.ok(video.rowGap > 0);
-  const far = focusPresentationForViewport({ ...viewport, distance: 800 });
-  const near = focusPresentationForViewport({ ...viewport, distance: 80 });
-  assert.ok(Math.abs(far.columnGap / far.scale - near.columnGap / near.scale) < 1e-6);
+  const far = focusPresentationForViewport({ ...viewport, distance: 240 });
+  const near = focusPresentationForViewport({ ...viewport, distance: 120 });
+  assert.ok(Math.abs(far.columnGap / near.columnGap - 2) < 1e-6);
+  assert.ok(Math.abs(far.centerScale / near.centerScale - 2) < 1e-6);
+  assert.ok(Math.abs(far.columnGap / far.centerScale - near.columnGap / near.centerScale) < 1e-6);
   const solo = focusPresentationForViewport({ ...viewport, neighborCount: 0 });
-  assert.ok(solo.scale >= video.scale);
+  assert.equal(solo.centerScale, video.centerScale);
   assert.equal(FOCUS_PRESENTATION_SCREEN.columnGapPx, 24);
+});
+
+test('focus related header copy is CLOSEST VIDEO or CLOSEST LABEL', () => {
+  assert.equal(focusRelatedHeaderCopy('video', '3d'), 'CLOSEST VIDEO');
+  assert.equal(focusRelatedHeaderCopy('video-pixel', '2d-grid'), 'CLOSEST VIDEO');
+  assert.equal(focusRelatedHeaderCopy('beams', 'video'), 'CLOSEST VIDEO');
+  assert.equal(focusRelatedHeaderCopy('label', '3d'), 'CLOSEST LABEL');
+  assert.equal(focusRelatedHeaderCopy('beams', 'keyword'), 'CLOSEST LABEL');
 });
 
 test('focus badges sit to the right of related thumbs', () => {

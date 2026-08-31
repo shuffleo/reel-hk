@@ -205,6 +205,8 @@ async function main() {
         ribbonCount: window.__focusRibbons.filter((mesh) => mesh.visible !== false).length,
         badgeCount: window.__focusBadges.length,
         badgeScreenHeight,
+        header: document.getElementById('focus-related-header')?.textContent?.trim() ?? '',
+        headerHidden: document.getElementById('focus-related-header')?.hidden ?? true,
         hudVisible: document.getElementById('hover-detail')?.classList.contains('is-visible') ?? false,
         tileCount: document.querySelectorAll('.hover-detail-thumbnail').length,
         tileRadius: tileStyle?.borderTopLeftRadius ?? null,
@@ -213,11 +215,17 @@ async function main() {
       };
     });
 
-    if (overlay.ribbonCount < 1) {
-      throw new Error(`Expected focus connector ribbons, found ${overlay.ribbonCount}`);
+    if (overlay.ribbonCount !== 0) {
+      throw new Error(`Expected no focus connector ribbons, found ${overlay.ribbonCount}`);
     }
     if (overlay.badgeCount < 1) {
       throw new Error('Expected numeric similarity badges in focus');
+    }
+    if (overlay.header !== 'CLOSEST LABEL' || overlay.headerHidden) {
+      throw new Error(`Focus header was ${JSON.stringify({
+        header: overlay.header,
+        hidden: overlay.headerHidden,
+      })}, expected CLOSEST LABEL`);
     }
     if (overlay.badgeScreenHeight < 18 || overlay.badgeScreenHeight > 48) {
       throw new Error(
@@ -237,8 +245,10 @@ async function main() {
     }
 
     mkdirSync(join(root, 'tmp'), { recursive: true });
+    mkdirSync('/opt/cursor/artifacts/screenshots', { recursive: true });
     const png = await page.screenshot({ fullPage: false });
     writeFileSync(screenshotPath, png);
+    writeFileSync('/opt/cursor/artifacts/screenshots/focus-label-3d.png', png);
 
     if (pageErrors.length > 0) {
       throw new Error(`Page errors: ${pageErrors.join('; ')}`);
@@ -247,6 +257,7 @@ async function main() {
       'Focus label UI check passed:',
       `ribbons=${overlay.ribbonCount}`,
       `badges=${overlay.badgeCount}`,
+      `header=${overlay.header}`,
       `badgePx=${overlay.badgeScreenHeight.toFixed(1)}`,
       screenshotPath,
     );

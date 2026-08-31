@@ -8,6 +8,7 @@
     "test:js": "node --test tests/js/*.test.js",
     "test:welcome-ui": "node scripts/check_welcome_ui.mjs",
     "test:focus-ui": "node scripts/check_focus_label_ui.mjs",
+    "test:focus-video-ui": "node scripts/check_focus_video_ui.mjs",
     "test:keyboard-ui": "node scripts/check_keyboard_navigation_ui.mjs",
     "test:colorize-ui": "node scripts/check_colorize_ui.mjs",
     "test:fit-ui": "node scripts/check_fit_idempotent_ui.mjs",

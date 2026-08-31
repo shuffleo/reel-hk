@@ -51,8 +51,8 @@ export const MOTION = Object.freeze({
 });
 
 export const FOCUS_PRESENTATION_SCREEN = Object.freeze({
-  soloViewportFraction: 0.52,
-  columnViewportFraction: 0.72,
+  centerViewportFraction: 0.6,
+  relatedViewportFraction: 0.2,
   columnGapPx: 24,
   rowGapPx: 12,
   distanceSpanPx: 32,
@@ -1280,14 +1280,46 @@ export function unitScaleForImageAspect(imageAspect, planeAspect = 256 / 455) {
   return { x: imageAspect / plane, y: 1, z: 1 };
 }
 
-export function focusScalePolicy(viewportScale = 1) {
-  const safeViewportScale = Number.isFinite(viewportScale) && viewportScale > 0
-    ? viewportScale
+export function focusScalePolicy(centerScale = 1, relatedScale = centerScale) {
+  const safeCenter = Number.isFinite(centerScale) && centerScale > 0
+    ? centerScale
     : 1;
+  const safeRelated = Number.isFinite(relatedScale) && relatedScale > 0
+    ? relatedScale
+    : safeCenter;
   return {
-    center: safeViewportScale,
-    related: safeViewportScale,
+    center: safeCenter,
+    related: safeRelated,
   };
+}
+
+export function focusRelatedHeaderCopy(representation, layout) {
+  if (
+    representation === 'label'
+    || (representation === 'beams' && layout === 'keyword')
+  ) {
+    return 'CLOSEST LABEL';
+  }
+  return 'CLOSEST VIDEO';
+}
+
+function clampFocusScale(rawScale) {
+  return Math.min(
+    FOCUS_PRESENTATION_SCREEN.maxScale,
+    Math.max(FOCUS_PRESENTATION_SCREEN.minScale, rawScale),
+  );
+}
+
+function viewportWorldHeight(distance, verticalFovRadians) {
+  if (
+    !Number.isFinite(distance)
+    || distance <= 0
+    || !Number.isFinite(verticalFovRadians)
+    || verticalFovRadians <= 0
+  ) {
+    return 0;
+  }
+  return 2 * distance * Math.tan(verticalFovRadians / 2);
 }
 
 export function focusPresentationForViewport({
@@ -1296,6 +1328,7 @@ export function focusPresentationForViewport({
   viewportHeight,
   neighborCount = 0,
   baseHalfHeight,
+  relatedBaseHalfHeight,
 } = {}) {
   const count = Math.max(0, Math.floor(Number(neighborCount) || 0));
   const columnGap = worldHeightForScreenPixels(
@@ -1322,31 +1355,30 @@ export function focusPresentationForViewport({
     verticalFovRadians,
     viewportHeight,
   );
-  const visibleHeight = Number.isFinite(distance)
-    && distance > 0
-    && Number.isFinite(verticalFovRadians)
-    && verticalFovRadians > 0
-    ? 2 * distance * Math.tan(verticalFovRadians / 2)
-    : 0;
-  const fraction = count === 0
-    ? FOCUS_PRESENTATION_SCREEN.soloViewportFraction
-    : FOCUS_PRESENTATION_SCREEN.columnViewportFraction;
-  const available = visibleHeight * fraction;
-  const itemHeight = count === 0
-    ? available
-    : Math.max(0, (available - Math.max(0, count - 1) * rowGap) / count);
-  const settledHeight = Number.isFinite(baseHalfHeight) && baseHalfHeight > 0
+  const visibleHeight = viewportWorldHeight(distance, verticalFovRadians);
+  const centerHeight = visibleHeight * FOCUS_PRESENTATION_SCREEN.centerViewportFraction;
+  const relatedHeight = visibleHeight * FOCUS_PRESENTATION_SCREEN.relatedViewportFraction;
+  const settledCenter = Number.isFinite(baseHalfHeight) && baseHalfHeight > 0
     ? baseHalfHeight * 2
     : 0;
-  const rawScale = settledHeight > 0 && itemHeight > 0
-    ? itemHeight / settledHeight
+  const relatedBase = Number.isFinite(relatedBaseHalfHeight) && relatedBaseHalfHeight > 0
+    ? relatedBaseHalfHeight
+    : baseHalfHeight;
+  const settledRelated = Number.isFinite(relatedBase) && relatedBase > 0
+    ? relatedBase * 2
+    : 0;
+  const centerScale = settledCenter > 0 && centerHeight > 0
+    ? clampFocusScale(centerHeight / settledCenter)
     : 1;
-  const scale = Math.min(
-    FOCUS_PRESENTATION_SCREEN.maxScale,
-    Math.max(FOCUS_PRESENTATION_SCREEN.minScale, rawScale),
-  );
+  const relatedScale = count === 0
+    ? centerScale
+    : settledRelated > 0 && relatedHeight > 0
+      ? clampFocusScale(relatedHeight / settledRelated)
+      : centerScale;
   return {
-    scale,
+    scale: centerScale,
+    centerScale,
+    relatedScale,
     columnGap,
     rowGap,
     distanceSpan,

@@ -696,6 +696,22 @@ body:not(.tour-active) #tour-anchor {
     visibility: hidden;
 }
 
+#focus-related-header {
+    position: fixed;
+    z-index: 6;
+    pointer-events: none;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transform: translate(-50%, -100%);
+    white-space: nowrap;
+}
+#focus-related-header[hidden] {
+    display: none;
+}
+
 /* Hover detail HUD (bottom-left metadata) */
 #hover-detail {
     position: fixed;

@@ -107,19 +107,22 @@ test('label HUD tiles preview muted video without becoming focus targets', () =>
   assert.doesNotMatch(css, /\.hover-detail-thumbnail\s*\{[^}]*border-radius:\s*[1-9]/);
 });
 
-test('text focus uses ribbon connectors and screen-relative similarity badges', () => {
+test('text focus keeps similarity badges, hides ribbons, and names closest labels', () => {
   const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
-  assert.match(main, /focusRibbon: true/);
-  assert.match(main, /function orientFocusRibbon/);
+  assert.doesNotMatch(main, /focusRibbon: true/);
+  assert.doesNotMatch(main, /function orientFocusRibbon/);
   assert.match(main, /screenWorldHeight\(28\)/);
-  assert.match(main, /screenWorldHeight\(3\)/);
-  assert.match(main, /const fontSize = 24;/);
   assert.match(main, /focusPresentationForViewport/);
+  assert.match(main, /focusRelatedHeaderCopy/);
   assert.match(main, /focusBadgePosition/);
   assert.match(main, /dismissFocusOverlays/);
   assert.match(main, /MOTION_EASE\[MOTION\.overlayEase\]/);
-  assert.match(main, /highlightedMesh \|\| hoveredMesh/);
+  assert.match(main, /hoveredMesh \|\| highlightedMesh/);
+  assert.match(main, /material\.depthTest = false/);
   assert.match(main, /MOTION_EASE\[MOTION\.focusEase\]/);
+  assert.match(html, /id="focus-related-header"/);
+  assert.match(html, /最多三個最相關/);
+  assert.doesNotMatch(html, /四個最相關影片/);
 });
 
 test('object sizing has one screen-relative calibration path', () => {
