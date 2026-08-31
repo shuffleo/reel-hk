@@ -202,6 +202,21 @@ test('Explore groups filters and design controls into accordions', () => {
     .forEach((id) => assert.ok(design.includes(`id="${id}"`)));
 });
 
+test('welcome stills gate uses a percent bar before Free explore and Guided tour', () => {
+  const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
+  const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
+  assert.ok(html.includes('id="loading-bar-container"'));
+  assert.ok(html.includes('id="loading-bar-fill"'));
+  assert.ok(html.includes('id="loading-bar-percent"'));
+  assert.match(html, /id="start-button"[^>]*hidden/);
+  assert.match(html, /id="guided-tour-button"[^>]*hidden/);
+  assert.match(css, /#loading-bar-fill/);
+  assert.match(css, /#start-button\[hidden\]/);
+  assert.match(main, /function beginWelcomeLoad/);
+  assert.match(main, /prefetchExplorerVideos/);
+  assert.match(main, /prefetchUrls/);
+});
+
 test('Stats.js is vendored and mounted inside Debug only', () => {
   const statsScript = 'assets/vendor/stats.min.js';
   const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');

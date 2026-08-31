@@ -41,6 +41,13 @@ import {
     shouldAttachVideoTexture,
     shouldRestoreThumbnail,
 } from './hover-preview.js';
+import {
+    VIDEO_PREFETCH_CONCURRENCY,
+    prefetchUrls,
+    welcomeLoadTotal,
+    welcomePercent,
+    WELCOME_JSON_STEPS,
+} from './welcome-load.js';
 import { SITE_CONFIG } from './site-config.js';
 import { createTourController } from './tour-controller.js';
 import { applyTourStepActions } from './tour-step-runner.js';
@@ -175,6 +182,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let focusPlaybackUnmuted = false;
     let focusOpacityTweens = [];
     let explorerDataPromise = null;
+    let welcomeLoadedSteps = 0;
+    let welcomeTotalSteps = WELCOME_JSON_STEPS;
     const FOCUS_TRANSITION_DURATION = MOTION.focusMs;
     const FOCUS_OVERLAY_DURATION = MOTION.overlayMs;
     const MOTION_EASE = Object.freeze({
@@ -194,6 +203,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const preloader = document.getElementById('preloader-modal');
     const startButton = document.getElementById('start-button');
     const guidedTourButton = document.getElementById('guided-tour-button');
+    const loadingBarContainer = document.getElementById('loading-bar-container');
+    const loadingBarFill = document.getElementById('loading-bar-fill');
+    const loadingBarPercent = document.getElementById('loading-bar-percent');
     const canvasContainer = document.getElementById('canvas-container');
     const crosshairOverlay = document.getElementById('crosshair-overlay');
     const crosshairHorizontal = document.getElementById('crosshair-horizontal');
@@ -1086,8 +1098,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     hydrateIcons();
     initializeViewSettings();
+    beginWelcomeLoad();
     ensureExplorerData().catch((error) => {
         debugLog('Explorer preload failed', { message: error.message });
+        finishWelcomeLoad();
     });
     startButton.addEventListener('click', () => startApplication('free'));
     guidedTourButton.addEventListener('click', () => startApplication('guided'));
@@ -1457,6 +1471,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 videos: videos.length,
                 labels: labels.length,
             });
+            welcomeTotalSteps = welcomeLoadTotal(videos.length);
+            markWelcomeStep();
             const taxonomySpec = artifacts?.beamsTaxonomy;
             if (
                 !taxonomySpec
@@ -1546,6 +1562,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 await fetchJsonArtifact(placeholderSpec.path, placeholderSpec.sha256),
                 videos.map((video) => video.id),
             );
+            markWelcomeStep();
             videos = videos.map((video) => ({
                 ...video,
                 coordinates2d: videoCoordinates.get(video.id),
@@ -1607,26 +1624,76 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function renderWelcomeProgress() {
+        const percent = welcomePercent(welcomeLoadedSteps, welcomeTotalSteps);
+        if (loadingBarFill) loadingBarFill.style.width = `${percent}%`;
+        if (loadingBarPercent) loadingBarPercent.textContent = `${percent}%`;
+        loadingBarContainer?.setAttribute('aria-valuenow', String(percent));
+    }
+
+    function markWelcomeStep() {
+        welcomeLoadedSteps += 1;
+        renderWelcomeProgress();
+    }
+
+    function beginWelcomeLoad() {
+        startButton.hidden = true;
+        guidedTourButton.hidden = true;
+        if (loadingBarContainer) {
+            loadingBarContainer.hidden = false;
+            loadingBarContainer.setAttribute('role', 'progressbar');
+            loadingBarContainer.setAttribute('aria-valuemin', '0');
+            loadingBarContainer.setAttribute('aria-valuemax', '100');
+        }
+        welcomeLoadedSteps = 0;
+        welcomeTotalSteps = WELCOME_JSON_STEPS;
+        renderWelcomeProgress();
+    }
+
+    function finishWelcomeLoad() {
+        welcomeLoadedSteps = welcomeTotalSteps;
+        renderWelcomeProgress();
+        if (loadingBarContainer) loadingBarContainer.hidden = true;
+        startButton.hidden = false;
+        guidedTourButton.hidden = false;
+    }
+
     function preloadExplorerThumbnails() {
         if (globalThis.THREE?.Cache) {
             THREE.Cache.enabled = true;
         }
         return Promise.all(videos.map((video) => new Promise((resolve) => {
-            if (!video.thumbnailPath) {
+            const finish = () => {
+                markWelcomeStep();
                 resolve();
+            };
+            if (!video.thumbnailPath) {
+                finish();
                 return;
             }
             const image = new Image();
             image.decoding = 'async';
-            image.onload = () => resolve();
-            image.onerror = () => resolve();
+            image.onload = finish;
+            image.onerror = finish;
             image.src = video.thumbnailPath;
         })));
     }
 
+    function prefetchExplorerVideos() {
+        const urls = videos.map((video) => video.videoPath).filter(Boolean);
+        prefetchUrls(urls, { concurrency: VIDEO_PREFETCH_CONCURRENCY }).catch((error) => {
+            debugLog('Video prefetch failed', { message: error.message });
+        });
+    }
+
     function ensureExplorerData() {
         if (!explorerDataPromise) {
-            explorerDataPromise = loadVideoData().then(() => preloadExplorerThumbnails());
+            explorerDataPromise = loadVideoData()
+                .then(() => preloadExplorerThumbnails())
+                .then(() => {
+                    finishWelcomeLoad();
+                    prefetchExplorerVideos();
+                });
         }
         return explorerDataPromise;
     }

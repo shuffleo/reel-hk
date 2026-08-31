@@ -134,6 +134,7 @@ async function main() {
       };
     });
 
+    await page.waitForSelector('#start-button', { state: 'visible', timeout: 30000 });
     await page.click('#start-button');
     await page.waitForFunction(
       () => (window.__sceneNodes ?? []).length > 0,

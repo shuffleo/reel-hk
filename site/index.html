@@ -19,11 +19,14 @@
             <br><br>使用滑鼠探索，或切換 Orbit 自動旋轉模式。
         </p>
         <div id="preloader-interactive-area">
-            <div id="loading-bar-container" style="display: none;">
-                <div id="loading-bar-fill"></div>
+            <div id="loading-bar-container" hidden>
+                <div id="loading-bar-track">
+                    <div id="loading-bar-fill"></div>
+                </div>
+                <div id="loading-bar-percent">0%</div>
             </div>
-            <button id="start-button" type="button">Free explore</button>
-            <button id="guided-tour-button" type="button">Guided tour</button>
+            <button id="start-button" type="button" hidden>Free explore</button>
+            <button id="guided-tour-button" type="button" hidden>Guided tour</button>
         </div>
     </div>
 

@@ -209,6 +209,7 @@ async function main() {
       globalThis.THREE.Scene.prototype = OriginalScene.prototype;
     });
 
+    await page.waitForSelector('#start-button', { state: 'visible', timeout: 30000 });
     await page.click('#start-button');
     await page.waitForTimeout(4000);
     await checkLayout(page, 'Video 3D', { videos: 8 });
