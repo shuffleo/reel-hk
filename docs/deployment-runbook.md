@@ -10,6 +10,7 @@ Run these commands from the repository root:
 
 ```bash
 npm ci
+python3 -m pip install -r scripts/requirements-ci.txt
 npm test
 python3 scripts/validate_committed_data.py
 python3 scripts/benchmark_video_encoders.py
