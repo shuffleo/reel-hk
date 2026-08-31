@@ -7,6 +7,7 @@ export const NAV_MINIMIZED_STORAGE_KEY = 'ui.navMinimized';
 export const VIEW_CONTROLS_MINIMIZED_STORAGE_KEY = 'ui.viewControlsMinimized';
 export const COLORIZE_STORAGE_KEY = 'ui.colorizeMode';
 export const COLORIZE_MODES = Object.freeze(['off', 'source', 'category']);
+/** Exclusive source vs category overlay fills. See planning/explorer-design-defaults.md. */
 export const COLORIZE_SOURCE_FILLS = Object.freeze({
   AI: '#3d7eff',
   Human: '#f5d547',

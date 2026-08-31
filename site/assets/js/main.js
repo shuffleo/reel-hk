@@ -171,6 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let objectPositionTweens = [];
     let cameraPositionTween = null;
     let targetTween = null;
+    // Per-view sliders. v3 after BEAMS polish — see planning/explorer-design-defaults.md
     const VIEW_SETTINGS_STORAGE_KEY = 'ui.viewSettings.v3';
     let viewSettingsByKey = {};
     const navigationSettings = {

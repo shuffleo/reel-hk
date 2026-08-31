@@ -9,6 +9,7 @@ export const LAYOUTS = Object.freeze([
 ]);
 export const EMBEDDING_LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter']);
 export const BEAMS_LAYOUTS = Object.freeze(['keyword', 'video']);
+/** Layout of `video-pixel` only — not a fifth space. See README and docs/data-schema.md. */
 export const PIXEL_ANALYSIS_LAYOUT = 'analysis';
 export const BEAMS_CODES = Object.freeze(['B', 'E', 'A', 'M', 'S']);
 
@@ -25,6 +26,7 @@ export const VIEW_SETTING_RANGES = Object.freeze({
   similarityDim: Object.freeze({ min: 0, max: 1, step: 0.05 }),
 });
 
+/** HTML zoom max. Reachable only if minDistance = fitDistance / (max/100). */
 export const MAX_ZOOM_PERCENT = 1500;
 export const PLACEHOLDER_TINT_FEATURES = Object.freeze([
   'IP_RMean',
@@ -58,6 +60,7 @@ export const MOTION = Object.freeze({
   panMs: 280,
 });
 
+/** Focus column: hero 60% vh, related 20% vh. See planning/explorer-design-defaults.md. */
 export const FOCUS_PRESENTATION_SCREEN = Object.freeze({
   centerViewportFraction: 0.6,
   relatedViewportFraction: 0.2,
@@ -1131,6 +1134,7 @@ export function minDistanceForMaxZoom(
   return fitDistance / (maxZoomPercent / 100);
 }
 
+/** Freeze layout extents so the next Fit does not measure screen-scaled size. */
 export function stampLayoutFitExtents(userData) {
   if (!userData || typeof userData !== 'object') {
     throw new Error('userData is required');

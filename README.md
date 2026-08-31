@@ -2,33 +2,38 @@
 
 An exploratory artefact from the 20 July 2025 Réel 香港：油麻地 AI 遊 walking tour and workshop. It places 140 Recraft + Kling videos and 60 Human-captured participant videos in a joint Three.js image latent space using CLIP embeddings and t-SNE coordinates.
 
-The site provides three explicit spaces: Video Embedding, Pixel Information,
-and Text Embedding. Their coordinates and cosine scores remain separate and are
-not cross-comparable.
+The site provides four explicit spaces: Video Embedding, Pixel Information,
+Text Embedding, and BEAMS. Their coordinates and cosine scores remain separate
+and are not cross-comparable. **Analysis** is a layout of Pixel Information,
+not a fifth space.
 
 Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Analytics work and the ImagePlot still-image browser (v2.2). ImagePlot is a methodological reference only: its formulas were independently reimplemented for this repository’s committed thumbnails. ImagePlot itself is a still-image tool, not a video/text backend, and its UI was not copied.
 
 ## Experience
 
-- Video Embedding, Pixel Information, and Text Embedding spaces
-- 3D, 2D Grid, and 2D Scatter layouts for every space
-- Text-only BEAMS layout
-- Orbit and direct mouse navigation
+- Video Embedding, Pixel Information, Text Embedding, and BEAMS spaces
+- 3D, 2D Grid, and 2D Scatter layouts for embedding spaces
+- Pixel Information also has **Analysis**: a 12-card Observable Plot grid
+  (pinned `@observablehq/plot@0.6.17`; see
+  [Plot getting started](https://observablehq.com/plot/getting-started))
+- BEAMS Keyword and Video layouts (taxonomy grids; thumbs under keywords)
+- Orbit and direct mouse navigation (disabled on Analysis)
 - True separately reduced 2D Video, Pixel, and Text projections when selected
 - Offline Pixel 2D/3D projections from still-frame ImagePlot-parity features (separate `video-pixel-v1` namespace)
 - Projection-aware 2D grids with configurable items per row
-- BEAMS: five horizontal keyword grids (B/E/A/M/S), three labels per row, sidebar spacing controls
+- BEAMS: five horizontal keyword grids (B/E/A/M/S), three labels per row, left-aligned titles/labels, sidebar spacing controls
 - BEAM(S), label, AI/Human source, and AI pipeline filters
+- Exclusive Colorize Source (AI blue / Human yellow @ 60%) and Colorize Category overlays that fade on hover play
 - Live label sizing, collision-free grid spacing, scatter spread, cosine-neighborhood threshold, and dim strength
-- Numeric zoom and screen-space pan steppers synchronized with Fit and mouse controls
+- Numeric zoom up to 1500% (`minDistance = fitDistance / 15`) and screen-space pan steppers synchronized with Fit
+- View pose: readonly copy chip (hover “Copy to clipboard”; click copies; “Copied” then dismisses)
 - Same-space neighborhood links with configurable threshold and dimming
-- Per-space/layout visual settings with persisted thumbnail/label size, spacing,
-  threshold, and dimming defaults
+- Per-space/layout visual settings persisted under `ui.viewSettings.v3`
 - Explore sidebar Filter and Design accordions with a sticky header
+- Welcome stills-gate: percent bar until JSON + thumbnails + 8×8 placeholders load, then Free explore / Guided tour; WebMs prefetch in the background via a `fetch` pool (one hover `<video>`)
 - Hover HUD stable IDs for guided-tour anchoring
-- Focus mode: tap a node to frame a HUD-aware hero with three ranked neighbors
-  on the right, lock navigation, and restore pre-focus position, scale, and
-  camera state on exit
+- Focus mode: hero ≈ 60% viewport height, 1–3 related tiles ≈ 20% each, CLOSEST VIDEO or CLOSEST LABEL header, similarity **badges** (no connector ribbons)
+- Hovered/playing mesh draws on top (`renderOrder` + `depthTest = false`)
 - Focused Video muted autoplay with an accessible topbar unmute control, plus
   muted looping previews for related-video hover and label matching-video HUD
   tiles
@@ -49,6 +54,8 @@ private GitHub repository
 │       ├── data/video-index.v2.json  public video runtime index
 │       ├── data/label-index.v1.json  public text-label runtime index
 │       ├── data/imageplot-features.v1.json  compact still-frame feature sidecar
+│       ├── data/thumbnail-placeholders.v1.json  8×8 JPEG blur-ups (id join)
+│       ├── data/pixel-analysis.v1.json      Pixel Analysis layout cards
 │       ├── data/projections/        selected 2D/3D coordinates (CLIP/BGE + Pixel)
 │       ├── data/label-similarity-edges.v1.json
 │       ├── data/video-similarity-edges.v1.json
@@ -91,9 +98,10 @@ Video thumbnails are billboards and remain camera-facing during orbit, pan, and
 zoom. Fit uses a median-based target for the dominant cluster while retaining
 the full bounds needed to keep valid outliers visible. Canvas taps enter
 **focus mode** (not a modal): the selected node is centered in the usable
-viewport above the HUD and enlarges to a viewport-relative size; three
-same-space neighbors appear in a ranked right column. Connector length and
-white similarity labels communicate closeness, unrelated nodes fade out,
+viewport above the HUD and enlarges to about **60% of the viewport height**;
+one to three same-space neighbors appear at **20% height** in a ranked right
+column under CLOSEST VIDEO or CLOSEST LABEL. Similarity number badges stay on
+the related tiles; connector ribbons are not drawn. Unrelated nodes fade out,
 navigation locks, and Escape / center / empty background restores the exact
 pre-focus position, scale, and camera state. Filter changes exit focus before
 applying and fitting.
@@ -101,13 +109,30 @@ applying and fitting.
 Pixel Information uses offline PCA coordinates from ten curated still-frame
 ImagePlot features (`video-pixel-v1`) and Pixel-feature cosine edges. It is
 never presented as CLIP semantic similarity. The HUD shows five readable
-features; the full 77-feature sidecar remains an analysis artifact.
+features; the full 77-feature sidecar remains an analysis artifact. Mesh
+**tint** uses public ImagePlot `IP_RMean` / `IP_GMean` / `IP_BMean`; the 8×8
+**blur map** comes from `thumbnail-placeholders.v1.json`; the full still is
+`assets/images/thumbnails/…`. Do not re-run the 77-feature extractor just to
+tint meshes. Repeat Fit is a no-op (layout extents, not post-scale sizes).
 
-BEAMS mode is Text-only. It lays out five category grids horizontally
+Pixel **Analysis** is a layout of `video-pixel`, not a fifth space. It hides
+the WebGL canvas and renders twelve narrative cards from
+`pixel-analysis.v1.json` with Observable Plot 0.6.17. Rebuild that sidecar
+with `npm run publish:pixel-analysis` after findings/CSV changes. Do not mix
+CLIP/BGE edges into those charts; do not add Chart.js, ECharts, Plotly, or
+Vega-Lite without a new decision.
+
+BEAMS is its own space. Keyword lays out five category grids horizontally
 (B → E → A → M → S), places every keyword for that category at most three per
-row, and fades dimmed Chinese/English taxonomy headers in after the labels
-settle. The Design sidebar controls title size, inter-grid gap, and within-grid
-gap. Switching to Video or Pixel while BEAMS is active falls back to 2D Grid.
+row, left-aligns titles and labels, and fades Chinese/English taxonomy headers
+in after the labels settle (the same fade runs on Video layout). Hovering a
+Keyword label does **not** dim neighbors. Video layout stacks matching thumbs
+under each keyword; hovering a keyword there dims videos outside that cell.
+The Design sidebar controls title size, inter-grid gap, and within-grid gap
+(`ui.viewSettings.v3` defaults: Keyword label 40 / title 34 / inter 16 /
+within 4; Video thumb 0.5× / label 24 / title 32 / inter 24 / within 2).
+Switching to Video Embedding or Text while BEAMS is active falls back to that
+space’s default layout.
 
 Neighborhood edges are loaded separately for Video, Pixel, and Text. Hover and the
 guided tour can dim unrelated nodes and draw qualifying edges; tour focus and
@@ -118,6 +143,37 @@ representation/layout, focus-zooms stable video/label IDs, and shows forced
 neighborhoods. Stats.js and the timestamped 25-entry interaction/load log live
 in collapsed Debug details so the bottom-left corner stays free for the tour
 coach.
+
+### Explorer contracts for later iterations
+
+Do not “fix” these as bugs:
+
+- Fit must never measure screen-scaled `fitHalf*` for the next Fit; Pixel 3D
+  must not grow a second special Fit path if the shared path already holds.
+- Zoom HTML `max` is a lie unless `minDistance` tracks
+  `fitDistance / (maxZoom/100)` (1500% → `/ 15`).
+- Hover z-order needs `depthTest = false` on transparent billboards;
+  `renderOrder` alone is not enough.
+- Video prefetch is HTTP cache (`fetch` pool), not N media elements; hover
+  and focus keep one `<video>`.
+- Colorize source vs category is exclusive; overlay is a mesh plane at 0.6,
+  not a baked texture (`ui.colorizeMode`).
+- BEAMS Keyword has **no** label-hover dim; group dim is Video-layout keyword
+  hover only.
+- Focus badges stay; ribbons stay gone; header copy is CLOSEST VIDEO vs
+  CLOSEST LABEL.
+- Analysis charts read published JSON + existing `IP_*` with **Observable
+  Plot** 0.6.17 ([getting started](https://observablehq.com/plot/getting-started),
+  [interactions](https://observablehq.com/plot/features/interactions)). Do not
+  mix CLIP/BGE edges into Pixel Analysis; do not copy ImagePlot UI; do not add
+  Vega-Lite / Chart.js / ECharts without a new decision.
+- View settings key is `ui.viewSettings.v3`; do not silently reuse `v2`.
+- Blur-up regenerate: thumbs change → `npm run build:placeholders` → manifest
+  hashes → `validate:committed`. Means can stay ImagePlot RGB if thumbs are
+  the same files.
+
+Canonical size/distance numbers: [`planning/explorer-design-defaults.md`](planning/explorer-design-defaults.md).
+Artifact field names: [`docs/data-schema.md`](docs/data-schema.md).
 
 ## BEAM(S)
 
@@ -249,6 +305,8 @@ Metadata is formatted UTF-8 JSON and can be edited without extra software:
 
 - `site/assets/data/video-index.v2.json`: public joint Video runtime records
 - `site/assets/data/label-index.v1.json`: public multilingual Label runtime records
+- `site/assets/data/thumbnail-placeholders.v1.json`: 8×8 JPEG blur-ups (`npm run build:placeholders`)
+- `site/assets/data/pixel-analysis.v1.json`: Pixel Analysis cards (`npm run publish:pixel-analysis`)
 - `data/participant-media.json`: private participant archive and lossless raw-tag source
 - `data/beams-taxonomy.json`: canonical taxonomy
 - `data/beams-tag-mappings.json`: approved participant BEAM(S) mappings
@@ -320,7 +378,8 @@ title size, Grid items per row, scatter spread, cosine edge threshold,
 unrelated-node dim strength, crosshair, and camera navigation); changing the
 embedding model or reducer parameters
 requires an offline rebuild. The default related thresholds are `0.80` for
-Video and `0.61` for Label/Text; both remain adjustable at runtime.
+Video, `0.61` for Label/Text/BEAMS, and `0.85` for Pixel; all remain adjustable
+at runtime.
 
 Review-only semantic experiments use saved embeddings and never overwrite the
 active Pages bundle:

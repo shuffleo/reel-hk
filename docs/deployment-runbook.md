@@ -58,14 +58,27 @@ Before promoting a new semantic bundle:
    `site/assets/data`. A failed promotion leaves the previous runtime bundle
    untouched.
 6. Serve the staged/active `site/` locally and check Video Embedding, Pixel
-   Information, and Text Embedding in 3D, 2D Grid, and 2D Scatter; check
-   Text-only BEAMS before committing or deploying. Confirm per-space/layout
-   Design defaults, persisted slider changes, Filter/Design accordions,
-   compact topbar collapse without a duplicate Explore title, focus mode
-   entry/exit, three-neighbor HUD-aware composition, related hover playback,
+   Information, and Text Embedding in 3D, 2D Grid, and 2D Scatter; check BEAMS
+   Keyword and Video; check Pixel → Analysis. Confirm per-space/layout Design
+   defaults (`ui.viewSettings.v3`), persisted slider changes, Filter/Design
+   accordions, compact topbar collapse without a duplicate Explore title,
+   focus mode entry/exit (60%/20%, badges, CLOSEST VIDEO / CLOSEST LABEL),
+   related hover playback, exclusive Colorize Source/Category overlays,
    pipeline + AI/Human filters, curated Pixel HUD fields, screen-relative
-   sizing, BEAMS title fade/size control, and muted focused-video autoplay
-   with topbar unmute.
+   sizing, BEAMS title fade/size control, Fit as a no-op on repeat, zoom to
+   1500%, and muted focused-video autoplay with topbar unmute.
+
+Placeholder blur-ups and Pixel Analysis cards are additive sidecars, not
+selected with the CLIP/BGE reducer:
+
+```bash
+npm run build:placeholders
+npm run publish:pixel-analysis
+```
+
+Run both after committed thumbnails or ImagePlot findings change, then
+`npm run validate:committed`. Do not re-run the 77-feature extractor only to
+tint meshes.
 
 Do not copy candidate files directly into `site/assets/data`. Do not select a
 new Video encoder or Label model by “first passing” status; any selected model
@@ -86,13 +99,18 @@ Open <http://127.0.0.1:8000> and verify:
   active;
 - Pixel Information loads the validated `video-pixel-v1` 2D/3D coordinates and
   does not claim CLIP similarity;
+- Pixel → Analysis shows twelve Plot cards, hides the WebGL canvas, and does
+  not orbit/Fit/pan/zoom;
 - 2D Grid follows the selected projection, respects the items-per-row control,
   and keeps variable-size objects separated;
-- Label BEAMS shows five horizontal category grids with all keywords visible
-  and responds to inter-grid / within-grid spacing;
-- focus mode works across Video, Pixel, and Text (three related items,
-  HUD-aware hero/right composition, eased entry/exit with scale restoration,
-  related hover playback, similarity-coded connectors, Escape restores camera);
+- BEAMS Keyword shows five horizontal category grids with left-aligned titles
+  and labels; Keyword label hover does not dim; Video-layout keyword hover
+  dims other videos;
+- welcome stills-gate shows the percent bar until JSON + thumbnails +
+  placeholders load, then Free explore / Guided tour; WebMs prefetch after;
+- focus mode works across Video, Pixel, Text, and BEAMS Video (1–3 related
+  items, 60%/20% HUD-aware composition, badges not ribbons, Escape restores
+  camera);
 - Video, Pixel, and Text neighborhood thresholds, links, similarity labels,
   configurable dimming, filters, and scene rebuilds restore correctly;
 - Explore/Navigation start collapsed for a fresh browser profile;
