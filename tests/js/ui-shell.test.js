@@ -127,12 +127,13 @@ test('object sizing has one screen-relative calibration path', () => {
   assert.match(main, /worldHeightForScreenPixels/);
   assert.match(main, /function applyScreenRelativeObjectScales/);
   assert.match(main, /focusActive\s*\|\|\s*focusTransitioning/);
-  assert.match(main, /spaceEntranceActive/);
-  assert.match(main, /function maybePlaySpaceEntrance/);
-  assert.match(main, /visitedSpaces/);
+  assert.doesNotMatch(main, /spaceEntranceActive/);
+  assert.doesNotMatch(main, /function maybePlaySpaceEntrance/);
+  assert.doesNotMatch(main, /visitedSpaces/);
   assert.match(main, /ensureExplorerData/);
-  assert.match(main, /MOTION\.entranceStartScale/);
-  assert.match(main, /waitForEntranceMaps/);
+  assert.doesNotMatch(main, /MOTION\.entranceStartScale/);
+  assert.doesNotMatch(main, /waitForEntranceMaps/);
+  assert.match(main, /minDistanceForMaxZoom\(distance\)/);
   assert.match(main, /controls\.minDistance = Math\.min\(minimumZoom, controls\.maxDistance\)/);
   assert.match(main, /function applySeededLayoutPositions/);
   assert.match(main, /duration = MOTION\.layoutMs/);
@@ -171,6 +172,8 @@ test('navigation controls use icon placeholders with accessible labels', () => {
     .forEach((label) => assert.ok(navigation.includes(`aria-label="${label}"`)));
   assert.ok(navigation.includes('id="camera-pose-input"'));
   assert.ok(navigation.includes('View pose'));
+  assert.ok(navigation.includes('max="1500"'));
+  assert.ok(!navigation.includes('max="800"'));
 });
 
 test('Explore groups filters and design controls into accordions', () => {

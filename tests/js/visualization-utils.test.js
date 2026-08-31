@@ -18,6 +18,8 @@ import {
   createViewState,
   filterVisualizationNodes,
   fitCameraLimits,
+  minDistanceForMaxZoom,
+  MAX_ZOOM_PERCENT,
   focusScalePolicy,
   focusPresentationForViewport,
   focusBadgePosition,
@@ -167,11 +169,9 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.throws(() => viewSettingsFor('beams', '3d'), /only available for beams/);
 });
 
-test('motion tokens lock layout, entrance, focus, and fade durations', () => {
+test('motion tokens lock layout, focus, overlay, fade, and pan durations', () => {
   assert.equal(MOTION.layoutMs, 1500);
   assert.equal(MOTION.layoutEase, 'quadraticOut');
-  assert.equal(MOTION.entranceMs, 1500);
-  assert.equal(MOTION.entranceEase, 'quadraticOut');
   assert.equal(MOTION.focusMs, 720);
   assert.equal(MOTION.focusEase, 'cubicOut');
   assert.equal(MOTION.fadeMs, 360);
@@ -179,8 +179,9 @@ test('motion tokens lock layout, entrance, focus, and fade durations', () => {
   assert.equal(MOTION.overlayMs, 160);
   assert.equal(MOTION.overlayEase, 'quadraticOut');
   assert.equal(MOTION.panMs, 280);
-  assert.equal(MOTION.entranceStartScale, 10);
-  assert.equal(MOTION.entranceMapTimeoutMs, 8000);
+  assert.equal(MOTION.entranceStartScale, undefined);
+  assert.equal(MOTION.entranceMapTimeoutMs, undefined);
+  assert.equal(MOTION.entranceMs, undefined);
 });
 
 test('canvas pixel ratio covers retina and focus headroom without exceeding 4', () => {
@@ -649,12 +650,23 @@ test('fitCameraLimits expands the camera range for large scatter layouts', () =>
 });
 
 test('numeric zoom uses the latest fit as a 100 percent baseline', () => {
+  assert.equal(MAX_ZOOM_PERCENT, 1500);
+  assert.equal(minDistanceForMaxZoom(300), 20);
+  assert.equal(minDistanceForMaxZoom(1500), 100);
   assert.equal(cameraDistanceForZoom(200, 100, 70, 1400), 200);
   assert.equal(cameraDistanceForZoom(200, 200, 70, 1400), 100);
   assert.equal(cameraDistanceForZoom(200, 10, 70, 1400), 1400);
+  assert.equal(
+    cameraDistanceForZoom(300, 1500, minDistanceForMaxZoom(300), 1400),
+    20,
+  );
   assert.equal(zoomPercentageForDistance(200, 100), 200);
   assert.throws(
     () => cameraDistanceForZoom(0, 100),
+    /fit distance must be positive/,
+  );
+  assert.throws(
+    () => minDistanceForMaxZoom(0),
     /fit distance must be positive/,
   );
 });

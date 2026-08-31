@@ -72,15 +72,15 @@ From `main.js` unless a later user value replaces them:
 - Shared 3D `layoutOptionsFor` scale `2.5` (Pixel 3D uses Video’s t-SNE reducer; no Pixel-only layout scale)
 - Initial `camera.position.z = 280`
 - Initial `controls.maxDistance = 1400`
-- Initial `controls.minDistance = 70` (Fit then sets `max(5, fitDistance * 0.2)`)
+- Initial `controls.minDistance = 70` (Fit then sets `minDistanceForMaxZoom(fitDistance)` = `fitDistance / 15` so 1500% is reachable)
 - Shared focus presentation (`FOCUS_PRESENTATION_SCREEN`): solo viewport fraction `0.52`, column `0.72`; gaps from screen pixels (`columnGapPx` 24, `rowGapPx` 12, `distanceSpanPx` 32, `badgePadPx` 8)
 - Focus scale policy: one multiplier for center and related (solo vs column, not Pixel vs Video)
 - Overlay dismiss: `MOTION.overlayMs = 160`
 
-Pixel 3D Fit/zoom uses dynamic `minDistance` from `fitDistance` plus an optional
+Pixel 3D Fit/zoom uses dynamic `minDistance` from `fitDistance / 15` plus an optional
 second Fit after screen-relative sizing. Do **not** invent a Pixel-only 3D
 layout scale default. Focus presentation stays screen-space even after the
-Pixel 3D cloud is large.
+Pixel 3D cloud is large. HTML zoom `#zoom-percentage-input` `max="1500"`.
 
 ## Motion tokens
 
@@ -89,13 +89,10 @@ JavaScript (`MOTION` in `visualization-utils.js`):
 | Token | Value | Use |
 |---|---|---|
 | `layoutMs` / `layoutEase` | 1500 / quadraticOut | Within-space layout `transformView` |
-| `entranceMs` / `entranceEase` | 1500 / quadraticOut | First-visit space entrance |
 | `focusMs` / `focusEase` | 720 / cubicOut | Focus enter/exit mesh and camera |
 | `overlayMs` / `overlayEase` | 160 / quadraticOut | Focus ribbon/badge dismiss |
 | `fadeMs` / `fadeEase` | 360 / quadraticOut | BEAMS title fade-in |
 | `panMs` | 280 | Keyboard/nav pan |
-| `entranceStartScale` | 10 | First-visit start vs settled `baseScale` |
-| `entranceMapTimeoutMs` | 8000 | Hold oversized pose until thumbnail maps attach |
 
 CSS (`:root` in `styles.css`):
 
@@ -108,11 +105,9 @@ CSS (`:root` in `styles.css`):
 | `--motion-ease-out` | cubic-bezier(0.22, 1, 0.36, 1) |
 | `--motion-ease-standard` | ease |
 
-Entrance (not settled defaults): first visit to a space starts at **10×**
-settled size (video/pixel meshes and label sprite height), holds until current
-space thumbnail maps are on the meshes or 8s timeout, then eases with
-`entranceMs`. Welcome starts `ensureExplorerData()` (JSON + JPG preload). Once
-per space per session; layout changes do not replay. Mixed BEAMS Video scenes
+Scene objects start at settled `baseScale`. There is no first-visit shrink
+(`entranceStartScale` removed). Welcome starts `ensureExplorerData()` (JSON +
+JPG preload). Layout changes tween with `layoutMs`. Mixed BEAMS Video scenes
 scale by object kind.
 
 HUD is always two columns. Label HUD: copy in column 1, all matching thumbs in
@@ -139,4 +134,4 @@ Spaces: `video`, `video-pixel`, `label`, `beams`. Embedding spaces use `3d` /
   B `#ff6b6b` ≈ 6.8, E `#ffd166` ≈ 13.0, A `#c77dff` ≈ 7.0,
   M `#4dabf7` ≈ 7.6, S `#64dfdf` ≈ 11.7. Category hues unchanged.
 - Focus similarity badges: white on near-black, on-screen height ≥22px.
-- Entrance dim (opacity 0.65) is temporary; settled opacity is 1.
+- Settled mesh/label opacity is 1 (no entrance dim).

@@ -52,6 +52,7 @@ import {
     createViewState,
     filterVisualizationNodes,
     fitCameraLimits,
+    minDistanceForMaxZoom,
     focusScalePolicy,
     focusPresentationForViewport,
     focusBadgePosition,
@@ -167,10 +168,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let preFocusScales = new Map();
     let focusPlaybackUnmuted = false;
     let focusOpacityTweens = [];
-    const visitedSpaces = new Set();
-    let spaceEntranceActive = false;
-    let spaceEntranceTweens = [];
-    let spaceEntranceGeneration = 0;
     let explorerDataPromise = null;
     const FOCUS_TRANSITION_DURATION = MOTION.focusMs;
     const FOCUS_OVERLAY_DURATION = MOTION.overlayMs;
@@ -1133,7 +1130,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // Create the active representation's objects
         renderActiveNodes();
         transformView(viewState.layout, { animate: false, fitAnimate: false });
-        maybePlaySpaceEntrance();
         tourController = createTourController({
             steps: DUMMY_TOUR_STEPS,
             driverFactory: createDriver,
@@ -1805,128 +1801,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function stopFocusOpacityTweens() {
         focusOpacityTweens.forEach((tween) => tween.stop());
         focusOpacityTweens = [];
-    }
-
-    function stopSpaceEntranceTweens({ settle = true } = {}) {
-        spaceEntranceGeneration += 1;
-        spaceEntranceTweens.forEach((tween) => tween.stop());
-        spaceEntranceTweens = [];
-        if (settle && spaceEntranceActive) {
-            activeObjects().forEach((object) => {
-                if (object.userData.baseScale) {
-                    object.scale.copy(object.userData.baseScale);
-                }
-                if (object.material) object.material.opacity = 1;
-            });
-        }
-        spaceEntranceActive = false;
-    }
-
-    function applyEntranceStartScale(object, settledScale) {
-        const startScale = MOTION.entranceStartScale;
-        object.material.transparent = true;
-        if (object.userData.kind === 'label') {
-            const aspect = object.userData.aspect
-                ?? (settledScale.y !== 0 ? settledScale.x / settledScale.y : 1);
-            const startHeight = settledScale.y * startScale;
-            object.scale.set(aspect * startHeight, startHeight, 1);
-            object.material.opacity = 0.65;
-            return;
-        }
-        object.scale.copy(settledScale).multiplyScalar(startScale);
-        object.material.opacity = 0.5;
-    }
-
-    function videoMeshMapReady(mesh) {
-        return Boolean(
-            mesh.userData.thumbnailTexture
-            || (mesh.material?.map && mesh.userData.kind === 'video')
-        );
-    }
-
-    function waitForEntranceMaps(objects, generation) {
-        const videoObjects = objects.filter((object) => object.userData.kind === 'video');
-        if (videoObjects.length === 0) return Promise.resolve();
-        const timeoutMs = MOTION.entranceMapTimeoutMs;
-        const started = performance.now();
-        return new Promise((resolve) => {
-            const check = () => {
-                if (generation !== spaceEntranceGeneration) {
-                    resolve();
-                    return;
-                }
-                const ready = videoObjects.every(videoMeshMapReady);
-                const timedOut = performance.now() - started >= timeoutMs;
-                if (ready || timedOut) {
-                    resolve();
-                    return;
-                }
-                requestAnimationFrame(check);
-            };
-            check();
-        });
-    }
-
-    async function maybePlaySpaceEntrance() {
-        const representation = viewState.representation;
-        if (
-            visitedSpaces.has(representation)
-            || focusActive
-            || focusTransitioning
-            || !camera
-            || !controls
-        ) {
-            return;
-        }
-        const objects = activeObjects().filter((object) => object.visible);
-        if (objects.length === 0) return;
-        visitedSpaces.add(representation);
-        stopSpaceEntranceTweens({ settle: false });
-        const generation = spaceEntranceGeneration;
-        spaceEntranceActive = true;
-        objects.forEach((object) => {
-            const settledScale = object.userData.baseScale?.clone() ?? object.scale.clone();
-            object.userData.baseScale = settledScale.clone();
-            applyEntranceStartScale(object, settledScale);
-        });
-        debugLog('Space entrance holding', { representation, count: objects.length });
-        await waitForEntranceMaps(objects, generation);
-        if (generation !== spaceEntranceGeneration || !spaceEntranceActive) return;
-        const ease = MOTION_EASE[MOTION.entranceEase];
-        const duration = MOTION.entranceMs;
-        objects.forEach((object) => {
-            const settledScale = object.userData.baseScale;
-            if (!settledScale) return;
-            const scaleTween = new TWEEN.Tween(object.scale)
-                .to(
-                    { x: settledScale.x, y: settledScale.y, z: settledScale.z },
-                    duration,
-                )
-                .easing(ease)
-                .start();
-            const opacityTween = new TWEEN.Tween(object.material)
-                .to({ opacity: 1 }, duration)
-                .easing(ease)
-                .start();
-            spaceEntranceTweens.push(scaleTween, opacityTween);
-        });
-        const completionTween = new TWEEN.Tween({ progress: 0 })
-            .to({ progress: 1 }, duration)
-            .easing(ease)
-            .onComplete(() => {
-                if (generation !== spaceEntranceGeneration) return;
-                spaceEntranceActive = false;
-                spaceEntranceTweens = [];
-                objects.forEach((object) => {
-                    if (object.userData.baseScale) {
-                        object.scale.copy(object.userData.baseScale);
-                    }
-                    if (object.material) object.material.opacity = 1;
-                });
-            })
-            .start();
-        spaceEntranceTweens.push(completionTween);
-        debugLog('Space entrance started', { representation, count: objects.length });
     }
 
     function tweenMaterialOpacity(
@@ -2946,10 +2820,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (focusActive && mesh.userData.focusBaseScale) {
             const focusScalar = mesh.userData.focusBaseScale.y / (unitScale.y || 1);
             mesh.userData.focusBaseScale = unitScale.clone().multiplyScalar(focusScalar);
-            if (!spaceEntranceActive) mesh.scale.copy(mesh.userData.focusBaseScale);
+            mesh.scale.copy(mesh.userData.focusBaseScale);
             return;
         }
-        if (!focusActive && !focusTransitioning && !spaceEntranceActive) {
+        if (!focusActive && !focusTransitioning) {
             mesh.scale.copy(mesh.userData.baseScale);
         }
     }
@@ -3249,7 +3123,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (
             focusActive
             || focusTransitioning
-            || spaceEntranceActive
             || !Number.isFinite(distance)
             || distance <= 0
             || !camera
@@ -3658,7 +3531,6 @@ document.addEventListener('DOMContentLoaded', () => {
         updateVideoCount();
         renderActiveNodes();
         transformView(viewState.layout, { animate: false, fitAnimate: false });
-        maybePlaySpaceEntrance();
     }
 
 
@@ -3897,7 +3769,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function stopViewTweens() {
-        stopSpaceEntranceTweens();
         objectPositionTweens.forEach((tween) => tween.stop());
         objectPositionTweens = [];
         stopCameraTweens();
@@ -4348,7 +4219,7 @@ document.addEventListener('DOMContentLoaded', () => {
         navigationSettings.fitDistance = distance;
         zoomPercentageInput.value = '100';
         if (controls) {
-            const minimumZoom = Math.max(5, distance * 0.2);
+            const minimumZoom = minDistanceForMaxZoom(distance);
             controls.minDistance = Math.min(minimumZoom, controls.maxDistance);
         }
         stopCameraTweens();

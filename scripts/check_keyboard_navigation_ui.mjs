@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Browser UI check: verify keyboard pan shortcuts use the same camera path as
- * the bottom-right navigation buttons and that the zoom ceiling is 800%.
+ * the bottom-right navigation buttons and that the zoom ceiling is 1500%.
  */
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
@@ -76,6 +76,15 @@ async function main() {
     await page.click('#start-button');
     await page.waitForTimeout(7000);
 
+    await page.click('#navigation-panel-toggle');
+    await page.waitForSelector('#zoom-percentage-input', { state: 'visible' });
+    await page.evaluate(() => {
+      if (!window.__orbitControls) return;
+      window.__orbitControls.autoRotate = false;
+      window.__orbitControls.enableDamping = false;
+    });
+    await page.waitForTimeout(200);
+
     const initial = await page.evaluate(() => ({
       zoomMax: document.getElementById('zoom-percentage-input')?.max,
       pose: document.getElementById('camera-pose-input')?.value,
@@ -90,8 +99,8 @@ async function main() {
         z: window.__orbitControls.target.z,
       },
     }));
-    if (initial.zoomMax !== '800') {
-      throw new Error(`Zoom max was ${initial.zoomMax}, expected 800`);
+    if (initial.zoomMax !== '1500') {
+      throw new Error(`Zoom max was ${initial.zoomMax}, expected 1500`);
     }
     if (!/^p:-?\d/.test(initial.pose ?? '')) {
       throw new Error(`View pose was missing after start: ${initial.pose}`);
@@ -124,14 +133,28 @@ async function main() {
       throw new Error('ArrowRight did not move the camera target');
     }
 
-    await page.locator('#zoom-percentage-input').fill('800');
+    await page.locator('#zoom-percentage-input').fill('1500');
+    await page.locator('#zoom-percentage-input').dispatchEvent('change');
     await page.locator('#zoom-percentage-input').blur();
     await page.waitForFunction(() => (
-      document.getElementById('zoom-percentage-input')?.value === '800'
+      document.getElementById('zoom-percentage-input')?.value === '1500'
     ));
     const zoomValue = await page.locator('#zoom-percentage-input').inputValue();
-    if (zoomValue !== '800') {
-      throw new Error(`Zoom input settled at ${zoomValue}, expected 800`);
+    if (zoomValue !== '1500') {
+      throw new Error(`Zoom input settled at ${zoomValue}, expected 1500`);
+    }
+    const zoomed = await page.evaluate(() => {
+      const controls = window.__orbitControls;
+      const distance = controls.object.position.distanceTo(controls.target);
+      return {
+        distance,
+        minDistance: controls.minDistance,
+      };
+    });
+    if (Math.abs(zoomed.distance - zoomed.minDistance) > 0.05) {
+      throw new Error(
+        `1500% zoom distance ${zoomed.distance} did not reach minDistance ${zoomed.minDistance}`,
+      );
     }
 
     const zoomedPose = await page.locator('#camera-pose-input').inputValue();

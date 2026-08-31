@@ -17,11 +17,11 @@ export const VIEW_SETTING_RANGES = Object.freeze({
   similarityDim: Object.freeze({ min: 0, max: 1, step: 0.05 }),
 });
 
+export const MAX_ZOOM_PERCENT = 1500;
+
 export const MOTION = Object.freeze({
   layoutMs: 1500,
   layoutEase: 'quadraticOut',
-  entranceMs: 1500,
-  entranceEase: 'quadraticOut',
   focusMs: 720,
   focusEase: 'cubicOut',
   fadeMs: 360,
@@ -29,8 +29,6 @@ export const MOTION = Object.freeze({
   overlayMs: 160,
   overlayEase: 'quadraticOut',
   panMs: 280,
-  entranceStartScale: 10,
-  entranceMapTimeoutMs: 8000,
 });
 
 export const FOCUS_PRESENTATION_SCREEN = Object.freeze({
@@ -1037,6 +1035,19 @@ export function fitCameraLimits(
     maxDistance: Math.max(minimumMaxDistance, requiredDistance),
     far: Math.max(minimumFar, requiredDistance + padding),
   };
+}
+
+export function minDistanceForMaxZoom(
+  fitDistance,
+  maxZoomPercent = MAX_ZOOM_PERCENT,
+) {
+  if (!Number.isFinite(fitDistance) || fitDistance <= 0) {
+    throw new Error('fit distance must be positive');
+  }
+  if (!Number.isFinite(maxZoomPercent) || maxZoomPercent <= 0) {
+    throw new Error('max zoom percent must be positive');
+  }
+  return fitDistance / (maxZoomPercent / 100);
 }
 
 export function cameraDistanceForZoom(

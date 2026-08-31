@@ -64,9 +64,10 @@ Open <http://127.0.0.1:8000> (or the deployed Pages URL) and confirm:
 - [ ] Orbit and Fit are hidden during focus; mute/unmute is hidden outside
       focused Video (the Unmute control uses `hidden` plus
       `.topbar-action[hidden] { display: none; }`);
-- [ ] first visit to each space starts at 10× settled size, holds until
-      thumbnails are on the meshes (or 8s), then shrinks once; returning to that
-      space, or changing layout inside it, stays settled;
+- [ ] first visit to each space starts at settled `baseScale` (no shrink-in);
+      layout changes tween with `layoutMs` and stay at settled size;
+- [ ] zoom ceiling is 1500% and Fit sets `minDistance = fitDistance / 15` so
+      that percentage is reachable in every space/layout;
 - [ ] chrome essential text is at least 12px; scene labels use drop shadow (no
       gray plate); BEAMS titles and focus similarity badges stay sharp;
 - [ ] Text/Video/Pixel focus connectors are visible ribbons; similarity numbers
