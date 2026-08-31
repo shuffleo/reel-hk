@@ -304,6 +304,11 @@ export function isAnalysisLayout(layout) {
   return layout === 'analysis';
 }
 
+/** True when leaving Pixel Analysis for any other layout (including a space change). */
+export function analysisLayoutShouldExit(currentLayout, nextLayout) {
+  return isAnalysisLayout(currentLayout) && !isAnalysisLayout(nextLayout);
+}
+
 export function beamsVideoKeywordHoverContext(
   labelId,
   instanceIds = [],

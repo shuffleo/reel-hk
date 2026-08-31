@@ -30,3 +30,18 @@ jobs:
         run: npm test
       - name: Validate committed JSON
         run: python3 scripts/validate_committed_data.py
+
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Playwright Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run hover, analysis space-switch, and focus UI checks
+        run: npm run test:ci-ui

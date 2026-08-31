@@ -93,6 +93,7 @@ import {
     isLayoutCompatibleWithRepresentation,
     isTaxonomyLayout,
     isAnalysisLayout,
+    analysisLayoutShouldExit,
     layoutBeams,
     layoutFocusColumn,
     layoutNodes,
@@ -738,6 +739,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hoverPreviewTexture.minFilter = THREE.LinearFilter;
             hoverPreviewTexture.magFilter = THREE.LinearFilter;
             mesh.material.map = hoverPreviewTexture;
+            mesh.material.color.set(0xffffff);
             mesh.material.needsUpdate = true;
             hoverPreviewAttached = true;
             if (shouldApplyHoverSourceAspect({
@@ -2151,9 +2153,35 @@ document.addEventListener('DOMContentLoaded', () => {
         return (object.userData.fitHalfHeight ?? meshHalfHeight) * scaleRatio;
     }
 
+    let focusRelatedHeaderTween = null;
+
     function hideFocusRelatedHeader() {
+        focusRelatedHeaderTween?.stop();
+        focusRelatedHeaderTween = null;
         if (!focusRelatedHeader) return;
         focusRelatedHeader.hidden = true;
+        focusRelatedHeader.style.opacity = '0';
+    }
+
+    function fadeFocusRelatedHeaderIn({
+        delay = FOCUS_TRANSITION_DURATION,
+        duration = MOTION.fadeMs,
+    } = {}) {
+        if (!focusRelatedHeader || focusNeighborIds.length === 0) return;
+        focusRelatedHeaderTween?.stop();
+        focusRelatedHeader.style.opacity = '0';
+        focusRelatedHeader.hidden = false;
+        const state = { opacity: 0 };
+        focusRelatedHeaderTween = new TWEEN.Tween(state)
+            .to({ opacity: 1 }, duration)
+            .delay(delay)
+            .easing(MOTION_EASE[MOTION.fadeEase])
+            .onUpdate(() => {
+                if (focusRelatedHeader) {
+                    focusRelatedHeader.style.opacity = String(state.opacity);
+                }
+            })
+            .start();
     }
 
     function updateFocusRelatedHeader() {
@@ -2177,7 +2205,6 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         world.project(camera);
         if (world.z < -1 || world.z > 1) {
-            hideFocusRelatedHeader();
             return;
         }
         focusRelatedHeader.textContent = focusRelatedHeaderCopy(
@@ -2186,7 +2213,6 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         focusRelatedHeader.style.left = `${(world.x * 0.5 + 0.5) * window.innerWidth}px`;
         focusRelatedHeader.style.top = `${(-world.y * 0.5 + 0.5) * window.innerHeight}px`;
-        focusRelatedHeader.hidden = false;
     }
 
     function updateSimilarityLines() {
@@ -2768,6 +2794,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         if (isVideo) {
             startHoverVideoPreview(object, { allowUnmute: true });
+        }
+        hideFocusRelatedHeader();
+        if (focusNeighborIds.length > 0) {
+            fadeFocusRelatedHeaderIn({ delay: FOCUS_TRANSITION_DURATION });
         }
     }
 
@@ -3843,7 +3873,11 @@ document.addEventListener('DOMContentLoaded', () => {
     
     function setRepresentation(representation) {
         exitFocus({ restoreCamera: false });
-        const nextLayout = defaultLayoutForRepresentation(representation, viewState.layout);
+        const previousLayout = viewState.layout;
+        const nextLayout = defaultLayoutForRepresentation(representation, previousLayout);
+        if (analysisLayoutShouldExit(previousLayout, nextLayout)) {
+            exitAnalysisLayout();
+        }
         viewState = createViewState({
             ...viewState,
             representation,
@@ -3892,6 +3926,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isAnalysisLayout(viewState.layout)) {
             enterAnalysisLayout();
             return;
+        }
+        if (document.body.classList.contains('analysis-layout')) {
+            exitAnalysisLayout();
         }
         renderActiveNodes();
         transformView(viewState.layout, { animate: false, fitAnimate: false });
@@ -4134,7 +4171,7 @@ document.addEventListener('DOMContentLoaded', () => {
         type,
         { animate = true, fitAnimate = animate, duration = MOTION.layoutMs } = {},
     ) {
-        const currentLayout = viewState.layout;
+        const previousLayout = viewState.layout;
         const targetView = createViewState({ ...viewState, layout: type });
         if (isAnalysisLayout(targetView.layout)) {
             viewState = targetView;
@@ -4145,7 +4182,10 @@ document.addEventListener('DOMContentLoaded', () => {
             enterAnalysisLayout();
             return true;
         }
-        if (isAnalysisLayout(currentLayout)) {
+        if (
+            analysisLayoutShouldExit(previousLayout, targetView.layout)
+            || document.body.classList.contains('analysis-layout')
+        ) {
             exitAnalysisLayout();
         }
         const targetSettings = settingsForView(
@@ -4154,7 +4194,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         if (
             viewState.representation === 'beams'
-            && currentLayout !== targetView.layout
+            && previousLayout !== targetView.layout
         ) {
             viewState = targetView;
             syncActiveViewSettings();
@@ -4192,7 +4232,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 message: error.message,
             });
             const currentRadio = document.querySelector(
-                `input[name="visualization"][value="${currentLayout}"]`,
+                `input[name="visualization"][value="${previousLayout}"]`,
             );
             if (currentRadio) currentRadio.checked = true;
             return false;
@@ -4330,6 +4370,11 @@ document.addEventListener('DOMContentLoaded', () => {
             unmountPixelAnalysis(analysisPanel);
         }
         if (navigationControls) navigationControls.hidden = false;
+        if (camera && renderer) {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
     }
 
     function expandedBoundsForPositions(positions) {

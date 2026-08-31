@@ -184,7 +184,16 @@ async function main() {
       throw new Error('Could not enter Text Embedding focus');
     }
 
-    await page.waitForTimeout(900);
+    await page.waitForFunction(
+      () => {
+        const header = document.getElementById('focus-related-header');
+        if (!header || header.hidden || header.textContent !== 'CLOSEST LABEL') return false;
+        const opacity = Number.parseFloat(getComputedStyle(header).opacity);
+        return Number.isFinite(opacity) && opacity > 0.9;
+      },
+      null,
+      { timeout: 4000 },
+    );
     const overlay = await page.evaluate(() => {
       const camera = window.__orbitControls?.object;
       const sprite = window.__focusBadges.find((item) => item.visible) ?? window.__focusBadges[0];

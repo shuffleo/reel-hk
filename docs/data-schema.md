@@ -177,6 +177,13 @@ change: rerun the placeholder helper → update manifest hashes →
 `npm run validate:committed`. Means can stay ImagePlot RGB if the thumbnail
 files are unchanged.
 
+Human first-frame stills are authored at `256×455` with ffmpeg
+`force_original_aspect_ratio=decrease` plus `pad=256:455`. Landscape
+participant clips therefore carry **black letterbox bands in the JPEG
+itself**. The explorer does not draw those bands; they predate the polish
+layouts. AI stills are native `720×1280` (plus one `720×1276`) and are not
+padded.
+
 ## Pixel Information Analysis sidecar
 
 `site/assets/data/pixel-analysis.v1.json` feeds the Pixel **Analysis** layout

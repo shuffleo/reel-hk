@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   VIDEO_PREFETCH_CONCURRENCY,
+  VIDEO_PREFETCH_REQUEST,
   WELCOME_JSON_STEPS,
   prefetchUrls,
   welcomeLoadTotal,
@@ -19,12 +20,16 @@ test('welcome progress counts manifest, placeholders, and each thumbnail', () =>
   assert.equal(welcomePercent(5, 0), 100);
 });
 
-test('video prefetch uses a small fetch pool and never creates media elements', () => {
+test('video prefetch uses a small fetch pool and never caches a full GET', () => {
   assert.equal(VIDEO_PREFETCH_CONCURRENCY, 4);
+  assert.equal(VIDEO_PREFETCH_REQUEST.cache, 'no-store');
+  assert.equal(VIDEO_PREFETCH_REQUEST.headers.Range, 'bytes=0-1');
   const seen = [];
   let inFlight = 0;
   let maxInFlight = 0;
-  const fetchImpl = async (url) => {
+  const fetchImpl = async (url, init = {}) => {
+    assert.equal(init.cache, 'no-store');
+    assert.equal(init.headers.Range, 'bytes=0-1');
     inFlight += 1;
     maxInFlight = Math.max(maxInFlight, inFlight);
     seen.push(url);

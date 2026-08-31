@@ -112,6 +112,48 @@ async function main() {
       fullPage: true,
     });
 
+    await desktop.locator('label[for="mode-video"]').click();
+    await desktop.waitForTimeout(800);
+    const afterVideo = await desktop.evaluate(() => {
+      const canvas = document.querySelector('#canvas-container');
+      const panel = document.getElementById('analysis-panel');
+      return {
+        bodyClass: document.body.classList.contains('analysis-layout'),
+        panelHidden: panel?.hidden ?? true,
+        canvasDisplay: canvas ? getComputedStyle(canvas).display : null,
+        representation: document.getElementById('mode-video')?.checked ?? false,
+        layout: document.getElementById('viz-3d')?.checked ?? false,
+      };
+    });
+    if (afterVideo.bodyClass || afterVideo.panelHidden === false) {
+      throw new Error(`Analysis stayed up after Video Embedding: ${JSON.stringify(afterVideo)}`);
+    }
+    if (afterVideo.canvasDisplay === 'none') {
+      throw new Error(`WebGL canvas stayed hidden after leaving Analysis: ${JSON.stringify(afterVideo)}`);
+    }
+    if (!afterVideo.representation) {
+      throw new Error('Video Embedding was not selected');
+    }
+    await desktop.locator('label[for="mode-pixel"]').click();
+    await desktop.waitForTimeout(400);
+    await desktop.locator('label[for="viz-analysis"]').click();
+    await desktop.waitForSelector('#analysis-panel', { state: 'visible', timeout: 10000 });
+    await desktop.locator('label[for="mode-label"]').click();
+    await desktop.waitForTimeout(800);
+    const afterText = await desktop.evaluate(() => ({
+      bodyClass: document.body.classList.contains('analysis-layout'),
+      panelHidden: document.getElementById('analysis-panel')?.hidden ?? true,
+      canvasDisplay: getComputedStyle(document.querySelector('#canvas-container')).display,
+      representation: document.getElementById('mode-label')?.checked ?? false,
+    }));
+    if (afterText.bodyClass || afterText.panelHidden === false || afterText.canvasDisplay === 'none') {
+      throw new Error(`Analysis stayed up after Text Embedding: ${JSON.stringify(afterText)}`);
+    }
+    await desktop.screenshot({
+      path: join(screenshotDir, 'pixel-analysis-to-text.png'),
+      fullPage: true,
+    });
+
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
     mobile.on('pageerror', (error) => pageErrors.push(error.message));
     await mobile.goto(origin, { waitUntil: 'domcontentloaded' });
@@ -143,7 +185,7 @@ async function main() {
     if (pageErrors.length > 0) {
       throw new Error(`page errors: ${pageErrors.join('; ')}`);
     }
-    console.log('Pixel Analysis UI check passed (12 cards, canvas hidden, desktop + mobile).');
+    console.log('Pixel Analysis UI check passed (12 cards, canvas hidden, space switch restores scene).');
   } finally {
     await browser.close();
     server.close();

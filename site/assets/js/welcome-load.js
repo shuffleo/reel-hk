@@ -1,10 +1,18 @@
 /**
- * Welcome stills-gate progress and best-effort HTTP-cache video prefetch.
- * Hover/focus keep a single <video> element; this never creates media tags.
+ * Welcome stills-gate progress and best-effort video connection warmup.
+ * Hover/focus keep a single `<video>` element. Prefetch must not cache a full
+ * GET (that can poison range playback).
  */
 
 export const WELCOME_JSON_STEPS = 2;
 export const VIDEO_PREFETCH_CONCURRENCY = 4;
+/** Warm TCP/TLS only. A full cached GET can poison `<video>` range playback. */
+export const VIDEO_PREFETCH_REQUEST = Object.freeze({
+  mode: 'cors',
+  credentials: 'omit',
+  cache: 'no-store',
+  headers: Object.freeze({ Range: 'bytes=0-1' }),
+});
 
 export function welcomeLoadTotal(thumbnailCount) {
   const thumbs = Number.isFinite(thumbnailCount) && thumbnailCount > 0
@@ -35,7 +43,7 @@ export async function prefetchUrls(urls, {
       if (signal?.aborted) return;
       const url = queue.shift();
       try {
-        await fetchImpl(url, { mode: 'cors', credentials: 'omit', signal });
+        await fetchImpl(url, { ...VIDEO_PREFETCH_REQUEST, signal });
       } catch {
         // Cache warm-up is best-effort and must not block explore.
       }

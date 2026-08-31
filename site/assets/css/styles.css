@@ -773,6 +773,7 @@ body:not(.tour-active) #tour-anchor {
     text-transform: uppercase;
     transform: translate(-50%, -100%);
     white-space: nowrap;
+    opacity: 0;
 }
 #focus-related-header[hidden] {
     display: none;

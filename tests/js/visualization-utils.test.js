@@ -34,6 +34,7 @@ import {
   defaultLayoutForRepresentation,
   isTaxonomyLayout,
   isAnalysisLayout,
+  analysisLayoutShouldExit,
   layoutBeams,
   beamsVideoKeywordHoverContext,
   layoutFocusColumn,
@@ -122,12 +123,31 @@ test('space contract maps representations to layouts, coordinates, and edges', (
   assert.equal(isTaxonomyLayout('3d'), false);
   assert.equal(isAnalysisLayout('analysis'), true);
   assert.equal(isAnalysisLayout('3d'), false);
+  assert.equal(analysisLayoutShouldExit('analysis', '3d'), true);
+  assert.equal(analysisLayoutShouldExit('analysis', '2d-scatter'), true);
+  assert.equal(analysisLayoutShouldExit('analysis', 'analysis'), false);
+  assert.equal(analysisLayoutShouldExit('3d', 'analysis'), false);
+  assert.equal(analysisLayoutShouldExit('3d', '2d-grid'), false);
   assert.equal(isLayoutCompatibleWithRepresentation('analysis', 'video-pixel'), true);
   assert.equal(isLayoutCompatibleWithRepresentation('analysis', 'video'), false);
   assert.equal(isLayoutCompatibleWithRepresentation('analysis', 'label'), false);
   assert.equal(isLayoutCompatibleWithRepresentation('analysis', 'beams'), false);
   assert.equal(defaultLayoutForRepresentation('video-pixel', 'analysis'), 'analysis');
   assert.equal(defaultLayoutForRepresentation('video', 'analysis'), '3d');
+  assert.equal(defaultLayoutForRepresentation('label', 'analysis'), '3d');
+  assert.equal(defaultLayoutForRepresentation('beams', 'analysis'), 'keyword');
+  assert.equal(
+    analysisLayoutShouldExit('analysis', defaultLayoutForRepresentation('video', 'analysis')),
+    true,
+  );
+  assert.equal(
+    analysisLayoutShouldExit('analysis', defaultLayoutForRepresentation('label', 'analysis')),
+    true,
+  );
+  assert.equal(
+    analysisLayoutShouldExit('analysis', defaultLayoutForRepresentation('beams', 'analysis')),
+    true,
+  );
   assert.equal(representationUsesLabelNodes('beams'), true);
   assert.equal(representationUsesLabelNodes('video'), false);
   assert.throws(

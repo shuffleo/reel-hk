@@ -125,6 +125,18 @@ test('text focus keeps similarity badges, hides ribbons, and names closest label
   assert.doesNotMatch(html, /四個最相關影片/);
 });
 
+test('leaving Pixel Analysis tears down the panel and closest headers fade after focus', () => {
+  const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
+  const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
+  assert.match(main, /fadeFocusRelatedHeaderIn\(\{\s*delay: FOCUS_TRANSITION_DURATION/);
+  assert.match(main, /analysisLayoutShouldExit\(previousLayout, nextLayout\)/);
+  assert.match(main, /function exitAnalysisLayout/);
+  assert.match(main, /document\.body\.classList\.contains\('analysis-layout'\)/);
+  assert.match(main, /material\.color\.set\(0xffffff\)/);
+  assert.match(main, /renderer\.setSize\(window\.innerWidth, window\.innerHeight\)/);
+  assert.match(css, /#focus-related-header\s*\{[^}]*opacity:\s*0/);
+});
+
 test('object sizing has one screen-relative calibration path', () => {
   const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
   assert.match(main, /worldHeightForScreenPixels/);

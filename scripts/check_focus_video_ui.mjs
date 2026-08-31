@@ -204,10 +204,14 @@ async function main() {
         window.__focusCenterId = id;
       }, point.id);
       const headerReady = await page.waitForFunction(
-        () => document.getElementById('focus-related-header')?.hidden === false
-          && document.getElementById('focus-related-header')?.textContent === 'CLOSEST VIDEO',
+        () => {
+          const header = document.getElementById('focus-related-header');
+          if (!header || header.hidden || header.textContent !== 'CLOSEST VIDEO') return false;
+          const opacity = Number.parseFloat(getComputedStyle(header).opacity);
+          return Number.isFinite(opacity) && opacity > 0.9;
+        },
         null,
-        { timeout: 2500 },
+        { timeout: 4000 },
       ).then(() => true).catch(() => false);
       if (headerReady) {
         focused = true;
@@ -329,10 +333,14 @@ async function main() {
         window.__focusCenterId = id;
       }, point.id);
       const headerReady = await page.waitForFunction(
-        () => document.getElementById('focus-related-header')?.hidden === false
-          && document.getElementById('focus-related-header')?.textContent === 'CLOSEST VIDEO',
+        () => {
+          const header = document.getElementById('focus-related-header');
+          if (!header || header.hidden || header.textContent !== 'CLOSEST VIDEO') return false;
+          const opacity = Number.parseFloat(getComputedStyle(header).opacity);
+          return Number.isFinite(opacity) && opacity > 0.9;
+        },
         null,
-        { timeout: 2500 },
+        { timeout: 4000 },
       ).then(() => true).catch(() => false);
       if (headerReady) {
         beamsFocused = true;

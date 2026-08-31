@@ -261,7 +261,10 @@ npm run validate:committed
 npm run validate
 ```
 
-The tests use generated fixtures and do not commit media. CI runs the same checks on pushes and pull requests.
+The tests use generated fixtures and do not commit media. CI runs `npm test`
+plus `validate:committed`. Hover-to-play, Analysis space-switch, and focus
+header fade are Playwright interaction checks (`npm run test:ci-ui`); they are
+not part of `npm test`.
 
 ## Media workflow
 
