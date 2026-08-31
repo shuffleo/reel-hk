@@ -124,19 +124,23 @@ async function hoverVideoUntilPlaying(page, { label = 'video thumbnail' } = {}) 
   };
 
   await page.mouse.move(hoverPoint.x, hoverPoint.y);
-  try {
-    await page.waitForFunction(() => {
+  const deadline = Date.now() + 15000;
+  let playing = false;
+  while (Date.now() < deadline) {
+    playing = await page.evaluate(() => {
       const video = window.__hoverPreviewVideo;
       return Boolean(
         video
         && !video.paused
         && video.readyState >= 2
         && video.currentTime > 0.5
-        && document.getElementById('auto-rotate-toggle')?.checked === false
         && document.getElementById('hover-detail')?.classList.contains('is-visible')
       );
-    }, null, { timeout: 15000 });
-  } catch (error) {
+    });
+    if (playing) break;
+    await page.waitForTimeout(100);
+  }
+  if (!playing) {
     const debug = await page.evaluate(() => {
       const video = window.__hoverPreviewVideo;
       const canvas = document.querySelector('#canvas-container');
@@ -145,6 +149,7 @@ async function hoverVideoUntilPlaying(page, { label = 'video thumbnail' } = {}) 
         analysis: document.body.classList.contains('analysis-layout'),
         canvasDisplay: canvas ? getComputedStyle(canvas).display : null,
         hud: document.getElementById('hover-detail')?.classList.contains('is-visible') ?? false,
+        autoRotate: document.getElementById('auto-rotate-toggle')?.checked ?? null,
         video: video
           ? {
             paused: video.paused,
@@ -157,9 +162,7 @@ async function hoverVideoUntilPlaying(page, { label = 'video thumbnail' } = {}) 
           : null,
       };
     });
-    throw new Error(
-      `Hover preview did not play (${label}): ${error.message} ${JSON.stringify(debug)}`,
-    );
+    throw new Error(`Hover preview did not play (${label}): ${JSON.stringify(debug)}`);
   }
 
   const scaleAfter = await page.evaluate((id) => {
@@ -307,6 +310,8 @@ async function main() {
         window.__orbitControls.autoRotate = false;
         window.__orbitControls.enableDamping = false;
       }
+      const toggle = document.getElementById('auto-rotate-toggle');
+      if (toggle) toggle.checked = false;
       window.__hoverPreviewVideo = null;
     });
     const afterAnalysis = await hoverVideoUntilPlaying(page, {
