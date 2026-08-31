@@ -13,6 +13,7 @@ import {
   shouldApplyHoverSourceAspect,
   shouldAttachHtmlVideoPreview,
   shouldAttachVideoTexture,
+  shouldHandlePreviewMediaError,
   shouldRestoreThumbnail,
 } from '../../site/assets/js/hover-preview.js';
 test('video texture attaches only for the active request after first frame', () => {
@@ -47,6 +48,24 @@ test('thumbnail restore only happens when leaving an attached preview', () => {
   assert.equal(shouldRestoreThumbnail({ leaving: true, attached: true }), true);
   assert.equal(shouldRestoreThumbnail({ leaving: true, attached: false }), false);
   assert.equal(shouldRestoreThumbnail({ leaving: false, attached: true }), false);
+});
+
+test('stale empty-src load errors do not cancel the next hover preview', () => {
+  assert.equal(shouldHandlePreviewMediaError({
+    requestId: 4,
+    activeRequestId: 4,
+    src: 'https://example.test/clip.webm',
+  }), true);
+  assert.equal(shouldHandlePreviewMediaError({
+    requestId: 4,
+    activeRequestId: 4,
+    src: '',
+  }), false);
+  assert.equal(shouldHandlePreviewMediaError({
+    requestId: 3,
+    activeRequestId: 4,
+    src: 'https://example.test/clip.webm',
+  }), false);
 });
 
 test('hover keeps the thumbnail silhouette once the still has loaded', () => {

@@ -54,6 +54,7 @@ import {
     shouldApplyHoverSourceAspect,
     shouldAttachHtmlVideoPreview,
     shouldAttachVideoTexture,
+    shouldHandlePreviewMediaError,
     shouldRestoreThumbnail,
 } from './hover-preview.js';
 import {
@@ -545,18 +546,27 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.toggle('crosshair-enabled', visible);
     }
 
-    function ensureHoverPreviewVideo() {
-        if (hoverPreviewVideo) return hoverPreviewVideo;
-        hoverPreviewVideo = document.createElement('video');
-        hoverPreviewVideo.muted = true;
-        hoverPreviewVideo.defaultMuted = true;
-        hoverPreviewVideo.loop = true;
-        hoverPreviewVideo.playsInline = true;
-        hoverPreviewVideo.setAttribute('playsinline', '');
-        hoverPreviewVideo.setAttribute('webkit-playsinline', '');
-        hoverPreviewVideo.crossOrigin = 'anonymous';
-        hoverPreviewVideo.preload = 'auto';
-        return hoverPreviewVideo;
+    function disposeHoverPreviewVideo() {
+        if (!hoverPreviewVideo) return;
+        hoverPreviewVideo.onloadeddata = null;
+        hoverPreviewVideo.onerror = null;
+        hoverPreviewVideo.pause();
+        hoverPreviewVideo.removeAttribute('src');
+        hoverPreviewVideo.load();
+        hoverPreviewVideo = null;
+    }
+
+    function createHoverPreviewVideo() {
+        const video = document.createElement('video');
+        video.muted = true;
+        video.defaultMuted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+        video.crossOrigin = 'anonymous';
+        video.preload = 'auto';
+        return video;
     }
 
     function lockOrbitForHover() {
@@ -652,14 +662,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function clearHoverVideoPreview() {
         clearHoverDetailTilePreview();
         hoverPreviewSession.invalidate();
-        if (hoverPreviewVideo) {
-            hoverPreviewVideo.onloadeddata = null;
-            hoverPreviewVideo.onerror = null;
-            hoverPreviewVideo.pause();
-            hoverPreviewVideo.muted = true;
-            hoverPreviewVideo.removeAttribute('src');
-            hoverPreviewVideo.load();
-        }
+        disposeHoverPreviewVideo();
         if (
             shouldRestoreThumbnail({
                 leaving: true,
@@ -718,7 +721,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         hoverPreviewMesh = mesh;
         const requestId = hoverPreviewSession.nextId();
-        const video = ensureHoverPreviewVideo();
+        hoverPreviewVideo = createHoverPreviewVideo();
+        const video = hoverPreviewVideo;
         video.muted = !(allowUnmute && focusPlaybackUnmuted);
 
         const tryAttach = () => {
@@ -751,7 +755,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         video.onloadeddata = tryAttach;
         video.onerror = () => {
-            if (hoverPreviewSession.currentId() !== requestId) return;
+            if (!shouldHandlePreviewMediaError({
+                requestId,
+                activeRequestId: hoverPreviewSession.currentId(),
+                src: video.getAttribute('src'),
+            })) {
+                return;
+            }
             clearHoverVideoPreview();
         };
         video.src = mesh.userData.videoPath;

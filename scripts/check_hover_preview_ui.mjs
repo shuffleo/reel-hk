@@ -124,17 +124,43 @@ async function hoverVideoUntilPlaying(page, { label = 'video thumbnail' } = {}) 
   };
 
   await page.mouse.move(hoverPoint.x, hoverPoint.y);
-  await page.waitForFunction(() => {
-    const video = window.__hoverPreviewVideo;
-    return Boolean(
-      video
-      && !video.paused
-      && video.readyState >= 2
-      && video.currentTime > 0.5
-      && document.getElementById('auto-rotate-toggle')?.checked === false
-      && document.getElementById('hover-detail')?.classList.contains('is-visible')
+  try {
+    await page.waitForFunction(() => {
+      const video = window.__hoverPreviewVideo;
+      return Boolean(
+        video
+        && !video.paused
+        && video.readyState >= 2
+        && video.currentTime > 0.5
+        && document.getElementById('auto-rotate-toggle')?.checked === false
+        && document.getElementById('hover-detail')?.classList.contains('is-visible')
+      );
+    }, null, { timeout: 15000 });
+  } catch (error) {
+    const debug = await page.evaluate(() => {
+      const video = window.__hoverPreviewVideo;
+      const canvas = document.querySelector('#canvas-container');
+      return {
+        hit: window.__hoverHit,
+        analysis: document.body.classList.contains('analysis-layout'),
+        canvasDisplay: canvas ? getComputedStyle(canvas).display : null,
+        hud: document.getElementById('hover-detail')?.classList.contains('is-visible') ?? false,
+        video: video
+          ? {
+            paused: video.paused,
+            readyState: video.readyState,
+            currentTime: video.currentTime,
+            src: video.currentSrc || video.src,
+            error: video.error?.code ?? null,
+            networkState: video.networkState,
+          }
+          : null,
+      };
+    });
+    throw new Error(
+      `Hover preview did not play (${label}): ${error.message} ${JSON.stringify(debug)}`,
     );
-  }, null, { timeout: 15000 });
+  }
 
   const scaleAfter = await page.evaluate((id) => {
     const mesh = window.__hoverMeshes?.get(id);

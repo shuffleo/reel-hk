@@ -47,6 +47,18 @@ export function shouldRestoreThumbnail({ leaving, attached }) {
 }
 
 /**
+ * Ignore media errors from a reset (`removeAttribute('src'); load()`) that
+ * fire after a new preview has already bound handlers on a reused element.
+ */
+export function shouldHandlePreviewMediaError({
+  requestId,
+  activeRequestId,
+  src,
+} = {}) {
+  return requestId === activeRequestId && Boolean(src);
+}
+
+/**
  * Hover maps the video onto the mesh already sized from the thumbnail.
  * Re-measure from the <video> only when the still has not loaded yet.
  */

@@ -132,7 +132,8 @@ test('leaving Pixel Analysis tears down the panel and closest headers fade after
   assert.match(main, /analysisLayoutShouldExit\(previousLayout, nextLayout\)/);
   assert.match(main, /function exitAnalysisLayout/);
   assert.match(main, /document\.body\.classList\.contains\('analysis-layout'\)/);
-  assert.match(main, /material\.color\.set\(0xffffff\)/);
+  assert.match(main, /createHoverPreviewVideo/);
+  assert.match(main, /shouldHandlePreviewMediaError/);
   assert.match(main, /renderer\.setSize\(window\.innerWidth, window\.innerHeight\)/);
   assert.match(css, /#focus-related-header\s*\{[^}]*opacity:\s*0/);
 });
