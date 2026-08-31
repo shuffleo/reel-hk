@@ -252,9 +252,10 @@ smoke-test configuration; it contains public URLs and deployment names only.
 
 ## Test-first workflow
 
-Every parser, migration, classification, URL, conversion, and deployment behavior starts with a failing test. Run:
+Every parser, migration, classification, URL, conversion, and deployment behavior starts with a failing test. Python tests need the CI extras (including pandas/SciPy for ImagePlot helpers):
 
 ```bash
+python3 -m pip install -r scripts/requirements-ci.txt
 npm test
 npm run validate:committed
 npm run validate

@@ -1,5 +1,9 @@
 # Minimal dependencies required by the Python unit and validation suites.
+# pandas/scipy are used by ImagePlot EDA and Pixel projection helper tests;
+# keep Jupyter/Plotly/matplotlib in requirements-analysis.txt.
 numpy>=1.26,<3
+pandas>=2.1,<3
+scipy>=1.11,<2
 pillow>=9.0.0
 scikit-learn==1.6.1
 umap-learn==0.5.7
