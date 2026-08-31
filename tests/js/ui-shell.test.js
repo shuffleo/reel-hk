@@ -179,7 +179,9 @@ test('navigation controls use icon placeholders with accessible labels', () => {
     ['Zoom out', 'Zoom in', 'Pan up', 'Pan left', 'Pan down', 'Pan right']
     .forEach((label) => assert.ok(navigation.includes(`aria-label="${label}"`)));
   assert.ok(navigation.includes('id="camera-pose-input"'));
-  assert.ok(navigation.includes('View pose'));
+  assert.ok(navigation.includes('readonly'));
+  assert.ok(navigation.includes('id="camera-pose-hint"'));
+  assert.ok(navigation.includes('Copy to clipboard'));
   assert.ok(navigation.includes('max="1500"'));
   assert.ok(!navigation.includes('max="800"'));
 });
@@ -191,7 +193,13 @@ test('Explore groups filters and design controls into accordions', () => {
   const filterEnd = html.indexOf('</details>', filterStart);
   const filter = html.slice(filterStart, filterEnd);
   assert.ok(filter.includes('id="category-filter"'));
+  assert.ok(filter.includes('id="colorize-category-group"'));
+  assert.ok(filter.includes('id="colorize-source-group"'));
   assert.ok(filter.includes('id="pipeline-filter"'));
+  assert.ok(filter.indexOf('id="source-filter-group"') < filter.indexOf('id="colorize-source-group"'));
+  assert.ok(filter.indexOf('id="colorize-source-group"') < filter.indexOf('id="pipeline-filter-group"'));
+  assert.ok(filter.indexOf('id="category-filter"') < filter.indexOf('id="colorize-category-group"'));
+  assert.ok(filter.indexOf('id="colorize-category-group"') < filter.indexOf('id="label-filter-group"'));
   assert.ok(filter.includes('id="filtered-count"'));
   const designStart = html.indexOf('id="design-settings"');
   const designEnd = html.indexOf('</details>', designStart);

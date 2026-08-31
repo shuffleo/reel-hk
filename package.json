@@ -9,6 +9,7 @@
     "test:welcome-ui": "node scripts/check_welcome_ui.mjs",
     "test:focus-ui": "node scripts/check_focus_label_ui.mjs",
     "test:keyboard-ui": "node scripts/check_keyboard_navigation_ui.mjs",
+    "test:colorize-ui": "node scripts/check_colorize_ui.mjs",
     "test:fit-ui": "node scripts/check_fit_idempotent_ui.mjs",
     "test:tour-ui": "node scripts/check_guided_tour_ui.mjs",
     "test:py": "python3 -m unittest discover -s tests/python -p 'test_*.py'",

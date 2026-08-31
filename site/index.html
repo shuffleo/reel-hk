@@ -127,6 +127,12 @@
             <label for="category-filter">Category:</label>
             <select id="category-filter" multiple></select>
         </div>
+        <div class="filter-group" id="colorize-category-group">
+            <label class="checkbox-label" for="colorize-category-toggle">
+                <input type="checkbox" id="colorize-category-toggle">
+                Colorize category
+            </label>
+        </div>
         <div class="filter-group" id="label-filter-group">
             <label for="label-filter">Label:</label>
             <select id="label-filter" multiple></select>
@@ -134,6 +140,12 @@
         <div class="filter-group" id="source-filter-group">
             <label for="source-filter">Source:</label>
             <select id="source-filter" multiple></select>
+        </div>
+        <div class="filter-group" id="colorize-source-group">
+            <label class="checkbox-label" for="colorize-source-toggle">
+                <input type="checkbox" id="colorize-source-toggle">
+                Colorize source
+            </label>
         </div>
         <div class="filter-group" id="pipeline-filter-group">
             <label for="pipeline-filter">Pipeline:</label>
@@ -366,15 +378,23 @@
                 inputmode="decimal"
             >
         </label>
-        <label class="camera-pose-field" for="camera-pose-input">View pose
-            <input
-                id="camera-pose-input"
-                type="text"
-                spellcheck="false"
-                autocomplete="off"
-                aria-label="Camera view pose"
-                placeholder="p:x,y,z t:x,y,z z:100"
-            >
+        <label class="camera-pose-field">View pose
+            <span class="camera-pose-chip">
+                <input
+                    id="camera-pose-input"
+                    type="text"
+                    readonly
+                    tabindex="0"
+                    spellcheck="false"
+                    autocomplete="off"
+                    inputmode="none"
+                    aria-label="Camera view pose"
+                    aria-readonly="true"
+                    title="Copy to clipboard"
+                    placeholder="p:x,y,z t:x,y,z z:100"
+                >
+                <span id="camera-pose-hint" class="camera-pose-hint" hidden>Copy to clipboard</span>
+            </span>
         </label>
         <button id="navigation-fit-button" type="button"><span class="ui-icon" data-icon="fit" aria-hidden="true"></span><span>Fit / Reset</span></button>
         </div>

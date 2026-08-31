@@ -2,20 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  COLORIZE_OVERLAY_OPACITY,
+  COLORIZE_SOURCE_FILLS,
+  COLORIZE_STORAGE_KEY,
   EXPLORE_MINIMIZED_STORAGE_KEY,
   FOCUS_MAX_NEIGHBORS,
   NAV_MINIMIZED_STORAGE_KEY,
   canEnterFocus,
   canExitFocusWithEscape,
+  colorizeOverlayOpacity,
+  colorizeOverlayVisible,
+  colorizeToggleVisibility,
   crosshairVisibleForState,
+  exclusiveColorizeMode,
   focusControlsLocked,
   focusTapAction,
+  getColorizePreference,
   getCrosshairPreference,
   getPanelMinimizedPreference,
   hoverDetailVisibleForState,
   isPointerDrag,
   panDirectionForKey,
   restoreFocusScales,
+  setColorizePreference,
   setPanelMinimizedPreference,
   snapshotFocusScales,
   shouldPauseOrbitForHover,
@@ -275,4 +284,97 @@ test('WASD and arrow keys map to the existing pan directions', () => {
   assert.equal(panDirectionForKey('ArrowRight'), 'right');
   assert.equal(panDirectionForKey('Enter'), null);
   assert.equal(panDirectionForKey(null), null);
+});
+
+test('colorize source and category are exclusive preferences', () => {
+  assert.equal(COLORIZE_STORAGE_KEY, 'ui.colorizeMode');
+  assert.equal(COLORIZE_SOURCE_FILLS.AI, '#3d7eff');
+  assert.equal(COLORIZE_SOURCE_FILLS.Human, '#f5d547');
+  assert.equal(COLORIZE_OVERLAY_OPACITY, 0.6);
+  assert.equal(exclusiveColorizeMode({
+    sourceChecked: true,
+    categoryChecked: false,
+    changed: 'source',
+  }), 'source');
+  assert.equal(exclusiveColorizeMode({
+    sourceChecked: true,
+    categoryChecked: true,
+    changed: 'category',
+  }), 'category');
+  assert.equal(exclusiveColorizeMode({
+    sourceChecked: true,
+    categoryChecked: true,
+    changed: 'source',
+  }), 'source');
+  assert.equal(exclusiveColorizeMode({
+    sourceChecked: false,
+    categoryChecked: false,
+    changed: 'source',
+  }), 'off');
+
+  const written = [];
+  assert.equal(setColorizePreference({
+    setItem: (key, value) => written.push([key, value]),
+  }, 'category'), 'category');
+  assert.deepEqual(written, [['ui.colorizeMode', 'category']]);
+  assert.equal(getColorizePreference({
+    getItem: () => 'source',
+  }), 'source');
+  assert.equal(getColorizePreference({
+    getItem: () => 'both',
+  }, 'off'), 'off');
+});
+
+test('colorize overlays are visible only when the matching video meshes exist', () => {
+  assert.deepEqual(colorizeToggleVisibility('video', '3d'), {
+    showColorizeSource: true,
+    showColorizeCategory: true,
+  });
+  assert.deepEqual(colorizeToggleVisibility('video-pixel', '2d-grid'), {
+    showColorizeSource: true,
+    showColorizeCategory: true,
+  });
+  assert.deepEqual(colorizeToggleVisibility('beams', 'video'), {
+    showColorizeSource: false,
+    showColorizeCategory: true,
+  });
+  assert.deepEqual(colorizeToggleVisibility('beams', 'keyword'), {
+    showColorizeSource: false,
+    showColorizeCategory: false,
+  });
+  assert.deepEqual(colorizeToggleVisibility('label', '3d'), {
+    showColorizeSource: false,
+    showColorizeCategory: false,
+  });
+  assert.equal(colorizeOverlayVisible({
+    mode: 'source',
+    representation: 'video',
+    layout: '3d',
+  }), true);
+  assert.equal(colorizeOverlayVisible({
+    mode: 'source',
+    representation: 'beams',
+    layout: 'video',
+  }), false);
+  assert.equal(colorizeOverlayVisible({
+    mode: 'category',
+    representation: 'beams',
+    layout: 'video',
+  }), true);
+  assert.equal(colorizeOverlayVisible({
+    mode: 'category',
+    representation: 'label',
+    layout: '3d',
+  }), false);
+  assert.equal(colorizeOverlayOpacity({
+    mode: 'source',
+    representation: 'video',
+    layout: '3d',
+  }), 0.6);
+  assert.equal(colorizeOverlayOpacity({
+    mode: 'source',
+    representation: 'video',
+    layout: '3d',
+    faded: true,
+  }), 0);
 });

@@ -3,7 +3,12 @@ import {
     validateAssetRecord,
     validateLabelRecord,
 } from './asset-utils.js';
-import { getCategoryColor, getRepresentationFilterVisibility, matchingVideosForLabel } from './label-utils.js';
+import {
+    categoryOverlayHex,
+    getCategoryColor,
+    getRepresentationFilterVisibility,
+    matchingVideosForLabel,
+} from './label-utils.js';
 import {
     edgesForThreshold,
     focusNeighborhood,
@@ -13,20 +18,29 @@ import {
     validateSimilarityEdges,
 } from './similarity-utils.js';
 import {
+    CAMERA_POSE_COPIED_MS,
+    CAMERA_POSE_HINT_COPY,
+    CAMERA_POSE_HINT_COPIED,
+    COLORIZE_SOURCE_FILLS,
     EXPLORE_MINIMIZED_STORAGE_KEY,
     FOCUS_MAX_NEIGHBORS,
     NAV_MINIMIZED_STORAGE_KEY,
     VIEW_CONTROLS_MINIMIZED_STORAGE_KEY,
     canExitFocusWithEscape,
+    colorizeOverlayOpacity,
+    colorizeToggleVisibility,
     crosshairVisibleForState,
+    exclusiveColorizeMode,
     focusControlsLocked,
     focusTapAction,
+    getColorizePreference,
     getCrosshairPreference,
     getPanelMinimizedPreference,
     hoverDetailVisibleForState,
     isPointerDrag,
     panDirectionForKey,
     restoreFocusScales,
+    setColorizePreference,
     setCrosshairPreference,
     setPanelMinimizedPreference,
     snapshotFocusScales,
@@ -86,7 +100,6 @@ import {
     MOTION,
     canvasPixelRatio,
     normalizeViewSetting,
-    parseCameraPose,
     serializeCameraPose,
     normalizeCameraPose,
     zoomPercentageForDistance,
@@ -163,6 +176,9 @@ document.addEventListener('DOMContentLoaded', () => {
         pipeline: [],
     };
     let crosshairEnabled = false;
+    let colorizeMode = 'off';
+    let cameraPoseCopiedTimer = 0;
+    let cameraPoseHintCopied = false;
     const hoverPreviewSession = createPreviewSession();
     let hoverPreviewVideo = null;
     let hoverPreviewTexture = null;
@@ -248,6 +264,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const labelFilterGroup = document.getElementById('label-filter-group');
     const sourceFilterGroup = document.getElementById('source-filter-group');
     const pipelineFilterGroup = document.getElementById('pipeline-filter-group');
+    const colorizeSourceGroup = document.getElementById('colorize-source-group');
+    const colorizeCategoryGroup = document.getElementById('colorize-category-group');
+    const colorizeSourceToggle = document.getElementById('colorize-source-toggle');
+    const colorizeCategoryToggle = document.getElementById('colorize-category-toggle');
     const thumbnailSizeGroup = document.getElementById('thumbnail-size-group');
     const thumbnailScaleSlider = document.getElementById('thumbnail-scale-slider');
     const thumbnailScaleValue = document.getElementById('thumbnail-scale-value');
@@ -275,6 +295,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const zoomPercentageInput = document.getElementById('zoom-percentage-input');
     const panStepInput = document.getElementById('pan-step-input');
     const cameraPoseInput = document.getElementById('camera-pose-input');
+    const cameraPoseHint = document.getElementById('camera-pose-hint');
+    const cameraPoseChip = cameraPoseInput?.closest('.camera-pose-chip');
     const navigationFitButton = document.getElementById('navigation-fit-button');
     const panButtons = {
         up: document.getElementById('pan-up-button'),
@@ -1141,6 +1163,8 @@ document.addEventListener('DOMContentLoaded', () => {
         crosshairEnabled = getCrosshairPreference(getBrowserStorage(), false);
         if (crosshairToggle) crosshairToggle.checked = crosshairEnabled;
         updateCrosshairVisibility();
+        colorizeMode = getColorizePreference(getBrowserStorage(), 'off');
+        syncColorizeToggleUi();
 
         // Setup UI
         setupFilters();
@@ -1876,6 +1900,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (pipelineFilterGroup) {
             pipelineFilterGroup.hidden = !visibility.showPipeline;
         }
+        const colorizeVisibility = colorizeToggleVisibility(
+            viewState.representation,
+            viewState.layout,
+        );
+        if (colorizeSourceGroup) {
+            colorizeSourceGroup.hidden = !colorizeVisibility.showColorizeSource;
+        }
+        if (colorizeCategoryGroup) {
+            colorizeCategoryGroup.hidden = !colorizeVisibility.showColorizeCategory;
+        }
+        syncColorizeToggleUi();
+        syncColorizeOverlays();
         if (thumbnailSizeGroup) {
             thumbnailSizeGroup.hidden = representationUsesLabelNodes(viewState.representation)
                 && viewState.layout !== 'video';
@@ -1897,6 +1933,95 @@ document.addEventListener('DOMContentLoaded', () => {
             || activeSimilarityEdges().length === 0
             || isBeamsVideoLayout()
         );
+    }
+
+    function syncColorizeToggleUi() {
+        if (colorizeSourceToggle) {
+            colorizeSourceToggle.checked = colorizeMode === 'source';
+        }
+        if (colorizeCategoryToggle) {
+            colorizeCategoryToggle.checked = colorizeMode === 'category';
+        }
+    }
+
+    function applyColorizeMode(nextMode) {
+        colorizeMode = setColorizePreference(getBrowserStorage(), nextMode);
+        syncColorizeToggleUi();
+        syncColorizeOverlays();
+    }
+
+    function handleColorizeToggle(changed, checked) {
+        applyColorizeMode(exclusiveColorizeMode({
+            sourceChecked: changed === 'source' ? checked : colorizeMode === 'source',
+            categoryChecked: changed === 'category' ? checked : colorizeMode === 'category',
+            changed,
+        }));
+    }
+
+    function colorizeHexForMesh(mesh) {
+        if (colorizeMode === 'source') {
+            return COLORIZE_SOURCE_FILLS[mesh?.userData?.source] ?? null;
+        }
+        if (colorizeMode === 'category') {
+            return categoryOverlayHex(mesh?.userData);
+        }
+        return null;
+    }
+
+    function colorizeOverlayFaded(mesh) {
+        if (!mesh) return false;
+        if (hoverPreviewMesh === mesh) return true;
+        if (highlightedMesh === mesh) return true;
+        if (hoveredMesh === mesh) return true;
+        return Boolean(focusActive && focusCenterObject === mesh && mesh.userData?.kind === 'video');
+    }
+
+    function attachColorizeOverlay(mesh) {
+        const overlay = new THREE.Mesh(
+            mesh.geometry,
+            new THREE.MeshBasicMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0,
+                depthTest: true,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+            }),
+        );
+        overlay.name = 'colorizeOverlay';
+        overlay.position.z = 0.02;
+        overlay.raycast = () => {};
+        overlay.visible = false;
+        mesh.add(overlay);
+        mesh.userData.colorizeOverlay = overlay;
+        return overlay;
+    }
+
+    function disposeColorizeOverlay(mesh) {
+        const overlay = mesh?.userData?.colorizeOverlay;
+        if (!overlay) return;
+        mesh.remove(overlay);
+        overlay.material?.dispose();
+        mesh.userData.colorizeOverlay = null;
+    }
+
+    function syncColorizeOverlays() {
+        videoMeshes.forEach((mesh) => {
+            const overlay = mesh.userData.colorizeOverlay;
+            if (!overlay?.material) return;
+            overlay.renderOrder = (mesh.renderOrder ?? 0) + 1;
+            const hex = colorizeHexForMesh(mesh);
+            const opacity = colorizeOverlayOpacity({
+                mode: colorizeMode,
+                representation: viewState.representation,
+                layout: viewState.layout,
+                faded: colorizeOverlayFaded(mesh),
+            });
+            if (hex) overlay.material.color.set(hex);
+            const show = Boolean(hex) && opacity > 0;
+            overlay.material.opacity = show ? opacity : 0;
+            overlay.visible = show;
+        });
     }
 
     function clearSimilarityLines() {
@@ -2815,7 +2940,10 @@ document.addEventListener('DOMContentLoaded', () => {
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
             highlightedMesh = null;
         }
-        videoMeshes.forEach(mesh => scene.remove(mesh));
+        videoMeshes.forEach((mesh) => {
+            disposeColorizeOverlay(mesh);
+            scene.remove(mesh);
+        });
         labelSprites.forEach((sprite) => {
             scene.remove(sprite);
             sprite.material.map?.dispose();
@@ -3070,6 +3198,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 layoutFitHalfWidth: meshHalfWidth * thumbnailScale,
                 layoutFitHalfHeight: meshHalfHeight * thumbnailScale,
             };
+            attachColorizeOverlay(mesh);
 
             const textureLoader = new THREE.TextureLoader();
             textureLoader.load(video.thumbnailPath,
@@ -3091,6 +3220,7 @@ document.addEventListener('DOMContentLoaded', () => {
             videoMeshes.push(mesh);
             scene.add(mesh);
         });
+        syncColorizeOverlays();
         applySeededLayoutPositions();
         debugLog(`Created ${videoMeshes.length} video meshes.`);
     }
@@ -3552,14 +3682,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 panStepInput.value = String(value);
             }
         });
-        cameraPoseInput?.addEventListener('keydown', (event) => {
-            if (event.key !== 'Enter') return;
-            event.preventDefault();
-            applyCameraPoseFromInput();
-        });
-        cameraPoseInput?.addEventListener('blur', () => {
-            applyCameraPoseFromInput();
-        });
+        setupCameraPoseCopyChip();
         Object.entries(panButtons).forEach(([direction, button]) => {
             button.addEventListener('click', () => {
                 if (focusControlsLocked(focusActive)) return;
@@ -3574,6 +3697,12 @@ document.addEventListener('DOMContentLoaded', () => {
         labelFilter.addEventListener('change', () => handleFilterChange('label', labelFilter));
         sourceFilter.addEventListener('change', () => handleFilterChange('source', sourceFilter));
         pipelineFilter?.addEventListener('change', () => handleFilterChange('pipeline', pipelineFilter));
+        colorizeSourceToggle?.addEventListener('change', (event) => {
+            handleColorizeToggle('source', event.target.checked);
+        });
+        colorizeCategoryToggle?.addEventListener('change', (event) => {
+            handleColorizeToggle('category', event.target.checked);
+        });
 
         // Clear filters
         document.getElementById('clear-filters').addEventListener('click', clearFilters);
@@ -4163,8 +4292,82 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function syncNavigationPose() {
-        if (document.activeElement === cameraPoseInput) return;
+        if (cameraPoseHintCopied) return;
         writeNavigationPose();
+    }
+
+    function setCameraPoseHint(text, { copied = false } = {}) {
+        if (!cameraPoseHint) return;
+        cameraPoseHint.textContent = text;
+        cameraPoseHint.hidden = !text;
+        cameraPoseHintCopied = copied;
+    }
+
+    function dismissCameraPoseHint() {
+        cameraPoseHintCopied = false;
+        if (cameraPoseChip?.matches(':hover')) {
+            setCameraPoseHint(CAMERA_POSE_HINT_COPY);
+            return;
+        }
+        setCameraPoseHint('');
+    }
+
+    async function copyCameraPoseToClipboard() {
+        if (!cameraPoseInput) return false;
+        writeNavigationPose();
+        const text = cameraPoseInput.value;
+        if (!text) return false;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                throw new Error('clipboard unavailable');
+            }
+        } catch {
+            const active = document.activeElement;
+            cameraPoseInput.focus();
+            cameraPoseInput.select();
+            const copied = document.execCommand('copy');
+            cameraPoseInput.setSelectionRange(0, 0);
+            if (active && active !== cameraPoseInput && typeof active.focus === 'function') {
+                active.focus();
+            } else {
+                cameraPoseInput.blur();
+            }
+            if (!copied) return false;
+        }
+        window.clearTimeout(cameraPoseCopiedTimer);
+        setCameraPoseHint(CAMERA_POSE_HINT_COPIED, { copied: true });
+        cameraPoseCopiedTimer = window.setTimeout(() => {
+            dismissCameraPoseHint();
+        }, CAMERA_POSE_COPIED_MS);
+        return true;
+    }
+
+    function setupCameraPoseCopyChip() {
+        if (!cameraPoseInput) return;
+        const copyFromEvent = (event) => {
+            event.preventDefault();
+            copyCameraPoseToClipboard();
+        };
+        cameraPoseInput.addEventListener('pointerdown', (event) => {
+            event.preventDefault();
+        });
+        cameraPoseChip?.addEventListener('pointerup', (event) => {
+            if (event.button !== 0) return;
+            copyFromEvent(event);
+        });
+        cameraPoseChip?.addEventListener('pointerenter', () => {
+            if (!cameraPoseHintCopied) setCameraPoseHint(CAMERA_POSE_HINT_COPY);
+        });
+        cameraPoseChip?.addEventListener('pointerleave', () => {
+            if (!cameraPoseHintCopied) setCameraPoseHint('');
+        });
+        cameraPoseInput.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            copyCameraPoseToClipboard();
+        });
     }
 
     function setCameraPose(poseInput) {
@@ -4194,21 +4397,6 @@ document.addEventListener('DOMContentLoaded', () => {
         controls.update();
         syncNavigationZoom();
         return true;
-    }
-
-    function applyCameraPoseFromInput() {
-        if (!cameraPoseInput) return;
-        if (focusControlsLocked(focusActive)) {
-            writeNavigationPose();
-            return;
-        }
-        const parsed = parseCameraPose(cameraPoseInput.value);
-        if (!parsed) {
-            writeNavigationPose();
-            return;
-        }
-        setCameraPose(parsed);
-        writeNavigationPose();
     }
 
     function setZoomPercentage(value) {
@@ -4534,6 +4722,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             
             checkIntersections();
+            syncColorizeOverlays();
             renderer.render(scene, camera);
             statsMonitor?.end();
             updateStatsCustomPanels();
