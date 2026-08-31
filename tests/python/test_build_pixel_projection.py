@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -88,14 +89,39 @@ class PixelProjectionTests(unittest.TestCase):
             self.assertIn(edge["targetId"], video_ids)
 
     def test_builder_is_deterministic(self) -> None:
-        first = build_pixel_artifacts(ROOT)
-        first_proj = first["projection"].read_bytes()
-        first_proj_3d = first["projection3d"].read_bytes()
-        first_edges = first["edges"].read_bytes()
-        second = build_pixel_artifacts(ROOT)
-        self.assertEqual(first_proj, second["projection"].read_bytes())
-        self.assertEqual(first_proj_3d, second["projection3d"].read_bytes())
-        self.assertEqual(first_edges, second["edges"].read_bytes())
+        committed_2d = (
+            ROOT / "site/assets/data/projections/video-pixel-2d-v1.json"
+        ).read_bytes()
+        committed_3d = (
+            ROOT / "site/assets/data/projections/video-pixel-3d-v1.json"
+        ).read_bytes()
+        committed_edges = (
+            ROOT / "site/assets/data/video-pixel-similarity-edges.v1.json"
+        ).read_bytes()
+        with tempfile.TemporaryDirectory() as tmp1, tempfile.TemporaryDirectory() as tmp2:
+            first = build_pixel_artifacts(ROOT, output_root=Path(tmp1))
+            second = build_pixel_artifacts(ROOT, output_root=Path(tmp2))
+            self.assertEqual(
+                first["projection"].read_bytes(),
+                second["projection"].read_bytes(),
+            )
+            self.assertEqual(
+                first["projection3d"].read_bytes(),
+                second["projection3d"].read_bytes(),
+            )
+            self.assertEqual(first["edges"].read_bytes(), second["edges"].read_bytes())
+        self.assertEqual(
+            committed_2d,
+            (ROOT / "site/assets/data/projections/video-pixel-2d-v1.json").read_bytes(),
+        )
+        self.assertEqual(
+            committed_3d,
+            (ROOT / "site/assets/data/projections/video-pixel-3d-v1.json").read_bytes(),
+        )
+        self.assertEqual(
+            committed_edges,
+            (ROOT / "site/assets/data/video-pixel-similarity-edges.v1.json").read_bytes(),
+        )
 
 
 if __name__ == "__main__":
