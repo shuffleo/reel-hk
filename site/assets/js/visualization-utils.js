@@ -178,28 +178,28 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
   }),
-  beams: Object.freeze({
+    beams: Object.freeze({
     keyword: Object.freeze({
       thumbnailScale: 1,
-      labelSize: 24,
+      labelSize: 40,
       gridGap: 4,
       gridColumns: 10,
       scatterScale: 45,
-      beamsInterGridGap: 32,
-      beamsWithinGridGap: 2,
-      beamsTitleSize: 24,
+      beamsInterGridGap: 16,
+      beamsWithinGridGap: 4,
+      beamsTitleSize: 34,
       similarityThreshold: 0.61,
       similarityDim: 0.65,
     }),
     video: Object.freeze({
-      thumbnailScale: 1,
+      thumbnailScale: 0.5,
       labelSize: 24,
       gridGap: 4,
       gridColumns: 10,
       scatterScale: 45,
-      beamsInterGridGap: 32,
+      beamsInterGridGap: 24,
       beamsWithinGridGap: 2,
-      beamsTitleSize: 24,
+      beamsTitleSize: 32,
       similarityThreshold: 0.61,
       similarityDim: 0.65,
     }),
@@ -273,6 +273,29 @@ function assertSupported(value, values, name) {
 
 export function isTaxonomyLayout(layout) {
   return layout === 'keyword' || layout === 'video';
+}
+
+export function beamsVideoKeywordHoverContext(
+  labelId,
+  instanceIds = [],
+  dimStrength = 0,
+) {
+  if (typeof labelId !== 'string' || !labelId) {
+    return { nodeIds: [], edges: [], dimStrength: 0 };
+  }
+  const prefix = `${labelId}:`;
+  const nodeIds = [labelId];
+  (instanceIds ?? []).forEach((instanceId) => {
+    if (typeof instanceId === 'string' && instanceId.startsWith(prefix)) {
+      nodeIds.push(instanceId);
+    }
+  });
+  const numericDim = Number(dimStrength);
+  return {
+    nodeIds,
+    edges: [],
+    dimStrength: Number.isFinite(numericDim) ? numericDim : 0,
+  };
 }
 
 export function representationUsesLabelNodes(representation) {
@@ -715,6 +738,7 @@ export function layoutBeams(nodes, options = {}) {
       code: grid.code,
       nameZh: taxonomy[grid.code].nameZh,
       nameEn: taxonomy[grid.code].nameEn,
+      left: cursorX,
       position: {
         x: cursorX + grid.width / 2,
         y: headerY,
@@ -741,7 +765,7 @@ export function layoutBeams(nodes, options = {}) {
     grid.cellPlans.forEach((cell) => {
       const cellHeight = grid.rowHeights[cell.row];
       const cellWidth = grid.columnWidths[cell.column];
-      const cellCenterX = columnOffsets[cell.column] + cellWidth / 2;
+      const columnLeft = columnOffsets[cell.column];
       const cellCenterY = rowCenters[cell.row];
       const cellTop = cellCenterY + cellHeight / 2;
       const hasStack = cell.stack.placements.length > 0;
@@ -750,17 +774,20 @@ export function layoutBeams(nodes, options = {}) {
         categoryCode: grid.code,
         row: cell.row,
         column: cell.column,
+        left: columnLeft,
         position: {
-          x: cellCenterX,
+          x: columnLeft + cell.labelSize.width / 2,
           y: hasStack ? cellTop - cell.labelSize.height / 2 : cellCenterY,
           z: zIndex === 0 ? 0 : -zIndex * 0.01,
         },
         width: cell.labelSize.width,
         height: cell.labelSize.height,
+        cellWidth,
       });
       zIndex += 1;
       if (!hasStack) return;
       const stackTop = cellTop - cell.labelSize.height - verticalSpacing;
+      const stackCenterX = columnLeft + cell.stack.width / 2;
       cell.stack.placements.forEach((placement) => {
         stackItems.push({
           id: `${cell.node.id}:${placement.videoId}`,
@@ -769,8 +796,9 @@ export function layoutBeams(nodes, options = {}) {
           categoryCode: grid.code,
           row: placement.row,
           column: placement.column,
+          left: columnLeft,
           position: {
-            x: cellCenterX + placement.localX,
+            x: stackCenterX + placement.localX,
             y: stackTop - placement.localY,
             z: zIndex === 0 ? 0 : -zIndex * 0.01,
           },

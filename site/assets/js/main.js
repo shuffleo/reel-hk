@@ -13,6 +13,7 @@ import {
     edgesForThreshold,
     focusNeighborhood,
     mergeHighlightContexts,
+    highlightContainsObject,
     opacityForDimStrength,
     relatedNodeIds,
     validateSimilarityEdges,
@@ -96,6 +97,7 @@ import {
     defaultLayoutForRepresentation,
     REPRESENTATIONS,
     LAYOUTS,
+    beamsVideoKeywordHoverContext,
     similarityKeyForRepresentation,
     VIEW_SETTING_RANGES,
     MOTION,
@@ -162,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let objectPositionTweens = [];
     let cameraPositionTween = null;
     let targetTween = null;
-    const VIEW_SETTINGS_STORAGE_KEY = 'ui.viewSettings.v2';
+    const VIEW_SETTINGS_STORAGE_KEY = 'ui.viewSettings.v3';
     let viewSettingsByKey = {};
     const navigationSettings = {
         fitDistance: null,
@@ -2275,13 +2277,17 @@ document.addEventListener('DOMContentLoaded', () => {
         animateRestore = false,
     } = {}) {
         const objects = activeObjects();
-        if (isBeamsVideoLayout() && !(focusActive && focusHighlight)) {
+        const beamsVideoIdle = isBeamsVideoLayout()
+            && !(focusActive && focusHighlight)
+            && !hoverHighlight
+            && !tourHighlight;
+        if (beamsVideoIdle) {
             if (focusActive && focusHighlight) stopFocusOpacityTweens();
             if (animateRestore) stopFocusOpacityTweens();
             clearSimilarityLines();
             clearFocusSimilarityLabels();
             objects.forEach((object) => {
-                object.userData.focusPickable = object.userData.kind === 'video';
+                object.userData.focusPickable = true;
                 object.visible = true;
                 object.material.opacity = 1;
             });
@@ -2373,7 +2379,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         const dimOpacity = opacityForDimStrength(dimStrength);
         objects.forEach((object) => {
-            object.material.opacity = merged.nodeIds.has(object.userData.id)
+            object.material.opacity = highlightContainsObject(merged.nodeIds, object)
                 ? 1
                 : dimOpacity;
         });
@@ -2856,7 +2862,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function applyLabelHoverState(object) {
+        if (!object || isBeamsKeywordLayout()) {
+            hoverHighlight = null;
+            renderSimilarityHighlights();
+            return;
+        }
         if (isBeamsVideoLayout()) {
+            if (object.userData.kind === 'label') {
+                hoverHighlight = beamsVideoKeywordHoverContext(
+                    object.userData.id,
+                    videoMeshes.map((mesh) => mesh.userData.instanceId),
+                    Number(similarityDimSlider.value),
+                );
+                renderSimilarityHighlights();
+                return;
+            }
             hoverHighlight = null;
             renderSimilarityHighlights();
             return;
@@ -3005,7 +3025,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function pickableObjects() {
         return activeObjects().filter((object) => {
             if (!object.visible || object.userData.focusPickable === false) return false;
-            if (isBeamsVideoLayout() && object.userData.kind === 'label') return false;
+            if (
+                focusActive
+                && isBeamsVideoLayout()
+                && object.userData.kind === 'label'
+            ) {
+                return false;
+            }
             return true;
         });
     }
@@ -3311,9 +3337,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const sprite = new THREE.Sprite(material);
             const aspect = texture.image.width / texture.image.height;
             const height = titleSize * (18 / 22);
-            sprite.scale.set(aspect * height, height, 1);
+            const spriteWidth = aspect * height;
+            const columnLeft = Number.isFinite(header.left)
+                ? header.left
+                : header.position.x - header.width / 2;
+            sprite.scale.set(spriteWidth, height, 1);
             sprite.position.set(
-                header.position.x,
+                columnLeft + spriteWidth / 2,
                 header.position.y,
                 header.position.z,
             );
@@ -3913,6 +3943,7 @@ document.addEventListener('DOMContentLoaded', () => {
             focusNeighborIds,
         });
         if (action === 'enter' && object) {
+            if (isBeamsVideoLayout() && object.userData.kind === 'label') return;
             enterFocus(object);
             return;
         }

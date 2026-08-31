@@ -68,7 +68,7 @@ test('motion tokens and chrome type floors are defined', () => {
   assert.match(css, /--ui-font-size-label:\s*14px;/);
   assert.match(css, /\.control-cluster-label\s*\{[\s\S]*font-size:\s*var\(--ui-font-size\)/);
   assert.match(main, /FOCUS_TRANSITION_DURATION = MOTION\.focusMs/);
-  assert.match(main, /ui\.viewSettings\.v2/);
+  assert.match(main, /ui\.viewSettings\.v3/);
 });
 
 test('HUD uses a two-column metadata grid at rest', () => {
@@ -158,6 +158,10 @@ test('BEAMS titles fade after the existing label transition', () => {
   assert.match(main, /beamsTitleSize/);
   assert.match(main, /opacity: 0/);
   assert.match(main, /fadeBeamsHeadersIn\(\{\s*delay: animate \? duration : 0/);
+  assert.match(main, /isTaxonomyLayout\(viewState\.layout\)/);
+  assert.match(main, /beamsVideoKeywordHoverContext/);
+  assert.match(html, /beams-title-size-value"[^>]*>34px/);
+  assert.match(html, /beams-inter-gap-value"[^>]*>16</);
   assert.match(main, /options\.headerHeight = settings\.beamsTitleSize \* 2/);
   assert.match(html, /id="mode-beams"/);
   assert.match(html, /id="viz-keyword"/);

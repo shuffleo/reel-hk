@@ -34,6 +34,7 @@ import {
   defaultLayoutForRepresentation,
   isTaxonomyLayout,
   layoutBeams,
+  beamsVideoKeywordHoverContext,
   layoutFocusColumn,
   layoutNodes,
   migrateStoredViewSettings,
@@ -146,12 +147,15 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.equal(VIEW_SETTING_DEFAULTS.label['2d-grid'].labelSize, 32);
   assert.equal(VIEW_SETTING_DEFAULTS.label['2d-scatter'].labelSize, 24);
   assert.equal(VIEW_SETTING_DEFAULTS.label['2d-scatter'].scatterScale, 16);
-  assert.equal(VIEW_SETTING_DEFAULTS.beams.keyword.labelSize, 24);
-  assert.equal(VIEW_SETTING_DEFAULTS.beams.keyword.beamsTitleSize, 24);
-  assert.equal(VIEW_SETTING_DEFAULTS.beams.keyword.beamsInterGridGap, 32);
-  assert.equal(VIEW_SETTING_DEFAULTS.beams.keyword.beamsWithinGridGap, 2);
-  assert.equal(VIEW_SETTING_DEFAULTS.beams.video.thumbnailScale, 1);
-  assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsInterGridGap, 32);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.keyword.labelSize, 40);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.keyword.beamsTitleSize, 34);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.keyword.beamsInterGridGap, 16);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.keyword.beamsWithinGridGap, 4);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.video.thumbnailScale, 0.5);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.video.labelSize, 24);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsTitleSize, 32);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsInterGridGap, 24);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsWithinGridGap, 2);
   assert.equal(viewSettingsKey('video-pixel', '2d-scatter'), 'video-pixel/2d-scatter');
   assert.equal(viewSettingsKey('beams', 'keyword'), 'beams/keyword');
   assert.deepEqual(viewSettingsFor('video', '2d-grid'), {
@@ -364,6 +368,19 @@ test('planViewTransition exposes BEAMS headers', () => {
   );
   assert.equal(transition.headers.length, 5);
   assert.equal(transition.positions[0].id, 'b1');
+  const videoTransition = planViewTransition(
+    { representation: 'beams', layout: 'video' },
+    'video',
+    [{ id: 'b1', text: '信仰', categoryCode: 'B' }],
+    {
+      taxonomy,
+      stacks: {
+        b1: [{ id: 'v1', videoId: 'v1', width: 6, height: 10 }],
+      },
+    },
+  );
+  assert.equal(videoTransition.headers.length, 5);
+  assert.ok(videoTransition.positions.some((item) => item.id === 'b1:v1'));
 });
 
 test('BEAMS Video layout wraps matching thumbs under each keyword', () => {
@@ -412,6 +429,72 @@ test('BEAMS Video layout wraps matching thumbs under each keyword', () => {
   );
   assert.ok(videoLayout.some((item) => item.id === 'b1'));
   assert.ok(videoLayout.some((item) => item.id === 'b1:v1'));
+});
+
+test('BEAMS labels and titles left-align in their column bounds', () => {
+  const taxonomy = {
+    B: { nameZh: '信念', nameEn: 'Belief', labels: ['同鄉', '種族', '信仰', '校園'] },
+    E: { nameZh: '日常', nameEn: 'Everyday', labels: ['甜品'] },
+    A: { nameZh: '藝術', nameEn: 'Arts', labels: [] },
+    M: { nameZh: '記憶', nameEn: 'Memories', labels: [] },
+    S: { nameZh: '主觀', nameEn: 'Subjective', labels: [] },
+  };
+  const nodes = [
+    { id: 'b2', text: '同鄉', categoryCode: 'B' },
+    { id: 'b4', text: '種族', categoryCode: 'B' },
+    { id: 'b1', text: '信仰', categoryCode: 'B' },
+    { id: 'b3', text: '校園', categoryCode: 'B' },
+    { id: 'e1', text: '甜品', categoryCode: 'E' },
+  ];
+  const result = layoutBeams(nodes, {
+    taxonomy,
+    columns: 3,
+    horizontalSpacing: 8,
+    verticalSpacing: 8,
+    interGridGap: 16,
+    itemSizes: {
+      b2: { width: 8, height: 10 },
+      b4: { width: 30, height: 10 },
+      b1: { width: 8, height: 10 },
+      b3: { width: 12, height: 10 },
+      e1: { width: 10, height: 10 },
+    },
+    stacks: {
+      b1: [
+        { id: 'v1', videoId: 'v1', width: 6, height: 10 },
+        { id: 'v2', videoId: 'v2', width: 6, height: 10 },
+      ],
+    },
+  });
+  result.items.forEach((item) => {
+    assert.equal(item.position.x, item.left + item.width / 2);
+    assert.ok(item.position.x <= item.left + (item.cellWidth ?? item.width) / 2 + 1e-9);
+  });
+  const firstColumn = result.items.filter((item) => item.column === 0 && item.categoryCode === 'B');
+  assert.equal(firstColumn.length, 2);
+  assert.equal(firstColumn[0].left, firstColumn[1].left);
+  assert.ok(firstColumn[0].position.x < firstColumn[1].position.x
+    || firstColumn[1].position.x < firstColumn[0].position.x);
+  result.headers.forEach((header) => {
+    assert.ok(Number.isFinite(header.left));
+    assert.equal(header.position.x, header.left + header.width / 2);
+  });
+  result.stackItems.forEach((item) => {
+    assert.ok(item.position.x >= item.left - 1e-9);
+  });
+  assert.equal(result.headers.length, 5);
+});
+
+test('BEAMS Video keyword hover keeps the cell and dims with empty edges', () => {
+  const context = beamsVideoKeywordHoverContext(
+    'b1',
+    ['b1:v1', 'b1:v2', 'b2:v1', null],
+    0.65,
+  );
+  assert.deepEqual(context.nodeIds, ['b1', 'b1:v1', 'b1:v2']);
+  assert.deepEqual(context.edges, []);
+  assert.equal(context.dimStrength, 0.65);
+  assert.deepEqual(beamsVideoKeywordHoverContext('', ['b1:v1']).nodeIds, []);
 });
 
 test('filterVisualizationNodes matches arrays and scalar compatibility fields', () => {
