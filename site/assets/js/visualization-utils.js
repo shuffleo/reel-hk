@@ -1050,6 +1050,41 @@ export function minDistanceForMaxZoom(
   return fitDistance / (maxZoomPercent / 100);
 }
 
+export function stampLayoutFitExtents(userData) {
+  if (!userData || typeof userData !== 'object') {
+    throw new Error('userData is required');
+  }
+  const halfWidth = Number(userData.layoutFitHalfWidth ?? userData.fitHalfWidth);
+  const halfHeight = Number(userData.layoutFitHalfHeight ?? userData.fitHalfHeight);
+  if (
+    !Number.isFinite(halfWidth)
+    || halfWidth <= 0
+    || !Number.isFinite(halfHeight)
+    || halfHeight <= 0
+  ) {
+    throw new Error('layout fit extents must be positive');
+  }
+  if (!Number.isFinite(userData.layoutFitHalfWidth)) {
+    userData.layoutFitHalfWidth = halfWidth;
+  }
+  if (!Number.isFinite(userData.layoutFitHalfHeight)) {
+    userData.layoutFitHalfHeight = halfHeight;
+  }
+  return userData;
+}
+
+export function fitExtentsForUserData(userData) {
+  if (!userData || typeof userData !== 'object') {
+    throw new Error('userData is required');
+  }
+  const halfWidth = Number(userData.layoutFitHalfWidth ?? userData.fitHalfWidth);
+  const halfHeight = Number(userData.layoutFitHalfHeight ?? userData.fitHalfHeight);
+  if (!Number.isFinite(halfWidth) || !Number.isFinite(halfHeight)) {
+    throw new Error('fit extents are required');
+  }
+  return { halfWidth, halfHeight };
+}
+
 export function cameraDistanceForZoom(
   fitDistance,
   percentage,

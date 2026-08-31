@@ -77,10 +77,9 @@ From `main.js` unless a later user value replaces them:
 - Focus scale policy: one multiplier for center and related (solo vs column, not Pixel vs Video)
 - Overlay dismiss: `MOTION.overlayMs = 160`
 
-Pixel 3D Fit/zoom uses dynamic `minDistance` from `fitDistance / 15` plus an optional
-second Fit after screen-relative sizing. Do **not** invent a Pixel-only 3D
-layout scale default. Focus presentation stays screen-space even after the
-Pixel 3D cloud is large. HTML zoom `#zoom-percentage-input` `max="1500"`.
+Pixel 3D Fit/zoom uses dynamic `minDistance` from `fitDistance / 15`. Repeat
+Fit is a no-op: camera distance is measured from frozen `layoutFitHalf*`
+extents, not post-scale visual `fitHalf*`. There is no Pixel-only second Fit.
 
 ## Motion tokens
 

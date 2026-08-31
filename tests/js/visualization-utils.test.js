@@ -20,6 +20,8 @@ import {
   fitCameraLimits,
   minDistanceForMaxZoom,
   MAX_ZOOM_PERCENT,
+  stampLayoutFitExtents,
+  fitExtentsForUserData,
   focusScalePolicy,
   focusPresentationForViewport,
   focusBadgePosition,
@@ -647,6 +649,48 @@ test('fitCameraLimits expands the camera range for large scatter layouts', () =>
     () => fitCameraLimits(0),
     /fit distance must be positive/,
   );
+});
+
+test('layout fit extents ignore later visual scale growth', () => {
+  const userData = stampLayoutFitExtents({
+    fitHalfWidth: 16,
+    fitHalfHeight: 28,
+  });
+  const layoutExtents = fitExtentsForUserData(userData);
+  const corners = (extents) => ([
+    { x: -40 - extents.halfWidth, y: -10 - extents.halfHeight, z: 0 },
+    { x: 40 + extents.halfWidth, y: 10 + extents.halfHeight, z: 0 },
+  ]);
+  const fov = Math.PI / 3;
+  const aspect = 16 / 9;
+  const firstDistance = computeFitDistance(
+    calculateBounds(corners(layoutExtents)),
+    fov,
+    aspect,
+    1.15,
+  );
+  userData.fitHalfWidth = layoutExtents.halfWidth * 3;
+  userData.fitHalfHeight = layoutExtents.halfHeight * 3;
+  const secondExtents = fitExtentsForUserData(userData);
+  assert.deepEqual(secondExtents, layoutExtents);
+  const secondDistance = computeFitDistance(
+    calculateBounds(corners(secondExtents)),
+    fov,
+    aspect,
+    1.15,
+  );
+  assert.equal(secondDistance, firstDistance);
+  const poisonedDistance = computeFitDistance(
+    calculateBounds(corners({
+      halfWidth: userData.fitHalfWidth,
+      halfHeight: userData.fitHalfHeight,
+    })),
+    fov,
+    aspect,
+    1.15,
+  );
+  assert.ok(poisonedDistance > firstDistance);
+  assert.throws(() => stampLayoutFitExtents({}), /layout fit extents must be positive/);
 });
 
 test('numeric zoom uses the latest fit as a 100 percent baseline', () => {

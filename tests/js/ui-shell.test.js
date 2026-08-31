@@ -136,6 +136,10 @@ test('object sizing has one screen-relative calibration path', () => {
   assert.match(main, /minDistanceForMaxZoom\(distance\)/);
   assert.match(main, /controls\.minDistance = Math\.min\(minimumZoom, controls\.maxDistance\)/);
   assert.match(main, /function applySeededLayoutPositions/);
+  assert.match(main, /layoutFitHalfWidth/);
+  assert.match(main, /function fitHalvesForObject/);
+  assert.match(main, /updateLayoutFit: false/);
+  assert.doesNotMatch(main, /skipPixelRefit/);
   assert.match(main, /duration = MOTION\.layoutMs/);
   assert.match(main, /MOTION_EASE\[MOTION\.layoutEase\]/);
   assert.match(main, /configureCanvasTexture/);

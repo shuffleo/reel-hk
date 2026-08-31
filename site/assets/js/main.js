@@ -53,6 +53,8 @@ import {
     filterVisualizationNodes,
     fitCameraLimits,
     minDistanceForMaxZoom,
+    stampLayoutFitExtents,
+    fitExtentsForUserData,
     focusScalePolicy,
     focusPresentationForViewport,
     focusBadgePosition,
@@ -2730,6 +2732,29 @@ document.addEventListener('DOMContentLoaded', () => {
         return object.userData.instanceId ?? object.userData.id;
     }
 
+    function layoutSizeForObject(object) {
+        try {
+            const extents = fitExtentsForUserData(object.userData);
+            return {
+                width: extents.halfWidth * 2,
+                height: extents.halfHeight * 2,
+            };
+        } catch {
+            return {
+                width: (object.userData.fitHalfWidth ?? meshHalfWidth) * 2,
+                height: (object.userData.fitHalfHeight ?? meshHalfHeight) * 2,
+            };
+        }
+    }
+
+    function fitHalvesForObject(object) {
+        const size = layoutSizeForObject(object);
+        return {
+            halfWidth: size.width / 2,
+            halfHeight: size.height / 2,
+        };
+    }
+
     function layoutSourceNodes(layout = viewState.layout) {
         if (representationUsesLabelNodes(viewState.representation) || isTaxonomyLayout(layout)) {
             return filteredLabels;
@@ -2807,7 +2832,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return width / height;
     }
 
-    function applyVideoMeshWorldScale(mesh, worldScalar = mesh.userData.worldScalar) {
+    function applyVideoMeshWorldScale(
+        mesh,
+        worldScalar = mesh.userData.worldScalar,
+        { updateLayoutFit = true } = {},
+    ) {
         const unitScale = mesh.userData.unitScale ?? new THREE.Vector3(1, 1, 1);
         const scalar = Number.isFinite(worldScalar) && worldScalar > 0
             ? worldScalar
@@ -2817,6 +2846,18 @@ document.addEventListener('DOMContentLoaded', () => {
         mesh.userData.baseScale = unitScale.clone().multiplyScalar(scalar);
         mesh.userData.fitHalfWidth = meshHalfWidth * mesh.userData.baseScale.x;
         mesh.userData.fitHalfHeight = meshHalfHeight * mesh.userData.baseScale.y;
+        if (updateLayoutFit) {
+            mesh.userData.layoutWorldScalar = scalar;
+            mesh.userData.layoutFitHalfWidth = mesh.userData.fitHalfWidth;
+            mesh.userData.layoutFitHalfHeight = mesh.userData.fitHalfHeight;
+        } else if (!Number.isFinite(mesh.userData.layoutFitHalfWidth)) {
+            const layoutScalar = Number.isFinite(mesh.userData.layoutWorldScalar)
+                && mesh.userData.layoutWorldScalar > 0
+                ? mesh.userData.layoutWorldScalar
+                : scalar;
+            mesh.userData.layoutFitHalfWidth = meshHalfWidth * unitScale.x * layoutScalar;
+            mesh.userData.layoutFitHalfHeight = meshHalfHeight * unitScale.y * layoutScalar;
+        }
         if (focusActive && mesh.userData.focusBaseScale) {
             const focusScalar = mesh.userData.focusBaseScale.y / (unitScale.y || 1);
             mesh.userData.focusBaseScale = unitScale.clone().multiplyScalar(focusScalar);
@@ -2833,7 +2874,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (imageAspect == null) return;
         const next = unitScaleForImageAspect(imageAspect, meshHalfWidth / meshHalfHeight);
         mesh.userData.unitScale = new THREE.Vector3(next.x, next.y, next.z);
-        applyVideoMeshWorldScale(mesh);
+        const layoutScalar = Number.isFinite(mesh.userData.layoutWorldScalar)
+            && mesh.userData.layoutWorldScalar > 0
+            ? mesh.userData.layoutWorldScalar
+            : (mesh.userData.thumbnailScale ?? 1);
+        mesh.userData.layoutFitHalfWidth = meshHalfWidth * next.x * layoutScalar;
+        mesh.userData.layoutFitHalfHeight = meshHalfHeight * next.y * layoutScalar;
+        applyVideoMeshWorldScale(mesh, mesh.userData.worldScalar, { updateLayoutFit: false });
     }
 
     function createVideoMeshes() {
@@ -2876,9 +2923,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 instanceId,
                 unitScale: new THREE.Vector3(1, 1, 1),
                 worldScalar: thumbnailScale,
+                layoutWorldScalar: thumbnailScale,
                 baseScale: mesh.scale.clone(),
                 fitHalfWidth: meshHalfWidth * thumbnailScale,
                 fitHalfHeight: meshHalfHeight * thumbnailScale,
+                layoutFitHalfWidth: meshHalfWidth * thumbnailScale,
+                layoutFitHalfHeight: meshHalfHeight * thumbnailScale,
             };
 
             const textureLoader = new THREE.TextureLoader();
@@ -3073,6 +3123,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 baseScale: sprite.scale.clone(),
                 fitHalfWidth: (aspect * height) / 2,
                 fitHalfHeight: height / 2,
+                layoutFitHalfWidth: (aspect * height) / 2,
+                layoutFitHalfHeight: height / 2,
             };
             labelSprites.push(sprite);
             scene.add(sprite);
@@ -3112,6 +3164,8 @@ document.addEventListener('DOMContentLoaded', () => {
             sprite.userData.baseScale = sprite.scale.clone();
             sprite.userData.fitHalfWidth = (aspect * height) / 2;
             sprite.userData.fitHalfHeight = height / 2;
+            sprite.userData.layoutFitHalfWidth = sprite.userData.fitHalfWidth;
+            sprite.userData.layoutFitHalfHeight = sprite.userData.fitHalfHeight;
         });
     }
 
@@ -3140,7 +3194,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const thumbnailScale = thumbnailHeight / (meshHalfHeight * 2);
             videoMeshes.forEach((mesh) => {
                 mesh.userData.thumbnailScale = settings.thumbnailScale;
-                applyVideoMeshWorldScale(mesh, thumbnailScale);
+                applyVideoMeshWorldScale(mesh, thumbnailScale, { updateLayoutFit: false });
             });
         }
         const labelHeight = worldHeightForScreenPixels(
@@ -3151,8 +3205,9 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         if (labelHeight <= 0) return;
         labelSprites.forEach((sprite) => {
+            stampLayoutFitExtents(sprite.userData);
             const aspect = sprite.userData.aspect
-                ?? (sprite.userData.fitHalfWidth / sprite.userData.fitHalfHeight);
+                ?? (sprite.userData.layoutFitHalfWidth / sprite.userData.layoutFitHalfHeight);
             sprite.userData.baseScale = new THREE.Vector3(
                 aspect * labelHeight,
                 labelHeight,
@@ -3715,10 +3770,7 @@ document.addEventListener('DOMContentLoaded', () => {
             options.itemSizes = new Map(
                 activeObjects().map((object) => [
                     object.userData.id,
-                    {
-                        width: object.userData.fitHalfWidth * 2,
-                        height: object.userData.fitHalfHeight * 2,
-                    },
+                    layoutSizeForObject(object),
                 ]),
             );
         }
@@ -3732,10 +3784,7 @@ document.addEventListener('DOMContentLoaded', () => {
             options.itemSizes = new Map(
                 labelSprites.map((object) => [
                     object.userData.id,
-                    {
-                        width: object.userData.fitHalfWidth * 2,
-                        height: object.userData.fitHalfHeight * 2,
-                    },
+                    layoutSizeForObject(object),
                 ]),
             );
             if (layout === 'video') {
@@ -3744,10 +3793,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const videoSizes = new Map(
                     videoMeshes.map((mesh) => [
                         mesh.userData.id,
-                        {
-                            width: mesh.userData.fitHalfWidth * 2,
-                            height: mesh.userData.fitHalfHeight * 2,
-                        },
+                        layoutSizeForObject(mesh),
                     ]),
                 );
                 videos.forEach((video) => {
@@ -3865,10 +3911,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const fitPositions = positions.map((item) => {
                 const object = objectsById.get(item.id);
+                const halves = object ? fitHalvesForObject(object) : {};
                 return {
                     ...item.position,
-                    halfWidth: object?.userData.fitHalfWidth,
-                    halfHeight: object?.userData.fitHalfHeight,
+                    halfWidth: halves.halfWidth,
+                    halfHeight: halves.halfHeight,
                 };
             });
         const fitSucceeded = fitCameraToPositions(
@@ -3898,28 +3945,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         .start();
                     objectPositionTweens.push(scaleTween);
                 });
-            }
-            const shouldRefitPixel = viewState.representation === 'video-pixel'
-                && viewState.layout === '3d';
-            if (shouldRefitPixel && !animate) {
-                fitView({
-                    animate: false,
-                    skipPixelRefit: true,
-                    snapObjects: false,
-                });
-            } else if (shouldRefitPixel && animate) {
-                const refitTween = new TWEEN.Tween({ progress: 0 })
-                    .to({ progress: 1 }, duration)
-                    .easing(layoutEase)
-                    .onComplete(() => {
-                        fitView({
-                            animate: false,
-                            skipPixelRefit: true,
-                            snapObjects: false,
-                        });
-                    })
-                    .start();
-                objectPositionTweens.push(refitTween);
             }
             if (isTaxonomyLayout(viewState.layout)) {
                 fadeBeamsHeadersIn({
@@ -4243,7 +4268,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function fitView(options = {}) {
-        const { snapObjects = true, skipPixelRefit = false, ...fitOptions } = options;
+        const { snapObjects = true, ...fitOptions } = options;
         const nodes = layoutSourceNodes();
         const objects = activeObjects();
         const objectsById = new Map(
@@ -4258,10 +4283,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const object = objectsById.get(item.id);
             if (!object || !object.visible) return [];
             if (snapObjects) object.position.set(item.position.x, item.position.y, item.position.z);
+            const halves = fitHalvesForObject(object);
             return [{
                 ...item.position,
-                halfWidth: object.userData.fitHalfWidth,
-                halfHeight: object.userData.fitHalfHeight,
+                halfWidth: halves.halfWidth,
+                halfHeight: halves.halfHeight,
             }];
         });
         const headerPositions = isTaxonomyLayout(viewState.layout)
@@ -4281,19 +4307,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? camera.position.distanceTo(controls.target)
                 : navigationSettings.fitDistance;
             applyScreenRelativeObjectScales(distance);
-            if (
-                !skipPixelRefit
-                && !fitOptions.preserveZoom
-                && viewState.representation === 'video-pixel'
-                && viewState.layout === '3d'
-            ) {
-                return fitView({
-                    ...fitOptions,
-                    animate: false,
-                    skipPixelRefit: true,
-                    snapObjects: false,
-                });
-            }
         }
         return fitted;
     }
