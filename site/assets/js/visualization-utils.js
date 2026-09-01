@@ -60,15 +60,16 @@ export const MOTION = Object.freeze({
   panMs: 280,
 });
 
-/** Focus column: hero 60% vh, related 20% vh. See planning/explorer-design-defaults.md. */
+/** Focus column: hero 80% / related 20% of the topbar–HUD usable band. */
 export const FOCUS_PRESENTATION_SCREEN = Object.freeze({
-  centerViewportFraction: 0.6,
+  centerViewportFraction: 0.8,
   relatedViewportFraction: 0.2,
   columnGapPx: 24,
   rowGapPx: 12,
   distanceSpanPx: 32,
   badgePadPx: 8,
   badgeHeightPx: 28,
+  headerPadPx: 8,
   minScale: 0.5,
   maxScale: 8,
 });
@@ -1409,6 +1410,7 @@ export function focusPresentationForViewport({
   distance,
   verticalFovRadians,
   viewportHeight,
+  usableHeightPx,
   neighborCount = 0,
   baseHalfHeight,
   relatedBaseHalfHeight,
@@ -1438,7 +1440,14 @@ export function focusPresentationForViewport({
     verticalFovRadians,
     viewportHeight,
   );
-  const visibleHeight = viewportWorldHeight(distance, verticalFovRadians);
+  const frustumHeight = viewportWorldHeight(distance, verticalFovRadians);
+  const usableRatio = Number.isFinite(usableHeightPx)
+    && usableHeightPx > 0
+    && Number.isFinite(viewportHeight)
+    && viewportHeight > 0
+    ? usableHeightPx / viewportHeight
+    : 1;
+  const visibleHeight = frustumHeight * usableRatio;
   const centerHeight = visibleHeight * FOCUS_PRESENTATION_SCREEN.centerViewportFraction;
   const relatedHeight = visibleHeight * FOCUS_PRESENTATION_SCREEN.relatedViewportFraction;
   const settledCenter = Number.isFinite(baseHalfHeight) && baseHalfHeight > 0
@@ -1467,6 +1476,59 @@ export function focusPresentationForViewport({
     distanceSpan,
     badgePad,
   };
+}
+
+function screenRectsOverlap(left, right) {
+  if (!left || !right) return false;
+  return left.left < right.right
+    && left.right > right.left
+    && left.top < right.bottom
+    && left.bottom > right.top;
+}
+
+/**
+ * CSS `top` for #focus-related-header (transform translate(-50%, -100%)),
+ * so this value is the header's bottom edge.
+ */
+export function clampFocusRelatedHeaderTop({
+  desiredTop,
+  topbarBottom = 0,
+  hudTop = Number.POSITIVE_INFINITY,
+  headerHeight = 16,
+  headerWidth = 160,
+  headerLeft = 0,
+  heroRect = null,
+  relatedRect = null,
+  pad = FOCUS_PRESENTATION_SCREEN.headerPadPx,
+} = {}) {
+  const height = Number.isFinite(headerHeight) && headerHeight > 0 ? headerHeight : 16;
+  const width = Number.isFinite(headerWidth) && headerWidth > 0 ? headerWidth : 160;
+  const padPx = Number.isFinite(pad) ? pad : 8;
+  const minTop = (Number.isFinite(topbarBottom) ? topbarBottom : 0) + padPx + height;
+  const maxTop = (Number.isFinite(hudTop) ? hudTop : Number.POSITIVE_INFINITY) - padPx;
+  let top = Number.isFinite(desiredTop) ? desiredTop : minTop;
+  if (relatedRect && Number.isFinite(relatedRect.top)) {
+    top = Math.min(top, relatedRect.top);
+  }
+  if (Number.isFinite(minTop) && Number.isFinite(maxTop) && maxTop >= minTop) {
+    top = Math.min(maxTop, Math.max(minTop, top));
+  } else if (Number.isFinite(minTop)) {
+    top = Math.max(minTop, top);
+  }
+
+  const headerBox = () => ({
+    left: headerLeft - width / 2,
+    right: headerLeft + width / 2,
+    top: top - height,
+    bottom: top,
+  });
+  if (heroRect && screenRectsOverlap(headerBox(), heroRect)) {
+    top = Math.min(top, heroRect.top);
+    if (Number.isFinite(minTop) && Number.isFinite(maxTop) && maxTop >= minTop) {
+      top = Math.min(maxTop, Math.max(minTop, top));
+    }
+  }
+  return top;
 }
 
 export function focusBadgePosition(

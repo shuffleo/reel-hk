@@ -32,7 +32,7 @@ Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Ana
 - Explore sidebar Filter and Design accordions with a sticky header
 - Welcome stills-gate: percent bar until JSON + thumbnails + 8×8 placeholders load, then Free explore / Guided tour; WebMs prefetch in the background via a `fetch` pool (one hover `<video>`)
 - Hover HUD stable IDs for guided-tour anchoring
-- Focus mode: hero ≈ 60% viewport height, 1–3 related tiles ≈ 20% each, CLOSEST VIDEO or CLOSEST LABEL header, similarity **badges** (no connector ribbons)
+- Focus mode: hero ≈ 80% of the topbar–HUD band, 1–3 related tiles ≈ 20% of the same band, CLOSEST VIDEO or CLOSEST LABEL header clamped into that band, similarity **badges** (no connector ribbons)
 - Hovered/playing mesh draws on top (`renderOrder` + `depthTest = false`)
 - Focused Video muted autoplay with an accessible topbar unmute control, plus
   muted looping previews for related-video hover and label matching-video HUD
@@ -98,8 +98,8 @@ Video thumbnails are billboards and remain camera-facing during orbit, pan, and
 zoom. Fit uses a median-based target for the dominant cluster while retaining
 the full bounds needed to keep valid outliers visible. Canvas taps enter
 **focus mode** (not a modal): the selected node is centered in the usable
-viewport above the HUD and enlarges to about **60% of the viewport height**;
-one to three same-space neighbors appear at **20% height** in a ranked right
+band between the topbar and the HUD and enlarges to about **80% of that band**;
+one to three same-space neighbors appear at **20% of the same band** in a ranked right
 column under CLOSEST VIDEO or CLOSEST LABEL. Similarity number badges stay on
 the related tiles; connector ribbons are not drawn. Unrelated nodes fade out,
 navigation locks, and Escape / center / empty background restores the exact

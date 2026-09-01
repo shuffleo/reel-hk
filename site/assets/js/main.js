@@ -90,6 +90,7 @@ import {
     focusPresentationForViewport,
     focusRelatedHeaderCopy,
     focusBadgePosition,
+    clampFocusRelatedHeaderTop,
     unitScaleForImageAspect,
     getControlPolicy,
     isLayoutCompatibleWithRepresentation,
@@ -2227,12 +2228,30 @@ document.addEventListener('DOMContentLoaded', () => {
         if (world.z < -1 || world.z > 1) {
             return;
         }
+        const headerLeft = (world.x * 0.5 + 0.5) * window.innerWidth;
+        const desiredTop = (-world.y * 0.5 + 0.5) * window.innerHeight;
+        const band = measureFocusUsableBand();
+        const headerBox = focusRelatedHeader.getBoundingClientRect();
+        const hero = activeObjects().find((object) => object.userData.id === focusCenterId);
+        const relatedRects = focusNeighborIds
+            .map((id) => activeObjects().find((object) => object.userData.id === id))
+            .map((object) => screenRectForFocusObject(object));
+        const top = clampFocusRelatedHeaderTop({
+            desiredTop,
+            topbarBottom: band.topbarBottom,
+            hudTop: band.hudTop,
+            headerHeight: headerBox.height || 16,
+            headerWidth: headerBox.width || 160,
+            headerLeft,
+            heroRect: screenRectForFocusObject(hero),
+            relatedRect: unionScreenRects(relatedRects),
+        });
         focusRelatedHeader.textContent = focusRelatedHeaderCopy(
             viewState.representation,
             viewState.layout,
         );
-        focusRelatedHeader.style.left = `${(world.x * 0.5 + 0.5) * window.innerWidth}px`;
-        focusRelatedHeader.style.top = `${(-world.y * 0.5 + 0.5) * window.innerHeight}px`;
+        focusRelatedHeader.style.left = `${headerLeft}px`;
+        focusRelatedHeader.style.top = `${top}px`;
     }
 
     function updateSimilarityLines() {
@@ -2581,6 +2600,65 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function measureFocusUsableBand() {
+        const viewportHeight = window.innerHeight;
+        const topbar = document.getElementById('view-controls');
+        const topbarBottom = topbar?.getBoundingClientRect().bottom ?? 0;
+        const hud = document.getElementById('hover-detail');
+        const gradient = document.querySelector('.hover-detail-gradient');
+        const hudVisible = Boolean(hud?.classList.contains('is-visible'));
+        let hudTop = viewportHeight;
+        if (hudVisible) {
+            hudTop = hud.getBoundingClientRect().top;
+            if (gradient) {
+                hudTop = Math.min(hudTop, gradient.getBoundingClientRect().top);
+            }
+        }
+        return {
+            viewportHeight,
+            topbarBottom,
+            hudTop,
+            usableHeightPx: Math.max(0, hudTop - topbarBottom),
+        };
+    }
+
+    function projectWorldToScreen(x, y, z) {
+        const projected = new THREE.Vector3(x, y, z).project(camera);
+        return {
+            x: (projected.x * 0.5 + 0.5) * window.innerWidth,
+            y: (-projected.y * 0.5 + 0.5) * window.innerHeight,
+        };
+    }
+
+    function screenRectForFocusObject(object) {
+        if (!object || !camera) return null;
+        const halfW = focusHalfWidthAtCurrentScale(object);
+        const halfH = focusHalfHeightAtCurrentScale(object);
+        const corners = [
+            projectWorldToScreen(object.position.x - halfW, object.position.y + halfH, object.position.z),
+            projectWorldToScreen(object.position.x + halfW, object.position.y + halfH, object.position.z),
+            projectWorldToScreen(object.position.x - halfW, object.position.y - halfH, object.position.z),
+            projectWorldToScreen(object.position.x + halfW, object.position.y - halfH, object.position.z),
+        ];
+        return {
+            left: Math.min(...corners.map((corner) => corner.x)),
+            right: Math.max(...corners.map((corner) => corner.x)),
+            top: Math.min(...corners.map((corner) => corner.y)),
+            bottom: Math.max(...corners.map((corner) => corner.y)),
+        };
+    }
+
+    function unionScreenRects(rects) {
+        const valid = rects.filter(Boolean);
+        if (valid.length === 0) return null;
+        return {
+            left: Math.min(...valid.map((rect) => rect.left)),
+            right: Math.max(...valid.map((rect) => rect.right)),
+            top: Math.min(...valid.map((rect) => rect.top)),
+            bottom: Math.max(...valid.map((rect) => rect.bottom)),
+        };
+    }
+
     function focusViewportState() {
         const distance = camera && controls
             ? camera.position.distanceTo(controls.target)
@@ -2588,10 +2666,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const verticalFovRadians = camera?.fov
             ? camera.fov * (Math.PI / 180)
             : Math.PI / 3;
+        const band = measureFocusUsableBand();
         return {
             distance,
             verticalFovRadians,
-            viewportHeight: window.innerHeight,
+            viewportHeight: band.viewportHeight,
+            usableHeightPx: band.usableHeightPx,
         };
     }
 

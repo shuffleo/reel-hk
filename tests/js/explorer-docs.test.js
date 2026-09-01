@@ -120,13 +120,13 @@ test('explorer-design-defaults records v3 zoom focus overlays and Fit', () => {
   assert.match(designDefaults, /`MAX_ZOOM_PERCENT` \| `1500`/);
   assert.match(designDefaults, /`minDistance` \| `fitDistance \/ 15`/);
   assert.match(designDefaults, /`entranceStartScale` \| removed/);
-  assert.match(designDefaults, /centerViewportFraction` \| `0\.6`/);
+  assert.match(designDefaults, /centerViewportFraction` \| `0\.8`/);
   assert.match(designDefaults, /relatedViewportFraction` \| `0\.2`/);
   assert.match(designDefaults, /AI `#3d7eff`, Human `#f5d547`/);
   assert.match(designDefaults, /repeat\s+Fit is a no-op/i);
   assert.match(designDefaults, /layout of `video-pixel`/);
   assert.equal(MAX_ZOOM_PERCENT, 1500);
-  assert.equal(FOCUS_PRESENTATION_SCREEN.centerViewportFraction, 0.6);
+  assert.equal(FOCUS_PRESENTATION_SCREEN.centerViewportFraction, 0.8);
   assert.equal(FOCUS_PRESENTATION_SCREEN.relatedViewportFraction, 0.2);
   assert.equal(COLORIZE_OVERLAY_OPACITY, 0.6);
   assert.equal(COLORIZE_SOURCE_FILLS.AI, '#3d7eff');

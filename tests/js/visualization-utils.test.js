@@ -27,6 +27,7 @@ import {
     focusPresentationForViewport,
     focusRelatedHeaderCopy,
     focusBadgePosition,
+    clampFocusRelatedHeaderTop,
   unitScaleForImageAspect,
   gridCellAssignments,
   getControlPolicy,
@@ -1037,24 +1038,32 @@ test('focus scale policy can size the hero and related tiles independently', () 
   });
 });
 
-test('focus presentation uses 60% hero and 20% related viewport heights', () => {
+test('focus presentation uses 80% hero and 20% related of the usable band', () => {
   const viewport = {
     distance: 200,
     verticalFovRadians: Math.PI / 3,
     viewportHeight: 720,
+    usableHeightPx: 400,
     neighborCount: 3,
     baseHalfHeight: 16,
   };
-  const visibleHeight = 2 * 200 * Math.tan((Math.PI / 3) / 2);
+  const frustumHeight = 2 * 200 * Math.tan((Math.PI / 3) / 2);
+  const usableWorld = frustumHeight * (400 / 720);
   const video = focusPresentationForViewport(viewport);
   const pixel = focusPresentationForViewport(viewport);
   assert.equal(video.centerScale, pixel.centerScale);
   assert.equal(video.relatedScale, pixel.relatedScale);
-  assert.equal(FOCUS_PRESENTATION_SCREEN.centerViewportFraction, 0.6);
+  assert.equal(FOCUS_PRESENTATION_SCREEN.centerViewportFraction, 0.8);
   assert.equal(FOCUS_PRESENTATION_SCREEN.relatedViewportFraction, 0.2);
-  assert.ok(Math.abs(video.centerScale * 32 - visibleHeight * 0.6) < 1e-6);
-  assert.ok(Math.abs(video.relatedScale * 32 - visibleHeight * 0.2) < 1e-6);
+  assert.ok(Math.abs(video.centerScale * 32 - usableWorld * 0.8) < 1e-6);
+  assert.ok(Math.abs(video.relatedScale * 32 - usableWorld * 0.2) < 1e-6);
   assert.ok(video.centerScale > video.relatedScale);
+  const windowOnly = focusPresentationForViewport({
+    ...viewport,
+    usableHeightPx: undefined,
+  });
+  assert.ok(Math.abs(windowOnly.centerScale * 32 - frustumHeight * 0.8) < 1e-6);
+  assert.ok(Math.abs(windowOnly.centerScale * 32 - frustumHeight * 0.6) > 1);
   assert.equal(video.columnGap, pixel.columnGap);
   assert.ok(video.columnGap > 0);
   assert.ok(video.rowGap > 0);
@@ -1066,6 +1075,39 @@ test('focus presentation uses 60% hero and 20% related viewport heights', () => 
   const solo = focusPresentationForViewport({ ...viewport, neighborCount: 0 });
   assert.equal(solo.centerScale, video.centerScale);
   assert.equal(FOCUS_PRESENTATION_SCREEN.columnGapPx, 24);
+});
+
+test('focus related header Y stays in the topbar–HUD band above related and off the hero', () => {
+  const top = clampFocusRelatedHeaderTop({
+    desiredTop: 80,
+    topbarBottom: 64,
+    hudTop: 500,
+    headerHeight: 16,
+    headerWidth: 120,
+    headerLeft: 400,
+    pad: 8,
+    relatedRect: { left: 340, right: 460, top: 240, bottom: 480 },
+    heroRect: { left: 80, right: 280, top: 100, bottom: 420 },
+  });
+  assert.ok(top - 16 >= 64 + 8);
+  assert.ok(top <= 500 - 8);
+  assert.ok(top <= 240);
+  assert.ok(top <= 100 || top - 16 >= 420);
+
+  const onHero = clampFocusRelatedHeaderTop({
+    desiredTop: 280,
+    topbarBottom: 48,
+    hudTop: 640,
+    headerHeight: 18,
+    headerWidth: 140,
+    headerLeft: 200,
+    pad: 8,
+    relatedRect: { left: 160, right: 240, top: 280, bottom: 500 },
+    heroRect: { left: 120, right: 280, top: 160, bottom: 480 },
+  });
+  assert.ok(onHero <= 160);
+  assert.ok(onHero - 18 >= 48 + 8);
+  assert.equal(FOCUS_PRESENTATION_SCREEN.headerPadPx, 8);
 });
 
 test('focus related header copy is CLOSEST VIDEO or CLOSEST LABEL', () => {
