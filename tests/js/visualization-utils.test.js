@@ -529,6 +529,130 @@ test('BEAMS labels and titles left-align in their column bounds', () => {
   assert.equal(result.headers.length, 5);
 });
 
+test('BEAMS Video pack with locked defaults keeps AABB gaps and column left edges', () => {
+  const taxonomy = {
+    B: { nameZh: '信念', nameEn: 'Belief', labels: ['信仰', '同鄉'] },
+    E: { nameZh: '日常', nameEn: 'Everyday', labels: [] },
+    A: { nameZh: '藝術', nameEn: 'Arts', labels: [] },
+    M: { nameZh: '記憶', nameEn: 'Memories', labels: [] },
+    S: { nameZh: '主觀', nameEn: 'Subjective', labels: [] },
+  };
+  const video = VIEW_SETTING_DEFAULTS.beams.video;
+  assert.equal(video.thumbnailScale, 0.5);
+  assert.equal(video.labelSize, 24);
+  assert.equal(video.beamsTitleSize, 32);
+  assert.equal(video.beamsInterGridGap, 24);
+  assert.equal(video.beamsWithinGridGap, 2);
+  const portrait = {
+    width: 32 * video.thumbnailScale,
+    height: 32 * (455 / 256) * video.thumbnailScale,
+  };
+  const landscape = {
+    width: portrait.height * 2,
+    height: portrait.width,
+  };
+  const options = {
+    taxonomy,
+    columns: 3,
+    horizontalSpacing: video.beamsWithinGridGap,
+    verticalSpacing: video.beamsWithinGridGap,
+    interGridGap: video.beamsInterGridGap,
+    headerHeight: video.beamsTitleSize * 2,
+    itemSizes: {
+      b1: { width: video.labelSize, height: video.labelSize },
+      b2: { width: video.labelSize, height: video.labelSize },
+    },
+    stacks: {
+      b1: [
+        { id: 'wide', videoId: 'wide', ...landscape },
+        { id: 'p1', videoId: 'p1', ...portrait },
+        { id: 'p2', videoId: 'p2', ...portrait },
+        { id: 'p3', videoId: 'p3', ...portrait },
+      ],
+      b2: [
+        { id: 'p4', videoId: 'p4', ...portrait },
+      ],
+    },
+  };
+  const packedPortrait = layoutBeams(
+    [
+      { id: 'b1', text: '信仰', categoryCode: 'B' },
+      { id: 'b2', text: '同鄉', categoryCode: 'B' },
+    ],
+    {
+      ...options,
+      stacks: {
+        b1: options.stacks.b1.map((item) => (
+          item.videoId === 'wide' ? { ...item, ...portrait } : item
+        )),
+        b2: options.stacks.b2,
+      },
+    },
+  );
+  const staleWide = packedPortrait.stackItems.find((item) => item.videoId === 'wide');
+  const neighbor = packedPortrait.stackItems.find((item) => item.videoId === 'p1');
+  const staleLeft = staleWide.position.x - landscape.width / 2;
+  const staleRight = staleWide.position.x + landscape.width / 2;
+  const neighborLeft = neighbor.position.x - neighbor.width / 2;
+  const neighborRight = neighbor.position.x + neighbor.width / 2;
+  const overlapX = staleLeft < neighborRight - 1e-6 && staleRight > neighborLeft + 1e-6;
+  const overlapY = Math.abs(staleWide.position.y - neighbor.position.y)
+    < (landscape.height + neighbor.height) / 2 - 1e-6;
+  assert.ok(overlapX && overlapY, 'stale portrait pack must overlap after a landscape still');
+
+  const result = layoutBeams(
+    [
+      { id: 'b1', text: '信仰', categoryCode: 'B' },
+      { id: 'b2', text: '同鄉', categoryCode: 'B' },
+    ],
+    options,
+  );
+  const boxes = [
+    ...result.headers.map((item) => ({
+      id: `h:${item.code}`,
+      left: item.position.x - item.width / 2,
+      right: item.position.x + item.width / 2,
+      bottom: item.position.y - item.height / 2,
+      top: item.position.y + item.height / 2,
+    })),
+    ...result.items.map((item) => ({
+      id: item.id,
+      left: item.position.x - item.width / 2,
+      right: item.position.x + item.width / 2,
+      bottom: item.position.y - item.height / 2,
+      top: item.position.y + item.height / 2,
+    })),
+    ...result.stackItems.map((item) => ({
+      id: item.id,
+      left: item.position.x - item.width / 2,
+      right: item.position.x + item.width / 2,
+      bottom: item.position.y - item.height / 2,
+      top: item.position.y + item.height / 2,
+    })),
+  ];
+  for (let i = 0; i < boxes.length; i += 1) {
+    for (let j = i + 1; j < boxes.length; j += 1) {
+      const a = boxes[i];
+      const b = boxes[j];
+      const hitX = a.left < b.right - 1e-6 && a.right > b.left + 1e-6;
+      const hitY = a.bottom < b.top - 1e-6 && a.top > b.bottom + 1e-6;
+      assert.ok(!(hitX && hitY), `${a.id} overlaps ${b.id}`);
+    }
+  }
+  const firstColumn = result.items.filter((item) => item.column === 0 && item.categoryCode === 'B');
+  assert.ok(firstColumn.length >= 1);
+  result.items.forEach((item) => {
+    assert.ok(Math.abs((item.position.x - item.width / 2) - item.left) < 1e-6);
+  });
+  const labelB1 = result.items.find((item) => item.id === 'b1');
+  const stackColumn = result.stackItems.filter((item) => item.column === 0 && item.labelId === 'b1');
+  const stackLeft = stackColumn[0].position.x - stackColumn[0].width / 2;
+  stackColumn.forEach((item) => {
+    assert.ok(Math.abs((item.position.x - item.width / 2) - stackLeft) < 1e-6);
+  });
+  assert.ok(Math.abs(stackLeft - labelB1.left) < 1e-6);
+});
+
 test('BEAMS Video keyword hover keeps the cell and dims with empty edges', () => {
   const context = beamsVideoKeywordHoverContext(
     'b1',

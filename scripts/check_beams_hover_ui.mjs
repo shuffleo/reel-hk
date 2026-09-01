@@ -133,6 +133,77 @@ async function hoverLabel(page, point) {
   await page.waitForTimeout(400);
 }
 
+async function assertBeamsVideoNoOverlap(page) {
+  await page.waitForFunction(() => {
+    const scene = window.__explorerScene;
+    if (!scene) return false;
+    let videos = 0;
+    let textured = 0;
+    scene.traverse((object) => {
+      if (object.userData?.kind !== 'video' || !object.visible) return;
+      videos += 1;
+      if (object.userData.thumbnailTexture) textured += 1;
+    });
+    return videos >= 8 && textured >= 8;
+  }, null, { timeout: 20000 });
+  await page.click('#fit-view-button');
+  await page.waitForTimeout(1800);
+  const report = await page.evaluate(() => {
+    const camera = window.__orbitControls.object;
+    const scene = window.__explorerScene;
+    camera.updateMatrixWorld();
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const quads = [];
+    scene.traverse((object) => {
+      if (object.userData?.kind !== 'video' || !object.visible) return;
+      const hw = object.userData.fitHalfWidth ?? 0;
+      const hh = object.userData.fitHalfHeight ?? 0;
+      const xs = [];
+      const ys = [];
+      [
+        { x: -hw, y: hh },
+        { x: hw, y: hh },
+        { x: hw, y: -hh },
+        { x: -hw, y: -hh },
+      ].forEach((offset) => {
+        const world = object.position.clone();
+        world.x += offset.x;
+        world.y += offset.y;
+        world.project(camera);
+        xs.push((world.x * 0.5 + 0.5) * width);
+        ys.push((-world.y * 0.5 + 0.5) * height);
+      });
+      quads.push({
+        id: object.userData.instanceId ?? object.userData.id,
+        left: Math.min(...xs),
+        right: Math.max(...xs),
+        top: Math.min(...ys),
+        bottom: Math.max(...ys),
+      });
+    });
+    const overlaps = [];
+    for (let i = 0; i < quads.length; i += 1) {
+      for (let j = i + 1; j < quads.length; j += 1) {
+        const a = quads[i];
+        const b = quads[j];
+        const hitX = a.left < b.right - 1 && a.right > b.left + 1;
+        const hitY = a.top < b.bottom - 1 && a.bottom > b.top + 1;
+        if (hitX && hitY) overlaps.push(`${a.id}|${b.id}`);
+      }
+    }
+    return { count: quads.length, overlaps };
+  });
+  if (report.count < 8) {
+    throw new Error(`BEAMS Video: expected packed thumbs, got ${report.count}`);
+  }
+  if (report.overlaps.length > 0) {
+    throw new Error(
+      `BEAMS Video thumbs overlapped: ${report.overlaps.slice(0, 8).join(', ')}`,
+    );
+  }
+}
+
 async function main() {
   const { server, origin } = await startStaticServer();
   const browser = await chromium.launch({ headless: true });
@@ -193,6 +264,11 @@ async function main() {
     await stabilizeControls(page);
     await waitForKind(page, 'video', 8);
     await waitForKind(page, 'label', 8);
+    await assertBeamsVideoNoOverlap(page);
+    writeFileSync(
+      join(screenshotDir, 'beams-video-pack.png'),
+      await page.screenshot({ type: 'png' }),
+    );
 
     const videoPoints = await projectedLabels(page);
     if (videoPoints.length === 0) {

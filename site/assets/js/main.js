@@ -3218,6 +3218,7 @@ document.addEventListener('DOMContentLoaded', () => {
         mesh.userData.layoutFitHalfWidth = meshHalfWidth * next.x * layoutScalar;
         mesh.userData.layoutFitHalfHeight = meshHalfHeight * next.y * layoutScalar;
         applyVideoMeshWorldScale(mesh, mesh.userData.worldScalar, { updateLayoutFit: false });
+        scheduleBeamsVideoRepack();
     }
 
     function createVideoMeshes() {
@@ -4108,10 +4109,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     // --- VIEW TRANSFORMATIONS ---
+    function objectPackSize(object, visualSizes = false) {
+        if (visualSizes) {
+            return {
+                width: (object.userData.fitHalfWidth ?? meshHalfWidth) * 2,
+                height: (object.userData.fitHalfHeight ?? meshHalfHeight) * 2,
+            };
+        }
+        return layoutSizeForObject(object);
+    }
+
     function layoutOptionsFor(layout, settings = settingsForView(
         viewState.representation,
         layout,
-    )) {
+    ), { visualSizes = false } = {}) {
         const options = {
             representation: viewState.representation,
             scale: layout === '2d-scatter'
@@ -4141,7 +4152,7 @@ document.addEventListener('DOMContentLoaded', () => {
             options.itemSizes = new Map(
                 labelSprites.map((object) => [
                     object.userData.id,
-                    layoutSizeForObject(object),
+                    objectPackSize(object, visualSizes),
                 ]),
             );
             if (layout === 'video') {
@@ -4150,7 +4161,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const videoSizes = new Map(
                     videoMeshes.map((mesh) => [
                         mesh.userData.id,
-                        layoutSizeForObject(mesh),
+                        objectPackSize(mesh, visualSizes),
                     ]),
                 );
                 videos.forEach((video) => {
@@ -4162,6 +4173,56 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
         return options;
+    }
+
+    let beamsVideoPackTimer = 0;
+
+    function applyBeamsPackedPositions({
+        visualSizes = true,
+        animate = false,
+        duration = MOTION.layoutMs,
+    } = {}) {
+        if (!isBeamsVideoLayout()) return;
+        const options = layoutOptionsFor(
+            'video',
+            settingsForView(),
+            { visualSizes },
+        );
+        const nodes = layoutSourceNodes('video');
+        const result = layoutBeams(nodes, options);
+        renderBeamsHeaders(result.headers);
+        const positionsById = new Map(
+            layoutNodes(nodes, 'video', options).map((item) => [item.id, item.position]),
+        );
+        const layoutEase = MOTION_EASE[MOTION.layoutEase];
+        activeObjects().forEach((object) => {
+            const target = positionsById.get(objectLayoutId(object));
+            if (!target) {
+                if (object.userData.kind === 'video') object.visible = false;
+                return;
+            }
+            object.visible = true;
+            if (!animate) {
+                object.position.set(target.x, target.y, target.z);
+                return;
+            }
+            const tween = new TWEEN.Tween(object.position)
+                .to(target, duration)
+                .easing(layoutEase)
+                .start();
+            objectPositionTweens.push(tween);
+        });
+    }
+
+    function scheduleBeamsVideoRepack() {
+        if (!isBeamsVideoLayout() || focusActive || focusTransitioning) return;
+        window.clearTimeout(beamsVideoPackTimer);
+        beamsVideoPackTimer = window.setTimeout(() => {
+            if (!isBeamsVideoLayout() || focusActive || focusTransitioning) return;
+            objectPositionTweens.forEach((tween) => tween.stop());
+            objectPositionTweens = [];
+            applyBeamsPackedPositions({ visualSizes: true });
+        }, 80);
     }
 
     function stopCameraTweens() {
@@ -4258,6 +4319,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const positions = transition.positions;
         renderBeamsHeaders(transition.headers ?? []);
         const positionsById = new Map(positions.map((item) => [item.id, item.position]));
+        const deferBeamsVideoPack = isBeamsVideoLayout();
 
         stopViewTweens();
         const layoutEase = MOTION_EASE[MOTION.layoutEase];
@@ -4270,6 +4332,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             object.visible = true;
+            if (deferBeamsVideoPack) return;
             if (!animate) {
                 object.position.set(target.x, target.y, target.z);
                 return;
@@ -4302,6 +4365,9 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         if (fitSucceeded) {
             applyScreenRelativeObjectScales(navigationSettings.fitDistance);
+            if (isBeamsVideoLayout()) {
+                applyBeamsPackedPositions({ visualSizes: true });
+            }
             if (animate) {
                 objects.forEach((object) => {
                     const previous = previousScales.get(objectLayoutId(object));
@@ -4777,6 +4843,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? camera.position.distanceTo(controls.target)
                 : navigationSettings.fitDistance;
             applyScreenRelativeObjectScales(distance);
+            if (isBeamsVideoLayout()) {
+                applyBeamsPackedPositions({ visualSizes: true });
+            }
         }
         return fitted;
     }

@@ -672,7 +672,7 @@ function wrapStack(items, columns, horizontalSpacing, verticalSpacing) {
       height: itemHeight,
       row,
       column,
-      localX: columnOffsets[column] + columnWidths[column] / 2 - width / 2,
+      localX: columnOffsets[column] + itemWidth / 2 - width / 2,
       localY: rowCentersFromTop[row],
     };
   });
