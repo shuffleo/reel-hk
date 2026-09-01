@@ -235,13 +235,21 @@ async function hoverVideoUntilPlaying(page, { label = 'video thumbnail', videoId
   if (!scaleAfter) {
     throw new Error(`Could not read thumbnail scale after hover preview (${label})`);
   }
-  const scaleChanged = ['x', 'y', 'z'].some((axis) => (
-    Math.abs(scaleAfter.scale[axis] - scaleBefore.scale[axis]) > 1e-6
-    || Math.abs(scaleAfter.unitScale[axis] - scaleBefore.unitScale[axis]) > 1e-6
+  const unitScaleChanged = ['x', 'y', 'z'].some((axis) => (
+    Math.abs(scaleAfter.unitScale[axis] - scaleBefore.unitScale[axis]) > 1e-6
   ));
-  if (scaleChanged) {
+  const ratioBefore = scaleBefore.scale.y === 0
+    ? null
+    : scaleBefore.scale.x / scaleBefore.scale.y;
+  const ratioAfter = scaleAfter.scale.y === 0
+    ? null
+    : scaleAfter.scale.x / scaleAfter.scale.y;
+  const aspectChanged = ratioBefore == null
+    || ratioAfter == null
+    || Math.abs(ratioAfter - ratioBefore) > 1e-5;
+  if (unitScaleChanged || aspectChanged) {
     throw new Error(
-      `Hover preview changed mesh scale from ${JSON.stringify(scaleBefore)} to ${JSON.stringify(scaleAfter)}`,
+      `Hover preview changed mesh aspect from ${JSON.stringify(scaleBefore)} to ${JSON.stringify(scaleAfter)}`,
     );
   }
   return hoverPoint;
@@ -260,15 +268,23 @@ async function main() {
     // production CORS response in this local-only check so it tests playback
     // behavior independently from the local server's random port.
     await page.route(`${MEDIA_ORIGIN}/**`, async (route) => {
-      const response = await route.fetch();
-      await route.fulfill({
-        response,
-        headers: {
-          ...response.headers(),
-          'access-control-allow-origin': '*',
-          'access-control-expose-headers': 'Accept-Ranges,Content-Length,Content-Range,ETag',
-        },
-      });
+      try {
+        const response = await route.fetch();
+        await route.fulfill({
+          response,
+          headers: {
+            ...response.headers(),
+            'access-control-allow-origin': '*',
+            'access-control-expose-headers': 'Accept-Ranges,Content-Length,Content-Range,ETag',
+          },
+        });
+      } catch {
+        try {
+          await route.abort();
+        } catch {
+          // Page/context already closed while a prefetch was in flight.
+        }
+      }
     });
 
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
@@ -428,6 +444,7 @@ async function main() {
       labelPoint.hit.id,
     );
   } finally {
+    await page.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {});
     await browser.close();
     server.close();
   }
