@@ -107,6 +107,21 @@ async function main() {
     const mark = desktop.locator('#analysis-panel svg circle, #analysis-panel svg rect').first();
     await mark.hover({ timeout: 5000 });
     await desktop.waitForTimeout(400);
+    const tipFill = await desktop.evaluate(() => {
+      const text = document.querySelector('#analysis-panel svg g[aria-label="tip"] text');
+      if (!text) return null;
+      return getComputedStyle(text).fill;
+    });
+    const uiFg = 'rgb(231, 233, 237)';
+    if (!tipFill) {
+      throw new Error('Plot tip text was missing after hover');
+    }
+    if (tipFill === uiFg || tipFill.includes('231, 233, 237')) {
+      throw new Error(`Plot tip text fill used --ui-fg (${tipFill})`);
+    }
+    if (tipFill !== 'rgb(51, 51, 51)') {
+      throw new Error(`Plot tip text fill was ${tipFill}, expected rgb(51, 51, 51)`);
+    }
     await desktop.screenshot({
       path: join(screenshotDir, 'pixel-analysis-desktop.png'),
       fullPage: true,

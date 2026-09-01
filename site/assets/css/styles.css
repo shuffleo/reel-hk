@@ -703,6 +703,14 @@ body {
 .analysis-chart svg {
     max-width: 100%;
 }
+.analysis-chart svg g[aria-label="tip"] path,
+.analysis-chart svg g[aria-label="tip"] rect {
+    fill: #ffffff;
+    stroke: #333333;
+}
+.analysis-chart svg g[aria-label="tip"] text {
+    fill: #333333;
+}
 body.analysis-layout {
     overflow: auto;
 }

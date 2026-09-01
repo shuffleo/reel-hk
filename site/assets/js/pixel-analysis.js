@@ -7,6 +7,11 @@ export const PLOT_ESM = `https://cdn.jsdelivr.net/npm/@observablehq/plot@${PLOT_
 
 const SOURCE_RANGE = Object.freeze(['#3d7eff', '#f5d547']);
 const SOURCE_DOMAIN = Object.freeze(['AI', 'Human']);
+/** White tip box, dark gray text. Do not change plot `style.color` (axes stay light). */
+export const ANALYSIS_TIP = Object.freeze({
+  fill: '#ffffff',
+  stroke: '#333333',
+});
 
 let plotModule = null;
 let resizeObserver = null;
@@ -77,7 +82,7 @@ function sourceDots(Plot, points, y, width) {
         fill: 'source',
         fillOpacity: 0.72,
         r: 4,
-        tip: true,
+        tip: ANALYSIS_TIP,
         title: (d) => `${d.id}\n${d.source}\n${y}: ${d[y]}`,
       }),
     ],
@@ -100,7 +105,7 @@ function buildChart(Plot, card, points, width) {
           x: 'source',
           y: 'count',
           fill: 'source',
-          tip: true,
+          tip: ANALYSIS_TIP,
         }),
         Plot.text(rows, {
           x: 'source',
@@ -127,7 +132,7 @@ function buildChart(Plot, card, points, width) {
           fill: 'source',
           fillOpacity: 0.75,
           r: 4,
-          tip: true,
+          tip: ANALYSIS_TIP,
           title: (d) => `${d.id}\n${d.source}`,
         }),
       ],
@@ -144,7 +149,7 @@ function buildChart(Plot, card, points, width) {
           x: 'margin',
           y: 'label',
           fill: 'var(--ui-accent)',
-          tip: true,
+          tip: ANALYSIS_TIP,
         }),
       ],
     });
@@ -167,7 +172,7 @@ function buildChart(Plot, card, points, width) {
           x: 'source',
           y: 'purity',
           fill: 'source',
-          tip: true,
+          tip: ANALYSIS_TIP,
         }),
       ],
     });
@@ -188,7 +193,7 @@ function buildChart(Plot, card, points, width) {
           x: 'label',
           y: 'meanCosine',
           fill: 'var(--ui-accent)',
-          tip: true,
+          tip: ANALYSIS_TIP,
           title: (d) => `${d.label}\n${d.meanCosine} (n_H=${d.nHuman})`,
         }),
       ],
@@ -209,7 +214,7 @@ function buildChart(Plot, card, points, width) {
           x: 'label',
           y: 'value',
           fill: 'var(--ui-accent)',
-          tip: true,
+          tip: ANALYSIS_TIP,
         }),
       ],
     });
@@ -226,7 +231,7 @@ function buildChart(Plot, card, points, width) {
           y: 'label',
           fill: 'var(--ui-accent)',
           r: 5,
-          tip: true,
+          tip: ANALYSIS_TIP,
           title: (d) => `${d.label} → ${d.nearestOfficial} (${d.category}→${d.nearestCategory})`,
         }),
       ],
@@ -244,7 +249,7 @@ function buildChart(Plot, card, points, width) {
           fill: 'source',
           fillOpacity: 0.72,
           r: 4,
-          tip: true,
+          tip: ANALYSIS_TIP,
           title: (d) => `${d.id}\n${d.durationSeconds}s`,
         }),
       ],
@@ -265,7 +270,7 @@ function buildChart(Plot, card, points, width) {
           x: 'pair',
           y: 'cosine',
           fill: 'var(--ui-accent)',
-          tip: true,
+          tip: ANALYSIS_TIP,
         }),
       ],
     });
@@ -288,7 +293,7 @@ function buildChart(Plot, card, points, width) {
           x: 'value',
           y: 'label',
           fill: 'var(--ui-accent)',
-          tip: true,
+          tip: ANALYSIS_TIP,
         }),
       ],
     });

@@ -10,6 +10,31 @@ import {
 } from '../../site/assets/js/pixel-analysis.js';
 
 const root = join(fileURLToPath(new URL('../..', import.meta.url)));
+const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
+const analysisSource = readFileSync(
+  join(root, 'site/assets/js/pixel-analysis.js'),
+  'utf8',
+);
+
+test('analysis Plot tips use a white box and #333 text without changing axis color', () => {
+  assert.match(
+    css,
+    /\.analysis-chart svg g\[aria-label="tip"\] text\s*\{[^}]*fill:\s*#333333/,
+  );
+  assert.match(
+    css,
+    /\.analysis-chart svg g\[aria-label="tip"\](?:[^{]*\{[^}]*fill:\s*#ffffff|[\s\S]*?rect[\s\S]*?fill:\s*#ffffff)/,
+  );
+  assert.match(analysisSource, /ANALYSIS_TIP/);
+  assert.match(analysisSource, /fill:\s*'#ffffff'/);
+  assert.match(analysisSource, /stroke:\s*'#333333'/);
+  assert.doesNotMatch(
+    analysisSource,
+    /style:\s*\{[^}]*color:\s*'#333/,
+  );
+  assert.match(analysisSource, /color:\s*'var\(--ui-fg\)'/);
+  assert.equal([...analysisSource.matchAll(/tip:\s*true/g)].length, 0);
+});
 
 test('Pixel analysis artifact validates 12 narrative cards and 200 ID joins', () => {
   const artifact = JSON.parse(
