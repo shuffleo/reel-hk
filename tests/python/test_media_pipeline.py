@@ -193,6 +193,11 @@ class FirstFrameTests(unittest.TestCase):
         self.assertEqual(command[command.index("-map") + 1], "0:v:0")
         self.assertEqual(command[command.index("-frames:v") + 1], "1")
         self.assertIn(FIRST_FRAME_SETTINGS["filter"], command)
+        self.assertIn("pad=256:455", FIRST_FRAME_SETTINGS["filter"])
+        self.assertIn(
+            "force_original_aspect_ratio=decrease",
+            FIRST_FRAME_SETTINGS["filter"],
+        )
         self.assertEqual(command[-1], "frame.jpg")
 
     def test_extract_first_frame_fails_before_running_ffmpeg_for_missing_source(self):

@@ -31,6 +31,21 @@ the human label. Keep node kinds as `video`; Pixel nodes are still videos.
 Do not introduce a separate `pixel` alias or rename the committed
 `video-pixel` artifact namespace without an explicit migration and validation.
 
+## Mistake: treating Analysis as a fifth space
+
+`layout: "analysis"` is a **layout of `video-pixel`**, not a representation
+and not a coordinate space. It is compatible only with `video-pixel`. Hide
+the WebGL canvas; do not invent CLIP/BGE joins, a second Fit path, or a
+`pixel` / `analysis` alias in projection filenames.
+
+## Mistake: gray tiles when the placeholder sidecar fails
+
+`thumbnail-placeholders.v1.json` is required at boot (hashed like ImagePlot
+features). Mesh **tint** still comes from ImagePlot `IP_RMean` / `IP_GMean` /
+`IP_BMean`. If the blur-up map is missing, meshes may fall back to mean color
+only — **never `#555555`**. Do not re-run the 77-feature extractor just to
+tint.
+
 ## Mistake: assuming one init failure has one UI symptom
 
 If `loadVideoData()` / `init()` throws, the scene stays empty **and** later UI wiring never runs (`setupEventListeners`, panel toggles, Pixel visibility). Empty videos + dead Explore/Navigation (+) + missing Pixel usually share one boot failure.

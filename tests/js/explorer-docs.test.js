@@ -1,0 +1,186 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  FOCUS_PRESENTATION_SCREEN,
+  MAX_ZOOM_PERCENT,
+  VIEW_SETTING_DEFAULTS,
+  VIEW_SETTING_RANGES,
+} from '../../site/assets/js/visualization-utils.js';
+import {
+  COLORIZE_OVERLAY_OPACITY,
+  COLORIZE_SOURCE_FILLS,
+  COLORIZE_STORAGE_KEY,
+} from '../../site/assets/js/interaction-utils.js';
+import { CATEGORY_COLORS } from '../../site/assets/js/label-utils.js';
+import { FOCUS_MAX_NEIGHBORS } from '../../site/assets/js/similarity-utils.js';
+import { PLOT_VERSION } from '../../site/assets/js/pixel-analysis.js';
+
+const root = join(fileURLToPath(new URL('../..', import.meta.url)));
+const designDefaults = readFileSync(
+  join(root, 'planning/explorer-design-defaults.md'),
+  'utf8',
+);
+const dataSchema = readFileSync(join(root, 'docs/data-schema.md'), 'utf8');
+const runbook = readFileSync(join(root, 'docs/deployment-runbook.md'), 'utf8');
+const bootContracts = readFileSync(
+  join(root, '.cursor/rules/runtime-boot-contracts.mdc'),
+  'utf8',
+);
+const readme = readFileSync(join(root, 'README.md'), 'utf8');
+const html = readFileSync(join(root, 'site/index.html'), 'utf8');
+const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
+
+function parsePipeRow(line) {
+  return line
+    .split('|')
+    .slice(1, -1)
+    .map((cell) => cell.trim());
+}
+
+function parseDefaultsMatrix(markdown) {
+  const header = '| Space | Layout |';
+  const start = markdown.indexOf(header);
+  assert.ok(start >= 0, 'explorer-design-defaults must include the defaults matrix');
+  const slice = markdown.slice(start);
+  const lines = slice.split('\n').filter((line) => line.startsWith('|'));
+  const rows = {};
+  lines.slice(2).forEach((line) => {
+    if (!line.includes('|')) return;
+    const cells = parsePipeRow(line);
+    if (cells.length < 12) return;
+    const [
+      space,
+      layout,
+      thumbnailScale,
+      labelSize,
+      gridGap,
+      gridColumns,
+      scatterScale,
+      beamsInter,
+      beamsWithin,
+      beamsTitle,
+      simThresh,
+      simDim,
+    ] = cells;
+    if (!space || space === 'Space' || space.startsWith('-')) return;
+    rows[`${space}/${layout}`] = {
+      thumbnailScale: Number(thumbnailScale),
+      labelSize: Number(labelSize),
+      gridGap: Number(gridGap),
+      gridColumns: Number(gridColumns),
+      scatterScale: Number(scatterScale),
+      beamsInterGridGap: Number(beamsInter),
+      beamsWithinGridGap: Number(beamsWithin),
+      similarityThreshold: Number(simThresh),
+      similarityDim: Number(simDim),
+      ...(beamsTitle === '—' ? {} : { beamsTitleSize: Number(beamsTitle) }),
+    };
+  });
+  return rows;
+}
+
+test('explorer-design-defaults matrix matches VIEW_SETTING_DEFAULTS', () => {
+  const documented = parseDefaultsMatrix(designDefaults);
+  const expectedKeys = [];
+  Object.entries(VIEW_SETTING_DEFAULTS).forEach(([space, layouts]) => {
+    Object.entries(layouts).forEach(([layout, settings]) => {
+      const key = `${space}/${layout}`;
+      expectedKeys.push(key);
+      assert.ok(documented[key], `missing defaults matrix row ${key}`);
+      const row = documented[key];
+      assert.equal(row.thumbnailScale, settings.thumbnailScale, `${key} thumbnailScale`);
+      assert.equal(row.labelSize, settings.labelSize, `${key} labelSize`);
+      assert.equal(row.gridGap, settings.gridGap, `${key} gridGap`);
+      assert.equal(row.gridColumns, settings.gridColumns, `${key} gridColumns`);
+      assert.equal(row.scatterScale, settings.scatterScale, `${key} scatterScale`);
+      assert.equal(row.beamsInterGridGap, settings.beamsInterGridGap, `${key} beamsInter`);
+      assert.equal(row.beamsWithinGridGap, settings.beamsWithinGridGap, `${key} beamsWithin`);
+      assert.equal(row.similarityThreshold, settings.similarityThreshold, `${key} simThresh`);
+      assert.equal(row.similarityDim, settings.similarityDim, `${key} simDim`);
+      if (settings.beamsTitleSize == null) {
+        assert.equal(row.beamsTitleSize, undefined, `${key} must omit beamsTitle`);
+      } else {
+        assert.equal(row.beamsTitleSize, settings.beamsTitleSize, `${key} beamsTitle`);
+      }
+    });
+  });
+  assert.deepEqual(Object.keys(documented).sort(), expectedKeys.sort());
+});
+
+test('explorer-design-defaults records v3 zoom focus overlays and Fit', () => {
+  assert.match(designDefaults, /ui\.viewSettings\.v3/);
+  assert.doesNotMatch(
+    designDefaults,
+    /Storage key: `ui\.viewSettings\.v2`/,
+  );
+  assert.match(designDefaults, /`MAX_ZOOM_PERCENT` \| `1500`/);
+  assert.match(designDefaults, /`minDistance` \| `fitDistance \/ 15`/);
+  assert.match(designDefaults, /`entranceStartScale` \| removed/);
+  assert.match(designDefaults, /centerViewportFraction` \| `0\.6`/);
+  assert.match(designDefaults, /relatedViewportFraction` \| `0\.2`/);
+  assert.match(designDefaults, /AI `#3d7eff`, Human `#f5d547`/);
+  assert.match(designDefaults, /repeat\s+Fit is a no-op/i);
+  assert.match(designDefaults, /layout of `video-pixel`/);
+  assert.equal(MAX_ZOOM_PERCENT, 1500);
+  assert.equal(FOCUS_PRESENTATION_SCREEN.centerViewportFraction, 0.6);
+  assert.equal(FOCUS_PRESENTATION_SCREEN.relatedViewportFraction, 0.2);
+  assert.equal(COLORIZE_OVERLAY_OPACITY, 0.6);
+  assert.equal(COLORIZE_SOURCE_FILLS.AI, '#3d7eff');
+  assert.equal(COLORIZE_SOURCE_FILLS.Human, '#f5d547');
+  assert.equal(COLORIZE_STORAGE_KEY, 'ui.colorizeMode');
+  assert.equal(CATEGORY_COLORS.B, '#ff6b6b');
+  assert.equal(VIEW_SETTING_RANGES.thumbnailScale.max, 2.5);
+});
+
+test('data-schema documents placeholder and analysis sidecars', () => {
+  assert.match(dataSchema, /thumbnail-placeholders\.v1\.json/);
+  assert.match(dataSchema, /placeholderVersion/);
+  assert.match(dataSchema, /jpegBase64/);
+  assert.match(dataSchema, /pixel-analysis\.v1\.json/);
+  assert.match(dataSchema, /analysisVersion/);
+  assert.match(dataSchema, /artifacts\.thumbnailPlaceholders/);
+  assert.match(dataSchema, /artifacts\.pixelAnalysis/);
+  assert.match(dataSchema, /IP_RMean/);
+  assert.match(dataSchema, /IP_GMean/);
+  assert.match(dataSchema, /IP_BMean/);
+  assert.match(dataSchema, /never `#555555`/);
+  assert.match(dataSchema, /re-run the 77-feature extractor/);
+  assert.match(dataSchema, /@observablehq\/plot/);
+  assert.match(dataSchema, /0\.6\.17/);
+  assert.match(dataSchema, /layout of `video-pixel`/);
+  assert.match(dataSchema, /FOCUS_MAX_NEIGHBORS = 3/);
+  assert.match(dataSchema, /ui\.viewSettings\.v3/);
+  assert.match(dataSchema, /black letterbox bands in the JPEG/);
+  assert.match(dataSchema, /pad=256:455/);
+  assert.match(dataSchema, /The explorer does not draw those bands/);
+  assert.doesNotMatch(dataSchema, /capped at four same-space neighbors/);
+  assert.doesNotMatch(dataSchema, /Pixel defaults are `1\.00×`, `0\.65×`, and `0\.80×`/);
+  assert.doesNotMatch(dataSchema, /BEAMS\s+inter-grid\/within-grid gaps default to `12` \/ `2`/);
+  assert.equal(FOCUS_MAX_NEIGHBORS, 3);
+  assert.equal(PLOT_VERSION, '0.6.17');
+});
+
+test('README runbook help and boot contracts cover A–H invariants', () => {
+  assert.match(readme, /layout of Pixel Information/);
+  assert.match(readme, /@observablehq\/plot@0\.6\.17/);
+  assert.match(readme, /https:\/\/observablehq\.com\/plot\/getting-started/);
+  assert.match(readme, /ui\.viewSettings\.v3/);
+  assert.match(readme, /minDistance = fitDistance \/ 15/);
+  assert.match(readme, /CLOSEST VIDEO or CLOSEST LABEL/);
+  assert.match(readme, /depthTest = false/);
+  assert.match(readme, /npm run build:placeholders/);
+  assert.match(readme, /npm run publish:pixel-analysis/);
+  assert.match(readme, /do not silently reuse `v2`/i);
+  assert.match(runbook, /npm run build:placeholders/);
+  assert.match(runbook, /npm run publish:pixel-analysis/);
+  assert.match(runbook, /Pixel → Analysis/);
+  assert.match(bootContracts, /layout of `video-pixel`/);
+  assert.match(bootContracts, /never `#555555`/);
+  assert.match(html, /Pixel Information also has Analysis/);
+  assert.match(main, /planning\/explorer-design-defaults\.md/);
+  assert.match(main, /ui\.viewSettings\.v3/);
+});

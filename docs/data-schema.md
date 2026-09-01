@@ -144,46 +144,122 @@ space/edge namespace remains `video-pixel`.
 
 Model registry: `data/model-pipelines.json`.
 
+## Thumbnail placeholders (blur-up)
+
+`site/assets/data/thumbnail-placeholders.v1.json` is a hashed public sidecar
+joined on video `id`. Rebuild with `npm run build:placeholders` after
+committed thumbnails change. The helper copies RGB means from the public
+ImagePlot sidecar; it does **not** re-run the 77-feature extractor.
+
+Fields:
+
+- `schemaVersion`: `1`
+- `placeholderVersion`: `thumbnail-placeholders-v1`
+- `size`: `8` (pixels on each edge of the JPEG)
+- `assetCount`: `200`
+- `records[]`: `id`, `jpegBase64` (8×8 JPEG), plus copied
+  `IP_RMean` / `IP_GMean` / `IP_BMean` for join checks
+
+Runtime lineage for first paint:
+
+- **mesh color (tint)** comes from public ImagePlot
+  `IP_RMean` / `IP_GMean` / `IP_BMean` (`imageplot-features.v1.json`), never
+  from a second extractor and never `#555555`
+- **blur map** comes from `jpegBase64` in this placeholder sidecar
+- **full still** comes from `assets/images/thumbnails/…`
+
+If the placeholder sidecar is missing at boot, meshes may fall back to mean
+color only. Do not restore a gray tile.
+
+Hashes live under `artifacts.thumbnailPlaceholders` in
+`site/assets/data/index-manifest.json` (`path` + `sha256`). After thumbs
+change: rerun the placeholder helper → update manifest hashes →
+`npm run validate:committed`. Means can stay ImagePlot RGB if the thumbnail
+files are unchanged.
+
+Human first-frame stills are authored at `256×455` with ffmpeg
+`force_original_aspect_ratio=decrease` plus `pad=256:455`. Landscape
+participant clips therefore carry **black letterbox bands in the JPEG
+itself**. The explorer does not draw those bands; they predate the polish
+layouts. AI stills are native `720×1280` (plus one `720×1276`) and are not
+padded.
+
+## Pixel Information Analysis sidecar
+
+`site/assets/data/pixel-analysis.v1.json` feeds the Pixel **Analysis** layout
+(a layout of `video-pixel`, not a fifth space). Rebuild with
+`npm run publish:pixel-analysis` after findings or ImagePlot CSV changes.
+
+Fields:
+
+- `schemaVersion`: `1`
+- `analysisVersion`: `pixel-analysis-v1`
+- `plot.package`: `@observablehq/plot`, `plot.version`: `0.6.17`
+- `nVideo` / `nAI` / `nHuman`: `200` / `140` / `60`
+- `sourceManifests`: paths to embedding-pattern and ImagePlot sidecars
+- `cards`: twelve narrative objects (`id`, `order` 1–12, `title`, `finding`,
+  `meaning`, plus chart payload). Cards follow
+  `data/analysis/imageplot-findings.md` §§1–12.
+- `points`: per-video `id` join with the `IP_*` values the charts plot
+
+Hashes live under `artifacts.pixelAnalysis` in `index-manifest.json`. Charts
+read this JSON and existing `IP_*`; they must not mix CLIP/BGE edges into
+Pixel Analysis, copy ImagePlot UI, or add Vega-Lite / Chart.js / ECharts /
+Plotly without a new decision. Runtime loads Plot from the pinned ESM
+`https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.17/+esm`.
+
 ## Public BEAMS taxonomy
 
 `site/assets/data/beams-taxonomy.v1.json` is the hashed public taxonomy used by
-the Text-only BEAMS layout (category codes, Chinese/English names, and
+the BEAMS Keyword and Video layouts (category codes, Chinese/English names, and
 canonical label lists). Runtime never reads private `data/beams-taxonomy.json`
 directly.
 
 ## Neighborhood display controls
 
 At runtime the sidebar threshold is a display filter. Its default is `0.80` for
-Video, `0.61` for Label/Text, and `0.85` for Pixel-feature edges. It can be
-lowered or raised live; it does not recompute embeddings. The separate
+Video, `0.61` for Label/Text/BEAMS, and `0.85` for Pixel-feature edges. It can
+be lowered or raised live; it does not recompute embeddings. The separate
 dim-strength control maps `0%` to no dimming and `100%` to fully transparent
 unrelated nodes. Hovering a Video, Pixel, or Text node keeps qualifying visible
 neighbors bright, draws links between their live scene positions, and dims
-other visible nodes in the active representation. Canvas taps enter focus mode
-(capped at four same-space neighbors, arranged left/right with similarity
-labels and distance-coded connector segments). Related thumbnails remain
-hoverable and play muted loops; the focused center remains the audio/unmute
-target. Guided-tour focus uses the same edge artifacts with a separate
-highlight context so clearing hover does not clear tour focus.
+other visible nodes in the active representation. BEAMS Keyword layout does
+**not** dim on label hover. BEAMS Video layout dims videos outside the hovered
+keyword cell (no extra CLIP/BGE edges). Canvas taps enter focus mode (one
+center plus at most three same-space neighbors, `FOCUS_MAX_NEIGHBORS = 3`).
+The hero is about 60% of the viewport height; related tiles are about 20%
+each, ranked under CLOSEST VIDEO or CLOSEST LABEL. Similarity number badges
+stay on related tiles; connector ribbons are not drawn. Related thumbnails
+remain hoverable and play muted loops; the focused center remains the
+audio/unmute target. Guided-tour focus uses the same edge artifacts with a
+separate highlight context so clearing hover does not clear tour focus.
 
 ## Runtime navigation and display controls
 
-Design settings are stored per canonical space/layout view. Thumbnail scale is
-`0.5×–2.5×`; Video defaults are `1.00×` in 3D, `0.70×` in Grid, and `0.85×`
-in Scatter; Pixel defaults are `1.00×`, `0.65×`, and `0.80×`. Text uses label
-size `6–96px`, default `56px`. Grid gap is `4–96` (default `4`), BEAMS
-inter-grid/within-grid gaps default to `12` / `2`, Grid items per row defaults
-to Video/Pixel `15` and Text `10`, and Scatter spread defaults to `45×` with a
-`0.5–60×` range. Threshold, dimming, crosshair preference, numeric zoom, and
-pan step are display parameters and can change live. Grid assignment consumes
-the active space's selected 2D records through a deterministic recursive
-partition before applying collision-aware cell measurements. BEAMS assignment
-follows taxonomy order inside each of five horizontal category grids (max three
-labels per row). `100%` zoom is the distance from the latest successful Fit;
-larger percentages move closer and smaller percentages move farther away. Fit
-and layout changes reset that baseline, while resize preserves the current
+Design settings are stored per canonical space/layout view under
+`ui.viewSettings.v3`. Thumbnail scale is `0.5×–2.5×`; Video defaults are
+`1.00×` in 3D, `0.70×` in Grid, and `0.85×` in Scatter; Pixel defaults are
+`1.00×` in 3D, `1.00×` in Grid, and `0.50×` in Scatter (scatter spread `20×`).
+Text uses label size `6–96px`, default `24px` in 3D/Scatter and `32px` in
+Grid. Grid gap is `4–96` (default `4`). BEAMS Keyword defaults are label `40`,
+title `34`, inter-grid `16`, within-grid `4`; BEAMS Video defaults are thumb
+`0.5×`, label `24`, title `32`, inter-grid `24`, within-grid `2`. Grid items
+per row defaults to Video `15`, Pixel Grid `20`, and Text `10`. Scatter spread
+defaults to `45×` (`0.5–60×` range) except Pixel Scatter `20×` and Text
+Scatter `16×`. Threshold, dimming, exclusive colorize mode (`ui.colorizeMode`),
+crosshair preference, numeric zoom (max 1500%), and pan step are display
+parameters and can change live. Grid assignment consumes the active space's
+selected 2D records through a deterministic recursive partition before
+applying collision-aware cell measurements. BEAMS assignment follows taxonomy
+order inside each of five horizontal category grids (max three labels per
+row), left-aligning titles and labels in the column. `100%` zoom is the
+distance from the latest successful Fit; larger percentages move closer and
+smaller percentages move farther away. Fit measures frozen layout extents
+(`layoutFitHalf*`), not post-scale visual size, so repeat Fit is a no-op.
+Layout changes reset that baseline, while resize preserves the current
 percentage when possible. Model, frame, embedding, and reducer settings are
-offline artifact choices, not live sliders.
+offline artifact choices, not live sliders. Pixel **Analysis** hides the
+canvas and does not orbit, Fit, pan, or zoom.
 
 Hovered objects expose stable `data-node-id`, `data-node-kind`, and
 `data-space` attributes on the HUD. Stats.js is vendored under

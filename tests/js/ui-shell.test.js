@@ -68,7 +68,7 @@ test('motion tokens and chrome type floors are defined', () => {
   assert.match(css, /--ui-font-size-label:\s*14px;/);
   assert.match(css, /\.control-cluster-label\s*\{[\s\S]*font-size:\s*var\(--ui-font-size\)/);
   assert.match(main, /FOCUS_TRANSITION_DURATION = MOTION\.focusMs/);
-  assert.match(main, /ui\.viewSettings\.v2/);
+  assert.match(main, /ui\.viewSettings\.v3/);
 });
 
 test('HUD uses a two-column metadata grid at rest', () => {
@@ -107,19 +107,35 @@ test('label HUD tiles preview muted video without becoming focus targets', () =>
   assert.doesNotMatch(css, /\.hover-detail-thumbnail\s*\{[^}]*border-radius:\s*[1-9]/);
 });
 
-test('text focus uses ribbon connectors and screen-relative similarity badges', () => {
+test('text focus keeps similarity badges, hides ribbons, and names closest labels', () => {
   const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
-  assert.match(main, /focusRibbon: true/);
-  assert.match(main, /function orientFocusRibbon/);
+  assert.doesNotMatch(main, /focusRibbon: true/);
+  assert.doesNotMatch(main, /function orientFocusRibbon/);
   assert.match(main, /screenWorldHeight\(28\)/);
-  assert.match(main, /screenWorldHeight\(3\)/);
-  assert.match(main, /const fontSize = 24;/);
   assert.match(main, /focusPresentationForViewport/);
+  assert.match(main, /focusRelatedHeaderCopy/);
   assert.match(main, /focusBadgePosition/);
   assert.match(main, /dismissFocusOverlays/);
   assert.match(main, /MOTION_EASE\[MOTION\.overlayEase\]/);
-  assert.match(main, /highlightedMesh \|\| hoveredMesh/);
+  assert.match(main, /hoveredMesh \|\| highlightedMesh/);
+  assert.match(main, /material\.depthTest = false/);
   assert.match(main, /MOTION_EASE\[MOTION\.focusEase\]/);
+  assert.match(html, /id="focus-related-header"/);
+  assert.match(html, /最多三個最相關/);
+  assert.doesNotMatch(html, /四個最相關影片/);
+});
+
+test('leaving Pixel Analysis tears down the panel and closest headers fade after focus', () => {
+  const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
+  const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
+  assert.match(main, /fadeFocusRelatedHeaderIn\(\{\s*delay: FOCUS_TRANSITION_DURATION/);
+  assert.match(main, /analysisLayoutShouldExit\(previousLayout, nextLayout\)/);
+  assert.match(main, /function exitAnalysisLayout/);
+  assert.match(main, /document\.body\.classList\.contains\('analysis-layout'\)/);
+  assert.match(main, /createHoverPreviewVideo/);
+  assert.match(main, /shouldHandlePreviewMediaError/);
+  assert.match(main, /renderer\.setSize\(window\.innerWidth, window\.innerHeight\)/);
+  assert.match(css, /#focus-related-header\s*\{[^}]*opacity:\s*0/);
 });
 
 test('object sizing has one screen-relative calibration path', () => {
@@ -127,18 +143,27 @@ test('object sizing has one screen-relative calibration path', () => {
   assert.match(main, /worldHeightForScreenPixels/);
   assert.match(main, /function applyScreenRelativeObjectScales/);
   assert.match(main, /focusActive\s*\|\|\s*focusTransitioning/);
-  assert.match(main, /spaceEntranceActive/);
-  assert.match(main, /function maybePlaySpaceEntrance/);
-  assert.match(main, /visitedSpaces/);
+  assert.doesNotMatch(main, /spaceEntranceActive/);
+  assert.doesNotMatch(main, /function maybePlaySpaceEntrance/);
+  assert.doesNotMatch(main, /visitedSpaces/);
   assert.match(main, /ensureExplorerData/);
-  assert.match(main, /MOTION\.entranceStartScale/);
-  assert.match(main, /waitForEntranceMaps/);
+  assert.doesNotMatch(main, /MOTION\.entranceStartScale/);
+  assert.doesNotMatch(main, /waitForEntranceMaps/);
+  assert.match(main, /minDistanceForMaxZoom\(distance\)/);
   assert.match(main, /controls\.minDistance = Math\.min\(minimumZoom, controls\.maxDistance\)/);
   assert.match(main, /function applySeededLayoutPositions/);
+  assert.match(main, /layoutFitHalfWidth/);
+  assert.match(main, /function fitHalvesForObject/);
+  assert.match(main, /updateLayoutFit: false/);
+  assert.doesNotMatch(main, /skipPixelRefit/);
   assert.match(main, /duration = MOTION\.layoutMs/);
   assert.match(main, /MOTION_EASE\[MOTION\.layoutEase\]/);
   assert.match(main, /configureCanvasTexture/);
   assert.match(main, /generateMipmaps = false/);
+  assert.doesNotMatch(main, /0x555555/);
+  assert.match(main, /placeholderTextureForVideo/);
+  assert.match(main, /meshTintFromImageplotMeans/);
+  assert.match(main, /thumbnail-placeholders\.v1\.json/);
 });
 
 test('BEAMS titles fade after the existing label transition', () => {
@@ -146,11 +171,18 @@ test('BEAMS titles fade after the existing label transition', () => {
   assert.match(main, /beamsTitleSize/);
   assert.match(main, /opacity: 0/);
   assert.match(main, /fadeBeamsHeadersIn\(\{\s*delay: animate \? duration : 0/);
+  assert.match(main, /isTaxonomyLayout\(viewState\.layout\)/);
+  assert.match(main, /beamsVideoKeywordHoverContext/);
+  assert.match(html, /beams-title-size-value"[^>]*>34px/);
+  assert.match(html, /beams-inter-gap-value"[^>]*>16</);
   assert.match(main, /options\.headerHeight = settings\.beamsTitleSize \* 2/);
   assert.match(html, /id="mode-beams"/);
   assert.match(html, /id="viz-keyword"/);
   assert.match(html, /value="video"/);
   assert.match(html, /id="beams-layout-options"/);
+  assert.match(html, /id="viz-analysis"/);
+  assert.match(html, /id="analysis-panel"/);
+  assert.match(html, /id="pixel-analysis-layout-option"/);
   assert.doesNotMatch(html, /id="viz-beams"/);
   const labelTexture = main.slice(
     main.indexOf('function createLabelTexture'),
@@ -170,7 +202,11 @@ test('navigation controls use icon placeholders with accessible labels', () => {
     ['Zoom out', 'Zoom in', 'Pan up', 'Pan left', 'Pan down', 'Pan right']
     .forEach((label) => assert.ok(navigation.includes(`aria-label="${label}"`)));
   assert.ok(navigation.includes('id="camera-pose-input"'));
-  assert.ok(navigation.includes('View pose'));
+  assert.ok(navigation.includes('readonly'));
+  assert.ok(navigation.includes('id="camera-pose-hint"'));
+  assert.ok(navigation.includes('Copy to clipboard'));
+  assert.ok(navigation.includes('max="1500"'));
+  assert.ok(!navigation.includes('max="800"'));
 });
 
 test('Explore groups filters and design controls into accordions', () => {
@@ -180,7 +216,13 @@ test('Explore groups filters and design controls into accordions', () => {
   const filterEnd = html.indexOf('</details>', filterStart);
   const filter = html.slice(filterStart, filterEnd);
   assert.ok(filter.includes('id="category-filter"'));
+  assert.ok(filter.includes('id="colorize-category-group"'));
+  assert.ok(filter.includes('id="colorize-source-group"'));
   assert.ok(filter.includes('id="pipeline-filter"'));
+  assert.ok(filter.indexOf('id="source-filter-group"') < filter.indexOf('id="colorize-source-group"'));
+  assert.ok(filter.indexOf('id="colorize-source-group"') < filter.indexOf('id="pipeline-filter-group"'));
+  assert.ok(filter.indexOf('id="category-filter"') < filter.indexOf('id="colorize-category-group"'));
+  assert.ok(filter.indexOf('id="colorize-category-group"') < filter.indexOf('id="label-filter-group"'));
   assert.ok(filter.includes('id="filtered-count"'));
   const designStart = html.indexOf('id="design-settings"');
   const designEnd = html.indexOf('</details>', designStart);
@@ -189,6 +231,21 @@ test('Explore groups filters and design controls into accordions', () => {
     'beams-title-size-slider', 'similarity-threshold-slider',
     'similarity-dim-slider', 'crosshair-toggle']
     .forEach((id) => assert.ok(design.includes(`id="${id}"`)));
+});
+
+test('welcome stills gate uses a percent bar before Free explore and Guided tour', () => {
+  const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
+  const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
+  assert.ok(html.includes('id="loading-bar-container"'));
+  assert.ok(html.includes('id="loading-bar-fill"'));
+  assert.ok(html.includes('id="loading-bar-percent"'));
+  assert.match(html, /id="start-button"[^>]*hidden/);
+  assert.match(html, /id="guided-tour-button"[^>]*hidden/);
+  assert.match(css, /#loading-bar-fill/);
+  assert.match(css, /#start-button\[hidden\]/);
+  assert.match(main, /function beginWelcomeLoad/);
+  assert.match(main, /prefetchExplorerVideos/);
+  assert.match(main, /prefetchUrls/);
 });
 
 test('Stats.js is vendored and mounted inside Debug only', () => {

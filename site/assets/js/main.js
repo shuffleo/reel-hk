@@ -3,30 +3,45 @@ import {
     validateAssetRecord,
     validateLabelRecord,
 } from './asset-utils.js';
-import { getCategoryColor, getRepresentationFilterVisibility, matchingVideosForLabel } from './label-utils.js';
+import {
+    categoryOverlayHex,
+    getCategoryColor,
+    getRepresentationFilterVisibility,
+    matchingVideosForLabel,
+} from './label-utils.js';
 import {
     edgesForThreshold,
     focusNeighborhood,
     mergeHighlightContexts,
+    highlightContainsObject,
     opacityForDimStrength,
     relatedNodeIds,
     validateSimilarityEdges,
 } from './similarity-utils.js';
 import {
+    CAMERA_POSE_COPIED_MS,
+    CAMERA_POSE_HINT_COPY,
+    CAMERA_POSE_HINT_COPIED,
+    COLORIZE_SOURCE_FILLS,
     EXPLORE_MINIMIZED_STORAGE_KEY,
     FOCUS_MAX_NEIGHBORS,
     NAV_MINIMIZED_STORAGE_KEY,
     VIEW_CONTROLS_MINIMIZED_STORAGE_KEY,
     canExitFocusWithEscape,
+    colorizeOverlayOpacity,
+    colorizeToggleVisibility,
     crosshairVisibleForState,
+    exclusiveColorizeMode,
     focusControlsLocked,
     focusTapAction,
+    getColorizePreference,
     getCrosshairPreference,
     getPanelMinimizedPreference,
     hoverDetailVisibleForState,
     isPointerDrag,
     panDirectionForKey,
     restoreFocusScales,
+    setColorizePreference,
     setCrosshairPreference,
     setPanelMinimizedPreference,
     snapshotFocusScales,
@@ -39,8 +54,21 @@ import {
     shouldApplyHoverSourceAspect,
     shouldAttachHtmlVideoPreview,
     shouldAttachVideoTexture,
+    shouldHandlePreviewMediaError,
     shouldRestoreThumbnail,
 } from './hover-preview.js';
+import {
+    VIDEO_PREFETCH_CONCURRENCY,
+    prefetchUrls,
+    welcomeLoadTotal,
+    welcomePercent,
+    WELCOME_JSON_STEPS,
+} from './welcome-load.js';
+import {
+    renderPixelAnalysis,
+    unmountPixelAnalysis,
+    validatePixelAnalysisArtifact,
+} from './pixel-analysis.js';
 import { SITE_CONFIG } from './site-config.js';
 import { createTourController } from './tour-controller.js';
 import { applyTourStepActions } from './tour-step-runner.js';
@@ -52,13 +80,21 @@ import {
     createViewState,
     filterVisualizationNodes,
     fitCameraLimits,
+    minDistanceForMaxZoom,
+    stampLayoutFitExtents,
+    fitExtentsForUserData,
+    meshTintFromImageplotMeans,
+    PLACEHOLDER_TINT_FEATURES,
     focusScalePolicy,
     focusPresentationForViewport,
+    focusRelatedHeaderCopy,
     focusBadgePosition,
     unitScaleForImageAspect,
     getControlPolicy,
     isLayoutCompatibleWithRepresentation,
     isTaxonomyLayout,
+    isAnalysisLayout,
+    analysisLayoutShouldExit,
     layoutBeams,
     layoutFocusColumn,
     layoutNodes,
@@ -69,12 +105,12 @@ import {
     defaultLayoutForRepresentation,
     REPRESENTATIONS,
     LAYOUTS,
+    beamsVideoKeywordHoverContext,
     similarityKeyForRepresentation,
     VIEW_SETTING_RANGES,
     MOTION,
     canvasPixelRatio,
     normalizeViewSetting,
-    parseCameraPose,
     serializeCameraPose,
     normalizeCameraPose,
     zoomPercentageForDistance,
@@ -113,6 +149,9 @@ document.addEventListener('DOMContentLoaded', () => {
         'IP_LocCon',
     ]);
     let pixelFeaturesById = new Map();
+    let thumbnailPlaceholdersById = new Map();
+    let pixelAnalysisArtifact = null;
+    const placeholderTexturesById = new Map();
     let runtimeManifest = null;
     let viewState = createViewState();
     const mouse = new THREE.Vector2();
@@ -134,7 +173,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let objectPositionTweens = [];
     let cameraPositionTween = null;
     let targetTween = null;
-    const VIEW_SETTINGS_STORAGE_KEY = 'ui.viewSettings.v2';
+    // Per-view sliders. v3 after BEAMS polish — see planning/explorer-design-defaults.md
+    const VIEW_SETTINGS_STORAGE_KEY = 'ui.viewSettings.v3';
     let viewSettingsByKey = {};
     const navigationSettings = {
         fitDistance: null,
@@ -149,6 +189,9 @@ document.addEventListener('DOMContentLoaded', () => {
         pipeline: [],
     };
     let crosshairEnabled = false;
+    let colorizeMode = 'off';
+    let cameraPoseCopiedTimer = 0;
+    let cameraPoseHintCopied = false;
     const hoverPreviewSession = createPreviewSession();
     let hoverPreviewVideo = null;
     let hoverPreviewTexture = null;
@@ -167,11 +210,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let preFocusScales = new Map();
     let focusPlaybackUnmuted = false;
     let focusOpacityTweens = [];
-    const visitedSpaces = new Set();
-    let spaceEntranceActive = false;
-    let spaceEntranceTweens = [];
-    let spaceEntranceGeneration = 0;
     let explorerDataPromise = null;
+    let welcomeLoadedSteps = 0;
+    let welcomeTotalSteps = WELCOME_JSON_STEPS;
     const FOCUS_TRANSITION_DURATION = MOTION.focusMs;
     const FOCUS_OVERLAY_DURATION = MOTION.overlayMs;
     const MOTION_EASE = Object.freeze({
@@ -191,7 +232,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const preloader = document.getElementById('preloader-modal');
     const startButton = document.getElementById('start-button');
     const guidedTourButton = document.getElementById('guided-tour-button');
+    const loadingBarContainer = document.getElementById('loading-bar-container');
+    const loadingBarFill = document.getElementById('loading-bar-fill');
+    const loadingBarPercent = document.getElementById('loading-bar-percent');
     const canvasContainer = document.getElementById('canvas-container');
+    const analysisPanel = document.getElementById('analysis-panel');
+    const pixelAnalysisLayoutOption = document.getElementById('pixel-analysis-layout-option');
     const crosshairOverlay = document.getElementById('crosshair-overlay');
     const crosshairHorizontal = document.getElementById('crosshair-horizontal');
     const crosshairVertical = document.getElementById('crosshair-vertical');
@@ -233,6 +279,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const labelFilterGroup = document.getElementById('label-filter-group');
     const sourceFilterGroup = document.getElementById('source-filter-group');
     const pipelineFilterGroup = document.getElementById('pipeline-filter-group');
+    const colorizeSourceGroup = document.getElementById('colorize-source-group');
+    const colorizeCategoryGroup = document.getElementById('colorize-category-group');
+    const colorizeSourceToggle = document.getElementById('colorize-source-toggle');
+    const colorizeCategoryToggle = document.getElementById('colorize-category-toggle');
     const thumbnailSizeGroup = document.getElementById('thumbnail-size-group');
     const thumbnailScaleSlider = document.getElementById('thumbnail-scale-slider');
     const thumbnailScaleValue = document.getElementById('thumbnail-scale-value');
@@ -260,6 +310,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const zoomPercentageInput = document.getElementById('zoom-percentage-input');
     const panStepInput = document.getElementById('pan-step-input');
     const cameraPoseInput = document.getElementById('camera-pose-input');
+    const cameraPoseHint = document.getElementById('camera-pose-hint');
+    const cameraPoseChip = cameraPoseInput?.closest('.camera-pose-chip');
+    const focusRelatedHeader = document.getElementById('focus-related-header');
     const navigationFitButton = document.getElementById('navigation-fit-button');
     const panButtons = {
         up: document.getElementById('pan-up-button'),
@@ -493,18 +546,27 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.toggle('crosshair-enabled', visible);
     }
 
-    function ensureHoverPreviewVideo() {
-        if (hoverPreviewVideo) return hoverPreviewVideo;
-        hoverPreviewVideo = document.createElement('video');
-        hoverPreviewVideo.muted = true;
-        hoverPreviewVideo.defaultMuted = true;
-        hoverPreviewVideo.loop = true;
-        hoverPreviewVideo.playsInline = true;
-        hoverPreviewVideo.setAttribute('playsinline', '');
-        hoverPreviewVideo.setAttribute('webkit-playsinline', '');
-        hoverPreviewVideo.crossOrigin = 'anonymous';
-        hoverPreviewVideo.preload = 'auto';
-        return hoverPreviewVideo;
+    function disposeHoverPreviewVideo() {
+        if (!hoverPreviewVideo) return;
+        hoverPreviewVideo.onloadeddata = null;
+        hoverPreviewVideo.onerror = null;
+        hoverPreviewVideo.pause();
+        hoverPreviewVideo.removeAttribute('src');
+        hoverPreviewVideo.load();
+        hoverPreviewVideo = null;
+    }
+
+    function createHoverPreviewVideo() {
+        const video = document.createElement('video');
+        video.muted = true;
+        video.defaultMuted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+        video.crossOrigin = 'anonymous';
+        video.preload = 'auto';
+        return video;
     }
 
     function lockOrbitForHover() {
@@ -600,14 +662,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function clearHoverVideoPreview() {
         clearHoverDetailTilePreview();
         hoverPreviewSession.invalidate();
-        if (hoverPreviewVideo) {
-            hoverPreviewVideo.onloadeddata = null;
-            hoverPreviewVideo.onerror = null;
-            hoverPreviewVideo.pause();
-            hoverPreviewVideo.muted = true;
-            hoverPreviewVideo.removeAttribute('src');
-            hoverPreviewVideo.load();
-        }
+        disposeHoverPreviewVideo();
         if (
             shouldRestoreThumbnail({
                 leaving: true,
@@ -666,7 +721,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         hoverPreviewMesh = mesh;
         const requestId = hoverPreviewSession.nextId();
-        const video = ensureHoverPreviewVideo();
+        hoverPreviewVideo = createHoverPreviewVideo();
+        const video = hoverPreviewVideo;
         video.muted = !(allowUnmute && focusPlaybackUnmuted);
 
         const tryAttach = () => {
@@ -687,6 +743,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hoverPreviewTexture.minFilter = THREE.LinearFilter;
             hoverPreviewTexture.magFilter = THREE.LinearFilter;
             mesh.material.map = hoverPreviewTexture;
+            mesh.material.color.set(0xffffff);
             mesh.material.needsUpdate = true;
             hoverPreviewAttached = true;
             if (shouldApplyHoverSourceAspect({
@@ -698,7 +755,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         video.onloadeddata = tryAttach;
         video.onerror = () => {
-            if (hoverPreviewSession.currentId() !== requestId) return;
+            if (!shouldHandlePreviewMediaError({
+                requestId,
+                activeRequestId: hoverPreviewSession.currentId(),
+                src: video.getAttribute('src'),
+            })) {
+                return;
+            }
             clearHoverVideoPreview();
         };
         video.src = mesh.userData.videoPath;
@@ -1083,8 +1146,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     hydrateIcons();
     initializeViewSettings();
+    beginWelcomeLoad();
     ensureExplorerData().catch((error) => {
         debugLog('Explorer preload failed', { message: error.message });
+        finishWelcomeLoad();
     });
     startButton.addEventListener('click', () => startApplication('free'));
     guidedTourButton.addEventListener('click', () => startApplication('guided'));
@@ -1124,6 +1189,8 @@ document.addEventListener('DOMContentLoaded', () => {
         crosshairEnabled = getCrosshairPreference(getBrowserStorage(), false);
         if (crosshairToggle) crosshairToggle.checked = crosshairEnabled;
         updateCrosshairVisibility();
+        colorizeMode = getColorizePreference(getBrowserStorage(), 'off');
+        syncColorizeToggleUi();
 
         // Setup UI
         setupFilters();
@@ -1133,7 +1200,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // Create the active representation's objects
         renderActiveNodes();
         transformView(viewState.layout, { animate: false, fitAnimate: false });
-        maybePlaySpaceEntrance();
         tourController = createTourController({
             steps: DUMMY_TOUR_STEPS,
             driverFactory: createDriver,
@@ -1229,12 +1295,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function validatePixelFeatureData(artifact, expectedIds) {
+        const requiredNames = [...PIXEL_HUD_FEATURES, ...PLACEHOLDER_TINT_FEATURES];
         if (
             artifact?.schemaVersion !== 1
             || artifact.featureCount !== 77
             || artifact.assetCount !== expectedIds.length
             || !Array.isArray(artifact.featureNames)
-            || !PIXEL_HUD_FEATURES.every((name) => artifact.featureNames.includes(name))
+            || !requiredNames.every((name) => artifact.featureNames.includes(name))
             || !Array.isArray(artifact.records)
         ) {
             throw new Error('Pixel feature sidecar metadata is invalid');
@@ -1248,19 +1315,53 @@ document.addEventListener('DOMContentLoaded', () => {
                 || typeof record.id !== 'string'
                 || seen.has(record.id)
                 || !expected.has(record.id)
-                || PIXEL_HUD_FEATURES.some((name) => !Number.isFinite(record[name]))
+                || requiredNames.some((name) => !Number.isFinite(record[name]))
             ) {
                 throw new Error('Pixel feature sidecar has an invalid ID join');
             }
             seen.add(record.id);
             featuresById.set(record.id, Object.fromEntries(
-                PIXEL_HUD_FEATURES.map((name) => [name, Number(record[name])]),
+                requiredNames.map((name) => [name, Number(record[name])]),
             ));
         });
         if (seen.size !== expected.size) {
             throw new Error('Pixel feature sidecar is incomplete');
         }
         return featuresById;
+    }
+
+    function validatePlaceholderData(artifact, expectedIds) {
+        if (
+            artifact?.schemaVersion !== 1
+            || artifact.placeholderVersion !== 'thumbnail-placeholders-v1'
+            || artifact.size !== 8
+            || artifact.assetCount !== expectedIds.length
+            || !Array.isArray(artifact.records)
+        ) {
+            throw new Error('Thumbnail placeholder sidecar metadata is invalid');
+        }
+        const expected = new Set(expectedIds);
+        const seen = new Set();
+        const placeholdersById = new Map();
+        artifact.records.forEach((record) => {
+            if (
+                !record
+                || typeof record.id !== 'string'
+                || seen.has(record.id)
+                || !expected.has(record.id)
+                || typeof record.jpegBase64 !== 'string'
+                || record.jpegBase64.length === 0
+                || PLACEHOLDER_TINT_FEATURES.some((name) => !Number.isFinite(record[name]))
+            ) {
+                throw new Error('Thumbnail placeholder sidecar has an invalid ID join');
+            }
+            seen.add(record.id);
+            placeholdersById.set(record.id, record);
+        });
+        if (seen.size !== expected.size) {
+            throw new Error('Thumbnail placeholder sidecar is incomplete');
+        }
+        return placeholdersById;
     }
 
     async function loadPixelFeatureData(spec, expectedIds) {
@@ -1420,6 +1521,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 videos: videos.length,
                 labels: labels.length,
             });
+            welcomeTotalSteps = welcomeLoadTotal(videos.length);
+            markWelcomeStep();
             const taxonomySpec = artifacts?.beamsTaxonomy;
             if (
                 !taxonomySpec
@@ -1498,6 +1601,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 artifacts?.imageplotFeatures,
                 videos.map((video) => video.id),
             );
+            const placeholderSpec = artifacts?.thumbnailPlaceholders;
+            if (
+                !placeholderSpec
+                || placeholderSpec.path !== 'assets/data/thumbnail-placeholders.v1.json'
+            ) {
+                throw new Error('runtime requires thumbnail placeholders');
+            }
+            thumbnailPlaceholdersById = validatePlaceholderData(
+                await fetchJsonArtifact(placeholderSpec.path, placeholderSpec.sha256),
+                videos.map((video) => video.id),
+            );
+            const analysisSpec = artifacts?.pixelAnalysis;
+            if (
+                !analysisSpec
+                || analysisSpec.path !== 'assets/data/pixel-analysis.v1.json'
+            ) {
+                throw new Error('runtime requires Pixel analysis');
+            }
+            pixelAnalysisArtifact = validatePixelAnalysisArtifact(
+                await fetchJsonArtifact(analysisSpec.path, analysisSpec.sha256),
+            );
+            markWelcomeStep();
             videos = videos.map((video) => ({
                 ...video,
                 coordinates2d: videoCoordinates.get(video.id),
@@ -1559,26 +1684,76 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function renderWelcomeProgress() {
+        const percent = welcomePercent(welcomeLoadedSteps, welcomeTotalSteps);
+        if (loadingBarFill) loadingBarFill.style.width = `${percent}%`;
+        if (loadingBarPercent) loadingBarPercent.textContent = `${percent}%`;
+        loadingBarContainer?.setAttribute('aria-valuenow', String(percent));
+    }
+
+    function markWelcomeStep() {
+        welcomeLoadedSteps += 1;
+        renderWelcomeProgress();
+    }
+
+    function beginWelcomeLoad() {
+        startButton.hidden = true;
+        guidedTourButton.hidden = true;
+        if (loadingBarContainer) {
+            loadingBarContainer.hidden = false;
+            loadingBarContainer.setAttribute('role', 'progressbar');
+            loadingBarContainer.setAttribute('aria-valuemin', '0');
+            loadingBarContainer.setAttribute('aria-valuemax', '100');
+        }
+        welcomeLoadedSteps = 0;
+        welcomeTotalSteps = WELCOME_JSON_STEPS;
+        renderWelcomeProgress();
+    }
+
+    function finishWelcomeLoad() {
+        welcomeLoadedSteps = welcomeTotalSteps;
+        renderWelcomeProgress();
+        if (loadingBarContainer) loadingBarContainer.hidden = true;
+        startButton.hidden = false;
+        guidedTourButton.hidden = false;
+    }
+
     function preloadExplorerThumbnails() {
         if (globalThis.THREE?.Cache) {
             THREE.Cache.enabled = true;
         }
         return Promise.all(videos.map((video) => new Promise((resolve) => {
-            if (!video.thumbnailPath) {
+            const finish = () => {
+                markWelcomeStep();
                 resolve();
+            };
+            if (!video.thumbnailPath) {
+                finish();
                 return;
             }
             const image = new Image();
             image.decoding = 'async';
-            image.onload = () => resolve();
-            image.onerror = () => resolve();
+            image.onload = finish;
+            image.onerror = finish;
             image.src = video.thumbnailPath;
         })));
     }
 
+    function prefetchExplorerVideos() {
+        const urls = videos.map((video) => video.videoPath).filter(Boolean);
+        prefetchUrls(urls, { concurrency: VIDEO_PREFETCH_CONCURRENCY }).catch((error) => {
+            debugLog('Video prefetch failed', { message: error.message });
+        });
+    }
+
     function ensureExplorerData() {
         if (!explorerDataPromise) {
-            explorerDataPromise = loadVideoData().then(() => preloadExplorerThumbnails());
+            explorerDataPromise = loadVideoData()
+                .then(() => preloadExplorerThumbnails())
+                .then(() => {
+                    finishWelcomeLoad();
+                    prefetchExplorerVideos();
+                });
         }
         return explorerDataPromise;
     }
@@ -1761,6 +1936,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (pipelineFilterGroup) {
             pipelineFilterGroup.hidden = !visibility.showPipeline;
         }
+        const colorizeVisibility = colorizeToggleVisibility(
+            viewState.representation,
+            viewState.layout,
+        );
+        if (colorizeSourceGroup) {
+            colorizeSourceGroup.hidden = !colorizeVisibility.showColorizeSource;
+        }
+        if (colorizeCategoryGroup) {
+            colorizeCategoryGroup.hidden = !colorizeVisibility.showColorizeCategory;
+        }
+        syncColorizeToggleUi();
+        syncColorizeOverlays();
         if (thumbnailSizeGroup) {
             thumbnailSizeGroup.hidden = representationUsesLabelNodes(viewState.representation)
                 && viewState.layout !== 'video';
@@ -1777,11 +1964,111 @@ document.addEventListener('DOMContentLoaded', () => {
         if (beamsLayoutOptions) {
             beamsLayoutOptions.hidden = viewState.representation !== 'beams';
         }
+        if (pixelAnalysisLayoutOption) {
+            pixelAnalysisLayoutOption.hidden = viewState.representation !== 'video-pixel';
+        }
         similaritySettingsGroup.hidden = (
-            !visibility.showSimilarityThreshold
+            isAnalysisLayout(viewState.layout)
+            || !visibility.showSimilarityThreshold
             || activeSimilarityEdges().length === 0
             || isBeamsVideoLayout()
         );
+        if (isAnalysisLayout(viewState.layout)) {
+            if (thumbnailSizeGroup) thumbnailSizeGroup.hidden = true;
+            labelSizeGroup.hidden = true;
+            gridSettingsGroup.hidden = true;
+            scatterSettingsGroup.hidden = true;
+            if (beamsSettingsGroup) beamsSettingsGroup.hidden = true;
+        }
+    }
+
+    function syncColorizeToggleUi() {
+        if (colorizeSourceToggle) {
+            colorizeSourceToggle.checked = colorizeMode === 'source';
+        }
+        if (colorizeCategoryToggle) {
+            colorizeCategoryToggle.checked = colorizeMode === 'category';
+        }
+    }
+
+    function applyColorizeMode(nextMode) {
+        colorizeMode = setColorizePreference(getBrowserStorage(), nextMode);
+        syncColorizeToggleUi();
+        syncColorizeOverlays();
+    }
+
+    function handleColorizeToggle(changed, checked) {
+        applyColorizeMode(exclusiveColorizeMode({
+            sourceChecked: changed === 'source' ? checked : colorizeMode === 'source',
+            categoryChecked: changed === 'category' ? checked : colorizeMode === 'category',
+            changed,
+        }));
+    }
+
+    function colorizeHexForMesh(mesh) {
+        if (colorizeMode === 'source') {
+            return COLORIZE_SOURCE_FILLS[mesh?.userData?.source] ?? null;
+        }
+        if (colorizeMode === 'category') {
+            return categoryOverlayHex(mesh?.userData);
+        }
+        return null;
+    }
+
+    function colorizeOverlayFaded(mesh) {
+        if (!mesh) return false;
+        if (hoverPreviewMesh === mesh) return true;
+        if (highlightedMesh === mesh) return true;
+        if (hoveredMesh === mesh) return true;
+        return Boolean(focusActive && focusCenterObject === mesh && mesh.userData?.kind === 'video');
+    }
+
+    function attachColorizeOverlay(mesh) {
+        const overlay = new THREE.Mesh(
+            mesh.geometry,
+            new THREE.MeshBasicMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0,
+                depthTest: true,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+            }),
+        );
+        overlay.name = 'colorizeOverlay';
+        overlay.position.z = 0.02;
+        overlay.raycast = () => {};
+        overlay.visible = false;
+        mesh.add(overlay);
+        mesh.userData.colorizeOverlay = overlay;
+        return overlay;
+    }
+
+    function disposeColorizeOverlay(mesh) {
+        const overlay = mesh?.userData?.colorizeOverlay;
+        if (!overlay) return;
+        mesh.remove(overlay);
+        overlay.material?.dispose();
+        mesh.userData.colorizeOverlay = null;
+    }
+
+    function syncColorizeOverlays() {
+        videoMeshes.forEach((mesh) => {
+            const overlay = mesh.userData.colorizeOverlay;
+            if (!overlay?.material) return;
+            overlay.renderOrder = (mesh.renderOrder ?? 0) + 1;
+            const hex = colorizeHexForMesh(mesh);
+            const opacity = colorizeOverlayOpacity({
+                mode: colorizeMode,
+                representation: viewState.representation,
+                layout: viewState.layout,
+                faded: colorizeOverlayFaded(mesh),
+            });
+            if (hex) overlay.material.color.set(hex);
+            const show = Boolean(hex) && opacity > 0;
+            overlay.material.opacity = show ? opacity : 0;
+            overlay.visible = show;
+        });
     }
 
     function clearSimilarityLines() {
@@ -1807,128 +2094,6 @@ document.addEventListener('DOMContentLoaded', () => {
         focusOpacityTweens = [];
     }
 
-    function stopSpaceEntranceTweens({ settle = true } = {}) {
-        spaceEntranceGeneration += 1;
-        spaceEntranceTweens.forEach((tween) => tween.stop());
-        spaceEntranceTweens = [];
-        if (settle && spaceEntranceActive) {
-            activeObjects().forEach((object) => {
-                if (object.userData.baseScale) {
-                    object.scale.copy(object.userData.baseScale);
-                }
-                if (object.material) object.material.opacity = 1;
-            });
-        }
-        spaceEntranceActive = false;
-    }
-
-    function applyEntranceStartScale(object, settledScale) {
-        const startScale = MOTION.entranceStartScale;
-        object.material.transparent = true;
-        if (object.userData.kind === 'label') {
-            const aspect = object.userData.aspect
-                ?? (settledScale.y !== 0 ? settledScale.x / settledScale.y : 1);
-            const startHeight = settledScale.y * startScale;
-            object.scale.set(aspect * startHeight, startHeight, 1);
-            object.material.opacity = 0.65;
-            return;
-        }
-        object.scale.copy(settledScale).multiplyScalar(startScale);
-        object.material.opacity = 0.5;
-    }
-
-    function videoMeshMapReady(mesh) {
-        return Boolean(
-            mesh.userData.thumbnailTexture
-            || (mesh.material?.map && mesh.userData.kind === 'video')
-        );
-    }
-
-    function waitForEntranceMaps(objects, generation) {
-        const videoObjects = objects.filter((object) => object.userData.kind === 'video');
-        if (videoObjects.length === 0) return Promise.resolve();
-        const timeoutMs = MOTION.entranceMapTimeoutMs;
-        const started = performance.now();
-        return new Promise((resolve) => {
-            const check = () => {
-                if (generation !== spaceEntranceGeneration) {
-                    resolve();
-                    return;
-                }
-                const ready = videoObjects.every(videoMeshMapReady);
-                const timedOut = performance.now() - started >= timeoutMs;
-                if (ready || timedOut) {
-                    resolve();
-                    return;
-                }
-                requestAnimationFrame(check);
-            };
-            check();
-        });
-    }
-
-    async function maybePlaySpaceEntrance() {
-        const representation = viewState.representation;
-        if (
-            visitedSpaces.has(representation)
-            || focusActive
-            || focusTransitioning
-            || !camera
-            || !controls
-        ) {
-            return;
-        }
-        const objects = activeObjects().filter((object) => object.visible);
-        if (objects.length === 0) return;
-        visitedSpaces.add(representation);
-        stopSpaceEntranceTweens({ settle: false });
-        const generation = spaceEntranceGeneration;
-        spaceEntranceActive = true;
-        objects.forEach((object) => {
-            const settledScale = object.userData.baseScale?.clone() ?? object.scale.clone();
-            object.userData.baseScale = settledScale.clone();
-            applyEntranceStartScale(object, settledScale);
-        });
-        debugLog('Space entrance holding', { representation, count: objects.length });
-        await waitForEntranceMaps(objects, generation);
-        if (generation !== spaceEntranceGeneration || !spaceEntranceActive) return;
-        const ease = MOTION_EASE[MOTION.entranceEase];
-        const duration = MOTION.entranceMs;
-        objects.forEach((object) => {
-            const settledScale = object.userData.baseScale;
-            if (!settledScale) return;
-            const scaleTween = new TWEEN.Tween(object.scale)
-                .to(
-                    { x: settledScale.x, y: settledScale.y, z: settledScale.z },
-                    duration,
-                )
-                .easing(ease)
-                .start();
-            const opacityTween = new TWEEN.Tween(object.material)
-                .to({ opacity: 1 }, duration)
-                .easing(ease)
-                .start();
-            spaceEntranceTweens.push(scaleTween, opacityTween);
-        });
-        const completionTween = new TWEEN.Tween({ progress: 0 })
-            .to({ progress: 1 }, duration)
-            .easing(ease)
-            .onComplete(() => {
-                if (generation !== spaceEntranceGeneration) return;
-                spaceEntranceActive = false;
-                spaceEntranceTweens = [];
-                objects.forEach((object) => {
-                    if (object.userData.baseScale) {
-                        object.scale.copy(object.userData.baseScale);
-                    }
-                    if (object.material) object.material.opacity = 1;
-                });
-            })
-            .start();
-        spaceEntranceTweens.push(completionTween);
-        debugLog('Space entrance started', { representation, count: objects.length });
-    }
-
     function tweenMaterialOpacity(
         material,
         targetOpacity,
@@ -1944,6 +2109,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function dismissFocusOverlays({ animate = true } = {}) {
+        hideFocusRelatedHeader();
         if (!animate) {
             clearSimilarityLines();
             clearFocusSimilarityLabels();
@@ -1988,36 +2154,75 @@ document.addEventListener('DOMContentLoaded', () => {
         );
     }
 
-    function orientFocusRibbon(mesh, start, end, thickness) {
-        const dx = end.x - start.x;
-        const dy = end.y - start.y;
-        const dz = end.z - start.z;
-        const length = Math.hypot(dx, dy, dz);
-        if (length < 1e-4 || thickness <= 0) {
-            mesh.visible = false;
+    function focusHalfHeightAtCurrentScale(object) {
+        const baseScale = object.userData.baseScale;
+        const focusScale = object.userData.focusBaseScale ?? object.scale;
+        const scaleRatio = baseScale && Math.abs(baseScale.y) > 0
+            ? Math.abs(focusScale.y / baseScale.y)
+            : 1;
+        return (object.userData.fitHalfHeight ?? meshHalfHeight) * scaleRatio;
+    }
+
+    let focusRelatedHeaderTween = null;
+
+    function hideFocusRelatedHeader() {
+        focusRelatedHeaderTween?.stop();
+        focusRelatedHeaderTween = null;
+        if (!focusRelatedHeader) return;
+        focusRelatedHeader.hidden = true;
+        focusRelatedHeader.style.opacity = '0';
+    }
+
+    function fadeFocusRelatedHeaderIn({
+        delay = FOCUS_TRANSITION_DURATION,
+        duration = MOTION.fadeMs,
+    } = {}) {
+        if (!focusRelatedHeader || focusNeighborIds.length === 0) return;
+        focusRelatedHeaderTween?.stop();
+        focusRelatedHeader.style.opacity = '0';
+        focusRelatedHeader.hidden = false;
+        const state = { opacity: 0 };
+        focusRelatedHeaderTween = new TWEEN.Tween(state)
+            .to({ opacity: 1 }, duration)
+            .delay(delay)
+            .easing(MOTION_EASE[MOTION.fadeEase])
+            .onUpdate(() => {
+                if (focusRelatedHeader) {
+                    focusRelatedHeader.style.opacity = String(state.opacity);
+                }
+            })
+            .start();
+    }
+
+    function updateFocusRelatedHeader() {
+        if (!focusRelatedHeader) return;
+        const neighborCount = focusNeighborIds.length;
+        if (!focusActive || neighborCount === 0 || !camera) {
+            hideFocusRelatedHeader();
             return;
         }
-        mesh.visible = true;
-        mesh.position.set(
-            (start.x + end.x) / 2,
-            (start.y + end.y) / 2,
-            (start.z + end.z) / 2,
-        );
-        mesh.scale.set(length, thickness, 1);
-        if (!camera) {
-            mesh.quaternion.setFromUnitVectors(
-                new THREE.Vector3(1, 0, 0),
-                new THREE.Vector3(dx / length, dy / length, dz / length),
-            );
-            return;
-        }
-        const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
-        const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
-        mesh.quaternion.copy(camera.quaternion);
-        mesh.rotateZ(Math.atan2(
-            dx * up.x + dy * up.y + dz * up.z,
-            dx * right.x + dy * right.y + dz * right.z,
+        const related = activeObjects().find((object) => (
+            object.userData.id === focusNeighborIds[0]
         ));
+        if (!related) {
+            hideFocusRelatedHeader();
+            return;
+        }
+        const world = new THREE.Vector3(
+            related.position.x,
+            related.position.y + focusHalfHeightAtCurrentScale(related) + screenWorldHeight(10),
+            related.position.z,
+        );
+        world.project(camera);
+        if (world.z < -1 || world.z > 1) {
+            return;
+        }
+        focusRelatedHeader.textContent = focusRelatedHeaderCopy(
+            viewState.representation,
+            viewState.layout,
+        );
+        focusRelatedHeader.style.left = `${(world.x * 0.5 + 0.5) * window.innerWidth}px`;
+        focusRelatedHeader.style.top = `${(-world.y * 0.5 + 0.5) * window.innerHeight}px`;
     }
 
     function updateSimilarityLines() {
@@ -2040,15 +2245,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const points = focusConnector
                 ? focusConnectorPoints(source, target)
                 : [source.position, target.position];
-            if (lineEntry.focusRibbon) {
-                orientFocusRibbon(
-                    line,
-                    points[0],
-                    points[1],
-                    Math.max(0.12, screenWorldHeight(3)),
-                );
-                return;
-            }
             const values = line.geometry.attributes.position.array;
             values[0] = points[0].x;
             values[1] = points[0].y;
@@ -2092,9 +2288,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const objectsById = new Map(
             activeObjects().map((object) => [object.userData.id, object]),
         );
-        focusSimilarityLabels.forEach(({ sprite, line }) => {
-            const source = objectsById.get(line.userData.sourceId);
-            const target = objectsById.get(line.userData.targetId);
+        focusSimilarityLabels.forEach(({ sprite, sourceId, targetId, line }) => {
+            const source = objectsById.get(sourceId ?? line?.userData?.sourceId);
+            const target = objectsById.get(targetId ?? line?.userData?.targetId);
             if (!source || !target || !focusActive) {
                 sprite.visible = false;
                 return;
@@ -2148,13 +2344,17 @@ document.addEventListener('DOMContentLoaded', () => {
         animateRestore = false,
     } = {}) {
         const objects = activeObjects();
-        if (isBeamsVideoLayout()) {
+        const beamsVideoIdle = isBeamsVideoLayout()
+            && !(focusActive && focusHighlight)
+            && !hoverHighlight
+            && !tourHighlight;
+        if (beamsVideoIdle) {
             if (focusActive && focusHighlight) stopFocusOpacityTweens();
             if (animateRestore) stopFocusOpacityTweens();
             clearSimilarityLines();
             clearFocusSimilarityLabels();
             objects.forEach((object) => {
-                object.userData.focusPickable = object.userData.kind === 'video';
+                object.userData.focusPickable = true;
                 object.visible = true;
                 object.material.opacity = 1;
             });
@@ -2190,36 +2390,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const source = objectsById.get(edge.sourceId);
                 const target = objectsById.get(edge.targetId);
                 if (!source || !target) return;
-                const connectorPoints = focusConnectorPoints(source, target);
-                const ribbon = new THREE.Mesh(
-                    new THREE.PlaneGeometry(1, 1),
-                    new THREE.MeshBasicMaterial({
-                        color: new THREE.Color('#ffffff'),
-                        transparent: true,
-                        opacity: animateFocus ? 0 : 0.92,
-                        depthTest: false,
-                        depthWrite: false,
-                        side: THREE.DoubleSide,
-                    }),
-                );
-                ribbon.renderOrder = 9990;
-                ribbon.userData = {
-                    sourceId: edge.sourceId,
-                    targetId: edge.targetId,
-                    focusRibbon: true,
-                };
-                similarityLines.push({
-                    line: ribbon,
-                    sourceId: edge.sourceId,
-                    targetId: edge.targetId,
-                    similarity: edge.similarity,
-                    focusConnector: true,
-                    focusRibbon: true,
-                });
-                similarityLineGroup.add(ribbon);
-                if (animateFocus) {
-                    tweenMaterialOpacity(ribbon.material, 0.92);
-                }
                 const texture = createFocusSimilarityTexture(edge.similarity);
                 const labelMaterial = new THREE.SpriteMaterial({
                     map: texture,
@@ -2236,21 +2406,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 labelSprite.userData.aspect = aspect;
                 focusSimilarityLabels.push({
                     sprite: labelSprite,
-                    line: ribbon,
+                    sourceId: edge.sourceId,
+                    targetId: edge.targetId,
                 });
                 focusSimilarityLabelGroup.add(labelSprite);
                 if (animateFocus) {
                     tweenMaterialOpacity(labelMaterial, 1);
                 }
-                orientFocusRibbon(
-                    ribbon,
-                    connectorPoints[0],
-                    connectorPoints[1],
-                    Math.max(0.12, screenWorldHeight(3)),
-                );
             });
-            updateSimilarityLines();
             updateFocusSimilarityLabels();
+            updateFocusRelatedHeader();
             return;
         }
 
@@ -2281,7 +2446,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         const dimOpacity = opacityForDimStrength(dimStrength);
         objects.forEach((object) => {
-            object.material.opacity = merged.nodeIds.has(object.userData.id)
+            object.material.opacity = highlightContainsObject(merged.nodeIds, object)
                 ? 1
                 : dimOpacity;
         });
@@ -2437,13 +2602,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const relatedObjects = neighborIdsOrdered
             .map((id) => objectsById.get(id))
             .filter(Boolean);
+        const relatedBaseHalfHeight = relatedObjects.reduce((max, object) => (
+            Math.max(max, object.userData.fitHalfHeight ?? meshHalfHeight)
+        ), 0) || (centerObject.userData.fitHalfHeight ?? meshHalfHeight);
         const presentation = focusPresentationForViewport({
             ...focusViewportState(),
             neighborCount: neighborIdsOrdered.length,
             baseHalfHeight: centerObject.userData.fitHalfHeight ?? meshHalfHeight,
+            relatedBaseHalfHeight,
         });
         const { center: focusScale, related: relatedScale } = focusScalePolicy(
-            presentation.scale,
+            presentation.centerScale,
+            presentation.relatedScale,
         );
         const relatedHalfWidth = relatedObjects.reduce((max, object) => (
             Math.max(max, object.userData.fitHalfWidth ?? meshHalfWidth)
@@ -2538,24 +2708,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function buildFocusHighlight(centerId) {
-        if (isBeamsVideoLayout()) {
-            return {
-                neighborhood: {
-                    nodeIds: new Set([centerId]),
-                    neighborIdsOrdered: [],
-                    edges: [],
-                },
-                highlight: {
-                    nodeIds: new Set([centerId]),
-                    edges: [],
-                    dimStrength: 0,
-                },
-            };
-        }
         const visibleIds = focusVisibleIds
-            ?? activeObjects().map((object) => object.userData.id);
-        const threshold = Number(similarityThresholdSlider.value);
-        const edges = activeSimilarityEdges();
+            ?? (
+                isBeamsVideoLayout()
+                    ? videoMeshes.map((mesh) => mesh.userData.id)
+                    : activeObjects().map((object) => object.userData.id)
+            );
+        const threshold = isBeamsVideoLayout()
+            ? viewSettingsFor('video', '3d').similarityThreshold
+            : Number(similarityThresholdSlider.value);
+        const edges = isBeamsVideoLayout()
+            ? (similarityEdgesByRepresentation.video ?? [])
+            : activeSimilarityEdges();
         const neighborhood = focusNeighborhood(
             edges,
             centerId,
@@ -2640,6 +2804,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         if (isVideo) {
             startHoverVideoPreview(object, { allowUnmute: true });
+        }
+        hideFocusRelatedHeader();
+        if (focusNeighborIds.length > 0) {
+            fadeFocusRelatedHeaderIn({ delay: FOCUS_TRANSITION_DURATION });
         }
     }
 
@@ -2765,7 +2933,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function applyLabelHoverState(object) {
+        if (!object || isBeamsKeywordLayout()) {
+            hoverHighlight = null;
+            renderSimilarityHighlights();
+            return;
+        }
         if (isBeamsVideoLayout()) {
+            if (object.userData.kind === 'label') {
+                hoverHighlight = beamsVideoKeywordHoverContext(
+                    object.userData.id,
+                    videoMeshes.map((mesh) => mesh.userData.instanceId),
+                    Number(similarityDimSlider.value),
+                );
+                renderSimilarityHighlights();
+                return;
+            }
             hoverHighlight = null;
             renderSimilarityHighlights();
             return;
@@ -2822,7 +3004,10 @@ document.addEventListener('DOMContentLoaded', () => {
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
             highlightedMesh = null;
         }
-        videoMeshes.forEach(mesh => scene.remove(mesh));
+        videoMeshes.forEach((mesh) => {
+            disposeColorizeOverlay(mesh);
+            scene.remove(mesh);
+        });
         labelSprites.forEach((sprite) => {
             scene.remove(sprite);
             sprite.material.map?.dispose();
@@ -2844,6 +3029,28 @@ document.addEventListener('DOMContentLoaded', () => {
         return texture;
     }
 
+    function placeholderTextureForVideo(videoId) {
+        if (placeholderTexturesById.has(videoId)) {
+            return placeholderTexturesById.get(videoId);
+        }
+        const record = thumbnailPlaceholdersById.get(videoId);
+        if (typeof record?.jpegBase64 !== 'string' || !record.jpegBase64) return null;
+        const image = new Image();
+        const texture = new THREE.Texture(image);
+        configureCanvasTexture(texture);
+        image.onload = () => {
+            texture.needsUpdate = true;
+        };
+        image.src = `data:image/jpeg;base64,${record.jpegBase64}`;
+        placeholderTexturesById.set(videoId, texture);
+        return texture;
+    }
+
+    function meshTintColorForVideo(videoId) {
+        const tint = meshTintFromImageplotMeans(pixelFeaturesById.get(videoId));
+        return new THREE.Color(tint.r, tint.g, tint.b);
+    }
+
     function isBeamsVideoLayout() {
         return viewState.representation === 'beams' && viewState.layout === 'video';
     }
@@ -2856,6 +3063,29 @@ document.addEventListener('DOMContentLoaded', () => {
         return object.userData.instanceId ?? object.userData.id;
     }
 
+    function layoutSizeForObject(object) {
+        try {
+            const extents = fitExtentsForUserData(object.userData);
+            return {
+                width: extents.halfWidth * 2,
+                height: extents.halfHeight * 2,
+            };
+        } catch {
+            return {
+                width: (object.userData.fitHalfWidth ?? meshHalfWidth) * 2,
+                height: (object.userData.fitHalfHeight ?? meshHalfHeight) * 2,
+            };
+        }
+    }
+
+    function fitHalvesForObject(object) {
+        const size = layoutSizeForObject(object);
+        return {
+            halfWidth: size.width / 2,
+            halfHeight: size.height / 2,
+        };
+    }
+
     function layoutSourceNodes(layout = viewState.layout) {
         if (representationUsesLabelNodes(viewState.representation) || isTaxonomyLayout(layout)) {
             return filteredLabels;
@@ -2866,7 +3096,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function pickableObjects() {
         return activeObjects().filter((object) => {
             if (!object.visible || object.userData.focusPickable === false) return false;
-            if (isBeamsVideoLayout() && object.userData.kind === 'label') return false;
+            if (
+                focusActive
+                && isBeamsVideoLayout()
+                && object.userData.kind === 'label'
+            ) {
+                return false;
+            }
             return true;
         });
     }
@@ -2933,7 +3169,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return width / height;
     }
 
-    function applyVideoMeshWorldScale(mesh, worldScalar = mesh.userData.worldScalar) {
+    function applyVideoMeshWorldScale(
+        mesh,
+        worldScalar = mesh.userData.worldScalar,
+        { updateLayoutFit = true } = {},
+    ) {
         const unitScale = mesh.userData.unitScale ?? new THREE.Vector3(1, 1, 1);
         const scalar = Number.isFinite(worldScalar) && worldScalar > 0
             ? worldScalar
@@ -2943,13 +3183,25 @@ document.addEventListener('DOMContentLoaded', () => {
         mesh.userData.baseScale = unitScale.clone().multiplyScalar(scalar);
         mesh.userData.fitHalfWidth = meshHalfWidth * mesh.userData.baseScale.x;
         mesh.userData.fitHalfHeight = meshHalfHeight * mesh.userData.baseScale.y;
+        if (updateLayoutFit) {
+            mesh.userData.layoutWorldScalar = scalar;
+            mesh.userData.layoutFitHalfWidth = mesh.userData.fitHalfWidth;
+            mesh.userData.layoutFitHalfHeight = mesh.userData.fitHalfHeight;
+        } else if (!Number.isFinite(mesh.userData.layoutFitHalfWidth)) {
+            const layoutScalar = Number.isFinite(mesh.userData.layoutWorldScalar)
+                && mesh.userData.layoutWorldScalar > 0
+                ? mesh.userData.layoutWorldScalar
+                : scalar;
+            mesh.userData.layoutFitHalfWidth = meshHalfWidth * unitScale.x * layoutScalar;
+            mesh.userData.layoutFitHalfHeight = meshHalfHeight * unitScale.y * layoutScalar;
+        }
         if (focusActive && mesh.userData.focusBaseScale) {
             const focusScalar = mesh.userData.focusBaseScale.y / (unitScale.y || 1);
             mesh.userData.focusBaseScale = unitScale.clone().multiplyScalar(focusScalar);
-            if (!spaceEntranceActive) mesh.scale.copy(mesh.userData.focusBaseScale);
+            mesh.scale.copy(mesh.userData.focusBaseScale);
             return;
         }
-        if (!focusActive && !focusTransitioning && !spaceEntranceActive) {
+        if (!focusActive && !focusTransitioning) {
             mesh.scale.copy(mesh.userData.baseScale);
         }
     }
@@ -2959,7 +3211,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (imageAspect == null) return;
         const next = unitScaleForImageAspect(imageAspect, meshHalfWidth / meshHalfHeight);
         mesh.userData.unitScale = new THREE.Vector3(next.x, next.y, next.z);
-        applyVideoMeshWorldScale(mesh);
+        const layoutScalar = Number.isFinite(mesh.userData.layoutWorldScalar)
+            && mesh.userData.layoutWorldScalar > 0
+            ? mesh.userData.layoutWorldScalar
+            : (mesh.userData.thumbnailScale ?? 1);
+        mesh.userData.layoutFitHalfWidth = meshHalfWidth * next.x * layoutScalar;
+        mesh.userData.layoutFitHalfHeight = meshHalfHeight * next.y * layoutScalar;
+        applyVideoMeshWorldScale(mesh, mesh.userData.worldScalar, { updateLayoutFit: false });
     }
 
     function createVideoMeshes() {
@@ -2986,8 +3244,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         placements.forEach(({ video, instanceId }) => {
-            const material = new THREE.MeshBasicMaterial({ 
-                color: 0x555555,
+            const material = new THREE.MeshBasicMaterial({
+                color: meshTintColorForVideo(video.id),
+                map: placeholderTextureForVideo(video.id),
                 side: THREE.DoubleSide,
                 transparent: true,
                 opacity: 1,
@@ -3002,10 +3261,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 instanceId,
                 unitScale: new THREE.Vector3(1, 1, 1),
                 worldScalar: thumbnailScale,
+                layoutWorldScalar: thumbnailScale,
                 baseScale: mesh.scale.clone(),
                 fitHalfWidth: meshHalfWidth * thumbnailScale,
                 fitHalfHeight: meshHalfHeight * thumbnailScale,
+                layoutFitHalfWidth: meshHalfWidth * thumbnailScale,
+                layoutFitHalfHeight: meshHalfHeight * thumbnailScale,
             };
+            attachColorizeOverlay(mesh);
 
             const textureLoader = new THREE.TextureLoader();
             textureLoader.load(video.thumbnailPath,
@@ -3027,6 +3290,7 @@ document.addEventListener('DOMContentLoaded', () => {
             videoMeshes.push(mesh);
             scene.add(mesh);
         });
+        syncColorizeOverlays();
         applySeededLayoutPositions();
         debugLog(`Created ${videoMeshes.length} video meshes.`);
     }
@@ -3144,9 +3408,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const sprite = new THREE.Sprite(material);
             const aspect = texture.image.width / texture.image.height;
             const height = titleSize * (18 / 22);
-            sprite.scale.set(aspect * height, height, 1);
+            const spriteWidth = aspect * height;
+            const columnLeft = Number.isFinite(header.left)
+                ? header.left
+                : header.position.x - header.width / 2;
+            sprite.scale.set(spriteWidth, height, 1);
             sprite.position.set(
-                header.position.x,
+                columnLeft + spriteWidth / 2,
                 header.position.y,
                 header.position.z,
             );
@@ -3199,6 +3467,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 baseScale: sprite.scale.clone(),
                 fitHalfWidth: (aspect * height) / 2,
                 fitHalfHeight: height / 2,
+                layoutFitHalfWidth: (aspect * height) / 2,
+                layoutFitHalfHeight: height / 2,
             };
             labelSprites.push(sprite);
             scene.add(sprite);
@@ -3238,6 +3508,8 @@ document.addEventListener('DOMContentLoaded', () => {
             sprite.userData.baseScale = sprite.scale.clone();
             sprite.userData.fitHalfWidth = (aspect * height) / 2;
             sprite.userData.fitHalfHeight = height / 2;
+            sprite.userData.layoutFitHalfWidth = sprite.userData.fitHalfWidth;
+            sprite.userData.layoutFitHalfHeight = sprite.userData.fitHalfHeight;
         });
     }
 
@@ -3249,7 +3521,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (
             focusActive
             || focusTransitioning
-            || spaceEntranceActive
             || !Number.isFinite(distance)
             || distance <= 0
             || !camera
@@ -3267,7 +3538,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const thumbnailScale = thumbnailHeight / (meshHalfHeight * 2);
             videoMeshes.forEach((mesh) => {
                 mesh.userData.thumbnailScale = settings.thumbnailScale;
-                applyVideoMeshWorldScale(mesh, thumbnailScale);
+                applyVideoMeshWorldScale(mesh, thumbnailScale, { updateLayoutFit: false });
             });
         }
         const labelHeight = worldHeightForScreenPixels(
@@ -3278,8 +3549,9 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         if (labelHeight <= 0) return;
         labelSprites.forEach((sprite) => {
+            stampLayoutFitExtents(sprite.userData);
             const aspect = sprite.userData.aspect
-                ?? (sprite.userData.fitHalfWidth / sprite.userData.fitHalfHeight);
+                ?? (sprite.userData.layoutFitHalfWidth / sprite.userData.layoutFitHalfHeight);
             sprite.userData.baseScale = new THREE.Vector3(
                 aspect * labelHeight,
                 labelHeight,
@@ -3338,14 +3610,16 @@ document.addEventListener('DOMContentLoaded', () => {
             return distanceB - distanceA;
         }).forEach((object, index) => {
             object.renderOrder = index;
+            if (object.material) object.material.depthTest = true;
         });
-        const overlay = highlightedMesh || hoveredMesh;
+        const overlay = hoveredMesh || highlightedMesh;
         const topOrder = objects.length + 1;
         if (focusCenterObject) {
             focusCenterObject.renderOrder = topOrder;
         }
         if (overlay) {
             overlay.renderOrder = topOrder + 1;
+            if (overlay.material) overlay.material.depthTest = false;
         }
     }
 
@@ -3484,14 +3758,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 panStepInput.value = String(value);
             }
         });
-        cameraPoseInput?.addEventListener('keydown', (event) => {
-            if (event.key !== 'Enter') return;
-            event.preventDefault();
-            applyCameraPoseFromInput();
-        });
-        cameraPoseInput?.addEventListener('blur', () => {
-            applyCameraPoseFromInput();
-        });
+        setupCameraPoseCopyChip();
         Object.entries(panButtons).forEach(([direction, button]) => {
             button.addEventListener('click', () => {
                 if (focusControlsLocked(focusActive)) return;
@@ -3506,6 +3773,12 @@ document.addEventListener('DOMContentLoaded', () => {
         labelFilter.addEventListener('change', () => handleFilterChange('label', labelFilter));
         sourceFilter.addEventListener('change', () => handleFilterChange('source', sourceFilter));
         pipelineFilter?.addEventListener('change', () => handleFilterChange('pipeline', pipelineFilter));
+        colorizeSourceToggle?.addEventListener('change', (event) => {
+            handleColorizeToggle('source', event.target.checked);
+        });
+        colorizeCategoryToggle?.addEventListener('change', (event) => {
+            handleColorizeToggle('category', event.target.checked);
+        });
 
         // Clear filters
         document.getElementById('clear-filters').addEventListener('click', clearFilters);
@@ -3610,7 +3883,11 @@ document.addEventListener('DOMContentLoaded', () => {
     
     function setRepresentation(representation) {
         exitFocus({ restoreCamera: false });
-        const nextLayout = defaultLayoutForRepresentation(representation, viewState.layout);
+        const previousLayout = viewState.layout;
+        const nextLayout = defaultLayoutForRepresentation(representation, previousLayout);
+        if (analysisLayoutShouldExit(previousLayout, nextLayout)) {
+            exitAnalysisLayout();
+        }
         viewState = createViewState({
             ...viewState,
             representation,
@@ -3656,9 +3933,15 @@ document.addEventListener('DOMContentLoaded', () => {
             visibleLabels: filteredLabels.length,
         });
         updateVideoCount();
+        if (isAnalysisLayout(viewState.layout)) {
+            enterAnalysisLayout();
+            return;
+        }
+        if (document.body.classList.contains('analysis-layout')) {
+            exitAnalysisLayout();
+        }
         renderActiveNodes();
         transformView(viewState.layout, { animate: false, fitAnimate: false });
-        maybePlaySpaceEntrance();
     }
 
 
@@ -3742,6 +4025,7 @@ document.addEventListener('DOMContentLoaded', () => {
             focusNeighborIds,
         });
         if (action === 'enter' && object) {
+            if (isBeamsVideoLayout() && object.userData.kind === 'label') return;
             enterFocus(object);
             return;
         }
@@ -3843,10 +4127,7 @@ document.addEventListener('DOMContentLoaded', () => {
             options.itemSizes = new Map(
                 activeObjects().map((object) => [
                     object.userData.id,
-                    {
-                        width: object.userData.fitHalfWidth * 2,
-                        height: object.userData.fitHalfHeight * 2,
-                    },
+                    layoutSizeForObject(object),
                 ]),
             );
         }
@@ -3860,10 +4141,7 @@ document.addEventListener('DOMContentLoaded', () => {
             options.itemSizes = new Map(
                 labelSprites.map((object) => [
                     object.userData.id,
-                    {
-                        width: object.userData.fitHalfWidth * 2,
-                        height: object.userData.fitHalfHeight * 2,
-                    },
+                    layoutSizeForObject(object),
                 ]),
             );
             if (layout === 'video') {
@@ -3872,10 +4150,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const videoSizes = new Map(
                     videoMeshes.map((mesh) => [
                         mesh.userData.id,
-                        {
-                            width: mesh.userData.fitHalfWidth * 2,
-                            height: mesh.userData.fitHalfHeight * 2,
-                        },
+                        layoutSizeForObject(mesh),
                     ]),
                 );
                 videos.forEach((video) => {
@@ -3897,7 +4172,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function stopViewTweens() {
-        stopSpaceEntranceTweens();
         objectPositionTweens.forEach((tween) => tween.stop());
         objectPositionTweens = [];
         stopCameraTweens();
@@ -3907,15 +4181,30 @@ document.addEventListener('DOMContentLoaded', () => {
         type,
         { animate = true, fitAnimate = animate, duration = MOTION.layoutMs } = {},
     ) {
-        const currentLayout = viewState.layout;
+        const previousLayout = viewState.layout;
         const targetView = createViewState({ ...viewState, layout: type });
+        if (isAnalysisLayout(targetView.layout)) {
+            viewState = targetView;
+            syncActiveViewSettings();
+            selectRadio('visualization', viewState.layout);
+            applyControlPolicy(viewState.layout);
+            updateFilterVisibility();
+            enterAnalysisLayout();
+            return true;
+        }
+        if (
+            analysisLayoutShouldExit(previousLayout, targetView.layout)
+            || document.body.classList.contains('analysis-layout')
+        ) {
+            exitAnalysisLayout();
+        }
         const targetSettings = settingsForView(
             targetView.representation,
             targetView.layout,
         );
         if (
             viewState.representation === 'beams'
-            && currentLayout !== targetView.layout
+            && previousLayout !== targetView.layout
         ) {
             viewState = targetView;
             syncActiveViewSettings();
@@ -3953,7 +4242,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 message: error.message,
             });
             const currentRadio = document.querySelector(
-                `input[name="visualization"][value="${currentLayout}"]`,
+                `input[name="visualization"][value="${previousLayout}"]`,
             );
             if (currentRadio) currentRadio.checked = true;
             return false;
@@ -3994,10 +4283,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const fitPositions = positions.map((item) => {
                 const object = objectsById.get(item.id);
+                const halves = object ? fitHalvesForObject(object) : {};
                 return {
                     ...item.position,
-                    halfWidth: object?.userData.fitHalfWidth,
-                    halfHeight: object?.userData.fitHalfHeight,
+                    halfWidth: halves.halfWidth,
+                    halfHeight: halves.halfHeight,
                 };
             });
         const fitSucceeded = fitCameraToPositions(
@@ -4027,28 +4317,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         .start();
                     objectPositionTweens.push(scaleTween);
                 });
-            }
-            const shouldRefitPixel = viewState.representation === 'video-pixel'
-                && viewState.layout === '3d';
-            if (shouldRefitPixel && !animate) {
-                fitView({
-                    animate: false,
-                    skipPixelRefit: true,
-                    snapObjects: false,
-                });
-            } else if (shouldRefitPixel && animate) {
-                const refitTween = new TWEEN.Tween({ progress: 0 })
-                    .to({ progress: 1 }, duration)
-                    .easing(layoutEase)
-                    .onComplete(() => {
-                        fitView({
-                            animate: false,
-                            skipPixelRefit: true,
-                            snapObjects: false,
-                        });
-                    })
-                    .start();
-                objectPositionTweens.push(refitTween);
             }
             if (isTaxonomyLayout(viewState.layout)) {
                 fadeBeamsHeadersIn({
@@ -4085,6 +4353,38 @@ document.addEventListener('DOMContentLoaded', () => {
         controls.touches.ONE = policy.primaryMouseAction === 'pan'
             ? THREE.TOUCH.PAN
             : THREE.TOUCH.ROTATE;
+        if (navigationControls) {
+            navigationControls.hidden = isAnalysisLayout(layout);
+        }
+    }
+
+    function enterAnalysisLayout() {
+        exitFocus({ restoreCamera: false });
+        clearHoverVideoPreview();
+        unlockOrbitForHover();
+        updateHoverDetailHud(null);
+        document.body.classList.add('analysis-layout');
+        if (analysisPanel) analysisPanel.hidden = false;
+        applyControlPolicy('analysis');
+        updateCrosshairVisibility();
+        if (!pixelAnalysisArtifact || !analysisPanel) return;
+        renderPixelAnalysis(analysisPanel, pixelAnalysisArtifact).catch((error) => {
+            debugLog('Unable to render Pixel analysis', { message: error.message });
+        });
+    }
+
+    function exitAnalysisLayout() {
+        document.body.classList.remove('analysis-layout');
+        if (analysisPanel) {
+            analysisPanel.hidden = true;
+            unmountPixelAnalysis(analysisPanel);
+        }
+        if (navigationControls) navigationControls.hidden = false;
+        if (camera && renderer) {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
     }
 
     function expandedBoundsForPositions(positions) {
@@ -4127,8 +4427,82 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function syncNavigationPose() {
-        if (document.activeElement === cameraPoseInput) return;
+        if (cameraPoseHintCopied) return;
         writeNavigationPose();
+    }
+
+    function setCameraPoseHint(text, { copied = false } = {}) {
+        if (!cameraPoseHint) return;
+        cameraPoseHint.textContent = text;
+        cameraPoseHint.hidden = !text;
+        cameraPoseHintCopied = copied;
+    }
+
+    function dismissCameraPoseHint() {
+        cameraPoseHintCopied = false;
+        if (cameraPoseChip?.matches(':hover')) {
+            setCameraPoseHint(CAMERA_POSE_HINT_COPY);
+            return;
+        }
+        setCameraPoseHint('');
+    }
+
+    async function copyCameraPoseToClipboard() {
+        if (!cameraPoseInput) return false;
+        writeNavigationPose();
+        const text = cameraPoseInput.value;
+        if (!text) return false;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                throw new Error('clipboard unavailable');
+            }
+        } catch {
+            const active = document.activeElement;
+            cameraPoseInput.focus();
+            cameraPoseInput.select();
+            const copied = document.execCommand('copy');
+            cameraPoseInput.setSelectionRange(0, 0);
+            if (active && active !== cameraPoseInput && typeof active.focus === 'function') {
+                active.focus();
+            } else {
+                cameraPoseInput.blur();
+            }
+            if (!copied) return false;
+        }
+        window.clearTimeout(cameraPoseCopiedTimer);
+        setCameraPoseHint(CAMERA_POSE_HINT_COPIED, { copied: true });
+        cameraPoseCopiedTimer = window.setTimeout(() => {
+            dismissCameraPoseHint();
+        }, CAMERA_POSE_COPIED_MS);
+        return true;
+    }
+
+    function setupCameraPoseCopyChip() {
+        if (!cameraPoseInput) return;
+        const copyFromEvent = (event) => {
+            event.preventDefault();
+            copyCameraPoseToClipboard();
+        };
+        cameraPoseInput.addEventListener('pointerdown', (event) => {
+            event.preventDefault();
+        });
+        cameraPoseChip?.addEventListener('pointerup', (event) => {
+            if (event.button !== 0) return;
+            copyFromEvent(event);
+        });
+        cameraPoseChip?.addEventListener('pointerenter', () => {
+            if (!cameraPoseHintCopied) setCameraPoseHint(CAMERA_POSE_HINT_COPY);
+        });
+        cameraPoseChip?.addEventListener('pointerleave', () => {
+            if (!cameraPoseHintCopied) setCameraPoseHint('');
+        });
+        cameraPoseInput.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            copyCameraPoseToClipboard();
+        });
     }
 
     function setCameraPose(poseInput) {
@@ -4158,21 +4532,6 @@ document.addEventListener('DOMContentLoaded', () => {
         controls.update();
         syncNavigationZoom();
         return true;
-    }
-
-    function applyCameraPoseFromInput() {
-        if (!cameraPoseInput) return;
-        if (focusControlsLocked(focusActive)) {
-            writeNavigationPose();
-            return;
-        }
-        const parsed = parseCameraPose(cameraPoseInput.value);
-        if (!parsed) {
-            writeNavigationPose();
-            return;
-        }
-        setCameraPose(parsed);
-        writeNavigationPose();
     }
 
     function setZoomPercentage(value) {
@@ -4306,6 +4665,7 @@ document.addEventListener('DOMContentLoaded', () => {
             duration = MOTION.layoutMs,
             easing = MOTION_EASE[MOTION.layoutEase],
             preserveZoom = false,
+            preserveDistance = false,
             targetCenter = null,
             avoidHud = false,
         } = {},
@@ -4321,7 +4681,10 @@ document.addEventListener('DOMContentLoaded', () => {
             : null;
 
         const fov = camera.fov * (Math.PI / 180);
-        const distance = computeFitDistance(bounds, fov, camera.aspect, 1.15);
+        const currentDistance = camera.position.distanceTo(controls.target);
+        const distance = preserveDistance && currentDistance > 0
+            ? currentDistance
+            : computeFitDistance(bounds, fov, camera.aspect, 1.15);
         const center = targetCenter
             ? new THREE.Vector3(
                 Number.isFinite(targetCenter.x) ? targetCenter.x : bounds.center.x,
@@ -4341,15 +4704,17 @@ document.addEventListener('DOMContentLoaded', () => {
             y: center.y,
             z: center.z + distance,
         };
-        const cameraLimits = fitCameraLimits(distance);
-        controls.maxDistance = Math.max(controls.maxDistance, cameraLimits.maxDistance);
-        camera.far = Math.max(camera.far, cameraLimits.far);
-        camera.updateProjectionMatrix();
-        navigationSettings.fitDistance = distance;
-        zoomPercentageInput.value = '100';
-        if (controls) {
-            const minimumZoom = Math.max(5, distance * 0.2);
-            controls.minDistance = Math.min(minimumZoom, controls.maxDistance);
+        if (!preserveDistance) {
+            const cameraLimits = fitCameraLimits(distance);
+            controls.maxDistance = Math.max(controls.maxDistance, cameraLimits.maxDistance);
+            camera.far = Math.max(camera.far, cameraLimits.far);
+            camera.updateProjectionMatrix();
+            navigationSettings.fitDistance = distance;
+            zoomPercentageInput.value = '100';
+            if (controls) {
+                const minimumZoom = minDistanceForMaxZoom(distance);
+                controls.minDistance = Math.min(minimumZoom, controls.maxDistance);
+            }
         }
         stopCameraTweens();
 
@@ -4372,7 +4737,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function fitView(options = {}) {
-        const { snapObjects = true, skipPixelRefit = false, ...fitOptions } = options;
+        if (isAnalysisLayout(viewState.layout)) return false;
+        const { snapObjects = true, ...fitOptions } = options;
         const nodes = layoutSourceNodes();
         const objects = activeObjects();
         const objectsById = new Map(
@@ -4387,10 +4753,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const object = objectsById.get(item.id);
             if (!object || !object.visible) return [];
             if (snapObjects) object.position.set(item.position.x, item.position.y, item.position.z);
+            const halves = fitHalvesForObject(object);
             return [{
                 ...item.position,
-                halfWidth: object.userData.fitHalfWidth,
-                halfHeight: object.userData.fitHalfHeight,
+                halfWidth: halves.halfWidth,
+                halfHeight: halves.halfHeight,
             }];
         });
         const headerPositions = isTaxonomyLayout(viewState.layout)
@@ -4410,19 +4777,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? camera.position.distanceTo(controls.target)
                 : navigationSettings.fitDistance;
             applyScreenRelativeObjectScales(distance);
-            if (
-                !skipPixelRefit
-                && !fitOptions.preserveZoom
-                && viewState.representation === 'video-pixel'
-                && viewState.layout === '3d'
-            ) {
-                return fitView({
-                    ...fitOptions,
-                    animate: false,
-                    skipPixelRefit: true,
-                    snapObjects: false,
-                });
-            }
         }
         return fitted;
     }
@@ -4441,8 +4795,9 @@ document.addEventListener('DOMContentLoaded', () => {
             animate,
             duration,
             easing: MOTION_EASE[MOTION.focusEase],
-            targetCenter: composition.layout.focusPosition,
+            targetCenter: composition.layout.bounds.center,
             avoidHud: true,
+            preserveDistance: true,
         });
     }
 
@@ -4481,6 +4836,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- UTILITIES ---
     function onWindowResize() {
+        if (isAnalysisLayout(viewState.layout)) return;
         if (!camera || !renderer) return;
         exitFocus({ restoreCamera: false });
         camera.aspect = window.innerWidth / window.innerHeight;
@@ -4494,6 +4850,10 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(animate);
         
         try {
+            if (isAnalysisLayout(viewState.layout)) {
+                TWEEN.update();
+                return;
+            }
             statsMonitor?.begin();
             TWEEN.update();
             controls.update();
@@ -4507,9 +4867,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!focusTransitioning) {
                 updateSimilarityLines();
                 updateFocusSimilarityLabels();
+                updateFocusRelatedHeader();
             }
             
             checkIntersections();
+            syncColorizeOverlays();
             renderer.render(scene, camera);
             statsMonitor?.end();
             updateStatsCustomPanels();

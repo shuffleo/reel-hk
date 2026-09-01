@@ -15,15 +15,18 @@
         <p id="description">
             以四個空間探索油麻地的生成影像：Video Embedding、Pixel Information、Text Embedding，以及 BEAMS。
             Video / Pixel / Text 各有 3D、2D Grid 與 2D Scatter；BEAMS 另有 Keyword 與 Video 分類視圖。
-            <br><br>點選節點進入焦點模式：左側放大焦點影片，右側排列四個最相關影片。按 Esc 或點空白處離開。
+            <br><br>點選節點進入焦點模式：中央放大焦點，右側列出最多三個最相關項目。按 Esc 或點空白處離開。
             <br><br>使用滑鼠探索，或切換 Orbit 自動旋轉模式。
         </p>
         <div id="preloader-interactive-area">
-            <div id="loading-bar-container" style="display: none;">
-                <div id="loading-bar-fill"></div>
+            <div id="loading-bar-container" hidden>
+                <div id="loading-bar-track">
+                    <div id="loading-bar-fill"></div>
+                </div>
+                <div id="loading-bar-percent">0%</div>
             </div>
-            <button id="start-button" type="button">Free explore</button>
-            <button id="guided-tour-button" type="button">Guided tour</button>
+            <button id="start-button" type="button" hidden>Free explore</button>
+            <button id="guided-tour-button" type="button" hidden>Guided tour</button>
         </div>
     </div>
 
@@ -66,6 +69,10 @@
                             <label for="viz-2d-grid">2D Grid</label>
                             <input type="radio" id="viz-2d-scatter" name="visualization" value="2d-scatter">
                             <label for="viz-2d-scatter">2D Scatter</label>
+                            <span id="pixel-analysis-layout-option" hidden>
+                                <input type="radio" id="viz-analysis" name="visualization" value="analysis">
+                                <label for="viz-analysis">Analysis</label>
+                            </span>
                         </span>
                         <span id="beams-layout-options" hidden>
                             <input type="radio" id="viz-keyword" name="visualization" value="keyword">
@@ -124,6 +131,12 @@
             <label for="category-filter">Category:</label>
             <select id="category-filter" multiple></select>
         </div>
+        <div class="filter-group" id="colorize-category-group">
+            <label class="checkbox-label" for="colorize-category-toggle">
+                <input type="checkbox" id="colorize-category-toggle">
+                Colorize category
+            </label>
+        </div>
         <div class="filter-group" id="label-filter-group">
             <label for="label-filter">Label:</label>
             <select id="label-filter" multiple></select>
@@ -131,6 +144,12 @@
         <div class="filter-group" id="source-filter-group">
             <label for="source-filter">Source:</label>
             <select id="source-filter" multiple></select>
+        </div>
+        <div class="filter-group" id="colorize-source-group">
+            <label class="checkbox-label" for="colorize-source-toggle">
+                <input type="checkbox" id="colorize-source-toggle">
+                Colorize source
+            </label>
         </div>
         <div class="filter-group" id="pipeline-filter-group">
             <label for="pipeline-filter">Pipeline:</label>
@@ -217,7 +236,7 @@
         <div class="filter-group" id="beams-settings-group" hidden>
             <label for="beams-title-size-slider">
                 BEAMS title size:
-                <output id="beams-title-size-value" for="beams-title-size-slider">22px</output>
+                <output id="beams-title-size-value" for="beams-title-size-slider">34px</output>
             </label>
             <input
                 id="beams-title-size-slider"
@@ -225,11 +244,11 @@
                 min="12"
                 max="64"
                 step="1"
-                value="22"
+                value="34"
             >
             <label for="beams-inter-gap-slider">
                 BEAMS inter-grid gap:
-                <output id="beams-inter-gap-value" for="beams-inter-gap-slider">12</output>
+                <output id="beams-inter-gap-value" for="beams-inter-gap-slider">16</output>
             </label>
             <input
                 id="beams-inter-gap-slider"
@@ -237,11 +256,11 @@
                 min="4"
                 max="96"
                 step="1"
-                value="12"
+                value="16"
             >
             <label for="beams-within-gap-slider">
                 BEAMS within-grid gap:
-                <output id="beams-within-gap-value" for="beams-within-gap-slider">2</output>
+                <output id="beams-within-gap-value" for="beams-within-gap-slider">4</output>
             </label>
             <input
                 id="beams-within-gap-slider"
@@ -249,7 +268,7 @@
                 min="2"
                 max="96"
                 step="1"
-                value="2"
+                value="4"
             >
         </div>
         <div class="filter-group" id="similarity-settings-group" hidden>
@@ -294,11 +313,11 @@
                 <p><strong>Pixel Information</strong> — clips are positioned from ten standardized still-frame ImagePlot features. Nearby clips share visual surface properties such as brightness, saturation, hue, edges, and contrast; this is not CLIP similarity.</p>
                 <p><strong>Text Embedding</strong> — keywords live in a separate BGE text-embedding space. Matching-video thumbnails stay in the HUD.</p>
                 <p><strong>BEAMS</strong> — Belief, Everyday life, Arts, Memories, Subjective experience. Keyword is the five-category taxonomy grid; Video places matching thumbs under each keyword.</p>
-                <p><strong>Layouts</strong> — 3D preserves the selected 3D coordinates; 2D Grid packs items into readable cells using the selected space’s 2D projection; 2D Scatter shows that projection directly. Embedding spaces use 3D / Grid / Scatter; BEAMS uses Keyword / Video.</p>
+                <p><strong>Layouts</strong> — 3D preserves the selected 3D coordinates; 2D Grid packs items into readable cells using the selected space’s 2D projection; 2D Scatter shows that projection directly. Embedding spaces use 3D / Grid / Scatter; BEAMS uses Keyword / Video. Pixel Information also has Analysis: a 12-card Observable Plot grid (canvas hidden; not a fifth space).</p>
                 <p><strong>77 ImagePlot dimensions</strong> — the full feature sidecar is an analysis artifact. Pixel HUD shows only five readable fields: brightness median, saturation median, mean hue, edge density, and local contrast.</p>
                 <p><strong>Similarity</strong> — white links use the active space’s similarity graph above the Related threshold. Pixel links are feature-space similarity, not semantic similarity.</p>
                 <p><strong>Provenance</strong> — Source is AI or Human. Pipeline is the AI image→video chain when present.</p>
-                <p><strong>Focus</strong> — tap a node to center a HUD-aware hero and show three related nodes from top to bottom on the right. Connector length and white similarity numbers communicate closeness. Tap the center, empty space, or Escape to leave; tap a neighbor to transfer focus.</p>
+                <p><strong>Focus</strong> — tap a node to center a HUD-aware hero (about 60% of the viewport height) and show one to three related nodes at 20% height on the right, under CLOSEST VIDEO or CLOSEST LABEL. White similarity numbers stay on the related tiles. Tap the center, empty space, or Escape to leave; tap a neighbor to transfer focus.</p>
             </div>
         </details>
         <button id="replay-tour-button" type="button">Replay guided tour</button>
@@ -337,7 +356,7 @@
                     id="zoom-percentage-input"
                     type="number"
                     min="10"
-                    max="800"
+                    max="1500"
                     step="1"
                     value="100"
                     inputmode="decimal"
@@ -363,15 +382,23 @@
                 inputmode="decimal"
             >
         </label>
-        <label class="camera-pose-field" for="camera-pose-input">View pose
-            <input
-                id="camera-pose-input"
-                type="text"
-                spellcheck="false"
-                autocomplete="off"
-                aria-label="Camera view pose"
-                placeholder="p:x,y,z t:x,y,z z:100"
-            >
+        <label class="camera-pose-field">View pose
+            <span class="camera-pose-chip">
+                <input
+                    id="camera-pose-input"
+                    type="text"
+                    readonly
+                    tabindex="0"
+                    spellcheck="false"
+                    autocomplete="off"
+                    inputmode="none"
+                    aria-label="Camera view pose"
+                    aria-readonly="true"
+                    title="Copy to clipboard"
+                    placeholder="p:x,y,z t:x,y,z z:100"
+                >
+                <span id="camera-pose-hint" class="camera-pose-hint" hidden>Copy to clipboard</span>
+            </span>
         </label>
         <button id="navigation-fit-button" type="button"><span class="ui-icon" data-icon="fit" aria-hidden="true"></span><span>Fit / Reset</span></button>
         </div>
@@ -379,11 +406,12 @@
     
     <!-- WebGL canvas will be inserted here by Three.js -->
     <div id="canvas-container"></div>
+    <section id="analysis-panel" hidden aria-label="Pixel Information analysis"></section>
     <div id="crosshair-overlay" aria-hidden="true" hidden>
         <div id="crosshair-horizontal"></div>
         <div id="crosshair-vertical"></div>
     </div>
-    <div id="tour-anchor" aria-hidden="true"></div>
+    <div id="focus-related-header" hidden>CLOSEST VIDEO</div>
 
     <aside id="hover-detail" aria-live="polite" aria-hidden="true">
         <div class="hover-detail-gradient" aria-hidden="true"></div>

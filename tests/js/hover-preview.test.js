@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   MIN_VIDEO_READY_STATE_FOR_TEXTURE,
@@ -10,6 +13,7 @@ import {
   shouldApplyHoverSourceAspect,
   shouldAttachHtmlVideoPreview,
   shouldAttachVideoTexture,
+  shouldHandlePreviewMediaError,
   shouldRestoreThumbnail,
 } from '../../site/assets/js/hover-preview.js';
 test('video texture attaches only for the active request after first frame', () => {
@@ -44,6 +48,24 @@ test('thumbnail restore only happens when leaving an attached preview', () => {
   assert.equal(shouldRestoreThumbnail({ leaving: true, attached: true }), true);
   assert.equal(shouldRestoreThumbnail({ leaving: true, attached: false }), false);
   assert.equal(shouldRestoreThumbnail({ leaving: false, attached: true }), false);
+});
+
+test('stale empty-src load errors do not cancel the next hover preview', () => {
+  assert.equal(shouldHandlePreviewMediaError({
+    requestId: 4,
+    activeRequestId: 4,
+    src: 'https://example.test/clip.webm',
+  }), true);
+  assert.equal(shouldHandlePreviewMediaError({
+    requestId: 4,
+    activeRequestId: 4,
+    src: '',
+  }), false);
+  assert.equal(shouldHandlePreviewMediaError({
+    requestId: 3,
+    activeRequestId: 4,
+    src: 'https://example.test/clip.webm',
+  }), false);
 });
 
 test('hover keeps the thumbnail silhouette once the still has loaded', () => {
@@ -177,3 +199,21 @@ test('duration formatting uses m:ss', () => {
   assert.equal(formatDurationSeconds(65), '1:05');
   assert.equal(formatDurationSeconds(-1), null);
 });
+
+test('hover-to-play is a Playwright mouse interaction, not a unit-only stub', () => {
+  const root = join(fileURLToPath(new URL('../..', import.meta.url)));
+  const script = readFileSync(join(root, 'scripts/check_hover_preview_ui.mjs'), 'utf8');
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  assert.equal(pkg.scripts['test:hover-ui'], 'node scripts/check_hover_preview_ui.mjs');
+  assert.match(pkg.scripts['test:ui'], /test:hover-ui/);
+  assert.match(pkg.scripts['test:ci-ui'], /test:hover-ui/);
+  assert.match(script, /page\.mouse\.move/);
+  assert.match(script, /video\.currentTime > 0\.5/);
+  assert.match(script, /!video\.paused/);
+  assert.match(script, /THREE\.VideoTexture/);
+  assert.match(script, /label\[for="mode-pixel"\]/);
+  assert.match(script, /label\[for="viz-analysis"\]/);
+  assert.match(script, /label\[for="mode-video"\]/);
+  assert.match(script, /after leaving Analysis/);
+});
+

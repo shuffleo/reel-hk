@@ -10,6 +10,14 @@ export function opacityForDimStrength(strength) {
   return 1 - Math.min(1, Math.max(0, strength));
 }
 
+export function highlightContainsObject(nodeIds, object) {
+  const ids = nodeIds instanceof Set ? nodeIds : new Set(nodeIds ?? []);
+  const instanceId = object?.userData?.instanceId;
+  if (typeof instanceId === 'string' && ids.has(instanceId)) return true;
+  const id = object?.userData?.id;
+  return typeof id === 'string' && ids.has(id);
+}
+
 export function mergeHighlightContexts(contexts = []) {
   const nodeIds = new Set();
   const edges = new Map();

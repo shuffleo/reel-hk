@@ -21,8 +21,10 @@ The latest successful local gate checked:
 - committed JSON/taxonomy/manifest/thumbnail validation;
 - ImagePlot public sidecar + Pixel projection/edge lineage;
 - JS interaction/focus/HUD/filter unit tests;
-- Playwright hover preview and Text-focus connector/badge checks
-  (`test:hover-ui`, `test:focus-ui`; Node ≥22);
+- Playwright hover preview, Analysis→space teardown, and Video-focus header fade
+  (`test:hover-ui`, `test:analysis-ui`, `test:focus-video-ui`; also `npm run test:ci-ui`).
+  `npm test` is JS+Python unit tests only — hover-to-play is an interaction and
+  lives in the Playwright job.
 - Pages entry point and runtime index hashes (when smoke is configured).
 
 ## Manual browser checks
@@ -52,8 +54,11 @@ Open <http://127.0.0.1:8000> (or the deployed Pages URL) and confirm:
       grid; Video places matching thumbs under keywords (hover-play, Video HUD,
       solo focus, no connectors/dimming);
 - [ ] stored `label/beams` opens as BEAMS Keyword;
-- [ ] Pixel Information 3D is a t-SNE cloud like Video (layout scale still 2.5);
-      Pixel 2D stays PCA; focus size/gaps match Video at the same viewport;
+- [ ] Pixel Information Analysis hides the canvas; switching Space to Video
+      Embedding or Text Embedding restores that space's scene (not a frozen
+      Analysis panel);
+- [ ] hovering a video thumbnail plays the muted WebM preview without a second
+      click, including after leaving Analysis;
 - [ ] Pixel HUD shows five curated still-frame fields;
 - [ ] Design controls show the correct per-space/layout defaults and persist
       changed screen-relative thumbnail/label size, BEAMS title size, and
@@ -64,9 +69,10 @@ Open <http://127.0.0.1:8000> (or the deployed Pages URL) and confirm:
 - [ ] Orbit and Fit are hidden during focus; mute/unmute is hidden outside
       focused Video (the Unmute control uses `hidden` plus
       `.topbar-action[hidden] { display: none; }`);
-- [ ] first visit to each space starts at 10× settled size, holds until
-      thumbnails are on the meshes (or 8s), then shrinks once; returning to that
-      space, or changing layout inside it, stays settled;
+- [ ] first visit to each space starts at settled `baseScale` (no shrink-in);
+      layout changes tween with `layoutMs` and stay at settled size;
+- [ ] zoom ceiling is 1500% and Fit sets `minDistance = fitDistance / 15` so
+      that percentage is reachable in every space/layout;
 - [ ] chrome essential text is at least 12px; scene labels use drop shadow (no
       gray plate); BEAMS titles and focus similarity badges stay sharp;
 - [ ] Text/Video/Pixel focus connectors are visible ribbons; similarity numbers
