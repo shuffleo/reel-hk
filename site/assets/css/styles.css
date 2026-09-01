@@ -64,7 +64,8 @@ body {
     justify-content: center;
 }
 #start-button,
-#guided-tour-button {
+#guided-tour-button,
+#ui-kit-button {
     padding: 0.9rem 1.6rem;
     background: var(--ui-bg-soft);
     color: var(--ui-fg);
@@ -81,11 +82,13 @@ body {
     border-color: transparent;
 }
 #start-button:hover,
-#guided-tour-button:hover {
+#guided-tour-button:hover,
+#ui-kit-button:hover {
     filter: brightness(1.08);
 }
 #start-button[hidden],
-#guided-tour-button[hidden] {
+#guided-tour-button[hidden],
+#ui-kit-button[hidden] {
     display: none !important;
 }
 #loading-bar-container {
@@ -216,6 +219,7 @@ body {
 }
 #embedding-layout-options[hidden],
 #beams-layout-options[hidden],
+#ui-kit-layout-options[hidden],
 #pixel-xy-layout-option[hidden],
 #pixel-analysis-layout-option[hidden] {
     display: none;

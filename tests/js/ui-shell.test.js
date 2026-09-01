@@ -265,8 +265,10 @@ test('welcome stills gate uses a percent bar before Free explore and Guided tour
   assert.ok(html.includes('id="loading-bar-percent"'));
   assert.match(html, /id="start-button"[^>]*hidden/);
   assert.match(html, /id="guided-tour-button"[^>]*hidden/);
+  assert.match(html, /id="ui-kit-button"[^>]*hidden/);
   assert.match(css, /#loading-bar-fill/);
   assert.match(css, /#start-button\[hidden\]/);
+  assert.match(css, /#ui-kit-button\[hidden\]/);
   assert.match(main, /function beginWelcomeLoad/);
   assert.match(main, /prefetchExplorerVideos/);
   assert.match(main, /prefetchUrls/);

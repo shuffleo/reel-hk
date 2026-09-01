@@ -88,6 +88,7 @@ complete object. Video layout numbers are locked from the polish-controls pass.
 | video-pixel | 2d-scatter | 0.5 | 56 | 4 | 15 | 20 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | xy-axis | 0.5 | 56 | 4 | 15 | 20 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | analysis | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
+| ui-kit | empty | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
 | label | 3d | 1 | 24 | 4 | 10 | 45 | 12 | 2 | — | 0.61 | 0.65 |
 | label | 2d-grid | 1 | 32 | 4 | 10 | 45 | 12 | 2 | — | 0.61 | 0.65 |
 | label | 2d-scatter | 1 | 24 | 4 | 10 | 16 | 12 | 2 | — | 0.61 | 0.65 |
@@ -165,11 +166,12 @@ grid only.
 Scene labels are category-colored glyphs plus a drop shadow (no gray plate).
 Contrast is measured against scene dark `#121212`.
 
-Spaces: `video`, `video-pixel`, `label`, `beams`. Embedding spaces use `3d` /
+Spaces: `video`, `video-pixel`, `label`, `beams`, `ui-kit`. Embedding spaces use `3d` /
 `2d-grid` / `2d-scatter`. Pixel Information also uses `xy-axis` (chosen `IP_*`
 scatter; defaults X=`IP_SatMed` Y=`IP_PctVer`) and `analysis` (no
 coordinates, canvas hidden). BEAMS uses `keyword` (taxonomy grid) and `video`
-(thumbs under keywords). Stored `label/beams` migrates to `beams/keyword`.
+(thumbs under keywords). `ui-kit` uses `empty` (black canvas, no meshes).
+Stored `label/beams` migrates to `beams/keyword`.
 
 ## Accessibility (WCAG 2.2 AA)
 

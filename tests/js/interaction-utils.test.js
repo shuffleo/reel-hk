@@ -354,6 +354,10 @@ test('colorize overlays are visible only when the matching video meshes exist', 
     showColorizeSource: false,
     showColorizeCategory: false,
   });
+  assert.deepEqual(colorizeToggleVisibility('ui-kit', 'empty'), {
+    showColorizeSource: false,
+    showColorizeCategory: false,
+  });
   assert.equal(colorizeOverlayVisible({
     mode: 'source',
     representation: 'video',

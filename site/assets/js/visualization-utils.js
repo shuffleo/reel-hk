@@ -1,4 +1,4 @@
-export const REPRESENTATIONS = Object.freeze(['video', 'video-pixel', 'label', 'beams']);
+export const REPRESENTATIONS = Object.freeze(['video', 'video-pixel', 'label', 'beams', 'ui-kit']);
 export const LAYOUTS = Object.freeze([
   '3d',
   '2d-grid',
@@ -7,6 +7,7 @@ export const LAYOUTS = Object.freeze([
   'keyword',
   'video',
   'analysis',
+  'empty',
 ]);
 export const EMBEDDING_LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter']);
 export const BEAMS_LAYOUTS = Object.freeze(['keyword', 'video']);
@@ -243,6 +244,19 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
   }),
+  'ui-kit': Object.freeze({
+    empty: Object.freeze({
+      thumbnailScale: 1,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 15,
+      scatterScale: 45,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.8,
+      similarityDim: 0.65,
+    }),
+  }),
 });
 
 const REPRESENTATION_COORDINATE_KEYS = Object.freeze({
@@ -265,6 +279,7 @@ const REPRESENTATION_SIMILARITY_KEYS = Object.freeze({
   'video-pixel': 'video-pixel',
   label: 'label',
   beams: 'label',
+  'ui-kit': 'ui-kit',
 });
 
 const DEFAULT_LAYOUT_OPTIONS = Object.freeze({
@@ -279,6 +294,9 @@ function incompatibleLayoutMessage(layout, representation) {
   }
   if (layout === 'xy-axis') {
     return 'layout xy-axis is only available for video-pixel';
+  }
+  if (layout === 'empty' || representation === 'ui-kit') {
+    return 'layout empty is only available for ui-kit';
   }
   if (layout === 'keyword' || layout === 'video' || representation === 'beams') {
     return `layout ${layout} is only available for beams`;
@@ -328,6 +346,10 @@ export function isXyAxisLayout(layout) {
   return layout === 'xy-axis';
 }
 
+export function isEmptyLayout(layout) {
+  return layout === 'empty';
+}
+
 /** True when leaving Pixel Analysis for any other layout (including a space change). */
 export function analysisLayoutShouldExit(currentLayout, nextLayout) {
   return isAnalysisLayout(currentLayout) && !isAnalysisLayout(nextLayout);
@@ -363,6 +385,7 @@ export function representationUsesLabelNodes(representation) {
 export function isLayoutCompatibleWithRepresentation(layout, representation) {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
+  if (representation === 'ui-kit') return layout === 'empty';
   if (representation === 'beams') return isTaxonomyLayout(layout);
   if (layout === 'analysis' || layout === 'xy-axis') return representation === 'video-pixel';
   return layout === '3d' || layout === '2d-grid' || layout === '2d-scatter';
@@ -376,19 +399,29 @@ export function defaultLayoutForRepresentation(representation, currentLayout) {
   ) {
     return currentLayout;
   }
-  return representation === 'beams' ? 'keyword' : '3d';
+  return representation === 'ui-kit'
+    ? 'empty'
+    : representation === 'beams' ? 'keyword' : '3d';
 }
 
 export function coordinateKeyForRepresentation(representation, layout = '3d') {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
-  if (representation === 'beams' || layout === 'analysis' || layout === 'xy-axis') {
+  if (
+    representation === 'beams'
+    || representation === 'ui-kit'
+    || layout === 'analysis'
+    || layout === 'xy-axis'
+    || layout === 'empty'
+  ) {
     throw new Error(
       layout === 'analysis'
         ? 'Analysis layout does not use embedding coordinates'
         : layout === 'xy-axis'
           ? 'XY Axis layout does not use embedding coordinates'
-          : 'BEAMS layouts do not use embedding coordinates',
+          : representation === 'ui-kit' || layout === 'empty'
+            ? 'UI Kit does not use embedding coordinates'
+            : 'BEAMS layouts do not use embedding coordinates',
     );
   }
   return REPRESENTATION_COORDINATE_KEYS[representation][
@@ -890,7 +923,7 @@ export function layoutNodes(nodes, layout, options = {}) {
   if (!isLayoutCompatibleWithRepresentation(layout, representation)) {
     throw new Error(incompatibleLayoutMessage(layout, representation));
   }
-  if (layout === 'analysis') {
+  if (layout === 'analysis' || layout === 'empty') {
     return [];
   }
   const settings = { ...DEFAULT_LAYOUT_OPTIONS, ...options };
@@ -1341,7 +1374,7 @@ export function getControlPolicy(layout, autoRotate = false, options = {}) {
   assertSupported(layout, LAYOUTS, 'layout');
   const is3d = layout === '3d';
   const focusLocked = Boolean(options.focusLocked);
-  if (layout === 'analysis') {
+  if (layout === 'analysis' || layout === 'empty') {
     return {
       showOrbit: false,
       showFit: false,

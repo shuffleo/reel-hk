@@ -230,7 +230,7 @@ export function setColorizePreference(storage, mode) {
 }
 
 export function colorizeToggleVisibility(representation, layout) {
-  if (layout === 'analysis') {
+  if (layout === 'analysis' || representation === 'ui-kit') {
     return {
       showColorizeSource: false,
       showColorizeCategory: false,

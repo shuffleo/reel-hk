@@ -36,6 +36,7 @@ import {
   isTaxonomyLayout,
   isAnalysisLayout,
   isXyAxisLayout,
+  isEmptyLayout,
   analysisLayoutShouldExit,
   layoutBeams,
   beamsVideoKeywordHoverContext,
@@ -103,8 +104,8 @@ test('createViewState rejects unsupported representation or layout', () => {
 });
 
 test('space contract maps representations to layouts, coordinates, and edges', () => {
-  assert.deepEqual(REPRESENTATIONS, ['video', 'video-pixel', 'label', 'beams']);
-  assert.deepEqual(LAYOUTS, ['3d', '2d-grid', '2d-scatter', 'xy-axis', 'keyword', 'video', 'analysis']);
+  assert.deepEqual(REPRESENTATIONS, ['video', 'video-pixel', 'label', 'beams', 'ui-kit']);
+  assert.deepEqual(LAYOUTS, ['3d', '2d-grid', '2d-scatter', 'xy-axis', 'keyword', 'video', 'analysis', 'empty']);
   assert.equal(coordinateKeyForRepresentation('video', '3d'), 'coordinates');
   assert.equal(coordinateKeyForRepresentation('video', '2d-grid'), 'coordinates2d');
   assert.equal(
@@ -120,6 +121,7 @@ test('space contract maps representations to layouts, coordinates, and edges', (
   assert.equal(similarityKeyForRepresentation('video-pixel'), 'video-pixel');
   assert.equal(similarityKeyForRepresentation('label'), 'label');
   assert.equal(similarityKeyForRepresentation('beams'), 'label');
+  assert.equal(similarityKeyForRepresentation('ui-kit'), 'ui-kit');
   assert.equal(isTaxonomyLayout('keyword'), true);
   assert.equal(isTaxonomyLayout('video'), true);
   assert.equal(isTaxonomyLayout('3d'), false);
@@ -131,6 +133,9 @@ test('space contract maps representations to layouts, coordinates, and edges', (
   assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'video'), false);
   assert.equal(defaultLayoutForRepresentation('video-pixel', 'xy-axis'), 'xy-axis');
   assert.equal(defaultLayoutForRepresentation('video', 'xy-axis'), '3d');
+  assert.equal(defaultLayoutForRepresentation('ui-kit', '3d'), 'empty');
+  assert.equal(isLayoutCompatibleWithRepresentation('empty', 'ui-kit'), true);
+  assert.equal(isEmptyLayout('empty'), true);
   assert.equal(analysisLayoutShouldExit('analysis', '3d'), true);
   assert.equal(analysisLayoutShouldExit('analysis', '2d-scatter'), true);
   assert.equal(analysisLayoutShouldExit('analysis', 'analysis'), false);
@@ -179,6 +184,7 @@ test('space contract maps representations to layouts, coordinates, and edges', (
     { representation: 'video-pixel', layout: 'analysis' },
   );
   assert.deepEqual(layoutNodes([], 'analysis', { representation: 'video-pixel' }), []);
+  assert.deepEqual(layoutNodes([], 'empty', { representation: 'ui-kit' }), []);
 });
 
 test('view settings keep explicit per-space and per-layout defaults', () => {
@@ -1038,6 +1044,7 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
     primaryMouseAction: 'pan',
     autoRotate: false,
   });
+  assert.deepEqual(getControlPolicy('empty', true), getControlPolicy('analysis', true));
   assert.deepEqual(getControlPolicy('3d', true, { focusLocked: true }), {
     showOrbit: false,
     showFit: false,

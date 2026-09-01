@@ -106,6 +106,7 @@ import {
     isTaxonomyLayout,
     isAnalysisLayout,
     isXyAxisLayout,
+    isEmptyLayout,
     analysisLayoutShouldExit,
     layoutBeams,
     layoutFocusColumn,
@@ -245,6 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const preloader = document.getElementById('preloader-modal');
     const startButton = document.getElementById('start-button');
     const guidedTourButton = document.getElementById('guided-tour-button');
+    const uiKitButton = document.getElementById('ui-kit-button');
     const loadingBarContainer = document.getElementById('loading-bar-container');
     const loadingBarFill = document.getElementById('loading-bar-fill');
     const loadingBarPercent = document.getElementById('loading-bar-percent');
@@ -270,6 +272,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const viewControlsToggle = document.getElementById('view-controls-toggle');
     const beamsLayoutOptions = document.getElementById('beams-layout-options');
     const embeddingLayoutOptions = document.getElementById('embedding-layout-options');
+    const uiKitLayoutOptions = document.getElementById('ui-kit-layout-options');
+    const layoutControlGroup = document.getElementById('layout-control-group');
     const beamsSettingsGroup = document.getElementById('beams-settings-group');
     const beamsTitleSizeSlider = document.getElementById('beams-title-size-slider');
     const beamsTitleSizeValue = document.getElementById('beams-title-size-value');
@@ -1173,6 +1177,9 @@ document.addEventListener('DOMContentLoaded', () => {
         preloader.style.opacity = '0';
         preloader.style.display = 'none';
         updateCrosshairVisibility();
+        if (mode === 'ui-kit') {
+            viewState = createViewState({ representation: 'ui-kit', layout: 'empty' });
+        }
         await init();
         animate();
         if (mode === 'guided') {
@@ -1189,6 +1196,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     startButton.addEventListener('click', () => startApplication('free'));
     guidedTourButton.addEventListener('click', () => startApplication('guided'));
+    uiKitButton?.addEventListener('click', () => startApplication('ui-kit'));
 
     async function init() {
         debugLog('Application starting...');
@@ -1232,6 +1240,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setupFilters();
         setupEventListeners();
         updateVideoCount();
+        selectRadio('representation', viewState.representation);
 
         // Create the active representation's objects
         renderActiveNodes();
@@ -1741,6 +1750,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function beginWelcomeLoad() {
         startButton.hidden = true;
         guidedTourButton.hidden = true;
+        if (uiKitButton) uiKitButton.hidden = true;
         if (loadingBarContainer) {
             loadingBarContainer.hidden = false;
             loadingBarContainer.setAttribute('role', 'progressbar');
@@ -1758,6 +1768,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (loadingBarContainer) loadingBarContainer.hidden = true;
         startButton.hidden = false;
         guidedTourButton.hidden = false;
+        if (uiKitButton) uiKitButton.hidden = false;
     }
 
     function preloadExplorerThumbnails() {
@@ -2010,11 +2021,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (beamsHeaderGapControl) {
             beamsHeaderGapControl.hidden = !isBeamsVideoLayout();
         }
+        const isUiKit = viewState.representation === 'ui-kit' || isEmptyLayout(viewState.layout);
+        const filterSettings = document.getElementById('filter-settings');
+        const designSettings = document.getElementById('design-settings');
+        if (filterSettings) filterSettings.hidden = isUiKit;
+        if (designSettings) designSettings.hidden = isUiKit;
+        if (layoutControlGroup) layoutControlGroup.hidden = isUiKit;
         if (embeddingLayoutOptions) {
-            embeddingLayoutOptions.hidden = viewState.representation === 'beams';
+            embeddingLayoutOptions.hidden = viewState.representation === 'beams' || isUiKit;
         }
         if (beamsLayoutOptions) {
             beamsLayoutOptions.hidden = viewState.representation !== 'beams';
+        }
+        if (uiKitLayoutOptions) {
+            uiKitLayoutOptions.hidden = true;
         }
         if (pixelAnalysisLayoutOption) {
             pixelAnalysisLayoutOption.hidden = viewState.representation !== 'video-pixel';
@@ -2028,7 +2048,7 @@ document.addEventListener('DOMContentLoaded', () => {
             || activeSimilarityEdges().length === 0
             || isBeamsVideoLayout()
         );
-        if (isAnalysisLayout(viewState.layout)) {
+        if (isAnalysisLayout(viewState.layout) || isUiKit) {
             if (thumbnailSizeGroup) thumbnailSizeGroup.hidden = true;
             labelSizeGroup.hidden = true;
             gridSettingsGroup.hidden = true;
@@ -3776,6 +3796,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderActiveNodes() {
         clearSceneObjects();
+        if (viewState.representation === 'ui-kit' || isEmptyLayout(viewState.layout)) {
+            return;
+        }
         if (isBeamsVideoLayout()) {
             createLabelSprites();
             createVideoMeshes();
@@ -4568,7 +4591,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ? THREE.TOUCH.PAN
             : THREE.TOUCH.ROTATE;
         if (navigationControls) {
-            navigationControls.hidden = isAnalysisLayout(layout);
+            navigationControls.hidden = isAnalysisLayout(layout) || isEmptyLayout(layout);
         }
     }
 
