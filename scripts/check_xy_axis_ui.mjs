@@ -193,15 +193,25 @@ async function main() {
       throw new Error(`XY thumbs overlap ${overlap.max} of AABB area (max 0.4)`);
     }
 
+    const sampleBefore = (await collectVideoPositions(page))[0];
     await page.selectOption('#xy-axis-y', 'IP_BrtMed');
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(1600);
     const after = uniqueSpread(await collectVideoPositions(page));
+    const sampleAfter = (await collectVideoPositions(page)).find((row) => row.id === sampleBefore?.id);
     const moved = await page.evaluate(() => (
       document.getElementById('xy-axis-y')?.value === 'IP_BrtMed'
     ));
     if (!moved) throw new Error('Y dropdown did not change');
     if (after.ySpan < 1) {
       throw new Error(`Y axis change did not spread thumbs: ${JSON.stringify(after)}`);
+    }
+    if (
+      sampleBefore
+      && sampleAfter
+      && sampleBefore.x === sampleAfter.x
+      && sampleBefore.y === sampleAfter.y
+    ) {
+      throw new Error(`Thumb ${sampleBefore.id} did not move after axis change`);
     }
 
     await page.locator('#colorize-source-toggle').click();

@@ -212,6 +212,15 @@ test('XY Axis accordion and radio sit between Filter/Design and Scatter/Analysis
   assert.match(main, /readPixelXyAxes/);
   assert.match(main, /writePixelXyAxes/);
   assert.match(main, /from '\.\/pixel-xy-axis\.js'/);
+  assert.match(main, /function persistPixelXyAxesFromSelects/);
+  assert.doesNotMatch(
+    main,
+    /function persistPixelXyAxesFromSelects\(\) \{[\s\S]*?transformView\('xy-axis', \{ animate: false, fitAnimate: false \}\)/,
+  );
+  assert.match(
+    main,
+    /function persistPixelXyAxesFromSelects\(\) \{[\s\S]*?transformView\('xy-axis'\);/,
+  );
   assert.match(main, /xyAxisSettings\.hidden = viewState\.layout !== 'xy-axis'/);
   assert.match(main, /options\.halfWidth = meshHalfWidth \* settings\.thumbnailScale/);
   assert.match(main, /options\.halfHeight = meshHalfHeight \* settings\.thumbnailScale/);
