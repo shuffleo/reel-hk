@@ -3,6 +3,7 @@ export const LAYOUTS = Object.freeze([
   '3d',
   '2d-grid',
   '2d-scatter',
+  'xy-axis',
   'keyword',
   'video',
   'analysis',
@@ -11,6 +12,7 @@ export const EMBEDDING_LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter']);
 export const BEAMS_LAYOUTS = Object.freeze(['keyword', 'video']);
 /** Layout of `video-pixel` only — not a fifth space. See README and docs/data-schema.md. */
 export const PIXEL_ANALYSIS_LAYOUT = 'analysis';
+export const PIXEL_XY_LAYOUT = 'xy-axis';
 export const BEAMS_CODES = Object.freeze(['B', 'E', 'A', 'M', 'S']);
 
 export const VIEW_SETTING_RANGES = Object.freeze({
@@ -155,6 +157,17 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityThreshold: 0.85,
       similarityDim: 0.65,
     }),
+    'xy-axis': Object.freeze({
+      thumbnailScale: 0.5,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 15,
+      scatterScale: 20,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.85,
+      similarityDim: 0.65,
+    }),
     analysis: Object.freeze({
       thumbnailScale: 1,
       labelSize: 56,
@@ -264,6 +277,9 @@ function incompatibleLayoutMessage(layout, representation) {
   if (layout === 'analysis') {
     return 'layout analysis is only available for video-pixel';
   }
+  if (layout === 'xy-axis') {
+    return 'layout xy-axis is only available for video-pixel';
+  }
   if (layout === 'keyword' || layout === 'video' || representation === 'beams') {
     return `layout ${layout} is only available for beams`;
   }
@@ -308,6 +324,10 @@ export function isAnalysisLayout(layout) {
   return layout === 'analysis';
 }
 
+export function isXyAxisLayout(layout) {
+  return layout === 'xy-axis';
+}
+
 /** True when leaving Pixel Analysis for any other layout (including a space change). */
 export function analysisLayoutShouldExit(currentLayout, nextLayout) {
   return isAnalysisLayout(currentLayout) && !isAnalysisLayout(nextLayout);
@@ -344,7 +364,7 @@ export function isLayoutCompatibleWithRepresentation(layout, representation) {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
   if (representation === 'beams') return isTaxonomyLayout(layout);
-  if (layout === 'analysis') return representation === 'video-pixel';
+  if (layout === 'analysis' || layout === 'xy-axis') return representation === 'video-pixel';
   return layout === '3d' || layout === '2d-grid' || layout === '2d-scatter';
 }
 
@@ -362,11 +382,13 @@ export function defaultLayoutForRepresentation(representation, currentLayout) {
 export function coordinateKeyForRepresentation(representation, layout = '3d') {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
-  if (representation === 'beams' || layout === 'analysis') {
+  if (representation === 'beams' || layout === 'analysis' || layout === 'xy-axis') {
     throw new Error(
       layout === 'analysis'
         ? 'Analysis layout does not use embedding coordinates'
-        : 'BEAMS layouts do not use embedding coordinates',
+        : layout === 'xy-axis'
+          ? 'XY Axis layout does not use embedding coordinates'
+          : 'BEAMS layouts do not use embedding coordinates',
     );
   }
   return REPRESENTATION_COORDINATE_KEYS[representation][
@@ -893,15 +915,17 @@ export function layoutNodes(nodes, layout, options = {}) {
     });
   }
 
-  if (layout === '2d-scatter') {
-    const coordinateKey = coordinateKeyForRepresentation(representation, layout);
+  if (layout === '2d-scatter' || layout === 'xy-axis') {
+    const coordinateKey = layout === 'xy-axis' ? 'coordinatesXy' : coordinateKeyForRepresentation(representation, layout);
     if (!nodes.every((node) => (
       Array.isArray(node[coordinateKey])
       && node[coordinateKey].length === 2
       && node[coordinateKey].every((value) => Number.isFinite(value))
     ))) {
       throw new Error(
-        `${representation} 2D scatter requires a validated ${coordinateKey} projection`,
+        layout === 'xy-axis'
+          ? `${representation} XY Axis requires min-max IP feature coordinates`
+          : `${representation} 2D scatter requires a validated ${coordinateKey} projection`,
       );
     }
     return nodes.map((node, index) => {

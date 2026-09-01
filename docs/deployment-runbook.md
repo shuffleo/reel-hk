@@ -100,6 +100,7 @@ Open <http://127.0.0.1:8000> and verify:
   active;
 - Pixel Information loads the validated `video-pixel-v1` 2D/3D coordinates and
   does not claim CLIP similarity;
+- Pixel → XY Axis scatters thumbs on chosen `IP_*` axes (not stacked on origin);
 - Pixel → Analysis shows twelve Plot cards, hides the WebGL canvas, and does
   not orbit/Fit/pan/zoom;
 - 2D Grid follows the selected projection, respects the items-per-row control,

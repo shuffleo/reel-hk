@@ -69,6 +69,10 @@
                             <label for="viz-2d-grid">2D Grid</label>
                             <input type="radio" id="viz-2d-scatter" name="visualization" value="2d-scatter">
                             <label for="viz-2d-scatter">2D Scatter</label>
+                            <span id="pixel-xy-layout-option" hidden>
+                                <input type="radio" id="viz-xy-axis" name="visualization" value="xy-axis">
+                                <label for="viz-xy-axis">XY Axis</label>
+                            </span>
                             <span id="pixel-analysis-layout-option" hidden>
                                 <input type="radio" id="viz-analysis" name="visualization" value="analysis">
                                 <label for="viz-analysis">Analysis</label>
@@ -166,6 +170,19 @@
         <div class="stats">
             <span id="video-count">0 videos</span>
             <span id="filtered-count">0 visible</span>
+        </div>
+            </div>
+        </details>
+        <details id="xy-axis-settings" class="sidebar-accordion" hidden>
+            <summary>XY Axis</summary>
+            <div class="sidebar-accordion-content">
+        <div class="filter-group">
+            <label for="xy-axis-x">X axis</label>
+            <select id="xy-axis-x"></select>
+        </div>
+        <div class="filter-group">
+            <label for="xy-axis-y">Y axis</label>
+            <select id="xy-axis-y"></select>
         </div>
             </div>
         </details>
@@ -335,7 +352,7 @@
                 <p><strong>Pixel Information</strong> — clips are positioned from ten standardized still-frame ImagePlot features. Nearby clips share visual surface properties such as brightness, saturation, hue, edges, and contrast; this is not CLIP similarity.</p>
                 <p><strong>Text Embedding</strong> — keywords live in a separate BGE text-embedding space. Matching-video thumbnails stay in the HUD.</p>
                 <p><strong>BEAMS</strong> — Belief, Everyday life, Arts, Memories, Subjective experience. Keyword is the five-category taxonomy grid; Video places matching thumbs under each keyword.</p>
-                <p><strong>Layouts</strong> — 3D preserves the selected 3D coordinates; 2D Grid packs items into readable cells using the selected space’s 2D projection; 2D Scatter shows that projection directly. Embedding spaces use 3D / Grid / Scatter; BEAMS uses Keyword / Video. Pixel Information also has Analysis: a 12-card Observable Plot grid (canvas hidden; not a fifth space).</p>
+                <p><strong>Layouts</strong> — 3D preserves the selected 3D coordinates; 2D Grid packs items into readable cells using the selected space’s 2D projection; 2D Scatter shows that projection directly. Embedding spaces use 3D / Grid / Scatter; BEAMS uses Keyword / Video. Pixel Information also has XY Axis (scatter of chosen <code>IP_*</code> features) and Analysis: a 12-card Observable Plot grid (canvas hidden; not a fifth space).</p>
                 <p><strong>77 ImagePlot dimensions</strong> — the full feature sidecar is an analysis artifact. Pixel HUD shows only five readable fields: brightness median, saturation median, mean hue, edge density, and local contrast.</p>
                 <p><strong>Similarity</strong> — white links use the active space’s similarity graph above the Related threshold. Pixel links are feature-space similarity, not semantic similarity.</p>
                 <p><strong>Provenance</strong> — Source is AI or Human. Pipeline is the AI image→video chain when present.</p>

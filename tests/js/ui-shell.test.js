@@ -197,6 +197,11 @@ test('BEAMS titles fade after the existing label transition', () => {
   assert.match(html, /id="viz-analysis"/);
   assert.match(html, /id="analysis-panel"/);
   assert.match(html, /id="pixel-analysis-layout-option"/);
+  assert.match(html, /id="pixel-xy-layout-option"/);
+  assert.match(html, /id="viz-xy-axis"/);
+  assert.match(html, /id="xy-axis-settings"/);
+  assert.match(html, /id="xy-axis-x"/);
+  assert.match(html, /id="xy-axis-y"/);
   assert.doesNotMatch(html, /id="viz-beams"/);
   const labelTexture = main.slice(
     main.indexOf('function createLabelTexture'),
@@ -238,6 +243,11 @@ test('Explore groups filters and design controls into accordions', () => {
   assert.ok(filter.indexOf('id="category-filter"') < filter.indexOf('id="colorize-category-group"'));
   assert.ok(filter.indexOf('id="colorize-category-group"') < filter.indexOf('id="label-filter-group"'));
   assert.ok(filter.includes('id="filtered-count"'));
+  assert.ok(html.includes('id="xy-axis-settings"'));
+  assert.ok(
+    html.indexOf('id="filter-settings"') < html.indexOf('id="xy-axis-settings"')
+    && html.indexOf('id="xy-axis-settings"') < html.indexOf('id="design-settings"'),
+  );
   const designStart = html.indexOf('id="design-settings"');
   const designEnd = html.indexOf('</details>', designStart);
   const design = html.slice(designStart, designEnd);

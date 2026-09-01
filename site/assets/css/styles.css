@@ -216,6 +216,7 @@ body {
 }
 #embedding-layout-options[hidden],
 #beams-layout-options[hidden],
+#pixel-xy-layout-option[hidden],
 #pixel-analysis-layout-option[hidden] {
     display: none;
 }
@@ -365,6 +366,9 @@ body {
 }
 .filter-group {
     margin-bottom: 10px;
+}
+.sidebar-accordion[hidden] {
+    display: none;
 }
 .sidebar-accordion {
     margin: 0 0 10px;

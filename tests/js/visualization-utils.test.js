@@ -35,6 +35,7 @@ import {
   defaultLayoutForRepresentation,
   isTaxonomyLayout,
   isAnalysisLayout,
+  isXyAxisLayout,
   analysisLayoutShouldExit,
   layoutBeams,
   beamsVideoKeywordHoverContext,
@@ -103,7 +104,7 @@ test('createViewState rejects unsupported representation or layout', () => {
 
 test('space contract maps representations to layouts, coordinates, and edges', () => {
   assert.deepEqual(REPRESENTATIONS, ['video', 'video-pixel', 'label', 'beams']);
-  assert.deepEqual(LAYOUTS, ['3d', '2d-grid', '2d-scatter', 'keyword', 'video', 'analysis']);
+  assert.deepEqual(LAYOUTS, ['3d', '2d-grid', '2d-scatter', 'xy-axis', 'keyword', 'video', 'analysis']);
   assert.equal(coordinateKeyForRepresentation('video', '3d'), 'coordinates');
   assert.equal(coordinateKeyForRepresentation('video', '2d-grid'), 'coordinates2d');
   assert.equal(
@@ -124,6 +125,12 @@ test('space contract maps representations to layouts, coordinates, and edges', (
   assert.equal(isTaxonomyLayout('3d'), false);
   assert.equal(isAnalysisLayout('analysis'), true);
   assert.equal(isAnalysisLayout('3d'), false);
+  assert.equal(isXyAxisLayout('xy-axis'), true);
+  assert.equal(isXyAxisLayout('2d-scatter'), false);
+  assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'video-pixel'), true);
+  assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'video'), false);
+  assert.equal(defaultLayoutForRepresentation('video-pixel', 'xy-axis'), 'xy-axis');
+  assert.equal(defaultLayoutForRepresentation('video', 'xy-axis'), '3d');
   assert.equal(analysisLayoutShouldExit('analysis', '3d'), true);
   assert.equal(analysisLayoutShouldExit('analysis', '2d-scatter'), true);
   assert.equal(analysisLayoutShouldExit('analysis', 'analysis'), false);
@@ -160,6 +167,10 @@ test('space contract maps representations to layouts, coordinates, and edges', (
     /Analysis layout does not use embedding coordinates/,
   );
   assert.throws(
+    () => coordinateKeyForRepresentation('video-pixel', 'xy-axis'),
+    /XY Axis layout does not use embedding coordinates/,
+  );
+  assert.throws(
     () => createViewState({ representation: 'video', layout: 'analysis' }),
     /only available for video-pixel/,
   );
@@ -186,6 +197,8 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].gridColumns, 20);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale, 0.5);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].scatterScale, 20);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.5);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 20);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel'].analysis.thumbnailScale, 1);
   assert.equal(viewSettingsKey('video-pixel', 'analysis'), 'video-pixel/analysis');
   assert.equal(VIEW_SETTING_DEFAULTS.label['3d'].labelSize, 24);
@@ -1003,6 +1016,7 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
     primaryMouseAction: 'pan',
     autoRotate: false,
   });
+  assert.deepEqual(getControlPolicy('xy-axis', true), getControlPolicy('2d-scatter', true));
   assert.deepEqual(getControlPolicy('keyword', true), {
     showOrbit: false,
     showFit: true,

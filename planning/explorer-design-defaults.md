@@ -68,7 +68,10 @@ Hero and related fractions apply to the CSS band from `#view-controls` bottom to
 
 `analysis` is a layout of `video-pixel` only. It stores a complete
 `viewSettingsFor` object so the key stays uniform; those sliders are hidden
-and the WebGL canvas is not shown.
+and the WebGL canvas is not shown. `xy-axis` is also a layout of
+`video-pixel` only: it clones scatter defaults (`thumbnailScale` `0.5`,
+`scatterScale` `20`) and plots chosen `IP_*` features; axis pair is stored
+in `ui.pixelXyAxes`, not `ui.viewSettings.v3`.
 
 ## Per-space / per-layout matrix
 
@@ -83,6 +86,7 @@ complete object. Video layout numbers are locked from the polish-controls pass.
 | video-pixel | 3d | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | 2d-grid | 1 | 56 | 4 | 20 | 45 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | 2d-scatter | 0.5 | 56 | 4 | 15 | 20 | 12 | 2 | — | 0.85 | 0.65 |
+| video-pixel | xy-axis | 0.5 | 56 | 4 | 15 | 20 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | analysis | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
 | label | 3d | 1 | 24 | 4 | 10 | 45 | 12 | 2 | — | 0.61 | 0.65 |
 | label | 2d-grid | 1 | 32 | 4 | 10 | 45 | 12 | 2 | — | 0.61 | 0.65 |
@@ -162,7 +166,8 @@ Scene labels are category-colored glyphs plus a drop shadow (no gray plate).
 Contrast is measured against scene dark `#121212`.
 
 Spaces: `video`, `video-pixel`, `label`, `beams`. Embedding spaces use `3d` /
-`2d-grid` / `2d-scatter`. Pixel Information also uses `analysis` (no
+`2d-grid` / `2d-scatter`. Pixel Information also uses `xy-axis` (chosen `IP_*`
+scatter; defaults X=`IP_SatMed` Y=`IP_PctVer`) and `analysis` (no
 coordinates, canvas hidden). BEAMS uses `keyword` (taxonomy grid) and `video`
 (thumbs under keywords). Stored `label/beams` migrates to `beams/keyword`.
 

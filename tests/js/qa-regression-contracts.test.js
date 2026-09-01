@@ -21,10 +21,11 @@ test('CI npm test stays unit-only; Playwright hover/analysis/focus must run as u
   assert.equal(pkg.scripts.test, 'npm run test:js && npm run test:py');
   assert.match(pkg.scripts['test:ui'], /test:hover-ui/);
   assert.match(pkg.scripts['test:ui'], /test:analysis-ui/);
+  assert.match(pkg.scripts['test:ui'], /test:xy-ui/);
   assert.match(pkg.scripts['test:ui'], /test:focus-video-ui/);
   assert.equal(
     pkg.scripts['test:ci-ui'],
-    'npm run test:hover-ui && npm run test:analysis-ui && npm run test:focus-video-ui',
+    'npm run test:hover-ui && npm run test:analysis-ui && npm run test:xy-ui && npm run test:focus-video-ui',
   );
   assert.match(workflow, /npm run test:ci-ui/);
   assert.match(workflow, /playwright install --with-deps chromium/);

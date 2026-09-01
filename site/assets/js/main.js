@@ -73,6 +73,12 @@ import {
     validatePixelAnalysisArtifact,
     writeAnalysisLocale,
 } from './pixel-analysis.js';
+import {
+    applyXyCoordinates,
+    populatePixelXyAxisSelects,
+    readPixelXyAxes,
+    writePixelXyAxes,
+} from './pixel-xy-axis.js';
 import { SITE_CONFIG } from './site-config.js';
 import { createTourController } from './tour-controller.js';
 import { applyTourStepActions } from './tour-step-runner.js';
@@ -99,6 +105,7 @@ import {
     isLayoutCompatibleWithRepresentation,
     isTaxonomyLayout,
     isAnalysisLayout,
+    isXyAxisLayout,
     analysisLayoutShouldExit,
     layoutBeams,
     layoutFocusColumn,
@@ -154,6 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'IP_LocCon',
     ]);
     let pixelFeaturesById = new Map();
+    let pixelFeatureNames = [];
     let thumbnailPlaceholdersById = new Map();
     let pixelAnalysisArtifact = null;
     const placeholderTexturesById = new Map();
@@ -243,6 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const canvasContainer = document.getElementById('canvas-container');
     const analysisPanel = document.getElementById('analysis-panel');
     const pixelAnalysisLayoutOption = document.getElementById('pixel-analysis-layout-option');
+    const pixelXyLayoutOption = document.getElementById('pixel-xy-layout-option');
     const crosshairOverlay = document.getElementById('crosshair-overlay');
     const crosshairHorizontal = document.getElementById('crosshair-horizontal');
     const crosshairVertical = document.getElementById('crosshair-vertical');
@@ -308,6 +317,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const scatterSettingsGroup = document.getElementById('scatter-settings-group');
     const scatterScaleSlider = document.getElementById('scatter-scale-slider');
     const scatterScaleValue = document.getElementById('scatter-scale-value');
+    const xyAxisSettings = document.getElementById('xy-axis-settings');
+    const xyAxisXSelect = document.getElementById('xy-axis-x');
+    const xyAxisYSelect = document.getElementById('xy-axis-y');
     const similaritySettingsGroup = document.getElementById('similarity-settings-group');
     const similarityThresholdSlider = document.getElementById('similarity-threshold-slider');
     const similarityThresholdValue = document.getElementById('similarity-threshold-value');
@@ -1325,6 +1337,7 @@ document.addEventListener('DOMContentLoaded', () => {
             || artifact.featureCount !== 77
             || artifact.assetCount !== expectedIds.length
             || !Array.isArray(artifact.featureNames)
+            || artifact.featureNames.length !== 77
             || !requiredNames.every((name) => artifact.featureNames.includes(name))
             || !Array.isArray(artifact.records)
         ) {
@@ -1339,18 +1352,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 || typeof record.id !== 'string'
                 || seen.has(record.id)
                 || !expected.has(record.id)
-                || requiredNames.some((name) => !Number.isFinite(record[name]))
+                || artifact.featureNames.some((name) => !Number.isFinite(record[name]))
             ) {
                 throw new Error('Pixel feature sidecar has an invalid ID join');
             }
             seen.add(record.id);
             featuresById.set(record.id, Object.fromEntries(
-                requiredNames.map((name) => [name, Number(record[name])]),
+                artifact.featureNames.map((name) => [name, Number(record[name])]),
             ));
         });
         if (seen.size !== expected.size) {
             throw new Error('Pixel feature sidecar is incomplete');
         }
+        pixelFeatureNames = [...artifact.featureNames];
         return featuresById;
     }
 
@@ -1705,6 +1719,7 @@ document.addEventListener('DOMContentLoaded', () => {
             filteredVideos = [...videos];
             filteredLabels = [...labels];
             debugLog(`Loaded and processed ${videos.length} videos and ${labels.length} labels.`);
+            syncPixelXyAxisControls();
         } catch (error) {
             debugLog('ERROR loading video data', { message: error.message });
             throw error;
@@ -1981,7 +1996,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         labelSizeGroup.hidden = !visibility.showLabelSize;
         gridSettingsGroup.hidden = viewState.layout !== '2d-grid';
-        scatterSettingsGroup.hidden = viewState.layout !== '2d-scatter';
+        scatterSettingsGroup.hidden = viewState.layout !== '2d-scatter'
+            && viewState.layout !== 'xy-axis';
+        if (xyAxisSettings) {
+            xyAxisSettings.hidden = viewState.layout !== 'xy-axis';
+            if (!xyAxisSettings.hidden) {
+                xyAxisSettings.open = true;
+            }
+        }
         if (beamsSettingsGroup) {
             beamsSettingsGroup.hidden = !isTaxonomyLayout(viewState.layout);
         }
@@ -1997,6 +2019,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (pixelAnalysisLayoutOption) {
             pixelAnalysisLayoutOption.hidden = viewState.representation !== 'video-pixel';
         }
+        if (pixelXyLayoutOption) {
+            pixelXyLayoutOption.hidden = viewState.representation !== 'video-pixel';
+        }
         similaritySettingsGroup.hidden = (
             isAnalysisLayout(viewState.layout)
             || !visibility.showSimilarityThreshold
@@ -2011,6 +2036,26 @@ document.addEventListener('DOMContentLoaded', () => {
             if (beamsSettingsGroup) beamsSettingsGroup.hidden = true;
         }
         syncAnalysisLocaleCluster();
+    }
+
+    function syncPixelXyAxisControls() {
+        populatePixelXyAxisSelects(
+            xyAxisXSelect,
+            xyAxisYSelect,
+            pixelFeatureNames,
+            readPixelXyAxes(getBrowserStorage(), pixelFeatureNames),
+        );
+    }
+
+    function persistPixelXyAxesFromSelects() {
+        writePixelXyAxes(
+            { x: xyAxisXSelect?.value, y: xyAxisYSelect?.value },
+            getBrowserStorage(),
+            pixelFeatureNames,
+        );
+        if (viewState.layout === 'xy-axis') {
+            transformView('xy-axis', { animate: false, fitAnimate: false });
+        }
     }
 
     function syncAnalysisLocaleCluster() {
@@ -3210,6 +3255,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (representationUsesLabelNodes(viewState.representation) || isTaxonomyLayout(layout)) {
             return filteredLabels;
         }
+        if (isXyAxisLayout(layout)) {
+            const axes = readPixelXyAxes(getBrowserStorage(), pixelFeatureNames);
+            applyXyCoordinates(filteredVideos, axes.x, axes.y);
+        }
         return filteredVideos;
     }
 
@@ -3832,10 +3881,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         scatterScaleSlider.addEventListener('input', (event) => {
             updateActiveViewSetting('scatterScale', event.target.value);
-            if (viewState.layout === '2d-scatter') {
+            if (viewState.layout === '2d-scatter' || viewState.layout === 'xy-axis') {
                 transformView(viewState.layout, { animate: false, fitAnimate: false });
             }
         });
+        xyAxisXSelect?.addEventListener('change', persistPixelXyAxesFromSelects);
+        xyAxisYSelect?.addEventListener('change', persistPixelXyAxesFromSelects);
         similarityThresholdSlider.addEventListener('input', (event) => {
             updateActiveViewSetting('similarityThreshold', event.target.value);
             if (focusActive && focusCenterId) {
@@ -4274,7 +4325,7 @@ document.addEventListener('DOMContentLoaded', () => {
     )) {
         const options = {
             representation: viewState.representation,
-            scale: layout === '2d-scatter'
+            scale: layout === '2d-scatter' || layout === 'xy-axis'
                 ? settings.scatterScale
                 : 2.5,
             horizontalSpacing: 40,

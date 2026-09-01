@@ -13,7 +13,9 @@ Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Ana
 
 - Video Embedding, Pixel Information, Text Embedding, and BEAMS spaces
 - 3D, 2D Grid, and 2D Scatter layouts for embedding spaces
-- Pixel Information also has **Analysis**: a 12-card Observable Plot grid
+- Pixel Information also has **XY Axis** (scatter of chosen ImagePlot `IP_*`
+  features; defaults X=`IP_SatMed`, Y=`IP_PctVer`) and **Analysis**: a 12-card
+  Observable Plot grid
   (pinned `@observablehq/plot@0.6.17`; see
   [Plot getting started](https://observablehq.com/plot/getting-started))
 - BEAMS Keyword and Video layouts (taxonomy grids; thumbs under keywords)

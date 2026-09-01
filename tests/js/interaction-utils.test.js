@@ -334,6 +334,10 @@ test('colorize overlays are visible only when the matching video meshes exist', 
     showColorizeSource: true,
     showColorizeCategory: true,
   });
+  assert.deepEqual(colorizeToggleVisibility('video-pixel', 'xy-axis'), {
+    showColorizeSource: true,
+    showColorizeCategory: true,
+  });
   assert.deepEqual(colorizeToggleVisibility('beams', 'video'), {
     showColorizeSource: false,
     showColorizeCategory: true,

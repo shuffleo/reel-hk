@@ -186,7 +186,7 @@ test('README runbook help and boot contracts cover A–H invariants', () => {
   assert.match(runbook, /Pixel → Analysis/);
   assert.match(bootContracts, /layout of `video-pixel`/);
   assert.match(bootContracts, /never `#555555`/);
-  assert.match(html, /Pixel Information also has Analysis/);
+  assert.match(html, /Pixel Information also has XY Axis/);
   assert.match(main, /planning\/explorer-design-defaults\.md/);
   assert.match(main, /ui\.viewSettings\.v3/);
 });

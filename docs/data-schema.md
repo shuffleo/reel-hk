@@ -140,7 +140,9 @@ or BGE-M3 `label-v1`. The 2D and 3D projections use the same standardized
 ten-feature source vector and source-manifest hash; the browser does not run
 PCA. Runtime attaches the projections to video records as
 `coordinatesPixel2d` and `coordinatesPixel`, while the canonical runtime
-space/edge namespace remains `video-pixel`.
+space/edge namespace remains `video-pixel`. The Pixel **XY Axis** layout
+min–maxes any two `IP_*` columns from this sidecar (defaults `IP_SatMed` ×
+`IP_PctVer`); HUD copy still lists only five readable fields.
 
 Model registry: `data/model-pipelines.json`.
 
