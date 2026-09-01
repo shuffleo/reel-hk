@@ -62,7 +62,8 @@ Open <http://127.0.0.1:8000> (or the deployed Pages URL) and confirm:
 - [ ] UI Kit experiment bar is hidden until Space = UI Kit; it sits inside
       `#view-controls` under an Experiment label (not a separate overlay);
       Floaters is empty;
-      lane switches and Space → Video Embedding remove extra canvases/VFX;
+      lane switches and Space → Video Embedding remove the experiment iframe
+      (and therefore extra canvases/VFX/Rapier);
       Morph/Fade on Infinite/Waves/Kinetic land on Video Embedding 3D or Scatter;
 - [ ] hovering a video thumbnail plays the muted WebM preview without a second
       click, including after leaving Analysis and after leaving UI Kit VFX

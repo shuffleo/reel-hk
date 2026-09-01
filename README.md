@@ -19,8 +19,10 @@ Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Ana
   [Plot getting started](https://observablehq.com/plot/getting-started))
 - UI Kit experiment bar: Floaters (empty), Infinite, Chrome, Voxels, Waves,
   Kinetic, Bloom, Sort, Figma. Last lane in `ui.uiKitExperiment`. The bar sits
-  inside the Space topbar under an Experiment label. Infinite /
-  Waves / Kinetic can Morph or Fade onto Video Embedding 3D or 2D Scatter.
+  inside the Space topbar under an Experiment label. Named lanes (except
+  Floaters) mount vendored Codrops / VFX-JS islands from
+  `site/assets/experiments/` in an iframe. Infinite / Waves / Kinetic can Morph
+  or Fade onto Video Embedding 3D or 2D Scatter.
 - BEAMS Keyword and Video layouts (taxonomy grids; thumbs under keywords)
 - Orbit and direct mouse navigation (disabled on Analysis)
 - True separately reduced 2D Video, Pixel, and Text projections when selected

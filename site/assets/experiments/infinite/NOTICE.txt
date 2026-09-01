@@ -1,0 +1,7 @@
+Vendored from a Codrops MIT tutorial.
+Source, LICENSE, and attribution stay with the original authors.
+Réel Yau Ma Tei only swapped media URLs (thumbnails / R2 WebM) and the
+minimum routing/basePath needed to run this build as a static island.
+Do not treat this folder as an original implementation.
+
+Upstream: https://github.com/edoardolunardi/infinite-canvas

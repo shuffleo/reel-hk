@@ -1,0 +1,3 @@
+Vendored from fand/vfx-js (MIT).
+Works: figma-effects.html, pixelsort.html, plus a one-page bloom chain using @vfx-js/core and @vfx-js/effects.
+Playing clip: https://pub-a45ce3f33c7040d9b08abe06a8db39ef.r2.dev/ai/gai0001e3ac2d34.webm

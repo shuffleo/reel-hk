@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,6 +28,16 @@ import {
 const root = join(fileURLToPath(new URL('../..', import.meta.url)));
 const html = readFileSync(join(root, 'site/index.html'), 'utf8');
 const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
+
+function readJsTree(dir) {
+  const chunks = [];
+  for (const name of readdirSync(dir, { withFileTypes: true })) {
+    const next = join(dir, name.name);
+    if (name.isDirectory()) chunks.push(readJsTree(next));
+    else if (name.name.endsWith('.js')) chunks.push(readFileSync(next, 'utf8'));
+  }
+  return chunks.join('\n');
+}
 
 test('ui-kit is a space with an empty layout and no meshes', () => {
   assert.ok(REPRESENTATIONS.includes('ui-kit'));
@@ -151,28 +161,36 @@ test('leaving UI Kit unmounts the experiment before Video Embedding meshes', () 
 
 test('each UI Kit lane mounter is registered and named in source', () => {
   const lanes = readFileSync(join(root, 'site/assets/js/ui-kit/lanes.js'), 'utf8');
+  const chromeJs = readJsTree(join(root, 'site/assets/experiments/chrome/_next'));
+  const bloom = readFileSync(join(root, 'site/assets/experiments/bloom/index.html'), 'utf8');
+  const sort = readFileSync(join(root, 'site/assets/experiments/sort/index.html'), 'utf8');
+  const figma = readFileSync(join(root, 'site/assets/experiments/figma/index.html'), 'utf8');
+  const figmaJs = readJsTree(join(root, 'site/assets/experiments/figma/assets'));
   assert.match(lanes, /export async function mountFloaters/);
   assert.match(lanes, /export async function mountInfinite/);
-  assert.match(lanes, /uiKitInfinite/);
+  assert.match(lanes, /assets\/experiments\/infinite\/index\.html/);
   assert.match(lanes, /export async function mountChrome/);
-  assert.match(lanes, /id="ui-kit-sidebar"/);
-  assert.match(lanes, /id="ui-kit-minimap"/);
-  assert.match(lanes, /id="ui-kit-bottom-bar"/);
-  assert.match(lanes, /id="ui-kit-filters"/);
-  assert.match(lanes, /id="ui-kit-thumb-field"/);
+  assert.match(chromeJs, /ui-kit-sidebar/);
+  assert.match(chromeJs, /ui-kit-minimap/);
+  assert.match(chromeJs, /ui-kit-bottom-bar/);
+  assert.match(chromeJs, /ui-kit-filters/);
+  assert.match(chromeJs, /ui-kit-thumb-field/);
   assert.match(lanes, /export async function mountWaves/);
   assert.match(lanes, /Experiment 4/);
+  assert.match(lanes, /id: 'ui-kit-waves-toggle'/);
   assert.match(lanes, /export async function mountKinetic/);
   assert.match(lanes, /Tower/);
+  assert.match(lanes, /assets\/experiments\/kinetic\/spiral\/index\.html/);
   assert.match(lanes, /export async function mountVoxels/);
   assert.match(lanes, /Codrops drop/);
   assert.match(lanes, /export async function mountBloom/);
-  assert.match(lanes, /PixelateEffect\(\{ size: 10 \}\)/);
+  assert.match(bloom, /PixelateEffect\(\{ size: 10 \}\)/);
   assert.match(lanes, /export async function mountSort/);
-  assert.match(lanes, /id="ui-kit-sort-enter"/);
+  assert.match(sort, /id="ui-kit-sort-enter"/);
   assert.match(lanes, /Production focusOnMesh stays Tween/);
   assert.doesNotMatch(lanes, /activateFocusOnObject/);
   assert.match(lanes, /export async function mountFigma/);
-  assert.match(lanes, /label: 'Warp'/);
-  assert.match(lanes, /id="ui-kit-figma-glsl"/);
+  assert.match(figmaJs, /Warp:\{make/);
+  assert.match(figma, /id="ui-kit-figma-glsl"/);
+  assert.match(lanes, /ui-kit-experiment-frame/);
 });

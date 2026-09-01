@@ -19,8 +19,17 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.wasm': 'application/wasm',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+  '.ico': 'image/x-icon',
 };
 
 function startStaticServer() {
@@ -28,7 +37,10 @@ function startStaticServer() {
     const url = new URL(request.url ?? '/', 'http://127.0.0.1');
     let relative = decodeURIComponent(url.pathname);
     if (relative === '/') relative = '/index.html';
-    const filePath = normalize(join(siteRoot, relative));
+    let filePath = normalize(join(siteRoot, relative));
+    if (filePath.startsWith(siteRoot) && existsSync(filePath) && statSync(filePath).isDirectory()) {
+      filePath = join(filePath, 'index.html');
+    }
     if (
       !filePath.startsWith(siteRoot)
       || !existsSync(filePath)
@@ -75,16 +87,16 @@ async function countExtraCanvases(page) {
   ));
 }
 
-async function sceneHasName(page, name) {
-  return page.evaluate((groupName) => {
-    const scene = window.__explorerScene;
-    if (!scene) return false;
-    let found = false;
-    scene.traverse((object) => {
-      if (object.name === groupName) found = true;
-    });
-    return found;
-  }, name);
+async function experimentFrame(page) {
+  await page.waitForSelector('#ui-kit-experiment-frame');
+  return page.frameLocator('#ui-kit-experiment-frame');
+}
+
+async function waitForExperimentSrc(page, fragment) {
+  await page.waitForFunction((part) => {
+    const frame = document.getElementById('ui-kit-experiment-frame');
+    return Boolean(frame?.getAttribute('src')?.includes(part));
+  }, fragment, { timeout: 15000 });
 }
 
 async function waitForUiKit(page) {
@@ -229,29 +241,29 @@ async function main() {
 
     await clickLane(page, 'infinite');
     await page.waitForFunction(() => !document.getElementById('ui-kit-stress-actions')?.hidden);
-    if (!(await sceneHasName(page, 'uiKitInfinite'))) {
-      throw new Error('Infinite lane did not add uiKitInfinite');
-    }
+    await waitForExperimentSrc(page, 'experiments/infinite');
+    await (await experimentFrame(page)).locator('canvas').first().waitFor({ timeout: 20000 });
     await page.screenshot({
       path: join(screenshotDir, 'ui-kit-infinite.png'),
       type: 'png',
     });
 
     await clickLane(page, 'chrome');
-    await page.waitForSelector('#ui-kit-sidebar');
-    await page.waitForSelector('#ui-kit-minimap');
-    await page.waitForSelector('#ui-kit-bottom-bar');
-    await page.waitForSelector('#ui-kit-filters');
-    await page.waitForSelector('#ui-kit-thumb-field');
-    const chromeCanvases = await countExtraCanvases(page);
-    if (chromeCanvases < 1) {
+    await waitForExperimentSrc(page, 'experiments/chrome');
+    const chrome = await experimentFrame(page);
+    await chrome.locator('#ui-kit-sidebar').waitFor();
+    await chrome.locator('#ui-kit-minimap').waitFor();
+    await chrome.locator('#ui-kit-bottom-bar').waitFor();
+    await chrome.locator('#ui-kit-filters').waitFor();
+    await chrome.locator('#ui-kit-thumb-field').waitFor();
+    if ((await chrome.locator('canvas').count()) < 1) {
       throw new Error('Chrome minimap canvas missing');
     }
 
     await clickLane(page, 'floaters');
     await page.waitForFunction(() => document.getElementById('ui-kit-stage')?.hidden);
-    if (await sceneHasName(page, 'uiKitInfinite')) {
-      throw new Error('Infinite group remained after Floaters');
+    if (await page.locator('#ui-kit-experiment-frame').count()) {
+      throw new Error('Infinite island remained after Floaters');
     }
     if (await page.locator('#ui-kit-sidebar').count()) {
       throw new Error('Chrome sidebar remained after Floaters');
@@ -263,9 +275,8 @@ async function main() {
 
     await clickLane(page, 'waves');
     await page.waitForSelector('#ui-kit-waves-toggle');
-    if (!(await sceneHasName(page, 'uiKitWaves'))) {
-      throw new Error('Waves lane did not add uiKitWaves');
-    }
+    await waitForExperimentSrc(page, 'experiments/waves');
+    await (await experimentFrame(page)).locator('canvas').first().waitFor({ timeout: 20000 });
     const wavesStack = await page.evaluate(() => {
       const bar = document.getElementById('ui-kit-experiment-bar')?.getBoundingClientRect();
       const toggle = document.getElementById('ui-kit-waves-toggle')?.getBoundingClientRect();
@@ -284,39 +295,44 @@ async function main() {
 
     await clickLane(page, 'kinetic');
     await page.waitForSelector('#ui-kit-kinetic-toggle');
-    if (!(await sceneHasName(page, 'uiKitKinetic'))) {
-      throw new Error('Kinetic lane did not add uiKitKinetic');
-    }
+    await waitForExperimentSrc(page, 'experiments/kinetic');
+    await (await experimentFrame(page)).locator('canvas').first().waitFor({ timeout: 20000 });
 
     await clickLane(page, 'voxels');
     await page.waitForSelector('#ui-kit-voxels-toggle');
-    if (!(await sceneHasName(page, 'uiKitVoxels'))) {
-      throw new Error('Voxels lane did not add uiKitVoxels');
-    }
+    await waitForExperimentSrc(page, 'experiments/voxels');
+    await (await experimentFrame(page)).locator('canvas, canvas, .content').first().waitFor({ timeout: 20000 });
 
     await clickLane(page, 'bloom');
-    await page.waitForSelector('#ui-kit-bloom-video');
+    await waitForExperimentSrc(page, 'experiments/bloom');
+    await (await experimentFrame(page)).locator('#ui-kit-bloom-video').waitFor();
     await clickLane(page, 'floaters');
     await page.waitForFunction(() => (
       document.getElementById('ui-kit-stage')?.hidden
-      && !document.getElementById('ui-kit-bloom-video')
+      && !document.getElementById('ui-kit-experiment-frame')
     ));
 
     await clickLane(page, 'sort');
-    await page.waitForSelector('#ui-kit-sort-enter');
-    await page.locator('#ui-kit-sort-enter').waitFor({ state: 'visible' });
-    await page.evaluate(() => document.getElementById('ui-kit-sort-enter')?.click());
-    await page.waitForFunction(() => (
-      document.getElementById('ui-kit-sort-enter')?.dataset.fired === '1'
-      || document.getElementById('ui-kit-sort-video')?.dataset.sortTick
-    ), null, { timeout: 8000 });
-    await page.click('#ui-kit-sort-exit');
-    await page.click('#ui-kit-sort-switch');
+    await waitForExperimentSrc(page, 'experiments/sort');
+    const sort = await experimentFrame(page);
+    await sort.locator('#ui-kit-sort-enter').waitFor({ state: 'visible' });
+    await sort.locator('#ui-kit-sort-enter').click();
+    await page.waitForFunction(() => {
+      const frame = document.getElementById('ui-kit-experiment-frame');
+      const doc = frame?.contentDocument;
+      return doc?.getElementById('ui-kit-sort-enter')?.dataset.fired === '1'
+        || doc?.getElementById('ui-kit-sort-video')?.dataset.sortTick;
+    }, null, { timeout: 8000 });
+    await sort.locator('#ui-kit-sort-exit').click();
+    await sort.locator('#ui-kit-sort-switch').click();
 
     await clickLane(page, 'figma');
-    await page.waitForSelector('#ui-kit-figma-glsl');
-    await page.waitForSelector('#ui-kit-figma-video');
-    if ((await page.locator('#ui-kit-figma-sidebar button').count()) < 5) {
+    await waitForExperimentSrc(page, 'experiments/figma');
+    const figma = await experimentFrame(page);
+    await figma.locator('#ui-kit-figma-glsl').waitFor();
+    await figma.locator('#ui-kit-figma-sidebar button').first().waitFor({ timeout: 20000 });
+    await figma.locator('#ui-kit-figma-video').waitFor({ timeout: 20000 });
+    if ((await figma.locator('#ui-kit-figma-sidebar button').count()) < 5) {
       throw new Error('Figma sandbox is missing effect buttons');
     }
 
@@ -326,15 +342,7 @@ async function main() {
       && document.getElementById('canvas-container')?.querySelector('canvas')?.style.visibility !== 'hidden'
     ));
     const leftover = await page.evaluate(() => ({
-      infinite: (() => {
-        let found = false;
-        window.__explorerScene?.traverse((object) => {
-          if (object.name === 'uiKitInfinite' || object.name === 'uiKitWaves' || object.name === 'uiKitVoxels' || object.name === 'uiKitKinetic') {
-            found = true;
-          }
-        });
-        return found;
-      })(),
+      frame: Boolean(document.getElementById('ui-kit-experiment-frame')),
       bloom: Boolean(document.getElementById('ui-kit-bloom-video')),
       sort: Boolean(document.getElementById('ui-kit-sort-enter')),
       figma: Boolean(document.getElementById('ui-kit-figma-glsl')),
@@ -345,7 +353,7 @@ async function main() {
         && canvas.id !== 'video-scope-canvas'
       )).length,
     }));
-    if (leftover.infinite || leftover.bloom || leftover.sort || leftover.figma || leftover.canvases !== 0) {
+    if (leftover.frame || leftover.bloom || leftover.sort || leftover.figma || leftover.canvases !== 0) {
       throw new Error(`Floaters teardown leaked: ${JSON.stringify(leftover)}`);
     }
 

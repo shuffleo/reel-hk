@@ -1095,6 +1095,14 @@ body.space-ui-kit #ui-kit-experiment-bar:not([hidden]) {
 .ui-kit-stage > * {
     pointer-events: auto;
 }
+#ui-kit-experiment-frame {
+    position: absolute;
+    inset: var(--ui-kit-stage-top) 0 0 0;
+    width: 100%;
+    height: auto;
+    border: 0;
+    background: transparent;
+}
 .ui-kit-glass {
     background: rgba(28, 30, 34, 0.55);
     border: 1px solid rgba(255, 255, 255, 0.16);
