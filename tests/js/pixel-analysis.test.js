@@ -6,6 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 import {
   PLOT_VERSION,
+  cardCopy,
+  normalizeAnalysisLocale,
+  readAnalysisLocale,
+  writeAnalysisLocale,
   validatePixelAnalysisArtifact,
 } from '../../site/assets/js/pixel-analysis.js';
 
@@ -48,4 +52,50 @@ test('Pixel analysis artifact validates 12 narrative cards and 200 ID joins', ()
   assert.equal(valid.nHuman, 60);
   assert.equal(valid.cards[0].id, 'closed-deck');
   assert.equal(valid.cards[11].id, 'three-spaces');
+  valid.cards.forEach((card, index) => {
+    assert.equal(typeof card.titleZh, 'string', `card ${index + 1} titleZh`);
+    assert.equal(typeof card.findingZh, 'string', `card ${index + 1} findingZh`);
+    assert.equal(typeof card.meaningZh, 'string', `card ${index + 1} meaningZh`);
+    assert.ok(card.titleZh.length > 0);
+    assert.ok(card.findingZh.length > 0);
+    assert.ok(card.meaningZh.length > 0);
+  });
+});
+
+test('analysis card copy switches EN and 繁中 without changing chart fields', () => {
+  const card = {
+    order: 1,
+    title: 'The closed deck and the walk',
+    titleZh: '封閉詞庫同街坊行走',
+    finding: 'English finding.',
+    findingZh: '中文發現。',
+    meaning: 'English meaning.',
+    meaningZh: '中文意思。',
+    chart: 'source-counts',
+  };
+  assert.equal(normalizeAnalysisLocale('zh'), 'zh');
+  assert.equal(normalizeAnalysisLocale('cn'), 'en');
+  assert.deepEqual(cardCopy(card, 'en'), {
+    title: '1. The closed deck and the walk',
+    caption: 'English finding. English meaning.',
+  });
+  assert.deepEqual(cardCopy(card, 'zh'), {
+    title: '1. 封閉詞庫同街坊行走',
+    caption: '中文發現。 中文意思。',
+  });
+  assert.equal(card.chart, 'source-counts');
+});
+
+test('analysis locale pref persists EN and CN', () => {
+  const storage = new Map();
+  const fake = {
+    getItem: (key) => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value),
+  };
+  assert.equal(readAnalysisLocale(fake), 'en');
+  writeAnalysisLocale('zh', fake);
+  assert.equal(fake.getItem('ui.analysisLocale'), 'zh');
+  assert.equal(readAnalysisLocale(fake), 'zh');
+  writeAnalysisLocale('en', fake);
+  assert.equal(readAnalysisLocale(fake), 'en');
 });

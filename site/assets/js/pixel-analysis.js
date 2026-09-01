@@ -12,6 +12,40 @@ export const ANALYSIS_TIP = Object.freeze({
   fill: '#ffffff',
   stroke: '#333333',
 });
+export const ANALYSIS_LOCALE_STORAGE_KEY = 'ui.analysisLocale';
+
+export function normalizeAnalysisLocale(value) {
+  return value === 'zh' ? 'zh' : 'en';
+}
+
+export function readAnalysisLocale(storage = globalThis.localStorage) {
+  try {
+    return normalizeAnalysisLocale(storage?.getItem(ANALYSIS_LOCALE_STORAGE_KEY));
+  } catch {
+    return 'en';
+  }
+}
+
+export function writeAnalysisLocale(locale, storage = globalThis.localStorage) {
+  try {
+    storage?.setItem(
+      ANALYSIS_LOCALE_STORAGE_KEY,
+      normalizeAnalysisLocale(locale),
+    );
+  } catch {
+    // Ignore quota / private-mode failures, same as other UI prefs.
+  }
+}
+
+export function cardCopy(card, locale = 'en') {
+  const zh = normalizeAnalysisLocale(locale) === 'zh';
+  return {
+    title: `${card.order}. ${zh ? card.titleZh : card.title}`,
+    caption: zh
+      ? `${card.findingZh} ${card.meaningZh}`
+      : `${card.finding} ${card.meaning}`,
+  };
+}
 
 let plotModule = null;
 let resizeObserver = null;
@@ -37,6 +71,12 @@ export function validatePixelAnalysisArtifact(artifact) {
       || typeof card.title !== 'string'
       || typeof card.finding !== 'string'
       || typeof card.meaning !== 'string'
+      || typeof card.titleZh !== 'string'
+      || typeof card.findingZh !== 'string'
+      || typeof card.meaningZh !== 'string'
+      || card.titleZh.length === 0
+      || card.findingZh.length === 0
+      || card.meaningZh.length === 0
     ) {
       throw new Error(`Pixel analysis card ${index + 1} is invalid`);
     }
@@ -64,10 +104,6 @@ function plotDefaults(width) {
       range: [...SOURCE_RANGE],
     },
   };
-}
-
-function captionFor(card) {
-  return `${card.finding} ${card.meaning}`;
 }
 
 function sourceDots(Plot, points, y, width) {
@@ -330,15 +366,72 @@ function drawCards(Plot, panel, artifact) {
     const card = artifact.cards.find((item) => item.id === cardId);
     if (!card) return;
     const width = slot.clientWidth || 320;
+    if (slot.dataset.drawnWidth === String(width) && slot.childElementCount > 0) {
+      return;
+    }
     const node = buildChart(Plot, card, points, width);
+    slot.dataset.drawnWidth = String(width);
     slot.replaceChildren(node);
   });
+}
+
+function applyAnalysisCopy(panel, artifact, locale) {
+  const resolved = normalizeAnalysisLocale(locale);
+  panel.querySelectorAll('.analysis-card').forEach((article) => {
+    const card = artifact.cards.find((item) => item.id === article.dataset.card);
+    if (!card) return;
+    const copy = cardCopy(card, resolved);
+    const title = article.querySelector('h2');
+    const caption = article.querySelector('.analysis-caption');
+    if (title) title.textContent = copy.title;
+    if (caption) caption.textContent = copy.caption;
+  });
+  const en = panel.querySelector('#analysis-locale-en');
+  const zh = panel.querySelector('#analysis-locale-zh');
+  if (en) en.checked = resolved === 'en';
+  if (zh) zh.checked = resolved === 'zh';
+}
+
+function createLocaleCluster(artifact, panel) {
+  const cluster = document.createElement('div');
+  cluster.className = 'control-cluster';
+  cluster.id = 'analysis-locale-cluster';
+  const toggle = document.createElement('div');
+  toggle.className = 'representation-toggle';
+  const enInput = document.createElement('input');
+  enInput.type = 'radio';
+  enInput.id = 'analysis-locale-en';
+  enInput.name = 'analysis-locale';
+  enInput.value = 'en';
+  const enLabel = document.createElement('label');
+  enLabel.htmlFor = 'analysis-locale-en';
+  enLabel.textContent = 'EN';
+  const zhInput = document.createElement('input');
+  zhInput.type = 'radio';
+  zhInput.id = 'analysis-locale-zh';
+  zhInput.name = 'analysis-locale';
+  zhInput.value = 'zh';
+  const zhLabel = document.createElement('label');
+  zhLabel.htmlFor = 'analysis-locale-zh';
+  zhLabel.textContent = 'CN';
+  const onChange = (event) => {
+    const locale = normalizeAnalysisLocale(event.target.value);
+    writeAnalysisLocale(locale);
+    applyAnalysisCopy(panel, artifact, locale);
+  };
+  enInput.addEventListener('change', onChange);
+  zhInput.addEventListener('change', onChange);
+  toggle.append(enInput, enLabel, zhInput, zhLabel);
+  cluster.append(toggle);
+  return cluster;
 }
 
 export async function renderPixelAnalysis(panel, artifact) {
   if (!panel) return;
   const valid = validatePixelAnalysisArtifact(artifact);
+  const locale = readAnalysisLocale();
   panel.replaceChildren();
+  panel.append(createLocaleCluster(valid, panel));
   const grid = document.createElement('div');
   grid.className = 'analysis-grid';
   valid.cards.forEach((card) => {
@@ -348,11 +441,12 @@ export async function renderPixelAnalysis(panel, artifact) {
     if (card.id === 'three-spaces' || card.id === 'same-word') {
       article.dataset.span = '2';
     }
+    const copy = cardCopy(card, locale);
     const title = document.createElement('h2');
-    title.textContent = `${card.order}. ${card.title}`;
+    title.textContent = copy.title;
     const caption = document.createElement('p');
     caption.className = 'analysis-caption';
-    caption.textContent = captionFor(card);
+    caption.textContent = copy.caption;
     const noteText = cardNote(card);
     const chart = document.createElement('div');
     chart.className = 'analysis-chart';
@@ -368,6 +462,7 @@ export async function renderPixelAnalysis(panel, artifact) {
     grid.append(article);
   });
   panel.append(grid);
+  applyAnalysisCopy(panel, valid, locale);
 
   const Plot = await loadPlotModule();
   drawCards(Plot, panel, valid);

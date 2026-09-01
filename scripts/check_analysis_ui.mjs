@@ -103,6 +103,60 @@ async function main() {
     if (canvasHidden.charts < 8) {
       throw new Error(`Expected Plot SVG charts, got ${canvasHidden.charts}`);
     }
+    const localeCluster = await desktop.evaluate(() => {
+      const cluster = document.getElementById('analysis-locale-cluster');
+      const firstCaption = document.querySelector('#analysis-panel .analysis-caption')?.textContent ?? '';
+      const firstTitle = document.querySelector('#analysis-panel .analysis-card h2')?.textContent ?? '';
+      const svg = document.querySelector('#analysis-panel svg');
+      if (svg) svg.dataset.localeProbe = 'keep';
+      return {
+        hasCluster: Boolean(cluster),
+        en: document.getElementById('analysis-locale-en')?.checked ?? false,
+        firstCaption,
+        firstTitle,
+        cards: document.querySelectorAll('#analysis-panel .analysis-card').length,
+        charts: document.querySelectorAll('#analysis-panel svg').length,
+      };
+    });
+    if (!localeCluster.hasCluster || !localeCluster.en) {
+      throw new Error(`EN/CN cluster missing: ${JSON.stringify(localeCluster)}`);
+    }
+    await desktop.locator('label[for="analysis-locale-zh"]').click();
+    await desktop.waitForTimeout(200);
+    const afterZh = await desktop.evaluate((before) => {
+      const caption = document.querySelector('#analysis-panel .analysis-caption')?.textContent ?? '';
+      const title = document.querySelector('#analysis-panel .analysis-card h2')?.textContent ?? '';
+      const svg = document.querySelector('#analysis-panel svg');
+      return {
+        caption,
+        title,
+        changed: caption !== before.firstCaption && title !== before.firstTitle,
+        hasHan: /[\u4e00-\u9fff]/.test(caption),
+        cards: document.querySelectorAll('#analysis-panel .analysis-card').length,
+        charts: document.querySelectorAll('#analysis-panel svg').length,
+        sameSvg: svg?.dataset.localeProbe === 'keep',
+        zhChecked: document.getElementById('analysis-locale-zh')?.checked ?? false,
+      };
+    }, localeCluster);
+    if (!afterZh.changed || !afterZh.hasHan || !afterZh.zhChecked) {
+      throw new Error(`CN toggle did not switch copy: ${JSON.stringify(afterZh)}`);
+    }
+    if (afterZh.cards !== 12 || afterZh.charts !== localeCluster.charts || !afterZh.sameSvg) {
+      throw new Error(`CN toggle remounted charts: ${JSON.stringify(afterZh)}`);
+    }
+    await desktop.locator('label[for="analysis-locale-en"]').click();
+    await desktop.waitForTimeout(200);
+    const afterEn = await desktop.evaluate((before) => ({
+      caption: document.querySelector('#analysis-panel .analysis-caption')?.textContent ?? '',
+      title: document.querySelector('#analysis-panel .analysis-card h2')?.textContent ?? '',
+      stored: window.localStorage.getItem('ui.analysisLocale'),
+    }), localeCluster);
+    if (afterEn.caption !== localeCluster.firstCaption || afterEn.title !== localeCluster.firstTitle) {
+      throw new Error(`EN toggle did not restore copy: ${JSON.stringify(afterEn)}`);
+    }
+    if (afterEn.stored !== 'en') {
+      throw new Error(`analysis locale was not persisted: ${afterEn.stored}`);
+    }
 
     const mark = desktop.locator('#analysis-panel svg circle, #analysis-panel svg rect').first();
     await mark.hover({ timeout: 5000 });

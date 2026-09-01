@@ -711,6 +711,14 @@ body {
 .analysis-chart svg g[aria-label="tip"] text {
     fill: #333333;
 }
+#analysis-locale-cluster {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    width: max-content;
+    margin: 0 auto 16px;
+    background: #121212;
+}
 body.analysis-layout {
     overflow: auto;
 }

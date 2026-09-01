@@ -41,6 +41,9 @@ class PublishPixelAnalysisTests(unittest.TestCase):
             self.assertTrue(card["title"])
             self.assertTrue(card["finding"])
             self.assertTrue(card["meaning"])
+            self.assertTrue(card["titleZh"])
+            self.assertTrue(card["findingZh"])
+            self.assertTrue(card["meaningZh"])
         unused = cards[0]["unusedOfficialKeywords"]
         self.assertEqual(len(unused), 8)
         self.assertIn("祠堂", unused)
