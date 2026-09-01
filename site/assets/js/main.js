@@ -82,6 +82,7 @@ import {
     writePixelXyAxes,
     xyAxisOverlayGeometry,
 } from './pixel-xy-axis.js';
+import { createUiKitController } from './ui-kit/bar.js';
 import { SITE_CONFIG } from './site-config.js';
 import { createTourController } from './tour-controller.js';
 import { applyTourStepActions } from './tour-step-runner.js';
@@ -246,12 +247,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const hoverDetailPreviewSession = createPreviewSession();
     let hoverDetailPreviewTile = null;
     let hoverDetailPreviewVideo = null;
+    let uiKitSession = null;
+    let uiKitShellActive = false;
 
     // DOM Elements
     const preloader = document.getElementById('preloader-modal');
     const startButton = document.getElementById('start-button');
     const guidedTourButton = document.getElementById('guided-tour-button');
     const uiKitButton = document.getElementById('ui-kit-button');
+    const uiKitExperimentBar = document.getElementById('ui-kit-experiment-bar');
+    const uiKitStressActions = document.getElementById('ui-kit-stress-actions');
+    const uiKitStage = document.getElementById('ui-kit-stage');
+    const uiKitNotes = document.getElementById('ui-kit-notes');
     const loadingBarContainer = document.getElementById('loading-bar-container');
     const loadingBarFill = document.getElementById('loading-bar-fill');
     const loadingBarPercent = document.getElementById('loading-bar-percent');
@@ -2064,6 +2071,87 @@ document.addEventListener('DOMContentLoaded', () => {
             if (beamsSettingsGroup) beamsSettingsGroup.hidden = true;
         }
         syncAnalysisLocaleCluster();
+        syncUiKitExperimentShell();
+    }
+
+    function getUiKitContext() {
+        return {
+            scene,
+            camera,
+            renderer,
+            videos: filteredVideos.length ? filteredVideos : videos,
+            THREE,
+            TWEEN,
+            stage: uiKitStage,
+            notes: uiKitNotes,
+        };
+    }
+
+    function ensureUiKitSession() {
+        if (uiKitSession) return uiKitSession;
+        uiKitSession = createUiKitController({
+            barEl: uiKitExperimentBar,
+            stressEl: uiKitStressActions,
+            stageEl: uiKitStage,
+            notesEl: uiKitNotes,
+            getContext: getUiKitContext,
+            onLeaveToVideo: (action) => {
+                void leaveUiKitToVideoEmbedding(action);
+            },
+            storage: getBrowserStorage(),
+        });
+        return uiKitSession;
+    }
+
+    async function unmountUiKitExperiment() {
+        if (!uiKitSession) return;
+        await uiKitSession.hide();
+    }
+
+    function syncUiKitExperimentShell() {
+        const isUiKit = viewState.representation === 'ui-kit' || isEmptyLayout(viewState.layout);
+        document.body.classList.toggle('space-ui-kit', isUiKit);
+        if (!isUiKit) {
+            if (uiKitExperimentBar) uiKitExperimentBar.hidden = true;
+            if (uiKitShellActive) {
+                uiKitShellActive = false;
+                void unmountUiKitExperiment();
+            }
+            return;
+        }
+        if (uiKitExperimentBar) uiKitExperimentBar.hidden = false;
+        if (renderer?.domElement) {
+            renderer.domElement.style.visibility = '';
+            renderer.domElement.style.opacity = '';
+            renderer.domElement.style.transition = '';
+        }
+        if (uiKitShellActive) return;
+        uiKitShellActive = true;
+        void ensureUiKitSession().show();
+    }
+
+    async function leaveUiKitToVideoEmbedding({ layout = '3d', fade = false } = {}) {
+        await unmountUiKitExperiment();
+        uiKitShellActive = false;
+        document.body.classList.remove('space-ui-kit');
+        if (uiKitExperimentBar) uiKitExperimentBar.hidden = true;
+        const canvas = renderer?.domElement;
+        if (fade && canvas) {
+            canvas.style.opacity = '0';
+        }
+        setRepresentation('video');
+        if (layout === '2d-scatter') {
+            transformView('2d-scatter', { animate: !fade, fitAnimate: !fade });
+        } else if (!fade) {
+            transformView('2d-scatter', { animate: false, fitAnimate: false });
+            transformView('3d', { animate: true });
+        }
+        if (fade && canvas) {
+            requestAnimationFrame(() => {
+                canvas.style.transition = `opacity ${MOTION.fadeMs}ms ease`;
+                canvas.style.opacity = '1';
+            });
+        }
     }
 
     function syncPixelXyAxisControls() {
@@ -4311,7 +4399,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function onPointerDown(event) {
         const chromeTarget = event.target?.closest?.(
-            '#view-controls, #filter-controls, #navigation-controls, #hover-detail',
+            '#view-controls, #filter-controls, #navigation-controls, #hover-detail, #ui-kit-experiment-bar, #ui-kit-stage, #ui-kit-notes',
         );
         if (
             event.button !== 0
@@ -4359,7 +4447,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isTap = !isPointerDrag(start, current);
         const targetIsCanvas = event.target === renderer.domElement;
         const chromeTarget = event.target?.closest?.(
-            '#view-controls, #filter-controls, #navigation-controls, #hover-detail',
+            '#view-controls, #filter-controls, #navigation-controls, #hover-detail, #ui-kit-experiment-bar, #ui-kit-stage, #ui-kit-notes',
         );
         const tourActive = document.body.classList.contains('tour-active');
         const welcomeOpen = preloader.style.display !== 'none';
