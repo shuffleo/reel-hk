@@ -78,11 +78,113 @@ async function projectedVideoPoints(page) {
           id: object.userData.id,
           x,
           y,
+          depth: camera.position.distanceTo(object.position),
         });
       }
     });
     return points;
   });
+}
+
+async function enterVideoFocus(page) {
+  const points = await projectedVideoPoints(page);
+  if (points.length === 0) {
+    throw new Error('Could not locate a video thumbnail');
+  }
+  const nearest = [...points].sort((left, right) => left.depth - right.depth);
+  for (const point of nearest.slice(0, 24)) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+    await page.mouse.click(point.x, point.y);
+    const entered = await page.waitForFunction(
+      () => document.body.classList.contains('focus-active'),
+      null,
+      { timeout: 1800 },
+    ).then(() => true).catch(() => false);
+    if (!entered) continue;
+    const centerId = await page.waitForFunction(() => {
+      const scene = window.__explorerScene;
+      let best = null;
+      scene?.traverse((object) => {
+        const focusScale = object.userData?.focusBaseScale;
+        if (
+          object.userData?.kind !== 'video'
+          || !focusScale
+          || !object.visible
+        ) {
+          return;
+        }
+        if (!best || focusScale.y > best.scaleY) {
+          best = { id: object.userData.id, scaleY: focusScale.y };
+        }
+      });
+      if (best) window.__focusCenterId = best.id;
+      return best?.id ?? null;
+    }, null, { timeout: 4000 }).catch(() => null);
+    if (!centerId) continue;
+    const headerReady = await page.waitForFunction(
+      () => {
+        const header = document.getElementById('focus-related-header');
+        if (!header || header.hidden || header.textContent !== 'CLOSEST VIDEO') return false;
+        const opacity = Number.parseFloat(getComputedStyle(header).opacity);
+        return Number.isFinite(opacity) && opacity > 0.9;
+      },
+      null,
+      { timeout: 4000 },
+    ).then(() => true).catch(() => false);
+    if (headerReady) return point;
+  }
+  throw new Error('Could not enter Video Embedding focus');
+}
+
+async function setZoomPercent(page, percent) {
+  await page.locator('#zoom-percentage-input').evaluate((el, value) => {
+    el.value = value;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, String(percent));
+  await page.waitForFunction(
+    (value) => document.getElementById('zoom-percentage-input')?.value === value,
+    String(percent),
+    { timeout: 4000 },
+  );
+  await page.waitForTimeout(300);
+}
+
+async function assertFocusRatios(snapshot, viewportHeight, label) {
+  if (!snapshot?.center) {
+    throw new Error(`${label}: focus center mesh was missing`);
+  }
+  const heroRatio = snapshot.center.screenH / viewportHeight;
+  if (heroRatio < 0.48 || heroRatio > 0.72) {
+    throw new Error(
+      `${label}: hero screen height ratio ${heroRatio.toFixed(3)} is outside 0.48–0.72`,
+    );
+  }
+  snapshot.related.forEach((row) => {
+    const ratio = row.screenH / viewportHeight;
+    if (ratio < 0.12 || ratio > 0.32) {
+      throw new Error(
+        `${label}: related ${row.id} height ratio ${ratio.toFixed(3)} is outside 0.12–0.32`,
+      );
+    }
+  });
+  return heroRatio;
+}
+
+async function measureFocusAtZoom(page, percent) {
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(
+    () => !document.body.classList.contains('focus-active'),
+    null,
+    { timeout: 4000 },
+  ).catch(() => {});
+  await setZoomPercent(page, percent);
+  await page.waitForTimeout(400);
+  await enterVideoFocus(page);
+  await page.waitForTimeout(900);
+  const snapshot = await focusSnapshot(page);
+  const heroRatio = await assertFocusRatios(snapshot, 720, `${percent}% zoom`);
+  return { snapshot, heroRatio };
 }
 
 async function focusSnapshot(page) {
@@ -185,42 +287,7 @@ async function main() {
     });
     await page.waitForTimeout(200);
 
-    const points = await projectedVideoPoints(page);
-    if (points.length === 0) {
-      throw new Error('Could not locate a video thumbnail');
-    }
-    let focused = false;
-    for (const point of points.slice(0, 24)) {
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(200);
-      await page.mouse.click(point.x, point.y);
-      const entered = await page.waitForFunction(
-        () => document.body.classList.contains('focus-active'),
-        null,
-        { timeout: 1800 },
-      ).then(() => true).catch(() => false);
-      if (!entered) continue;
-      await page.evaluate((id) => {
-        window.__focusCenterId = id;
-      }, point.id);
-      const headerReady = await page.waitForFunction(
-        () => {
-          const header = document.getElementById('focus-related-header');
-          if (!header || header.hidden || header.textContent !== 'CLOSEST VIDEO') return false;
-          const opacity = Number.parseFloat(getComputedStyle(header).opacity);
-          return Number.isFinite(opacity) && opacity > 0.9;
-        },
-        null,
-        { timeout: 4000 },
-      ).then(() => true).catch(() => false);
-      if (headerReady) {
-        focused = true;
-        break;
-      }
-    }
-    if (!focused) {
-      throw new Error('Could not enter Video Embedding focus');
-    }
+    await enterVideoFocus(page);
     await page.waitForTimeout(900);
     await page.evaluate(() => {
       window.__focusNeighborIds = [];
@@ -239,9 +306,6 @@ async function main() {
     });
 
     const snapshot = await focusSnapshot(page);
-    if (!snapshot?.center) {
-      throw new Error('Focus center mesh was missing');
-    }
     if (snapshot.ribbons !== 0) {
       throw new Error(`Expected no ribbons, found ${snapshot.ribbons}`);
     }
@@ -254,16 +318,7 @@ async function main() {
     if (snapshot.badges < 1) {
       throw new Error('Expected similarity badges on related videos');
     }
-    const heroRatio = snapshot.center.screenH / 720;
-    if (heroRatio < 0.48 || heroRatio > 0.72) {
-      throw new Error(`Hero screen height ratio ${heroRatio.toFixed(3)} is outside 0.48–0.72`);
-    }
-    snapshot.related.forEach((row) => {
-      const ratio = row.screenH / 720;
-      if (ratio < 0.12 || ratio > 0.32) {
-        throw new Error(`Related ${row.id} height ratio ${ratio.toFixed(3)} is outside 0.12–0.32`);
-      }
-    });
+    const heroRatio = await assertFocusRatios(snapshot, 720, 'default zoom');
 
     mkdirSync(screenshotDir, { recursive: true });
     writeFileSync(
@@ -306,6 +361,39 @@ async function main() {
         && hovered.renderOrder > center.renderOrder,
       );
     }, related.id, { timeout: 5000 });
+
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(
+      () => !document.body.classList.contains('focus-active'),
+      null,
+      { timeout: 4000 },
+    );
+    await page.click('#fit-view-button');
+    await page.waitForTimeout(1700);
+    mkdirSync(screenshotDir, { recursive: true });
+    const zoom80 = await measureFocusAtZoom(page, 80);
+    writeFileSync(
+      join(screenshotDir, 'focus-zoom-80.png'),
+      await page.screenshot({ type: 'png' }),
+    );
+    const zoom1500 = await measureFocusAtZoom(page, 1500);
+    writeFileSync(
+      join(screenshotDir, 'focus-zoom-1500.png'),
+      await page.screenshot({ type: 'png' }),
+    );
+    if (Math.abs(zoom80.heroRatio - zoom1500.heroRatio) > 0.08) {
+      throw new Error(
+        `Hero ratio drifted across zoom: 80%=${zoom80.heroRatio.toFixed(3)} vs 1500%=${zoom1500.heroRatio.toFixed(3)}`,
+      );
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(
+      () => !document.body.classList.contains('focus-active'),
+      null,
+      { timeout: 4000 },
+    );
+    await page.click('#fit-view-button');
+    await page.waitForTimeout(1700);
 
     await page.locator('label[for="mode-beams"]').click();
     await page.waitForTimeout(400);
@@ -369,6 +457,8 @@ async function main() {
     console.log(
       'Focus video UI check passed:',
       `hero=${heroRatio.toFixed(3)}`,
+      `hero80=${zoom80.heroRatio.toFixed(3)}`,
+      `hero1500=${zoom1500.heroRatio.toFixed(3)}`,
       `related=${snapshot.neighborCount}`,
       `beamsRelated=${beams.neighborCount}`,
     );

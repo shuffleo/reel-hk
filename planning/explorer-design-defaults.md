@@ -41,6 +41,7 @@ Changed in this iteration only (user-given values):
 | `entranceStartScale` | removed | no first-visit shrink |
 | `FOCUS_PRESENTATION_SCREEN.centerViewportFraction` | `0.6` | focus hero |
 | `FOCUS_PRESENTATION_SCREEN.relatedViewportFraction` | `0.2` | 1–3 related tiles |
+| Focus world-scale min/max | removed | 10–1500% zoom still 60%/20% vh |
 | Colorize overlay opacity | `0.6` | exclusive source/category mesh plane |
 | Colorize Source fills | AI `#3d7eff`, Human `#f5d547` | overlay hexes |
 | Colorize Category fills | B `#ff6b6b`, E `#ffd166`, A `#c77dff`, M `#4dabf7`, S `#64dfdf` | overlay hexes |
@@ -104,6 +105,7 @@ From `main.js` unless a later user value replaces them:
 - Initial `controls.maxDistance = 1400`
 - Initial `controls.minDistance = 70` (Fit then sets `minDistanceForMaxZoom(fitDistance)` = `fitDistance / 15` so 1500% is reachable)
 - Shared focus presentation (`FOCUS_PRESENTATION_SCREEN`): center viewport fraction `0.6`, related `0.2`; gaps from screen pixels (`columnGapPx` 24, `rowGapPx` 12, `distanceSpanPx` 32, `badgePadPx` 8)
+- Focus 60%/20% vh is measured at the **current** camera distance (`preserveDistance: true`). There is no world-scale min/max cap: 10–1500% zoom must still read as ~60%/20% on screen. Huge world scales at 10% zoom are correct.
 - Focus scale policy: one multiplier for center and related (solo vs column, not Pixel vs Video)
 - Overlay dismiss: `MOTION.overlayMs = 160` (badge fade; connector ribbons are not drawn)
 

@@ -69,8 +69,6 @@ export const FOCUS_PRESENTATION_SCREEN = Object.freeze({
   distanceSpanPx: 32,
   badgePadPx: 8,
   badgeHeightPx: 28,
-  minScale: 0.5,
-  maxScale: 8,
 });
 
 export function canvasPixelRatio(devicePixelRatio = 1, focusHeadroom = 2) {
@@ -1387,10 +1385,7 @@ export function focusRelatedHeaderCopy(representation, layout) {
 }
 
 function clampFocusScale(rawScale) {
-  return Math.min(
-    FOCUS_PRESENTATION_SCREEN.maxScale,
-    Math.max(FOCUS_PRESENTATION_SCREEN.minScale, rawScale),
-  );
+  return Number.isFinite(rawScale) && rawScale > 0 ? rawScale : 1;
 }
 
 function viewportWorldHeight(distance, verticalFovRadians) {

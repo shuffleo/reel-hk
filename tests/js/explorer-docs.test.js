@@ -122,6 +122,10 @@ test('explorer-design-defaults records v3 zoom focus overlays and Fit', () => {
   assert.match(designDefaults, /`entranceStartScale` \| removed/);
   assert.match(designDefaults, /centerViewportFraction` \| `0\.6`/);
   assert.match(designDefaults, /relatedViewportFraction` \| `0\.2`/);
+  assert.match(designDefaults, /10–1500% zoom still 60%\/20% vh/);
+  assert.match(designDefaults, /no world-scale min\/max cap/);
+  assert.equal(FOCUS_PRESENTATION_SCREEN.minScale, undefined);
+  assert.equal(FOCUS_PRESENTATION_SCREEN.maxScale, undefined);
   assert.match(designDefaults, /AI `#3d7eff`, Human `#f5d547`/);
   assert.match(designDefaults, /repeat\s+Fit is a no-op/i);
   assert.match(designDefaults, /layout of `video-pixel`/);

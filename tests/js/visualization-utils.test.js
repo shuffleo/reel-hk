@@ -1068,6 +1068,52 @@ test('focus presentation uses 60% hero and 20% related viewport heights', () => 
   assert.equal(FOCUS_PRESENTATION_SCREEN.columnGapPx, 24);
 });
 
+test('focus 60/20 screen fractions hold at 80% and 1500% zoom', () => {
+  const viewportHeight = 720;
+  const verticalFovRadians = Math.PI / 3;
+  const fitDistance = 400;
+  const baseHalfHeight = 16;
+  const settled = baseHalfHeight * 2;
+  const maxDistance = Math.max(1400, fitDistance * 1.25);
+  const fractions = [80, 1500].map((zoomPercent) => {
+    const distance = cameraDistanceForZoom(
+      fitDistance,
+      zoomPercent,
+      minDistanceForMaxZoom(fitDistance),
+      maxDistance,
+    );
+    const visibleHeight = 2 * distance * Math.tan(verticalFovRadians / 2);
+    const presentation = focusPresentationForViewport({
+      distance,
+      verticalFovRadians,
+      viewportHeight,
+      neighborCount: 3,
+      baseHalfHeight,
+    });
+    return {
+      zoomPercent,
+      centerFraction: (settled * presentation.centerScale) / visibleHeight,
+      relatedFraction: (settled * presentation.relatedScale) / visibleHeight,
+    };
+  });
+  fractions.forEach((row) => {
+    assert.ok(
+      Math.abs(row.centerFraction - FOCUS_PRESENTATION_SCREEN.centerViewportFraction) < 1e-6,
+      `hero at ${row.zoomPercent}% was ${row.centerFraction}`,
+    );
+    assert.ok(
+      Math.abs(row.relatedFraction - FOCUS_PRESENTATION_SCREEN.relatedViewportFraction) < 1e-6,
+      `related at ${row.zoomPercent}% was ${row.relatedFraction}`,
+    );
+  });
+  assert.ok(
+    Math.abs(fractions[0].centerFraction - fractions[1].centerFraction) < 1e-6,
+  );
+  assert.ok(
+    Math.abs(fractions[0].relatedFraction - fractions[1].relatedFraction) < 1e-6,
+  );
+});
+
 test('focus related header copy is CLOSEST VIDEO or CLOSEST LABEL', () => {
   assert.equal(focusRelatedHeaderCopy('video', '3d'), 'CLOSEST VIDEO');
   assert.equal(focusRelatedHeaderCopy('video-pixel', '2d-grid'), 'CLOSEST VIDEO');
