@@ -332,3 +332,104 @@ export function populatePixelXyAxisSelects(xSelect, ySelect, featureNames, axes)
     fill(ySelect, chosen.y);
     return chosen;
 }
+
+export function formatXyTick(value) {
+    if (!Number.isFinite(Number(value))) return '—';
+    const numeric = Number(value);
+    const abs = Math.abs(numeric);
+    if (abs >= 100) return numeric.toFixed(0);
+    if (abs >= 10) return numeric.toFixed(1);
+    return numeric.toFixed(2);
+}
+
+export function featureTickValues(nodes, featureId) {
+    const values = (Array.isArray(nodes) ? nodes : [])
+        .map((node) => featureNumber(node, featureId))
+        .filter((value) => value != null);
+    if (values.length === 0) {
+        return { min: 0, mid: 0, max: 0 };
+    }
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    return { min, mid: (min + max) / 2, max };
+}
+
+export function xyAxisOverlayGeometry(positions, {
+    xCaption = 'X',
+    yCaption = 'Y',
+    xTicks = { min: 0, mid: 0.5, max: 1 },
+    yTicks = { min: 0, mid: 0.5, max: 1 },
+    pad = 6,
+} = {}) {
+    const points = (Array.isArray(positions) ? positions : []).map((item) => (
+        item?.position ?? item
+    ));
+    const xs = points.map((point) => Number(point?.x)).filter(Number.isFinite);
+    const ys = points.map((point) => Number(point?.y)).filter(Number.isFinite);
+    if (xs.length === 0 || ys.length === 0) {
+        return null;
+    }
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const spanX = Math.max(maxX - minX, pad);
+    const spanY = Math.max(maxY - minY, pad);
+    const tick = Math.min(spanX, spanY) * 0.03 || pad * 0.25;
+    const labelPad = Math.max(pad, tick * 4);
+    const xTickValues = [xTicks.min, xTicks.mid, xTicks.max];
+    const yTickValues = [yTicks.min, yTicks.mid, yTicks.max];
+    const xWorld = [minX, (minX + maxX) / 2, maxX];
+    const yWorld = [minY, (minY + maxY) / 2, maxY];
+    return {
+        xLine: {
+            start: { x: minX, y: minY, z: 0 },
+            end: { x: maxX, y: minY, z: 0 },
+        },
+        yLine: {
+            start: { x: minX, y: minY, z: 0 },
+            end: { x: minX, y: maxY, z: 0 },
+        },
+        xTicks: xWorld.map((x, index) => ({
+            start: { x, y: minY, z: 0 },
+            end: { x, y: minY - tick, z: 0 },
+            position: { x, y: minY - tick - labelPad * 0.15, z: 0 },
+            label: formatXyTick(xTickValues[index]),
+        })),
+        yTicks: yWorld.map((y, index) => ({
+            start: { x: minX, y, z: 0 },
+            end: { x: minX - tick, y, z: 0 },
+            position: { x: minX - tick - labelPad * 0.2, y, z: 0 },
+            label: formatXyTick(yTickValues[index]),
+        })),
+        xCaption: {
+            position: { x: (minX + maxX) / 2, y: minY - labelPad, z: 0 },
+            label: xCaption,
+        },
+        yCaption: {
+            position: { x: minX - labelPad, y: (minY + maxY) / 2, z: 0 },
+            label: yCaption,
+        },
+        bounds: { minX, maxX, minY, maxY },
+        fitItems: [
+            { x: minX, y: minY, z: 0, halfWidth: labelPad, halfHeight: labelPad },
+            { x: maxX, y: minY, z: 0, halfWidth: labelPad, halfHeight: labelPad },
+            { x: minX, y: maxY, z: 0, halfWidth: labelPad, halfHeight: labelPad },
+            { x: maxX, y: maxY, z: 0, halfWidth: labelPad, halfHeight: labelPad },
+            {
+                x: (minX + maxX) / 2,
+                y: minY - labelPad,
+                z: 0,
+                halfWidth: spanX / 4,
+                halfHeight: labelPad / 2,
+            },
+            {
+                x: minX - labelPad,
+                y: (minY + maxY) / 2,
+                z: 0,
+                halfWidth: labelPad / 2,
+                halfHeight: spanY / 4,
+            },
+        ],
+    };
+}

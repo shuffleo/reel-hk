@@ -75,9 +75,12 @@ import {
 } from './pixel-analysis.js';
 import {
     applyXyCoordinates,
+    featureTickValues,
+    pixelXyAxisLabel,
     populatePixelXyAxisSelects,
     readPixelXyAxes,
     writePixelXyAxes,
+    xyAxisOverlayGeometry,
 } from './pixel-xy-axis.js';
 import { SITE_CONFIG } from './site-config.js';
 import { createTourController } from './tour-controller.js';
@@ -144,6 +147,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let beamsHeaderGroup = null;
     let beamsHeaderSprites = [];
     let beamsHeaderTweens = [];
+    let xyAxisGroup = null;
+    let xyAxisOverlayItems = [];
     let similarityLineGroup = null;
     let similarityLines = [];
     let focusSimilarityLabelGroup = null;
@@ -1209,6 +1214,9 @@ document.addEventListener('DOMContentLoaded', () => {
         scene.add(focusSimilarityLabelGroup);
         beamsHeaderGroup = new THREE.Group();
         scene.add(beamsHeaderGroup);
+        xyAxisGroup = new THREE.Group();
+        xyAxisGroup.name = 'xyAxisGroup';
+        scene.add(xyAxisGroup);
         camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
         camera.position.z = 280; // Reduced by 100% from 560
         
@@ -3642,6 +3650,116 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function clearXyAxisOverlay() {
+        if (!xyAxisGroup) {
+            xyAxisOverlayItems = [];
+            return;
+        }
+        xyAxisOverlayItems.forEach((object) => {
+            xyAxisGroup.remove(object);
+            object.geometry?.dispose?.();
+            object.material?.map?.dispose?.();
+            object.material?.dispose?.();
+        });
+        xyAxisOverlayItems = [];
+        while (xyAxisGroup.children.length > 0) {
+            xyAxisGroup.remove(xyAxisGroup.children[0]);
+        }
+    }
+
+    function createXyOverlayTexture(text, { fontSize = 18, muted = false } = {}) {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        const padding = 6;
+        const ratio = sceneCanvasPixelRatio();
+        const font = `${muted ? '600' : '700'} ${fontSize}px ui-monospace, SFMono-Regular, Menlo, sans-serif`;
+        context.font = font;
+        const width = Math.ceil(context.measureText(text).width) + padding * 2;
+        const height = fontSize + padding * 2;
+        canvas.width = Math.ceil(width * ratio);
+        canvas.height = Math.ceil(height * ratio);
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        context.font = font;
+        context.fillStyle = muted ? 'rgba(201, 206, 214, 0.92)' : '#e7e9ed';
+        context.textBaseline = 'middle';
+        context.fillText(text, padding, height / 2);
+        return configureCanvasTexture(new THREE.CanvasTexture(canvas));
+    }
+
+    function addXyOverlayLine(start, end) {
+        const geometry = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(start.x, start.y, start.z ?? 0),
+            new THREE.Vector3(end.x, end.y, end.z ?? 0),
+        ]);
+        const line = new THREE.Line(
+            geometry,
+            new THREE.LineBasicMaterial({
+                color: 0xc9ced6,
+                transparent: true,
+                opacity: 0.85,
+                depthTest: false,
+            }),
+        );
+        line.renderOrder = -2;
+        xyAxisGroup.add(line);
+        xyAxisOverlayItems.push(line);
+    }
+
+    function addXyOverlaySprite(label, position, { fontSize = 16, muted = false } = {}) {
+        const texture = createXyOverlayTexture(label, { fontSize, muted });
+        const material = new THREE.SpriteMaterial({
+            map: texture,
+            transparent: true,
+            depthTest: false,
+            depthWrite: false,
+        });
+        const sprite = new THREE.Sprite(material);
+        const aspect = texture.image.width / texture.image.height;
+        const height = fontSize * 0.9;
+        sprite.scale.set(aspect * height, height, 1);
+        sprite.position.set(position.x, position.y, position.z ?? 0);
+        sprite.renderOrder = -1;
+        xyAxisGroup.add(sprite);
+        xyAxisOverlayItems.push(sprite);
+        return sprite;
+    }
+
+    function renderXyAxisOverlay(positions, nodes) {
+        clearXyAxisOverlay();
+        if (!isXyAxisLayout(viewState.layout) || !xyAxisGroup) {
+            return [];
+        }
+        const axes = readPixelXyAxes(getBrowserStorage(), pixelFeatureNames);
+        const overlay = xyAxisOverlayGeometry(positions, {
+            xCaption: pixelXyAxisLabel(axes.x),
+            yCaption: pixelXyAxisLabel(axes.y),
+            xTicks: featureTickValues(nodes, axes.x),
+            yTicks: featureTickValues(nodes, axes.y),
+        });
+        if (!overlay) {
+            return [];
+        }
+        addXyOverlayLine(overlay.xLine.start, overlay.xLine.end);
+        addXyOverlayLine(overlay.yLine.start, overlay.yLine.end);
+        overlay.xTicks.forEach((tick) => {
+            addXyOverlayLine(tick.start, tick.end);
+            addXyOverlaySprite(tick.label, tick.position, { fontSize: 14 });
+        });
+        overlay.yTicks.forEach((tick) => {
+            addXyOverlayLine(tick.start, tick.end);
+            addXyOverlaySprite(tick.label, tick.position, { fontSize: 14 });
+        });
+        addXyOverlaySprite(overlay.xCaption.label, overlay.xCaption.position, {
+            fontSize: 16,
+            muted: true,
+        });
+        addXyOverlaySprite(overlay.yCaption.label, overlay.yCaption.position, {
+            fontSize: 16,
+            muted: true,
+        });
+        return overlay.fitItems;
+    }
+
     function fadeBeamsHeadersIn({ delay = 0, duration = MOTION.fadeMs } = {}) {
         if (beamsHeaderSprites.length === 0) return;
         stopBeamsHeaderTweens();
@@ -3798,6 +3916,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderActiveNodes() {
         clearSceneObjects();
         if (viewState.representation === 'ui-kit' || isEmptyLayout(viewState.layout)) {
+            clearXyAxisOverlay();
             return;
         }
         if (isBeamsVideoLayout()) {
@@ -4516,6 +4635,7 @@ document.addEventListener('DOMContentLoaded', () => {
         debugLog(`Transforming to ${viewState.layout} view`);
         const positions = transition.positions;
         renderBeamsHeaders(transition.headers ?? []);
+        const xyAxisFitItems = renderXyAxisOverlay(positions, nodes);
         const positionsById = new Map(positions.map((item) => [item.id, item.position]));
 
         stopViewTweens();
@@ -4556,6 +4676,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     halfWidth: header.width / 2,
                     halfHeight: header.height / 2,
                 })),
+                xyAxisFitItems,
             ),
             { animate: fitAnimate, duration },
         );
@@ -4622,6 +4743,7 @@ document.addEventListener('DOMContentLoaded', () => {
         clearHoverVideoPreview();
         unlockOrbitForHover();
         updateHoverDetailHud(null);
+        clearXyAxisOverlay();
         document.body.classList.add('analysis-layout');
         if (analysisPanel) analysisPanel.hidden = false;
         applyControlPolicy('analysis');
