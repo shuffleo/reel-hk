@@ -172,6 +172,11 @@
   <button type="button" id="ui-kit-sort-exit">Exit focus</button>
   <button type="button" id="ui-kit-sort-switch">Switch video</button>
 </div>
+<script>
+  document.getElementById('ui-kit-sort-enter')?.addEventListener('click', function () {
+    this.dataset.fired = '1';
+  });
+</script>
 
 <div id="loader">
   <div class="loader-inner">

@@ -1097,9 +1097,11 @@ body.space-ui-kit #ui-kit-experiment-bar:not([hidden]) {
 }
 #ui-kit-experiment-frame {
     position: absolute;
-    inset: var(--ui-kit-stage-top) 0 0 0;
+    top: var(--ui-kit-stage-top);
+    right: 0;
+    left: 0;
     width: 100%;
-    height: auto;
+    height: calc(100% - var(--ui-kit-stage-top));
     border: 0;
     background: transparent;
 }

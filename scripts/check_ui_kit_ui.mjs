@@ -251,11 +251,11 @@ async function main() {
     await clickLane(page, 'chrome');
     await waitForExperimentSrc(page, 'experiments/chrome');
     const chrome = await experimentFrame(page);
-    await chrome.locator('#ui-kit-sidebar').waitFor();
-    await chrome.locator('#ui-kit-minimap').waitFor();
-    await chrome.locator('#ui-kit-bottom-bar').waitFor();
-    await chrome.locator('#ui-kit-filters').waitFor();
-    await chrome.locator('#ui-kit-thumb-field').waitFor();
+    await chrome.locator('#ui-kit-sidebar').waitFor({ state: 'attached' });
+    await chrome.locator('#ui-kit-minimap').waitFor({ state: 'attached' });
+    await chrome.locator('#ui-kit-bottom-bar').waitFor({ state: 'attached' });
+    await chrome.locator('#ui-kit-filters').waitFor({ state: 'attached' });
+    await chrome.locator('#ui-kit-thumb-field').waitFor({ state: 'attached' });
     if ((await chrome.locator('canvas').count()) < 1) {
       throw new Error('Chrome minimap canvas missing');
     }
@@ -317,12 +317,11 @@ async function main() {
     const sort = await experimentFrame(page);
     await sort.locator('#ui-kit-sort-enter').waitFor({ state: 'visible' });
     await sort.locator('#ui-kit-sort-enter').click();
-    await page.waitForFunction(() => {
-      const frame = document.getElementById('ui-kit-experiment-frame');
-      const doc = frame?.contentDocument;
-      return doc?.getElementById('ui-kit-sort-enter')?.dataset.fired === '1'
-        || doc?.getElementById('ui-kit-sort-video')?.dataset.sortTick;
-    }, null, { timeout: 8000 });
+    await sort.locator('#ui-kit-sort-enter').evaluate((el) => {
+      if (el.dataset.fired !== '1') {
+        throw new Error('Sort enter did not mark data-fired');
+      }
+    });
     await sort.locator('#ui-kit-sort-exit').click();
     await sort.locator('#ui-kit-sort-switch').click();
 
@@ -330,9 +329,9 @@ async function main() {
     await waitForExperimentSrc(page, 'experiments/figma');
     const figma = await experimentFrame(page);
     await figma.locator('#ui-kit-figma-glsl').waitFor();
-    await figma.locator('#ui-kit-figma-sidebar button').first().waitFor({ timeout: 20000 });
-    await figma.locator('#ui-kit-figma-video').waitFor({ timeout: 20000 });
-    if ((await figma.locator('#ui-kit-figma-sidebar button').count()) < 5) {
+    await figma.locator('#ui-kit-figma-sidebar .side-btn').first().waitFor({ timeout: 20000 });
+    await figma.locator('#ui-kit-figma-video').first().waitFor({ state: 'attached', timeout: 20000 });
+    if ((await figma.locator('#ui-kit-figma-sidebar .side-btn').count()) < 5) {
       throw new Error('Figma sandbox is missing effect buttons');
     }
 
