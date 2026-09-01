@@ -2701,13 +2701,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const topbarBottom = topbar?.getBoundingClientRect().bottom ?? 0;
         const hud = document.getElementById('hover-detail');
         const gradient = document.querySelector('.hover-detail-gradient');
-        const hudVisible = Boolean(hud?.classList.contains('is-visible'));
         let hudTop = viewportHeight;
-        if (hudVisible) {
-            hudTop = hud.getBoundingClientRect().top;
-            if (gradient) {
-                hudTop = Math.min(hudTop, gradient.getBoundingClientRect().top);
-            }
+        const hudRect = hud?.getBoundingClientRect();
+        if (hudRect && hudRect.height > 0) {
+            hudTop = hudRect.top;
+        }
+        const gradientRect = gradient?.getBoundingClientRect();
+        if (gradientRect && gradientRect.height > 0) {
+            hudTop = Math.min(hudTop, gradientRect.top);
         }
         return {
             viewportHeight,
