@@ -2082,7 +2082,7 @@ document.addEventListener('DOMContentLoaded', () => {
             pixelFeatureNames,
         );
         if (viewState.layout === 'xy-axis') {
-            transformView('xy-axis', { animate: false, fitAnimate: false });
+            transformView('xy-axis');
         }
     }
 
