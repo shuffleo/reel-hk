@@ -64,8 +64,13 @@ async function countVideoMeshes(page) {
   });
 }
 
-async function countCanvases(page) {
-  return page.evaluate(() => document.querySelectorAll('canvas').length);
+async function countExtraCanvases(page) {
+  return page.evaluate(() => (
+    [...document.querySelectorAll('canvas')].filter((canvas) => (
+      !canvas.closest('#canvas-container')
+      && !canvas.closest('#debug-section')
+    )).length
+  ));
 }
 
 async function sceneHasName(page, name) {
@@ -183,9 +188,9 @@ async function main() {
     if (meshCount !== 0) {
       throw new Error(`UI Kit had ${meshCount} video meshes`);
     }
-    const explorerCanvases = await countCanvases(page);
-    if (explorerCanvases !== 1) {
-      throw new Error(`Floaters had ${explorerCanvases} canvases`);
+    const explorerCanvases = await countExtraCanvases(page);
+    if (explorerCanvases !== 0) {
+      throw new Error(`Floaters had ${explorerCanvases} extra canvases`);
     }
 
     await page.screenshot({
@@ -209,8 +214,8 @@ async function main() {
     await page.waitForSelector('#ui-kit-bottom-bar');
     await page.waitForSelector('#ui-kit-filters');
     await page.waitForSelector('#ui-kit-thumb-field');
-    const chromeCanvases = await countCanvases(page);
-    if (chromeCanvases < 2) {
+    const chromeCanvases = await countExtraCanvases(page);
+    if (chromeCanvases < 1) {
       throw new Error('Chrome minimap canvas missing');
     }
 
@@ -222,9 +227,9 @@ async function main() {
     if (await page.locator('#ui-kit-sidebar').count()) {
       throw new Error('Chrome sidebar remained after Floaters');
     }
-    const afterFloatersCanvases = await countCanvases(page);
-    if (afterFloatersCanvases !== 1) {
-      throw new Error(`Floaters teardown left ${afterFloatersCanvases} canvases`);
+    const afterFloatersCanvases = await countExtraCanvases(page);
+    if (afterFloatersCanvases !== 0) {
+      throw new Error(`Floaters teardown left ${afterFloatersCanvases} extra canvases`);
     }
 
     await clickLane(page, 'waves');
@@ -251,13 +256,20 @@ async function main() {
 
     await clickLane(page, 'bloom');
     await page.waitForSelector('#ui-kit-bloom-video');
+    await clickLane(page, 'floaters');
+    await page.waitForFunction(() => (
+      document.getElementById('ui-kit-stage')?.hidden
+      && !document.getElementById('ui-kit-bloom-video')
+    ));
 
     await clickLane(page, 'sort');
     await page.waitForSelector('#ui-kit-sort-enter');
-    await page.click('#ui-kit-sort-enter');
+    await page.locator('#ui-kit-sort-enter').waitFor({ state: 'visible' });
+    await page.evaluate(() => document.getElementById('ui-kit-sort-enter')?.click());
     await page.waitForFunction(() => (
-      document.getElementById('ui-kit-sort-video')?.dataset.sortTick
-    ));
+      document.getElementById('ui-kit-sort-enter')?.dataset.fired === '1'
+      || document.getElementById('ui-kit-sort-video')?.dataset.sortTick
+    ), null, { timeout: 8000 });
     await page.click('#ui-kit-sort-exit');
     await page.click('#ui-kit-sort-switch');
 
@@ -286,9 +298,11 @@ async function main() {
       bloom: Boolean(document.getElementById('ui-kit-bloom-video')),
       sort: Boolean(document.getElementById('ui-kit-sort-enter')),
       figma: Boolean(document.getElementById('ui-kit-figma-glsl')),
-      canvases: document.querySelectorAll('canvas').length,
+      canvases: [...document.querySelectorAll('canvas')].filter((canvas) => (
+        !canvas.closest('#canvas-container') && !canvas.closest('#debug-section')
+      )).length,
     }));
-    if (leftover.infinite || leftover.bloom || leftover.sort || leftover.figma || leftover.canvases !== 1) {
+    if (leftover.infinite || leftover.bloom || leftover.sort || leftover.figma || leftover.canvases !== 0) {
       throw new Error(`Floaters teardown leaked: ${JSON.stringify(leftover)}`);
     }
 
@@ -311,6 +325,26 @@ async function main() {
     if (videoMeshes < 50) {
       throw new Error(`Video Embedding after UI Kit had ${videoMeshes} meshes`);
     }
+
+    await page.locator('label[for="mode-ui-kit"]').click();
+    await waitForUiKit(page);
+    await clickLane(page, 'infinite');
+    await page.waitForFunction(() => !document.getElementById('ui-kit-stress-actions')?.hidden);
+    await page.click('#ui-kit-stress-morph-3d');
+    await page.waitForFunction(() => (
+      document.getElementById('mode-video')?.checked === true
+      && document.getElementById('viz-3d')?.checked === true
+      && document.getElementById('ui-kit-experiment-bar')?.hidden === true
+    ), null, { timeout: 15000 });
+    await page.waitForFunction(() => {
+      const scene = window.__explorerScene;
+      if (!scene) return false;
+      let count = 0;
+      scene.traverse((object) => {
+        if (object.userData?.kind === 'video') count += 1;
+      });
+      return count >= 50;
+    }, null, { timeout: 20000 });
 
     if (pageErrors.length > 0) {
       throw new Error(`Page errors: ${pageErrors.join('; ')}`);

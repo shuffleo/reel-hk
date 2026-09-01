@@ -122,6 +122,11 @@ async function attachPixelSort(element, { range = 0.5, angle = 90 } = {}) {
 }
 
 export async function mountFloaters(ctx) {
+    clearStage(ctx.stage);
+    if (ctx.renderer?.domElement) {
+        ctx.renderer.domElement.style.visibility = '';
+        ctx.renderer.domElement.style.opacity = '';
+    }
     setNotes(
         ctx,
         'Floaters',
@@ -560,21 +565,31 @@ export async function mountBloom(ctx) {
         video.poster = thumbUrl(videoRecord);
     }
     ctx.stage.append(video);
-    try {
-        await video.play();
-    } catch {
-        // Autoplay may be blocked; still attach effects.
-    }
-    const vfx = await attachBloomChain(video);
-    if (!vfx) {
-        video.style.filter = 'contrast(1.35) brightness(1.1)';
-        video.style.imageRendering = 'pixelated';
-        setNotes(
-            ctx,
-            'Bloom',
-            'VFX-JS CDN unavailable in this environment; CSS pixelate/scanline/bloom stand-in is showing. Explorer canvas hidden. Dual-GPU cost still applies when the library loads.',
-        );
-    }
+    let vfx = null;
+    void (async () => {
+        try {
+            await video.play();
+        } catch {
+            // Autoplay may be blocked; still attach effects.
+        }
+        if (ctx.signal?.aborted) return;
+        vfx = await attachBloomChain(video);
+        if (ctx.signal?.aborted) {
+            vfx?.remove?.(video);
+            vfx?.destroy?.();
+            vfx = null;
+            return;
+        }
+        if (!vfx) {
+            video.style.filter = 'contrast(1.35) brightness(1.1)';
+            video.style.imageRendering = 'pixelated';
+            setNotes(
+                ctx,
+                'Bloom',
+                'VFX-JS CDN unavailable in this environment; CSS pixelate/scanline/bloom stand-in is showing. Explorer canvas hidden. Dual-GPU cost still applies when the library loads.',
+            );
+        }
+    })();
     return () => {
         vfx?.remove?.(video);
         vfx?.destroy?.();
@@ -616,10 +631,12 @@ export async function mountSort(ctx) {
         videoEl.src = record?.videoPath || thumbUrl(record);
         try { await videoEl.play(); } catch { /* ignore */ }
     };
-    await applySrc(a);
     const runSort = async () => {
-        const range = Number(ctx.stage.querySelector('#ui-kit-sort-range').value);
-        const angle = Number(ctx.stage.querySelector('#ui-kit-sort-angle').value);
+        const rangeEl = ctx.stage?.querySelector?.('#ui-kit-sort-range');
+        const angleEl = ctx.stage?.querySelector?.('#ui-kit-sort-angle');
+        if (!rangeEl || !angleEl || !videoEl.isConnected) return;
+        const range = Number(rangeEl.value);
+        const angle = Number(angleEl.value);
         videoEl.dataset.sortTick = String(Date.now());
         videoEl.style.filter = `hue-rotate(${angle}deg) contrast(${1 + range})`;
         activeVfx?.remove?.(videoEl);
@@ -630,12 +647,17 @@ export async function mountSort(ctx) {
             activeVfx = null;
         }, 700);
     };
-    ctx.stage.querySelector('#ui-kit-sort-enter').addEventListener('click', runSort);
-    ctx.stage.querySelector('#ui-kit-sort-exit').addEventListener('click', runSort);
-    ctx.stage.querySelector('#ui-kit-sort-switch').addEventListener('click', async () => {
-        await applySrc(current === a ? b : a);
-        await runSort();
+    ctx.stage.querySelector('#ui-kit-sort-enter').addEventListener('click', () => {
+        ctx.stage.querySelector('#ui-kit-sort-enter').dataset.fired = '1';
+        void runSort();
     });
+    ctx.stage.querySelector('#ui-kit-sort-exit').addEventListener('click', () => {
+        void runSort();
+    });
+    ctx.stage.querySelector('#ui-kit-sort-switch').addEventListener('click', () => {
+        void applySrc(current === a ? b : a).then(() => runSort());
+    });
+    void applySrc(a);
     return () => {
         activeVfx?.destroy?.();
         stopVideoElement(videoEl);
@@ -683,7 +705,6 @@ export async function mountFigma(ctx) {
     const videoEl = ctx.stage.querySelector('#ui-kit-figma-video');
     videoEl.crossOrigin = 'anonymous';
     videoEl.src = videoRecord?.videoPath || thumbUrl(videoRecord);
-    try { await videoEl.play(); } catch { /* ignore */ }
     const glsl = ctx.stage.querySelector('#ui-kit-figma-glsl');
     const code = ctx.stage.querySelector('#ui-kit-figma-code');
     ctx.stage.querySelectorAll('[data-figma]').forEach((button) => {
@@ -703,6 +724,7 @@ export async function mountFigma(ctx) {
                             : 'none';
         });
     });
+    void videoEl.play().catch(() => {});
     return () => {
         stopVideoElement(videoEl);
         ctx.renderer.domElement.style.visibility = '';

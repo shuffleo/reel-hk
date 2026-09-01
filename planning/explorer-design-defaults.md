@@ -70,8 +70,11 @@ Hero and related fractions apply to the CSS band from `#view-controls` bottom to
 `viewSettingsFor` object so the key stays uniform; those sliders are hidden
 and the WebGL canvas is not shown. `xy-axis` is also a layout of
 `video-pixel` only: thumbs default to `thumbnailScale` `0.2` (20% of the
-unit mesh), `scatterScale` `20`, and plots chosen `IP_*` features; axis pair
-is stored in `ui.pixelXyAxes`, not `ui.viewSettings.v3`.
+unit mesh), `scatterScale` `20`, and plots chosen `IP_*` features; packing
+and the in-canvas axis overlay are layout behavior, not new slider keys.
+Axis pair is stored in `ui.pixelXyAxes`, not `ui.viewSettings.v3`.
+UI Kit experiment choice is stored in `ui.uiKitExperiment` (also not
+`ui.viewSettings.v3`; that key is **not** bumped).
 
 ## XY Axis 20% thumbs (2026-09-01)
 
@@ -179,7 +182,9 @@ Spaces: `video`, `video-pixel`, `label`, `beams`, `ui-kit`. Embedding spaces use
 `2d-grid` / `2d-scatter`. Pixel Information also uses `xy-axis` (chosen `IP_*`
 scatter; defaults X=`IP_SatMed` Y=`IP_PctVer`) and `analysis` (no
 coordinates, canvas hidden). BEAMS uses `keyword` (taxonomy grid) and `video`
-(thumbs under keywords). `ui-kit` uses `empty` (black canvas, no meshes).
+(thumbs under keywords). `ui-kit` uses `empty` (experiment topbar; Floaters is
+an empty `#121212` canvas with no video meshes). Packing and axis overlays are
+xy-axis only; `2d-scatter` stays an unpacked min–max plot.
 Stored `label/beams` migrates to `beams/keyword`.
 
 ## Accessibility (WCAG 2.2 AA)
@@ -202,7 +207,9 @@ Stored `label/beams` migrates to `beams/keyword`.
 - Hover z-order needs `depthTest = false` on transparent billboards;
   `renderOrder` alone is not enough.
 - Video prefetch is an HTTP-cache `fetch` pool, not N media elements; hover
-  and focus keep one `<video>`.
+  and focus keep one `<video>`. UI Kit Bloom/Sort/Figma may mount a dedicated
+  element only while the lane is active, then dispose it (`src` cleared,
+  `load()`) before returning to hover/focus.
 - Colorize Source vs Colorize Category is exclusive; the overlay is a mesh
   plane at opacity 0.6, not a baked texture.
 - BEAMS Keyword has no label-hover dim; group dim is Video-layout keyword

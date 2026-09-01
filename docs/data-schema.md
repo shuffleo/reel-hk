@@ -240,9 +240,13 @@ separate highlight context so clearing hover does not clear tour focus.
 ## Runtime navigation and display controls
 
 Design settings are stored per canonical space/layout view under
-`ui.viewSettings.v3`. Thumbnail scale is `0.5×–2.5×`; Video defaults are
+`ui.viewSettings.v3`. Thumbnail scale is `0.2×–2.5×`; Video defaults are
 `1.00×` in 3D, `0.70×` in Grid, and `0.85×` in Scatter; Pixel defaults are
-`1.00×` in 3D, `1.00×` in Grid, and `0.50×` in Scatter (scatter spread `20×`).
+`1.00×` in 3D, `1.00×` in Grid, and `0.50×` in Scatter (scatter spread `20×`);
+Pixel XY Axis thumbs default to `0.20×`. Axis pair is `ui.pixelXyAxes`.
+UI Kit last experiment is `ui.uiKitExperiment`. Bloom/Sort/Figma may load
+`@vfx-js/core` / `@vfx-js/effects` from jsDelivr onto a dedicated `<video>`
+while the lane is mounted (not vendored; Rapier WASM is not shipped).
 Text uses label size `6–96px`, default `24px` in 3D/Scatter and `32px` in
 Grid. Grid gap is `4–96` (default `4`). BEAMS Keyword defaults are label `40`,
 title `34`, inter-grid `16`, within-grid `4`; BEAMS Video defaults are thumb
