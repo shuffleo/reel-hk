@@ -255,6 +255,7 @@ test('Explore groups filters and design controls into accordions', () => {
     'beams-title-size-slider', 'similarity-threshold-slider',
     'similarity-dim-slider', 'crosshair-toggle']
     .forEach((id) => assert.ok(design.includes(`id="${id}"`)));
+  assert.match(design, /id="thumbnail-scale-slider"[\s\S]*min="0.2"/);
 });
 
 test('welcome stills gate uses a percent bar before Free explore and Guided tour', () => {

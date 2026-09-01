@@ -98,5 +98,5 @@ test('new layout IDs keep radio order, topbar locale, and locked BEAMS within-ga
   assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsWithinGridGap, 2);
   assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsHeaderGap, 12);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 20);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.5);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.2);
 });

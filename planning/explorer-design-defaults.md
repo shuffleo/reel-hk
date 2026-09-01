@@ -69,9 +69,18 @@ Hero and related fractions apply to the CSS band from `#view-controls` bottom to
 `analysis` is a layout of `video-pixel` only. It stores a complete
 `viewSettingsFor` object so the key stays uniform; those sliders are hidden
 and the WebGL canvas is not shown. `xy-axis` is also a layout of
-`video-pixel` only: it clones scatter defaults (`thumbnailScale` `0.5`,
-`scatterScale` `20`) and plots chosen `IP_*` features; axis pair is stored
-in `ui.pixelXyAxes`, not `ui.viewSettings.v3`.
+`video-pixel` only: thumbs default to `thumbnailScale` `0.2` (20% of the
+unit mesh), `scatterScale` `20`, and plots chosen `IP_*` features; axis pair
+is stored in `ui.pixelXyAxes`, not `ui.viewSettings.v3`.
+
+## XY Axis 20% thumbs (2026-09-01)
+
+Changed in this iteration only (user-given values):
+
+| Key | Value | Scope |
+|---|---|---|
+| `video-pixel.xy-axis.thumbnailScale` | `0.2` | XY Axis thumbs are 20% of unit mesh size |
+| `VIEW_SETTING_RANGES.thumbnailScale.min` | `0.2` | so 0.2 persists; other layout defaults unchanged |
 
 ## Per-space / per-layout matrix
 
@@ -86,7 +95,7 @@ complete object. Video layout numbers are locked from the polish-controls pass.
 | video-pixel | 3d | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | 2d-grid | 1 | 56 | 4 | 20 | 45 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | 2d-scatter | 0.5 | 56 | 4 | 15 | 20 | 12 | 2 | — | 0.85 | 0.65 |
-| video-pixel | xy-axis | 0.5 | 56 | 4 | 15 | 20 | 12 | 2 | — | 0.85 | 0.65 |
+| video-pixel | xy-axis | 0.2 | 56 | 4 | 15 | 20 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | analysis | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
 | ui-kit | empty | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
 | label | 3d | 1 | 24 | 4 | 10 | 45 | 12 | 2 | — | 0.61 | 0.65 |
@@ -99,7 +108,7 @@ complete object. Video layout numbers are locked from the polish-controls pass.
 
 | Setting | min | max | step |
 |---|---|---|---|
-| thumbnailScale | 0.5 | 2.5 | 0.05 |
+| thumbnailScale | 0.2 | 2.5 | 0.05 |
 | labelSize | 6 | 96 | 1 |
 | gridGap | 4 | 96 | 1 |
 | gridColumns | 1 | 100 | 1 |

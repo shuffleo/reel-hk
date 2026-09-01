@@ -17,7 +17,7 @@ export const PIXEL_XY_LAYOUT = 'xy-axis';
 export const BEAMS_CODES = Object.freeze(['B', 'E', 'A', 'M', 'S']);
 
 export const VIEW_SETTING_RANGES = Object.freeze({
-  thumbnailScale: Object.freeze({ min: 0.5, max: 2.5, step: 0.05 }),
+  thumbnailScale: Object.freeze({ min: 0.2, max: 2.5, step: 0.05 }),
   labelSize: Object.freeze({ min: 6, max: 96, step: 1 }),
   gridGap: Object.freeze({ min: 4, max: 96, step: 1 }),
   gridColumns: Object.freeze({ min: 1, max: 100, step: 1 }),
@@ -159,7 +159,7 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
     'xy-axis': Object.freeze({
-      thumbnailScale: 0.5,
+      thumbnailScale: 0.2,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,

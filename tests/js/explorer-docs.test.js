@@ -138,6 +138,7 @@ test('explorer-design-defaults records v3 zoom focus overlays and Fit', () => {
   assert.equal(COLORIZE_SOURCE_FILLS.Human, '#f5d547');
   assert.equal(COLORIZE_STORAGE_KEY, 'ui.colorizeMode');
   assert.equal(CATEGORY_COLORS.B, '#ff6b6b');
+  assert.equal(VIEW_SETTING_RANGES.thumbnailScale.min, 0.2);
   assert.equal(VIEW_SETTING_RANGES.thumbnailScale.max, 2.5);
 });
 

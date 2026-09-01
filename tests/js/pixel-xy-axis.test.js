@@ -93,18 +93,15 @@ test('layoutNodes xy-axis uses coordinatesXy times scatterScale', () => {
   assert.deepEqual(laid[1].position, { x: 10, y: 10, z: -0.01 });
 });
 
-test('xy-axis is Pixel-only and clones scatter view settings', () => {
+test('xy-axis is Pixel-only and uses 20% thumbs with scatter spread', () => {
   assert.equal(isXyAxisLayout('xy-axis'), true);
   assert.equal(isXyAxisLayout('2d-scatter'), false);
   assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'video-pixel'), true);
   assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'video'), false);
   assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'label'), false);
   assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'beams'), false);
-  assert.equal(
-    VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale,
-    VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale,
-  );
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.5);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale, 0.5);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.2);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 20);
 });
 
