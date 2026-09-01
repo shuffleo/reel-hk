@@ -1,3 +1,4 @@
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -187,7 +188,9 @@ class CommittedDataValidationTests(unittest.TestCase):
             root = Path(tmp)
             public_path = root / "site/assets/images/thumbnails/participants/pev0001.jpg"
             public_path.parent.mkdir(parents=True)
-            public_path.write_bytes(b"jpeg")
+            public_bytes = b"jpeg"
+            public_path.write_bytes(public_bytes)
+            image_hash = hashlib.sha256(public_bytes).hexdigest()
             participants = [
                 {
                     "id": "pev0001",
@@ -213,7 +216,7 @@ class CommittedDataValidationTests(unittest.TestCase):
                         "width": 256,
                         "height": 455,
                         "format": "JPEG",
-                        "imageHash": "b" * 64,
+                        "imageHash": image_hash,
                     }
                 ],
             }
@@ -221,6 +224,46 @@ class CommittedDataValidationTests(unittest.TestCase):
             errors = validate_first_frame_manifest(manifest, participants, root)
 
         self.assertEqual(errors, [])
+
+    def test_first_frame_manifest_rejects_stale_image_hash_after_thumb_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            public_path = root / "site/assets/images/thumbnails/participants/pev0001.jpg"
+            public_path.parent.mkdir(parents=True)
+            public_path.write_bytes(b"jpeg-v1")
+            participants = [
+                {
+                    "id": "pev0001",
+                    "participantSlug": "eva",
+                    "localSource": "media/participant-videos/eva/source/pev0001.mp4",
+                    "original": {"sha256": "a" * 64},
+                }
+            ]
+            manifest = {
+                "schemaVersion": 1,
+                "framePolicy": "first-decodable-video-frame",
+                "records": [
+                    {
+                        "assetId": "pev0001",
+                        "participantSlug": "eva",
+                        "status": "generated",
+                        "sourceHash": "a" * 64,
+                        "sourcePath": participants[0]["localSource"],
+                        "outputPath": "media/participant-videos/eva/first-frame/pev0001.jpg",
+                        "publicThumbnailPath": "site/assets/images/thumbnails/participants/pev0001.jpg",
+                        "frameIndex": 0,
+                        "timestampSeconds": 0,
+                        "width": 256,
+                        "height": 341,
+                        "format": "JPEG",
+                        "imageHash": hashlib.sha256(b"jpeg-v1").hexdigest(),
+                    }
+                ],
+            }
+            self.assertEqual(validate_first_frame_manifest(manifest, participants, root), [])
+            public_path.write_bytes(b"jpeg-v2")
+            errors = validate_first_frame_manifest(manifest, participants, root)
+        self.assertTrue(any("image hash mismatch" in error for error in errors))
 
     def test_first_frame_manifest_rejects_source_hash_and_public_path_mismatch(self):
         participants = [

@@ -82,14 +82,69 @@ async function projectedVideoPoints(page) {
   });
 }
 
-async function hoverVideoUntilPlaying(page, { label = 'video thumbnail' } = {}) {
-  const points = await projectedVideoPoints(page);
-  const candidates = points.length > 0
-    ? points.slice(0, 16)
-    : null;
+async function frameVideoById(page, videoId) {
+  return page.evaluate((id) => {
+    const camera = window.__orbitControls?.object;
+    const controls = window.__orbitControls;
+    const scene = window.__explorerScene;
+    if (!camera || !controls || !scene) return null;
+    let mesh = null;
+    scene.traverse((object) => {
+      if (object.userData?.kind === 'video' && object.userData?.id === id) {
+        mesh = object;
+      }
+    });
+    if (!mesh) return null;
+    controls.autoRotate = false;
+    controls.enableDamping = false;
+    controls.target.copy(mesh.position);
+    camera.position.set(mesh.position.x, mesh.position.y, mesh.position.z + 90);
+    camera.updateMatrixWorld();
+    controls.update();
+    const projected = mesh.position.clone().project(camera);
+    const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
+    const y = (-projected.y * 0.5 + 0.5) * window.innerHeight;
+    window.__hoverMeshes ??= new Map();
+    window.__hoverMeshes.set(id, mesh);
+    return {
+      id,
+      x,
+      y,
+      scale: { x: mesh.scale.x, y: mesh.scale.y, z: mesh.scale.z },
+      unitScale: mesh.userData.unitScale
+        ? {
+          x: mesh.userData.unitScale.x,
+          y: mesh.userData.unitScale.y,
+          z: mesh.userData.unitScale.z,
+        }
+        : null,
+    };
+  }, videoId);
+}
+
+async function hoverVideoUntilPlaying(page, { label = 'video thumbnail', videoId = null } = {}) {
   let hoverPoint = null;
 
-  if (candidates) {
+  if (videoId) {
+    const framed = await frameVideoById(page, videoId);
+    if (!framed) {
+      throw new Error(`Could not locate ${videoId} in the scene`);
+    }
+    await page.mouse.move(framed.x, framed.y);
+    await page.waitForTimeout(80);
+    const hit = await page.evaluate(() => window.__hoverHit);
+    if (hit?.kind !== 'video' || hit.id !== videoId) {
+      throw new Error(`Could not hover ${videoId}: hit=${JSON.stringify(hit)}`);
+    }
+    hoverPoint = { x: framed.x, y: framed.y, hit };
+  }
+
+  const points = hoverPoint ? null : await projectedVideoPoints(page);
+  const candidates = points && points.length > 0
+    ? points.slice(0, 16)
+    : null;
+
+  if (!hoverPoint && candidates) {
     for (const point of candidates) {
       await page.mouse.move(point.x, point.y);
       await page.waitForTimeout(80);
@@ -99,7 +154,7 @@ async function hoverVideoUntilPlaying(page, { label = 'video thumbnail' } = {}) 
         break;
       }
     }
-  } else {
+  } else if (!hoverPoint) {
     for (let y = 100; y < 700 && !hoverPoint; y += 20) {
       for (let x = 40; x < 640 && !hoverPoint; x += 20) {
         await page.mouse.move(x, y);
@@ -293,6 +348,22 @@ async function main() {
       path: join(screenshotDir, 'hover-preview-playing.png'),
     });
 
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(400);
+    await page.evaluate(() => {
+      window.__hoverPreviewVideo = null;
+    });
+    const humanHover = await hoverVideoUntilPlaying(page, {
+      label: 'Human phy0001 still silhouette',
+      videoId: 'phy0001',
+    });
+    if (humanHover.hit.id !== 'phy0001') {
+      throw new Error(`expected phy0001 hover, got ${humanHover.hit.id}`);
+    }
+    await page.screenshot({
+      path: join(screenshotDir, 'hover-phy0001-aspect.png'),
+    });
+
     await page.locator('label[for="mode-pixel"]').click();
     await page.waitForTimeout(800);
     await page.locator('label[for="viz-analysis"]').click();
@@ -349,6 +420,8 @@ async function main() {
     console.log(
       'Hover preview UI check passed:',
       firstHover.hit.id,
+      'phy0001:',
+      humanHover.hit.id,
       'after-analysis:',
       afterAnalysis.hit.id,
       'label:',

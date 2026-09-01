@@ -896,14 +896,27 @@ def validate_first_frame_manifest(
             errors.append(f"{prefix}: frameIndex must be zero")
         if item.get("timestampSeconds") != 0:
             errors.append(f"{prefix}: timestampSeconds must be zero")
-        if item.get("width") != 256 or item.get("height") != 455:
-            errors.append(f"{prefix}: first-frame dimensions must be 256x455")
+        width = item.get("width")
+        height = item.get("height")
+        if (
+            not isinstance(width, int)
+            or not isinstance(height, int)
+            or width < 1
+            or height < 1
+            or width > 256
+            or height > 455
+        ):
+            errors.append(f"{prefix}: first-frame dimensions must fit within 256x455")
         if item.get("format") != "JPEG":
             errors.append(f"{prefix}: first-frame format must be JPEG")
         if not isinstance(item.get("imageHash"), str) or not re.fullmatch(
             r"[a-f0-9]{64}", item["imageHash"]
         ):
             errors.append(f"{prefix}: invalid image hash")
+        elif (root / public_path).is_file():
+            actual_hash = hashlib.sha256((root / public_path).read_bytes()).hexdigest()
+            if actual_hash != item["imageHash"]:
+                errors.append(f"{prefix}: image hash mismatch")
         if require_local and not (root / item.get("outputPath", "")).is_file():
             errors.append(f"{prefix}: missing authoritative first frame")
 
