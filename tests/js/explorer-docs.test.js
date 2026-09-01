@@ -154,9 +154,10 @@ test('data-schema documents placeholder and analysis sidecars', () => {
   assert.match(dataSchema, /layout of `video-pixel`/);
   assert.match(dataSchema, /FOCUS_MAX_NEIGHBORS = 3/);
   assert.match(dataSchema, /ui\.viewSettings\.v3/);
-  assert.match(dataSchema, /black letterbox bands in the JPEG/);
-  assert.match(dataSchema, /pad=256:455/);
-  assert.match(dataSchema, /The explorer does not draw those bands/);
+  assert.match(dataSchema, /without[\s\S]*`pad=`/);
+  assert.match(dataSchema, /no black letterbox bands/);
+  assert.doesNotMatch(dataSchema, /black letterbox bands in the JPEG/);
+  assert.doesNotMatch(dataSchema, /pad=256:455/);
   assert.doesNotMatch(dataSchema, /capped at four same-space neighbors/);
   assert.doesNotMatch(dataSchema, /Pixel defaults are `1\.00×`, `0\.65×`, and `0\.80×`/);
   assert.doesNotMatch(dataSchema, /BEAMS\s+inter-grid\/within-grid gaps default to `12` \/ `2`/);

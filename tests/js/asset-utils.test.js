@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   buildMediaUrl,
+  cacheBustedThumbnailPath,
   validateLabelRecord,
   validateAssetRecord,
 } from '../../site/assets/js/asset-utils.js';
@@ -11,6 +12,24 @@ test('buildMediaUrl joins a configured R2 base and safe object key', () => {
   assert.equal(
     buildMediaUrl('https://media.example.test/', 'ai/gai0001a1b2c3d4.webm'),
     'https://media.example.test/ai/gai0001a1b2c3d4.webm',
+  );
+});
+
+test('cacheBustedThumbnailPath appends a short hash without changing the safe path', () => {
+  assert.equal(
+    cacheBustedThumbnailPath(
+      'assets/images/thumbnails/participants/phy0001.jpg',
+      '92e2d01d909fbfd19fcf6b323e26ff0cdb7d7474ede9715cb6aba8e520020155',
+    ),
+    'assets/images/thumbnails/participants/phy0001.jpg?v=92e2d01d909fbfd1',
+  );
+  assert.equal(
+    cacheBustedThumbnailPath('assets/images/thumbnails/gai0001.jpg', 'nope'),
+    'assets/images/thumbnails/gai0001.jpg?v=0',
+  );
+  assert.throws(
+    () => cacheBustedThumbnailPath('../secret.jpg', 'abc12345'),
+    /unsafe thumbnail path/,
   );
 });
 

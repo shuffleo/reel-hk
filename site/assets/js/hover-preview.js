@@ -59,11 +59,14 @@ export function shouldHandlePreviewMediaError({
 }
 
 /**
- * Hover maps the video onto the mesh already sized from the thumbnail.
- * Re-measure from the <video> only when the still has not loaded yet.
+ * Playing WebM uses its pixel aspect. Stills size the rest state; locking
+ * the still silhouette stretches any clip whose DAR does not match the JPEG.
  */
-export function shouldApplyHoverSourceAspect({ hasThumbnailTexture } = {}) {
-  return !hasThumbnailTexture;
+export function shouldApplyHoverSourceAspect({ videoWidth, videoHeight } = {}) {
+  return Number.isFinite(videoWidth)
+    && videoWidth > 0
+    && Number.isFinite(videoHeight)
+    && videoHeight > 0;
 }
 
 export function shouldAttachHtmlVideoPreview({

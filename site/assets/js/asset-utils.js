@@ -1,6 +1,7 @@
 const SAFE_ID = /^[a-z0-9]+$/;
 const SAFE_R2_KEY = /^(?:ai|participants\/[a-z0-9-]+)\/[a-z0-9]+\.webm$/;
 const SAFE_THUMBNAIL = /^assets\/images\/thumbnails(?:\/[a-z0-9-]+)?\/[a-z0-9]+\.jpg$/;
+const SAFE_CACHE_TOKEN = /^[a-f0-9]+$/i;
 const BEAMS_CODES = new Set(['A', 'B', 'E', 'M', 'S']);
 const SOURCES = new Set(['AI', 'Human']);
 
@@ -20,6 +21,18 @@ export function buildMediaUrl(baseUrl, objectKey) {
   const base = new URL(baseUrl);
   const normalizedBase = base.href.endsWith('/') ? base.href : `${base.href}/`;
   return new URL(objectKey, normalizedBase).href;
+}
+
+export function cacheBustedThumbnailPath(relativePath, token) {
+  if (!SAFE_THUMBNAIL.test(relativePath)) {
+    throw new Error(`unsafe thumbnail path: ${relativePath}`);
+  }
+  const safeToken = typeof token === 'string'
+    && SAFE_CACHE_TOKEN.test(token)
+    && token.length >= 8
+    ? token.slice(0, 16).toLowerCase()
+    : '0';
+  return `${relativePath}?v=${safeToken}`;
 }
 
 export function validateAssetRecord(asset) {
