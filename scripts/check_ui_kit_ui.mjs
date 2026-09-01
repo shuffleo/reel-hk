@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Browser UI check: welcome UI Kit opens a black empty canvas; Space radios
- * can switch back to Video Embedding with video meshes.
+ * Browser UI check: UI Kit experiment bar, Floaters empty, lane mount/teardown,
+ * and Space → Video Embedding still creates meshes after heavy lanes.
  */
 import { mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -64,6 +64,47 @@ async function countVideoMeshes(page) {
   });
 }
 
+async function countCanvases(page) {
+  return page.evaluate(() => document.querySelectorAll('canvas').length);
+}
+
+async function sceneHasName(page, name) {
+  return page.evaluate((groupName) => {
+    const scene = window.__explorerScene;
+    if (!scene) return false;
+    let found = false;
+    scene.traverse((object) => {
+      if (object.name === groupName) found = true;
+    });
+    return found;
+  }, name);
+}
+
+async function waitForUiKit(page) {
+  await page.waitForFunction(() => (
+    document.getElementById('preloader-modal')?.style.display === 'none'
+    && document.getElementById('mode-ui-kit')?.checked === true
+    && document.querySelector('#canvas-container canvas')
+    && document.body.classList.contains('space-ui-kit')
+    && document.getElementById('ui-kit-experiment-bar')
+      && !document.getElementById('ui-kit-experiment-bar').hidden
+  ), null, { timeout: 20000 });
+}
+
+async function clickLane(page, laneId) {
+  await page.click(`#ui-kit-lane-${laneId}`);
+  await page.waitForFunction(
+    (id) => document.body.dataset.uiKitLane === id,
+    laneId,
+    { timeout: 15000 },
+  );
+}
+
+async function enterUiKit(page) {
+  await page.click('#ui-kit-button');
+  await waitForUiKit(page);
+}
+
 async function main() {
   const { server, origin } = await startStaticServer();
   const browser = await chromium.launch({ headless: true });
@@ -73,6 +114,13 @@ async function main() {
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
   try {
+    await page.addInitScript(() => {
+      try {
+        localStorage.removeItem('ui.uiKitExperiment');
+      } catch {
+        // Persistence is optional for this check.
+      }
+    });
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => {
       const OriginalScene = globalThis.THREE.Scene;
@@ -87,29 +135,57 @@ async function main() {
     await page.waitForSelector('#guided-tour-button', { state: 'visible' });
     await page.waitForSelector('#ui-kit-button', { state: 'visible' });
 
-    await page.click('#ui-kit-button');
-    await page.waitForFunction(() => (
-      document.getElementById('preloader-modal')?.style.display === 'none'
-      && document.getElementById('mode-ui-kit')?.checked === true
-      && document.querySelector('#canvas-container canvas')
-    ), null, { timeout: 20000 });
+    const barHiddenOnWelcome = await page.evaluate(() => (
+      document.getElementById('ui-kit-experiment-bar')?.hidden === true
+    ));
+    if (!barHiddenOnWelcome) {
+      throw new Error('Experiment bar was visible on welcome');
+    }
 
-    const empty = await page.evaluate(() => ({
-      analysis: document.body.classList.contains('analysis-layout'),
-      canvasHidden: document.getElementById('canvas-container')?.hidden,
-      canvasDisplay: getComputedStyle(document.getElementById('canvas-container')).display,
-      orbitHidden: document.getElementById('orbit-control-group')?.hidden,
-      fitHidden: document.getElementById('fit-view-button')?.hidden,
-    }));
+    await enterUiKit(page);
+
+    const empty = await page.evaluate(() => {
+      const buttons = [...document.querySelectorAll('#ui-kit-experiment-bar [data-ui-kit-lane]')]
+        .map((button) => button.textContent.trim());
+      return {
+        analysis: document.body.classList.contains('analysis-layout'),
+        canvasHidden: document.getElementById('canvas-container')?.hidden,
+        canvasDisplay: getComputedStyle(document.getElementById('canvas-container')).display,
+        orbitHidden: document.getElementById('orbit-control-group')?.hidden,
+        fitHidden: document.getElementById('fit-view-button')?.hidden,
+        barHidden: document.getElementById('ui-kit-experiment-bar')?.hidden,
+        buttons,
+        floatersPressed: document.getElementById('ui-kit-lane-floaters')?.getAttribute('aria-pressed'),
+        lane: document.body.dataset.uiKitLane,
+        stressHidden: document.getElementById('ui-kit-stress-actions')?.hidden,
+        stageHidden: document.getElementById('ui-kit-stage')?.hidden,
+      };
+    });
     if (empty.analysis || empty.canvasHidden || empty.canvasDisplay === 'none') {
       throw new Error(`UI Kit hid the canvas: ${JSON.stringify(empty)}`);
     }
     if (!empty.orbitHidden || !empty.fitHidden) {
       throw new Error(`UI Kit left Orbit/Fit visible: ${JSON.stringify(empty)}`);
     }
+    if (empty.barHidden) {
+      throw new Error('Experiment bar stayed hidden on UI Kit');
+    }
+    if (empty.buttons.join(',') !== 'Floaters,Infinite,Chrome,Voxels,Waves,Kinetic,Bloom,Sort,Figma') {
+      throw new Error(`Unexpected experiment buttons: ${empty.buttons.join(',')}`);
+    }
+    if (empty.floatersPressed !== 'true' || empty.lane !== 'floaters') {
+      throw new Error(`Floaters was not selected: ${JSON.stringify(empty)}`);
+    }
+    if (!empty.stressHidden) {
+      throw new Error('Stress actions showed on Floaters');
+    }
     const meshCount = await countVideoMeshes(page);
     if (meshCount !== 0) {
       throw new Error(`UI Kit had ${meshCount} video meshes`);
+    }
+    const explorerCanvases = await countCanvases(page);
+    if (explorerCanvases !== 1) {
+      throw new Error(`Floaters had ${explorerCanvases} canvases`);
     }
 
     await page.screenshot({
@@ -117,9 +193,109 @@ async function main() {
       type: 'png',
     });
 
+    await clickLane(page, 'infinite');
+    await page.waitForFunction(() => !document.getElementById('ui-kit-stress-actions')?.hidden);
+    if (!(await sceneHasName(page, 'uiKitInfinite'))) {
+      throw new Error('Infinite lane did not add uiKitInfinite');
+    }
+    await page.screenshot({
+      path: join(screenshotDir, 'ui-kit-infinite.png'),
+      type: 'png',
+    });
+
+    await clickLane(page, 'chrome');
+    await page.waitForSelector('#ui-kit-sidebar');
+    await page.waitForSelector('#ui-kit-minimap');
+    await page.waitForSelector('#ui-kit-bottom-bar');
+    await page.waitForSelector('#ui-kit-filters');
+    await page.waitForSelector('#ui-kit-thumb-field');
+    const chromeCanvases = await countCanvases(page);
+    if (chromeCanvases < 2) {
+      throw new Error('Chrome minimap canvas missing');
+    }
+
+    await clickLane(page, 'floaters');
+    await page.waitForFunction(() => document.getElementById('ui-kit-stage')?.hidden);
+    if (await sceneHasName(page, 'uiKitInfinite')) {
+      throw new Error('Infinite group remained after Floaters');
+    }
+    if (await page.locator('#ui-kit-sidebar').count()) {
+      throw new Error('Chrome sidebar remained after Floaters');
+    }
+    const afterFloatersCanvases = await countCanvases(page);
+    if (afterFloatersCanvases !== 1) {
+      throw new Error(`Floaters teardown left ${afterFloatersCanvases} canvases`);
+    }
+
+    await clickLane(page, 'waves');
+    await page.waitForSelector('#ui-kit-waves-toggle');
+    if (!(await sceneHasName(page, 'uiKitWaves'))) {
+      throw new Error('Waves lane did not add uiKitWaves');
+    }
+    await page.click('#ui-kit-waves-toggle');
+    await page.waitForFunction(() => (
+      document.getElementById('ui-kit-waves-toggle')?.textContent === 'Experiment 6'
+    ));
+
+    await clickLane(page, 'kinetic');
+    await page.waitForSelector('#ui-kit-kinetic-toggle');
+    if (!(await sceneHasName(page, 'uiKitKinetic'))) {
+      throw new Error('Kinetic lane did not add uiKitKinetic');
+    }
+
+    await clickLane(page, 'voxels');
+    await page.waitForSelector('#ui-kit-voxels-toggle');
+    if (!(await sceneHasName(page, 'uiKitVoxels'))) {
+      throw new Error('Voxels lane did not add uiKitVoxels');
+    }
+
+    await clickLane(page, 'bloom');
+    await page.waitForSelector('#ui-kit-bloom-video');
+
+    await clickLane(page, 'sort');
+    await page.waitForSelector('#ui-kit-sort-enter');
+    await page.click('#ui-kit-sort-enter');
+    await page.waitForFunction(() => (
+      document.getElementById('ui-kit-sort-video')?.dataset.sortTick
+    ));
+    await page.click('#ui-kit-sort-exit');
+    await page.click('#ui-kit-sort-switch');
+
+    await clickLane(page, 'figma');
+    await page.waitForSelector('#ui-kit-figma-glsl');
+    await page.waitForSelector('#ui-kit-figma-video');
+    if ((await page.locator('#ui-kit-figma-sidebar button').count()) < 5) {
+      throw new Error('Figma sandbox is missing effect buttons');
+    }
+
+    await clickLane(page, 'floaters');
+    await page.waitForFunction(() => (
+      document.getElementById('ui-kit-stage')?.hidden
+      && document.getElementById('canvas-container')?.querySelector('canvas')?.style.visibility !== 'hidden'
+    ));
+    const leftover = await page.evaluate(() => ({
+      infinite: (() => {
+        let found = false;
+        window.__explorerScene?.traverse((object) => {
+          if (object.name === 'uiKitInfinite' || object.name === 'uiKitWaves' || object.name === 'uiKitVoxels' || object.name === 'uiKitKinetic') {
+            found = true;
+          }
+        });
+        return found;
+      })(),
+      bloom: Boolean(document.getElementById('ui-kit-bloom-video')),
+      sort: Boolean(document.getElementById('ui-kit-sort-enter')),
+      figma: Boolean(document.getElementById('ui-kit-figma-glsl')),
+      canvases: document.querySelectorAll('canvas').length,
+    }));
+    if (leftover.infinite || leftover.bloom || leftover.sort || leftover.figma || leftover.canvases !== 1) {
+      throw new Error(`Floaters teardown leaked: ${JSON.stringify(leftover)}`);
+    }
+
     await page.locator('label[for="mode-video"]').click();
     await page.waitForFunction(() => (
       document.getElementById('mode-video')?.checked === true
+      && document.getElementById('ui-kit-experiment-bar')?.hidden === true
     ), null, { timeout: 10000 });
     await page.waitForFunction(() => {
       const scene = window.__explorerScene;
@@ -131,10 +307,15 @@ async function main() {
       return count >= 50;
     }, null, { timeout: 20000 });
 
+    const videoMeshes = await countVideoMeshes(page);
+    if (videoMeshes < 50) {
+      throw new Error(`Video Embedding after UI Kit had ${videoMeshes} meshes`);
+    }
+
     if (pageErrors.length > 0) {
       throw new Error(`Page errors: ${pageErrors.join('; ')}`);
     }
-    console.log('UI Kit welcome space check passed.');
+    console.log('UI Kit experiment bar and lane teardown check passed.');
   } finally {
     await browser.close();
     server.close();

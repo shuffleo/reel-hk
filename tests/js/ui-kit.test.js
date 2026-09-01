@@ -15,6 +15,15 @@ import {
 } from '../../site/assets/js/visualization-utils.js';
 import { getRepresentationFilterVisibility } from '../../site/assets/js/label-utils.js';
 import { colorizeToggleVisibility } from '../../site/assets/js/interaction-utils.js';
+import {
+  UI_KIT_LANES,
+  UI_KIT_STRESS_ACTIONS,
+  UI_KIT_STORAGE_KEY,
+  laneAllowsStress,
+  normalizeUiKitExperiment,
+  readUiKitExperiment,
+  writeUiKitExperiment,
+} from '../../site/assets/js/ui-kit/registry.js';
 
 const root = join(fileURLToPath(new URL('../..', import.meta.url)));
 const html = readFileSync(join(root, 'site/index.html'), 'utf8');
@@ -63,4 +72,96 @@ test('welcome UI Kit button and Space radio are present', () => {
   assert.match(html, /id="viz-empty"/);
   assert.match(main, /startApplication\('ui-kit'\)/);
   assert.match(main, /representation === 'ui-kit'/);
+});
+
+test('UI Kit experiment bar lists nine lanes in order', () => {
+  assert.match(html, /id="ui-kit-experiment-bar"[^>]*hidden/);
+  const barStart = html.indexOf('id="ui-kit-experiment-bar"');
+  const barSlice = html.slice(barStart, html.indexOf('id="ui-kit-stage"'));
+  const labels = [...barSlice.matchAll(/data-ui-kit-lane="([^"]+)"[^>]*>\s*([^<]+)/g)]
+    .map((match) => [match[1], match[2].trim()]);
+  assert.deepEqual(labels, [
+    ['floaters', 'Floaters'],
+    ['infinite', 'Infinite'],
+    ['chrome', 'Chrome'],
+    ['voxels', 'Voxels'],
+    ['waves', 'Waves'],
+    ['kinetic', 'Kinetic'],
+    ['bloom', 'Bloom'],
+    ['sort', 'Sort'],
+    ['figma', 'Figma'],
+  ]);
+  assert.deepEqual(UI_KIT_LANES.map((lane) => lane.label), [
+    'Floaters', 'Infinite', 'Chrome', 'Voxels', 'Waves', 'Kinetic', 'Bloom', 'Sort', 'Figma',
+  ]);
+  assert.match(html, /id="ui-kit-stress-morph-3d"/);
+  assert.match(html, /id="ui-kit-stress-morph-scatter"/);
+  assert.match(html, /id="ui-kit-stress-fade-3d"/);
+  assert.match(html, /id="ui-kit-stress-fade-scatter"/);
+  assert.match(html, />Morph 3D</);
+  assert.match(html, />Morph Scatter</);
+  assert.match(html, />Fade 3D</);
+  assert.match(html, />Fade Scatter</);
+});
+
+test('ui.uiKitExperiment persists the last lane outside viewSettings.v3', () => {
+  assert.equal(UI_KIT_STORAGE_KEY, 'ui.uiKitExperiment');
+  assert.equal(normalizeUiKitExperiment('waves'), 'waves');
+  assert.equal(normalizeUiKitExperiment('nope'), 'floaters');
+  const storage = new Map();
+  const fake = {
+    getItem: (key) => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value),
+  };
+  assert.equal(readUiKitExperiment(fake), 'floaters');
+  assert.equal(writeUiKitExperiment('kinetic', fake), 'kinetic');
+  assert.equal(storage.get(UI_KIT_STORAGE_KEY), 'kinetic');
+  assert.equal(readUiKitExperiment(fake), 'kinetic');
+  assert.equal(laneAllowsStress('infinite'), true);
+  assert.equal(laneAllowsStress('waves'), true);
+  assert.equal(laneAllowsStress('kinetic'), true);
+  assert.equal(laneAllowsStress('floaters'), false);
+  assert.equal(laneAllowsStress('chrome'), false);
+  assert.deepEqual(UI_KIT_STRESS_ACTIONS.map((action) => action.id), [
+    'morph-3d', 'morph-scatter', 'fade-3d', 'fade-scatter',
+  ]);
+  assert.doesNotMatch(main, /ui\.viewSettings\.v3.*uiKitExperiment/);
+});
+
+test('leaving UI Kit unmounts the experiment before Video Embedding meshes', () => {
+  assert.match(main, /function unmountUiKitExperiment/);
+  assert.match(main, /space-ui-kit/);
+  assert.match(main, /leaveUiKitToVideoEmbedding/);
+  assert.match(main, /createUiKitController/);
+  const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
+  assert.match(css, /#ui-kit-experiment-bar\[hidden\]/);
+  assert.match(css, /body\.space-ui-kit/);
+});
+
+test('each UI Kit lane mounter is registered and named in source', () => {
+  const lanes = readFileSync(join(root, 'site/assets/js/ui-kit/lanes.js'), 'utf8');
+  assert.match(lanes, /export async function mountFloaters/);
+  assert.match(lanes, /export async function mountInfinite/);
+  assert.match(lanes, /uiKitInfinite/);
+  assert.match(lanes, /export async function mountChrome/);
+  assert.match(lanes, /id="ui-kit-sidebar"/);
+  assert.match(lanes, /id="ui-kit-minimap"/);
+  assert.match(lanes, /id="ui-kit-bottom-bar"/);
+  assert.match(lanes, /id="ui-kit-filters"/);
+  assert.match(lanes, /id="ui-kit-thumb-field"/);
+  assert.match(lanes, /export async function mountWaves/);
+  assert.match(lanes, /Experiment 4/);
+  assert.match(lanes, /export async function mountKinetic/);
+  assert.match(lanes, /Tower/);
+  assert.match(lanes, /export async function mountVoxels/);
+  assert.match(lanes, /Codrops drop/);
+  assert.match(lanes, /export async function mountBloom/);
+  assert.match(lanes, /PixelateEffect\(\{ size: 10 \}\)/);
+  assert.match(lanes, /export async function mountSort/);
+  assert.match(lanes, /id="ui-kit-sort-enter"/);
+  assert.match(lanes, /Production focusOnMesh stays Tween/);
+  assert.doesNotMatch(lanes, /activateFocusOnObject/);
+  assert.match(lanes, /export async function mountFigma/);
+  assert.match(lanes, /label: 'Warp'/);
+  assert.match(lanes, /id="ui-kit-figma-glsl"/);
 });

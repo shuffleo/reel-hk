@@ -100,7 +100,7 @@ test('label HUD tiles preview muted video without becoming focus targets', () =>
   const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
   const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
   assert.match(main, /shouldAttachHtmlVideoPreview/);
-  assert.match(main, /#view-controls, #filter-controls, #navigation-controls, #hover-detail/);
+  assert.match(main, /#view-controls, #filter-controls, #navigation-controls, #hover-detail, #ui-kit-experiment-bar, #ui-kit-stage, #ui-kit-notes/);
   assert.match(main, /hoverDetailPreviewVideo/);
   assert.match(css, /\.hover-detail-thumbnail\s*\{[\s\S]*pointer-events:\s*auto;/);
   assert.match(css, /\.hover-detail-thumbnail-video\s*\{/);
