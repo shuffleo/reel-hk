@@ -115,6 +115,7 @@ async function main() {
       document.getElementById('viz-xy-axis')?.checked === true
       && document.getElementById('xy-axis-settings')?.hidden === false
     ), null, { timeout: 10000 });
+    await page.waitForTimeout(1600);
 
     await page.click('#filter-panel-toggle');
     await page.waitForSelector('#xy-axis-settings', { state: 'visible', timeout: 8000 });
@@ -143,6 +144,43 @@ async function main() {
     const before = uniqueSpread(await collectVideoPositions(page));
     if (before.unique < 20 || before.originCount > 5 || before.xSpan < 1 || before.ySpan < 1) {
       throw new Error(`XY thumbs stacked on origin: ${JSON.stringify(before)}`);
+    }
+    const overlap = await page.evaluate(() => {
+      const scene = window.__explorerScene;
+      const thumbs = [];
+      scene.traverse((object) => {
+        if (object.userData?.kind !== 'video' || !object.visible) return;
+        const hw = Number(object.userData.layoutFitHalfWidth ?? object.userData.fitHalfWidth);
+        const hh = Number(object.userData.layoutFitHalfHeight ?? object.userData.fitHalfHeight);
+        thumbs.push({
+          x: object.position.x,
+          y: object.position.y,
+          hw,
+          hh,
+        });
+      });
+      let max = 0;
+      for (let i = 0; i < thumbs.length; i += 1) {
+        for (let j = i + 1; j < thumbs.length; j += 1) {
+          const a = thumbs[i];
+          const b = thumbs[j];
+          const overlapW = Math.max(
+            0,
+            Math.min(a.x + a.hw, b.x + b.hw) - Math.max(a.x - a.hw, b.x - b.hw),
+          );
+          const overlapH = Math.max(
+            0,
+            Math.min(a.y + a.hh, b.y + b.hh) - Math.max(a.y - a.hh, b.y - b.hh),
+          );
+          const area = Math.min(4 * a.hw * a.hh, 4 * b.hw * b.hh);
+          const ratio = area > 0 ? (overlapW * overlapH) / area : 0;
+          if (ratio > max) max = ratio;
+        }
+      }
+      return { max, count: thumbs.length };
+    });
+    if (overlap.max > 0.4 + 1e-4) {
+      throw new Error(`XY thumbs overlap ${overlap.max} of AABB area (max 0.4)`);
     }
 
     await page.selectOption('#xy-axis-y', 'IP_BrtMed');

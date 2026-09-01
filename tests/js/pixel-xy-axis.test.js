@@ -6,9 +6,12 @@ import { fileURLToPath } from 'node:url';
 
 import {
   PIXEL_XY_DEFAULTS,
+  XY_AXIS_MAX_OVERLAP,
+  aabbOverlapRatio,
   applyXyCoordinates,
   humanizeFeatureSnake,
   normalizePixelXyAxes,
+  packXyPositions,
   pixelXyAxisLabel,
   populatePixelXyAxisSelects,
   readPixelXyAxes,
@@ -93,6 +96,92 @@ test('layoutNodes xy-axis uses coordinatesXy times scatterScale', () => {
   assert.deepEqual(laid[1].position, { x: 10, y: 10, z: -0.01 });
 });
 
+test('aabbOverlapRatio is intersection over thumb area', () => {
+  assert.equal(aabbOverlapRatio(0, 0, 10, 0, 2, 2), 0);
+  assert.equal(aabbOverlapRatio(0, 0, 0, 0, 2, 2), 1);
+  assert.equal(aabbOverlapRatio(2, 0, 0, 0, 2, 2), 0.5);
+});
+
+test('packXyPositions separates coincident thumbs to at most 40% overlap', () => {
+  const halfWidth = 3.2;
+  const halfHeight = 5.7;
+  const stacked = [
+    { id: 'a', position: { x: 0, y: 0, z: 0 } },
+    { id: 'b', position: { x: 0, y: 0, z: -0.01 } },
+  ];
+  const packed = packXyPositions(stacked, { halfWidth, halfHeight });
+  const ratio = aabbOverlapRatio(
+    packed[0].position.x,
+    packed[0].position.y,
+    packed[1].position.x,
+    packed[1].position.y,
+    halfWidth,
+    halfHeight,
+  );
+  assert.ok(ratio <= XY_AXIS_MAX_OVERLAP + 1e-6, `overlap ${ratio}`);
+  assert.ok(
+    packed[0].position.x !== packed[1].position.x
+    || packed[0].position.y !== packed[1].position.y,
+  );
+  const again = packXyPositions(stacked, { halfWidth, halfHeight });
+  assert.deepEqual(again[0].position, packed[0].position);
+  assert.deepEqual(again[1].position, packed[1].position);
+});
+
+test('packXyPositions keeps a dense cloud under 40% pairwise overlap', () => {
+  const halfWidth = 3.2;
+  const halfHeight = 5.7;
+  const positions = Array.from({ length: 20 }, (_, index) => ({
+    id: `n${index}`,
+    position: { x: (index % 4) * 0.2, y: Math.floor(index / 4) * 0.2, z: -index * 0.01 },
+  }));
+  const packed = packXyPositions(positions, { halfWidth, halfHeight });
+  for (let i = 0; i < packed.length; i += 1) {
+    for (let j = i + 1; j < packed.length; j += 1) {
+      const ratio = aabbOverlapRatio(
+        packed[i].position.x,
+        packed[i].position.y,
+        packed[j].position.x,
+        packed[j].position.y,
+        halfWidth,
+        halfHeight,
+      );
+      assert.ok(ratio <= XY_AXIS_MAX_OVERLAP + 1e-5, `pair ${i},${j} overlap ${ratio}`);
+    }
+  }
+});
+
+test('layoutNodes packs xy-axis when extents are provided and leaves scatter unpacked', () => {
+  const nodes = [
+    { id: 'a', coordinatesPixel2d: [0, 0], pixelFeatures: { IP_SatMed: 0, IP_PctVer: 0 } },
+    { id: 'b', coordinatesPixel2d: [0, 0], pixelFeatures: { IP_SatMed: 0, IP_PctVer: 0 } },
+  ];
+  applyXyCoordinates(nodes, 'IP_SatMed', 'IP_PctVer');
+  const scatter = layoutNodes(nodes, '2d-scatter', {
+    representation: 'video-pixel',
+    scale: 20,
+    halfWidth: 3.2,
+    halfHeight: 5.7,
+  });
+  assert.equal(scatter[0].position.x, scatter[1].position.x);
+  assert.equal(scatter[0].position.y, scatter[1].position.y);
+  const packed = layoutNodes(nodes, 'xy-axis', {
+    representation: 'video-pixel',
+    scale: 20,
+    halfWidth: 3.2,
+    halfHeight: 5.7,
+  });
+  const ratio = aabbOverlapRatio(
+    packed[0].position.x,
+    packed[0].position.y,
+    packed[1].position.x,
+    packed[1].position.y,
+    3.2,
+    5.7,
+  );
+  assert.ok(ratio <= XY_AXIS_MAX_OVERLAP + 1e-6, `layout overlap ${ratio}`);
+});
+
 test('xy-axis is Pixel-only and uses 20% thumbs with scatter spread', () => {
   assert.equal(isXyAxisLayout('xy-axis'), true);
   assert.equal(isXyAxisLayout('2d-scatter'), false);
@@ -121,6 +210,8 @@ test('XY Axis accordion and radio sit between Filter/Design and Scatter/Analysis
   assert.match(main, /writePixelXyAxes/);
   assert.match(main, /from '\.\/pixel-xy-axis\.js'/);
   assert.match(main, /xyAxisSettings\.hidden = viewState\.layout !== 'xy-axis'/);
+  assert.match(main, /options\.halfWidth = meshHalfWidth \* settings\.thumbnailScale/);
+  assert.match(main, /options\.halfHeight = meshHalfHeight \* settings\.thumbnailScale/);
   assert.match(main, /artifact\.featureNames\.map/);
   const xSelect = { options: [], replaceChildren() { this.options = []; }, append(option) { this.options.push(option); }, value: '' };
   const ySelect = { options: [], replaceChildren() { this.options = []; }, append(option) { this.options.push(option); }, value: '' };

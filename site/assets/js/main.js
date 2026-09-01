@@ -4355,6 +4355,27 @@ document.addEventListener('DOMContentLoaded', () => {
             horizontalSpacing: 40,
             verticalSpacing: 80,
         };
+        if (layout === 'xy-axis') {
+            options.halfWidth = meshHalfWidth * settings.thumbnailScale;
+            options.halfHeight = meshHalfHeight * settings.thumbnailScale;
+            options.itemHalves = new Map(
+                videoMeshes.map((mesh) => [
+                    objectLayoutId(mesh),
+                    {
+                        halfWidth: Number(
+                            mesh.userData.layoutFitHalfWidth
+                            ?? mesh.userData.fitHalfWidth
+                            ?? options.halfWidth,
+                        ),
+                        halfHeight: Number(
+                            mesh.userData.layoutFitHalfHeight
+                            ?? mesh.userData.fitHalfHeight
+                            ?? options.halfHeight,
+                        ),
+                    },
+                ]),
+            );
+        }
         if (layout === '2d-grid') {
             options.columns = settings.gridColumns;
             options.horizontalSpacing = settings.gridGap;
