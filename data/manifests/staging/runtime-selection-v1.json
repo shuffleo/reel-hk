@@ -3,18 +3,18 @@
   "selectionVersion": "runtime-selection-v1",
   "status": "approved",
   "sourceManifests": {
-    "video": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100",
+    "video": "f5cc2c02ba0f868ae162b706b094ae090097435320968ea33d7445e756e6f90b",
     "label": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
   },
   "artifacts": {
     "video2d": {
       "path": "assets/data/projections/video-2d-v1.json",
-      "sha256": "bd6278b9962423eb8bc7d268bac64e9353155a91ec7941a05ecc72da96a4e226",
-      "sourceManifestSha256": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100"
+      "sha256": "c7a37b06667cfd5a7bdaa9b60049871228fb5d783f0363eaabf073c5011c7aa8",
+      "sourceManifestSha256": "f5cc2c02ba0f868ae162b706b094ae090097435320968ea33d7445e756e6f90b"
     },
     "label2d": {
       "path": "assets/data/projections/label-2d-v1.json",
-      "sha256": "65ddac171fdc4a6c63bb4f3c6404ad7f2fd184f28267c6881cd9dc63e4024a62",
+      "sha256": "6996578e0936c00313d0b2feca88ee5948e027fc3bd7b43088dbb092e0bfeeae",
       "sourceManifestSha256": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
     },
     "labelEdges": {
@@ -24,13 +24,13 @@
     },
     "videoEdges": {
       "path": "assets/data/video-similarity-edges.v1.json",
-      "sha256": "5706271883bbfd0cd9877420057e6e15caa79b66038c1ea72360009d964dd41c",
-      "sourceManifestSha256": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100"
+      "sha256": "a0355662f908e815d1c0e451c8751d45dff41a9a1f8578f45004732069d41621",
+      "sourceManifestSha256": "f5cc2c02ba0f868ae162b706b094ae090097435320968ea33d7445e756e6f90b"
     }
   },
   "review": {
     "videoMethod": "t-SNE",
-    "labelMethod": "UMAP",
+    "labelMethod": "t-SNE",
     "edgeMetric": "cosine"
   }
 }

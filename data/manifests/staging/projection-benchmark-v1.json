@@ -6,43 +6,43 @@
       "space": "video",
       "method": "t-SNE",
       "path": "data/manifests/staging/projections/video-t-sne-2d-v1.json",
-      "sha256": "bd6278b9962423eb8bc7d268bac64e9353155a91ec7941a05ecc72da96a4e226",
+      "sha256": "c7a37b06667cfd5a7bdaa9b60049871228fb5d783f0363eaabf073c5011c7aa8",
       "metrics": {
-        "trustworthinessAt10": 0.8695962059620597,
-        "knnOverlapAt10": 0.4470000000000002
+        "trustworthinessAt10": 0.8659051490514905,
+        "knnOverlapAt10": 0.45049999999999996
       },
-      "sourceManifestSha256": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100"
+      "sourceManifestSha256": "f5cc2c02ba0f868ae162b706b094ae090097435320968ea33d7445e756e6f90b"
     },
     {
       "space": "video",
       "method": "UMAP",
       "path": "data/manifests/staging/projections/video-umap-2d-v1.json",
-      "sha256": "91ac2b88844b41ff6b188a3da7910d221f9e7a1efeb910a543f70276a3cf91f8",
+      "sha256": "0a706bac89c81c949a8f1748ec85db24a449b95bb8a2d88b8c06390003c45b6a",
       "metrics": {
-        "trustworthinessAt10": 0.8598048780487805,
-        "knnOverlapAt10": 0.42849999999999994
+        "trustworthinessAt10": 0.8602059620596206,
+        "knnOverlapAt10": 0.43799999999999994
       },
-      "sourceManifestSha256": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100"
+      "sourceManifestSha256": "f5cc2c02ba0f868ae162b706b094ae090097435320968ea33d7445e756e6f90b"
     },
     {
       "space": "video",
       "method": "PCA",
       "path": "data/manifests/staging/projections/video-pca-2d-v1.json",
-      "sha256": "6b68bb1a2101971d1d3ecda362b19aba95e2aa725bad3c7567630d287866d70e",
+      "sha256": "4d9917fcc172fa7a2e471ccebd5d84f4d4b3b713d3e798620444ded02d63fe04",
       "metrics": {
-        "trustworthinessAt10": 0.772,
-        "knnOverlapAt10": 0.23750000000000018
+        "trustworthinessAt10": 0.770539295392954,
+        "knnOverlapAt10": 0.253
       },
-      "sourceManifestSha256": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100"
+      "sourceManifestSha256": "f5cc2c02ba0f868ae162b706b094ae090097435320968ea33d7445e756e6f90b"
     },
     {
       "space": "label",
       "method": "t-SNE",
       "path": "data/manifests/staging/projections/label-t-sne-2d-v1.json",
-      "sha256": "ced231e9956ba904528fd666ba165625d439bccd83d7d52b958f9524d74c2f61",
+      "sha256": "6996578e0936c00313d0b2feca88ee5948e027fc3bd7b43088dbb092e0bfeeae",
       "metrics": {
-        "trustworthinessAt10": 0.7541316180108857,
-        "knnOverlapAt10": 0.3883720930232557
+        "trustworthinessAt10": 0.7311396998185717,
+        "knnOverlapAt10": 0.38139534883720927
       },
       "sourceManifestSha256": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
     },
@@ -50,10 +50,10 @@
       "space": "label",
       "method": "UMAP",
       "path": "data/manifests/staging/projections/label-umap-2d-v1.json",
-      "sha256": "65ddac171fdc4a6c63bb4f3c6404ad7f2fd184f28267c6881cd9dc63e4024a62",
+      "sha256": "7608933d7618fa3263bfd5f60c11b75814ec43392f1230a74d7da8d51119de0d",
       "metrics": {
-        "trustworthinessAt10": 0.7745010720765297,
-        "knnOverlapAt10": 0.43720930232558125
+        "trustworthinessAt10": 0.763928748144483,
+        "knnOverlapAt10": 0.43837209302325586
       },
       "sourceManifestSha256": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
     },
@@ -61,10 +61,10 @@
       "space": "label",
       "method": "PCA",
       "path": "data/manifests/staging/projections/label-pca-2d-v1.json",
-      "sha256": "8f3df5d5306a9270aeeacd13489e53b5d85e062a27405818341f2ac589580199",
+      "sha256": "677a48341dd35f10b73f48cfe20c7120b4fd011ba699b35b80818e1afb2bc570",
       "metrics": {
-        "trustworthinessAt10": 0.6723239320468415,
-        "knnOverlapAt10": 0.272093023255814
+        "trustworthinessAt10": 0.6735939303974929,
+        "knnOverlapAt10": 0.27325581395348836
       },
       "sourceManifestSha256": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c"
     }
