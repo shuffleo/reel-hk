@@ -2,7 +2,7 @@
 
 An exploratory artefact from the 20 July 2025 Réel 香港：油麻地 AI 遊 walking tour and workshop. It places 140 Recraft + Kling videos and 60 Human-captured participant videos in a joint Three.js image latent space using CLIP embeddings and t-SNE coordinates.
 
-The site provides four explicit coordinate spaces: Video Embedding, Pixel Information, Text Embedding, and BEAMS. Their coordinates and cosine scores remain separate and are not cross-comparable. **Analysis** is a layout of Pixel Information, not a fifth space. **UI Kit** is an empty-canvas space for rebuilding chrome later.
+The site provides four explicit coordinate spaces: Video Embedding, Pixel Information, Text Embedding, and BEAMS. Their coordinates and cosine scores remain separate and are not cross-comparable. **Analysis** is a layout of Pixel Information, not a fifth space. **UI Kit** is a fifth space with a compact experiment topbar (Floaters is an empty `#121212` canvas; named lanes are isolated prototypes). Morph/Fade stress tests leave UI Kit and land on Video Embedding.
 
 Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Analytics work and the ImagePlot still-image browser (v2.2). ImagePlot is a methodological reference only: its formulas were independently reimplemented for this repository’s committed thumbnails. ImagePlot itself is a still-image tool, not a video/text backend, and its UI was not copied.
 
@@ -11,10 +11,15 @@ Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Ana
 - Video Embedding, Pixel Information, Text Embedding, BEAMS, and UI Kit spaces
 - 3D, 2D Grid, and 2D Scatter layouts for embedding spaces
 - Pixel Information also has **XY Axis** (scatter of chosen ImagePlot `IP_*`
-  features; defaults X=`IP_SatMed`, Y=`IP_PctVer`) and **Analysis**: a 12-card
+  features; defaults X=`IP_SatMed`, Y=`IP_PctVer`; thumbs are 20% of unit mesh
+  size, packed so AABB overlap is at most 40%, with in-canvas axis lines and
+  animated dropdown changes) and **Analysis**: a 12-card
   Observable Plot grid
   (pinned `@observablehq/plot@0.6.17`; see
   [Plot getting started](https://observablehq.com/plot/getting-started))
+- UI Kit experiment bar: Floaters (empty), Infinite, Chrome, Voxels, Waves,
+  Kinetic, Bloom, Sort, Figma. Last lane in `ui.uiKitExperiment`. Infinite /
+  Waves / Kinetic can Morph or Fade onto Video Embedding 3D or 2D Scatter.
 - BEAMS Keyword and Video layouts (taxonomy grids; thumbs under keywords)
 - Orbit and direct mouse navigation (disabled on Analysis)
 - True separately reduced 2D Video, Pixel, and Text projections when selected
@@ -29,7 +34,7 @@ Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Ana
 - Same-space neighborhood links with configurable threshold and dimming
 - Per-space/layout visual settings persisted under `ui.viewSettings.v3`
 - Explore sidebar Filter and Design accordions with a sticky header
-- Welcome stills-gate: percent bar until JSON + thumbnails + 8×8 placeholders load, then Free explore / Guided tour / UI Kit; WebMs prefetch in the background via a `fetch` pool (one hover `<video>`)
+- Welcome stills-gate: the **0%** bar is visible before any download; buttons stay hidden until JSON + thumbnails + 8×8 placeholders load, then Free explore / Guided tour / UI Kit; WebMs prefetch in the background via a `fetch` pool (one hover `<video>`)
 - Hover HUD stable IDs for guided-tour anchoring
 - Focus mode: hero ≈ 80% of the topbar–HUD band, 1–3 related tiles ≈ 20% of the same band, CLOSEST VIDEO or CLOSEST LABEL header clamped into that band, similarity **badges** (no connector ribbons)
 - Hovered/playing mesh draws on top (`renderOrder` + `depthTest = false`)
