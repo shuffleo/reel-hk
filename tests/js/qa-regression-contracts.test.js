@@ -10,6 +10,7 @@ const workflow = readFileSync(join(root, '.github/workflows/test.yml'), 'utf8');
 const analysisUi = readFileSync(join(root, 'scripts/check_analysis_ui.mjs'), 'utf8');
 const hoverUi = readFileSync(join(root, 'scripts/check_hover_preview_ui.mjs'), 'utf8');
 const focusVideoUi = readFileSync(join(root, 'scripts/check_focus_video_ui.mjs'), 'utf8');
+const beamsUi = readFileSync(join(root, 'scripts/check_beams_hover_ui.mjs'), 'utf8');
 const pixelProjectionTest = readFileSync(
   join(root, 'tests/python/test_build_pixel_projection.py'),
   'utf8',
@@ -24,10 +25,15 @@ test('CI npm test stays unit-only; Playwright hover/analysis/focus must run as u
   assert.match(pkg.scripts['test:ui'], /test:focus-video-ui/);
   assert.equal(
     pkg.scripts['test:ci-ui'],
-    'npm run test:hover-ui && npm run test:analysis-ui && npm run test:focus-video-ui',
+    'npm run test:hover-ui && npm run test:analysis-ui && npm run test:focus-video-ui && npm run test:beams-ui',
   );
   assert.match(workflow, /npm run test:ci-ui/);
   assert.match(workflow, /playwright install --with-deps chromium/);
+  assert.match(pkg.scripts['test:ci-ui'], /test:beams-ui/);
+  assert.match(focusVideoUi, /focus-zoom-80/);
+  assert.match(focusVideoUi, /focus-zoom-1500/);
+  assert.match(beamsUi, /BEAMS Video thumbs overlapped/);
+  assert.match(hoverUi, /phy0001/);
 });
 
 test('analysis space-switch UI check leaves Pixel Analysis for Video and Text', () => {
@@ -45,6 +51,7 @@ test('hover preview interaction check moves the pointer and waits for playback',
   assert.match(hoverUi, /video\.currentTime > 0\.5/);
   assert.match(hoverUi, /!video\.paused/);
   assert.match(hoverUi, /Video Embedding after leaving Analysis/);
+  assert.match(hoverUi, /phy0001/);
   assert.match(welcomeLoad, /cache: 'no-store'/);
   assert.match(welcomeLoad, /Range: 'bytes=0-1'/);
   assert.doesNotMatch(welcomeLoad, /HTTP-cache video prefetch/);

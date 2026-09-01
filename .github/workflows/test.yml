@@ -43,5 +43,5 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
-      - name: Run hover, analysis space-switch, and focus UI checks
+      - name: Run hover, analysis, focus, and BEAMS UI checks
         run: npm run test:ci-ui

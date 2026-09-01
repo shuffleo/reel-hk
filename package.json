@@ -14,7 +14,7 @@
     "test:colorize-ui": "node scripts/check_colorize_ui.mjs",
     "test:analysis-ui": "node scripts/check_analysis_ui.mjs",
     "test:ui": "npm run test:hover-ui && npm run test:analysis-ui && npm run test:focus-video-ui && npm run test:focus-ui && npm run test:fit-ui && npm run test:colorize-ui && npm run test:beams-ui && npm run test:welcome-ui",
-    "test:ci-ui": "npm run test:hover-ui && npm run test:analysis-ui && npm run test:focus-video-ui",
+    "test:ci-ui": "npm run test:hover-ui && npm run test:analysis-ui && npm run test:focus-video-ui && npm run test:beams-ui",
     "test:beams-ui": "node scripts/check_beams_hover_ui.mjs",
     "test:fit-ui": "node scripts/check_fit_idempotent_ui.mjs",
     "test:tour-ui": "node scripts/check_guided_tour_ui.mjs",
