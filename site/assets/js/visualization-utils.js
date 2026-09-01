@@ -21,6 +21,7 @@ export const VIEW_SETTING_RANGES = Object.freeze({
   scatterScale: Object.freeze({ min: 0.5, max: 60, step: 0.5 }),
   beamsInterGridGap: Object.freeze({ min: 4, max: 96, step: 1 }),
   beamsWithinGridGap: Object.freeze({ min: 2, max: 96, step: 1 }),
+  beamsHeaderGap: Object.freeze({ min: 0, max: 96, step: 1 }),
   beamsTitleSize: Object.freeze({ min: 12, max: 64, step: 1 }),
   similarityThreshold: Object.freeze({ min: 0.25, max: 0.85, step: 0.01 }),
   similarityDim: Object.freeze({ min: 0, max: 1, step: 0.05 }),
@@ -210,6 +211,7 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       scatterScale: 45,
       beamsInterGridGap: 16,
       beamsWithinGridGap: 4,
+      beamsHeaderGap: 12,
       beamsTitleSize: 34,
       similarityThreshold: 0.61,
       similarityDim: 0.65,
@@ -222,6 +224,7 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       scatterScale: 45,
       beamsInterGridGap: 24,
       beamsWithinGridGap: 2,
+      beamsHeaderGap: 12,
       beamsTitleSize: 32,
       similarityThreshold: 0.61,
       similarityDim: 0.65,
@@ -705,6 +708,9 @@ export function layoutBeams(nodes, options = {}) {
   const headerHeight = Number.isFinite(options.headerHeight)
     ? options.headerHeight
     : 44;
+  const headerGap = Number.isFinite(options.headerGap)
+    ? options.headerGap
+    : verticalSpacing;
 
   const gridPlans = BEAMS_CODES.map((code) => {
     const group = nodes
@@ -748,7 +754,7 @@ export function layoutBeams(nodes, options = {}) {
       + Math.max(0, columns - 1) * horizontalSpacing;
     const contentHeight = rowHeights.reduce((total, value) => total + value, 0)
       + Math.max(0, rows - 1) * verticalSpacing;
-    const height = headerHeight + verticalSpacing + contentHeight;
+    const height = headerHeight + headerGap + contentHeight;
     return {
       code,
       group,
@@ -795,7 +801,7 @@ export function layoutBeams(nodes, options = {}) {
       columnCursor += width + horizontalSpacing;
     });
 
-    let rowCursor = topY - headerHeight - verticalSpacing;
+    let rowCursor = topY - headerHeight - headerGap;
     const rowCenters = grid.rowHeights.map((height) => {
       const center = rowCursor - height / 2;
       rowCursor -= height + verticalSpacing;

@@ -201,6 +201,11 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsTitleSize, 32);
   assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsInterGridGap, 24);
   assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsWithinGridGap, 2);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsHeaderGap, 12);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.keyword.beamsHeaderGap, 12);
+  assert.equal(VIEW_SETTING_RANGES.beamsHeaderGap.min, 0);
+  assert.equal(VIEW_SETTING_RANGES.beamsHeaderGap.max, 96);
+  assert.equal(VIEW_SETTING_RANGES.beamsHeaderGap.step, 1);
   assert.equal(viewSettingsKey('video-pixel', '2d-scatter'), 'video-pixel/2d-scatter');
   assert.equal(viewSettingsKey('beams', 'keyword'), 'beams/keyword');
   assert.deepEqual(viewSettingsFor('video', '2d-grid'), {
@@ -426,6 +431,49 @@ test('planViewTransition exposes BEAMS headers', () => {
   );
   assert.equal(videoTransition.headers.length, 5);
   assert.ok(videoTransition.positions.some((item) => item.id === 'b1:v1'));
+});
+
+test('BEAMS header gap separates titles from content without changing within-grid packing', () => {
+  const taxonomy = {
+    B: { nameZh: '信念', nameEn: 'Belief', labels: ['信仰'] },
+    E: { nameZh: '日常', nameEn: 'Everyday', labels: [] },
+    A: { nameZh: '藝術', nameEn: 'Arts', labels: [] },
+    M: { nameZh: '記憶', nameEn: 'Memories', labels: [] },
+    S: { nameZh: '主觀', nameEn: 'Subjective', labels: [] },
+  };
+  const result = layoutBeams(
+    [{ id: 'b1', text: '信仰', categoryCode: 'B' }],
+    {
+      taxonomy,
+      columns: 3,
+      horizontalSpacing: 2,
+      verticalSpacing: 2,
+      headerGap: 12,
+      headerHeight: 20,
+      itemSizes: { b1: { width: 10, height: 8 } },
+      stacks: {
+        b1: [
+          { id: 'v1', videoId: 'v1', width: 6, height: 10 },
+          { id: 'v2', videoId: 'v2', width: 6, height: 10 },
+        ],
+      },
+    },
+  );
+  const header = result.headers.find((item) => item.code === 'B');
+  const label = result.items[0];
+  const headerBottom = header.position.y - header.height / 2;
+  const labelTop = label.position.y + label.height / 2;
+  assert.ok(labelTop <= headerBottom);
+  assert.ok(Math.abs(headerBottom - labelTop - 12) < 1e-6);
+  const thumbs = result.stackItems.filter((item) => item.videoId);
+  assert.equal(thumbs.length, 2);
+  const sameRow = Math.abs(thumbs[0].position.y - thumbs[1].position.y) < 1e-6;
+  assert.ok(sameRow);
+  const gap = Math.abs(
+    (thumbs[0].position.x + thumbs[0].width / 2)
+    - (thumbs[1].position.x - thumbs[1].width / 2),
+  );
+  assert.ok(Math.abs(gap - 2) < 1e-6);
 });
 
 test('BEAMS Video layout wraps matching thumbs under each keyword', () => {

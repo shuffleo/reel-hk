@@ -176,6 +176,10 @@ test('BEAMS titles fade after the existing label transition', () => {
   assert.match(html, /beams-title-size-value"[^>]*>34px/);
   assert.match(html, /beams-inter-gap-value"[^>]*>16</);
   assert.match(main, /options\.headerHeight = settings\.beamsTitleSize \* 2/);
+  assert.match(main, /options\.headerGap = Number\.isFinite\(settings\.beamsHeaderGap\)/);
+  assert.match(html, /id="beams-header-gap-slider"/);
+  assert.match(html, /id="beams-header-gap-control"/);
+  assert.match(main, /beamsHeaderGapControl\.hidden = !isBeamsVideoLayout\(\)/);
   assert.match(html, /id="mode-beams"/);
   assert.match(html, /id="viz-keyword"/);
   assert.match(html, /value="video"/);

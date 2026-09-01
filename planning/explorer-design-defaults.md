@@ -62,8 +62,9 @@ Changed in this iteration only (user-given values):
 |---|---|---|
 | `FOCUS_PRESENTATION_SCREEN.centerViewportFraction` | `0.8` of topbar–HUD usable band | focus hero |
 | `FOCUS_PRESENTATION_SCREEN.relatedViewportFraction` | `0.2` of the same band | 1–3 related tiles |
+| `beams.keyword.beamsHeaderGap` / `beams.video.beamsHeaderGap` | `12` | title-to-content only; within-grid stays `2` on Video |
 
-Hero and related fractions apply to the CSS band from `#view-controls` bottom to `#hover-detail` / `.hover-detail-gradient` top, not the full window. `CLOSEST VIDEO` / `CLOSEST LABEL` stays inside that band.
+Hero and related fractions apply to the CSS band from `#view-controls` bottom to `#hover-detail` / `.hover-detail-gradient` top, not the full window. `CLOSEST VIDEO` / `CLOSEST LABEL` stays inside that band. `beamsHeaderGap` is the category-title-to-content gap; it does **not** replace `beamsWithinGridGap`.
 
 `analysis` is a layout of `video-pixel` only. It stores a complete
 `viewSettingsFor` object so the key stays uniform; those sliders are hidden

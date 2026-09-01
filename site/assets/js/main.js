@@ -262,6 +262,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const beamsInterGapValue = document.getElementById('beams-inter-gap-value');
     const beamsWithinGapSlider = document.getElementById('beams-within-gap-slider');
     const beamsWithinGapValue = document.getElementById('beams-within-gap-value');
+    const beamsHeaderGapControl = document.getElementById('beams-header-gap-control');
+    const beamsHeaderGapSlider = document.getElementById('beams-header-gap-slider');
+    const beamsHeaderGapValue = document.getElementById('beams-header-gap-value');
     const filterControls = document.getElementById('filter-controls');
     const filterControlsContent = document.getElementById('filter-controls-content');
     const filterPanelToggle = document.getElementById('filter-panel-toggle');
@@ -495,6 +498,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (beamsWithinGapSlider) {
             beamsWithinGapSlider.value = String(settings.beamsWithinGridGap);
             beamsWithinGapValue.textContent = String(settings.beamsWithinGridGap);
+        }
+        if (
+            beamsHeaderGapSlider
+            && Number.isFinite(settings.beamsHeaderGap)
+        ) {
+            beamsHeaderGapSlider.value = String(settings.beamsHeaderGap);
+            beamsHeaderGapValue.textContent = String(settings.beamsHeaderGap);
         }
         if (
             beamsTitleSizeSlider
@@ -1968,6 +1978,9 @@ document.addEventListener('DOMContentLoaded', () => {
         scatterSettingsGroup.hidden = viewState.layout !== '2d-scatter';
         if (beamsSettingsGroup) {
             beamsSettingsGroup.hidden = !isTaxonomyLayout(viewState.layout);
+        }
+        if (beamsHeaderGapControl) {
+            beamsHeaderGapControl.hidden = !isBeamsVideoLayout();
         }
         if (embeddingLayoutOptions) {
             embeddingLayoutOptions.hidden = viewState.representation === 'beams';
@@ -3973,6 +3986,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
+        if (beamsHeaderGapSlider) {
+            beamsHeaderGapSlider.addEventListener('input', (event) => {
+                updateActiveViewSetting('beamsHeaderGap', event.target.value);
+                if (isTaxonomyLayout(viewState.layout)) {
+                    transformView(viewState.layout, { animate: false, fitAnimate: false });
+                }
+            });
+        }
         if (beamsTitleSizeSlider) {
             beamsTitleSizeSlider.addEventListener('input', (event) => {
                 updateActiveViewSetting('beamsTitleSize', event.target.value);
@@ -4250,6 +4271,9 @@ document.addEventListener('DOMContentLoaded', () => {
             options.verticalSpacing = settings.beamsWithinGridGap;
             options.interGridGap = settings.beamsInterGridGap;
             options.headerHeight = settings.beamsTitleSize * 2;
+            options.headerGap = Number.isFinite(settings.beamsHeaderGap)
+                ? settings.beamsHeaderGap
+                : settings.beamsWithinGridGap;
             options.taxonomy = beamsTaxonomy;
             options.itemSizes = new Map(
                 labelSprites.map((object) => [
