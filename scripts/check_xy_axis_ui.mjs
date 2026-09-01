@@ -141,6 +141,16 @@ async function main() {
       return count >= 50;
     }, null, { timeout: 15000 });
 
+    await page.waitForFunction(() => {
+      const scene = window.__explorerScene;
+      if (!scene) return false;
+      let overlay = false;
+      scene.traverse((object) => {
+        if (object.name === 'xyAxisGroup' && object.children.length > 0) overlay = true;
+      });
+      return overlay;
+    }, null, { timeout: 8000 });
+
     const before = uniqueSpread(await collectVideoPositions(page));
     if (before.unique < 20 || before.originCount > 5 || before.xSpan < 1 || before.ySpan < 1) {
       throw new Error(`XY thumbs stacked on origin: ${JSON.stringify(before)}`);
@@ -217,6 +227,17 @@ async function main() {
       document.getElementById('viz-2d-scatter')?.checked === true
       && document.getElementById('xy-axis-settings')?.hidden === true
     ), null, { timeout: 8000 });
+    const scatterOverlay = await page.evaluate(() => {
+      const scene = window.__explorerScene;
+      let count = 0;
+      scene?.traverse((object) => {
+        if (object.name === 'xyAxisGroup') count += object.children.length;
+      });
+      return count;
+    });
+    if (scatterOverlay > 0) {
+      throw new Error(`XY overlay stayed on scatter (${scatterOverlay} children)`);
+    }
 
     await page.locator('label[for="viz-analysis"]').click();
     await page.waitForSelector('#analysis-panel', { state: 'visible', timeout: 15000 });

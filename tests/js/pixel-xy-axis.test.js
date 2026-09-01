@@ -9,6 +9,8 @@ import {
   XY_AXIS_MAX_OVERLAP,
   aabbOverlapRatio,
   applyXyCoordinates,
+  featureTickValues,
+  formatXyTick,
   humanizeFeatureSnake,
   normalizePixelXyAxes,
   packXyPositions,
@@ -16,6 +18,7 @@ import {
   populatePixelXyAxisSelects,
   readPixelXyAxes,
   writePixelXyAxes,
+  xyAxisOverlayGeometry,
   xyCoordinatesForVideos,
 } from '../../site/assets/js/pixel-xy-axis.js';
 import {
@@ -212,6 +215,9 @@ test('XY Axis accordion and radio sit between Filter/Design and Scatter/Analysis
   assert.match(main, /xyAxisSettings\.hidden = viewState\.layout !== 'xy-axis'/);
   assert.match(main, /options\.halfWidth = meshHalfWidth \* settings\.thumbnailScale/);
   assert.match(main, /options\.halfHeight = meshHalfHeight \* settings\.thumbnailScale/);
+  assert.match(main, /xyAxisGroup\.name = 'xyAxisGroup'/);
+  assert.match(main, /function clearXyAxisOverlay/);
+  assert.match(main, /function renderXyAxisOverlay/);
   assert.match(main, /artifact\.featureNames\.map/);
   const xSelect = { options: [], replaceChildren() { this.options = []; }, append(option) { this.options.push(option); }, value: '' };
   const ySelect = { options: [], replaceChildren() { this.options = []; }, append(option) { this.options.push(option); }, value: '' };
@@ -219,4 +225,34 @@ test('XY Axis accordion and radio sit between Filter/Design and Scatter/Analysis
   assert.equal(xSelect.value, 'IP_SatMed');
   assert.equal(ySelect.value, 'IP_PctVer');
   assert.equal(xSelect.options[1].textContent, 'IP_PctVer — pct vertical');
+});
+
+test('xyAxisOverlayGeometry frames packed AABB with feature min/mid/max ticks', () => {
+  assert.equal(formatXyTick(12.34), '12.3');
+  assert.deepEqual(
+    featureTickValues([
+      { pixelFeatures: { IP_SatMed: 0 } },
+      { pixelFeatures: { IP_SatMed: 10 } },
+    ], 'IP_SatMed'),
+    { min: 0, mid: 5, max: 10 },
+  );
+  const overlay = xyAxisOverlayGeometry(
+    [
+      { id: 'a', position: { x: -10, y: -4, z: 0 } },
+      { id: 'b', position: { x: 10, y: 6, z: 0 } },
+    ],
+    {
+      xCaption: pixelXyAxisLabel('IP_SatMed'),
+      yCaption: pixelXyAxisLabel('IP_PctVer'),
+      xTicks: { min: 0, mid: 5, max: 10 },
+      yTicks: { min: 1, mid: 2, max: 3 },
+    },
+  );
+  assert.equal(overlay.xLine.start.y, -4);
+  assert.equal(overlay.xLine.end.x, 10);
+  assert.equal(overlay.yLine.end.y, 6);
+  assert.deepEqual(overlay.xTicks.map((tick) => tick.label), ['0.00', '5.00', '10.0']);
+  assert.equal(overlay.xCaption.label, 'IP_SatMed — saturation median');
+  assert.equal(overlay.yCaption.label, 'IP_PctVer — pct vertical');
+  assert.ok(overlay.fitItems.length >= 4);
 });
