@@ -203,11 +203,46 @@ def build_pixel_artifacts(
     edges_path.write_text(
         json.dumps(edge_artifact, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    return {
+    paths = {
         "projection": projection_path,
         "projection3d": projection_3d_path,
         "edges": edges_path,
     }
+    if output_root is None:
+        update_index_manifest(root, paths, source_hash)
+    return paths
+
+
+def update_index_manifest(
+    root: Path,
+    paths: dict[str, Path],
+    source_hash: str,
+) -> None:
+    manifest_path = root / "site/assets/data/index-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    source_manifests = manifest.setdefault("sourceManifests", {})
+    source_manifests["videoPixel"] = source_hash
+    artifacts = manifest.setdefault("artifacts", {})
+    artifacts["videoPixelEdges"] = {
+        "path": "assets/data/video-pixel-similarity-edges.v1.json",
+        "sha256": sha256_file(paths["edges"]),
+        "sourceManifestSha256": source_hash,
+    }
+    projections = manifest.setdefault("projections", {})
+    projections["videoPixel2d"] = {
+        "path": "assets/data/projections/video-pixel-2d-v1.json",
+        "sha256": sha256_file(paths["projection"]),
+        "sourceManifestSha256": source_hash,
+    }
+    projections["videoPixel3d"] = {
+        "path": "assets/data/projections/video-pixel-3d-v1.json",
+        "sha256": sha256_file(paths["projection3d"]),
+        "sourceManifestSha256": source_hash,
+    }
+    manifest_path.write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

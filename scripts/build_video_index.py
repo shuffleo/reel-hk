@@ -526,7 +526,15 @@ def build_video_artifacts(root: Path) -> None:
     }
     write_json(root / "data/manifests/video-embeddings-v2.json", embedding_manifest)
     write_json(root / "data/manifests/video-vector-space-v2.json", vector_manifest)
-    write_json(root / "site/assets/data/video-index.v2.json", public_records)
+    video_index_path = root / "site/assets/data/video-index.v2.json"
+    write_json(video_index_path, public_records)
+    manifest_path = root / "site/assets/data/index-manifest.json"
+    manifest = read_json(manifest_path)
+    manifest.setdefault("artifacts", {})["video"] = {
+        "path": "assets/data/video-index.v2.json",
+        "sha256": sha256_file(video_index_path),
+    }
+    write_json(manifest_path, manifest)
     print(f"Built joint visual index for {len(public_records)} assets.")
 
 

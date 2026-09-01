@@ -520,6 +520,20 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
     )
 
 
+def update_index_manifest(root: Path, sidecar_bytes: bytes) -> None:
+    manifest_path = root / "site/assets/data/index-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    artifacts = manifest.setdefault("artifacts", {})
+    artifacts["imageplotFeatures"] = {
+        "path": "assets/data/imageplot-features.v1.json",
+        "sha256": hashlib.sha256(sidecar_bytes).hexdigest(),
+    }
+    manifest_path.write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
+
 def validate_public_sidecar(
     sidecar: dict[str, Any],
     expected_ids: set[str],
@@ -596,6 +610,7 @@ def run_extraction(root: Path = ROOT) -> dict[str, Path]:
     errors = validate_public_sidecar(sidecar, expected_ids)
     if errors:
         raise ValueError("\n".join(errors))
+    update_index_manifest(root, public_path.read_bytes())
     return {
         "csv": csv_path,
         "analysis": analysis_path,

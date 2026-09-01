@@ -205,15 +205,30 @@ def _prepare_staged_data(
 
     manifest_path = staged_data / "index-manifest.json"
     manifest = read_json(manifest_path)
-    manifest["sourceManifests"] = selection["sourceManifests"]
+    existing_source = manifest.get("sourceManifests") if isinstance(manifest.get("sourceManifests"), dict) else {}
+    manifest["sourceManifests"] = {
+        **({
+            "videoPixel": existing_source["videoPixel"],
+        } if isinstance(existing_source.get("videoPixel"), str) else {}),
+        **selection["sourceManifests"],
+    }
+    existing_projections = manifest.get("projections") if isinstance(manifest.get("projections"), dict) else {}
+    pixel_projections = {
+        name: existing_projections[name]
+        for name in ("videoPixel2d", "videoPixel3d")
+        if isinstance(existing_projections.get(name), dict)
+    }
     manifest["projections"] = {
-        name: {
-            "path": item["path"],
-            "sha256": item["sha256"],
-            "sourceManifestSha256": item["sourceManifestSha256"],
-        }
-        for name, item in selection["artifacts"].items()
-        if name in {"video2d", "label2d"}
+        **pixel_projections,
+        **{
+            name: {
+                "path": item["path"],
+                "sha256": item["sha256"],
+                "sourceManifestSha256": item["sourceManifestSha256"],
+            }
+            for name, item in selection["artifacts"].items()
+            if name in {"video2d", "label2d"}
+        },
     }
     manifest.setdefault("artifacts", {})["labelEdges"] = {
         "path": selection["artifacts"]["labelEdges"]["path"],
