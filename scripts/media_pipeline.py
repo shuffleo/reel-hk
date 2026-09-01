@@ -46,7 +46,7 @@ FIRST_FRAME_SETTINGS = {
     "height": 455,
     "filter": (
         "scale=256:455:force_original_aspect_ratio=decrease,"
-        "pad=256:455:(ow-iw)/2:(oh-ih)/2,format=rgb24"
+        "format=rgb24"
     ),
     "jpegQuality": 2,
 }
@@ -290,6 +290,94 @@ def first_frame_command(source: Path, output: Path) -> list[str]:
     ]
 
 
+def first_frame_fits_max_box(width: Any, height: Any) -> bool:
+    return (
+        isinstance(width, int)
+        and isinstance(height, int)
+        and 1 <= width <= FIRST_FRAME_SETTINGS["width"]
+        and 1 <= height <= FIRST_FRAME_SETTINGS["height"]
+    )
+
+
+def _black_run_rows(image: Any, *, from_top: bool, thresh: int = 12) -> int:
+    gray = image.convert("L")
+    width, height = gray.size
+    pixels = gray.load()
+    rows = range(height) if from_top else range(height - 1, -1, -1)
+    run = 0
+    step = max(1, width // 32)
+    for y in rows:
+        mean = sum(pixels[x, y] for x in range(0, width, step)) / (width // step)
+        if mean < thresh:
+            run += 1
+        else:
+            break
+    return run
+
+
+def _black_run_cols(image: Any, *, from_left: bool, thresh: int = 12) -> int:
+    gray = image.convert("L")
+    width, height = gray.size
+    pixels = gray.load()
+    cols = range(width) if from_left else range(width - 1, -1, -1)
+    run = 0
+    step = max(1, height // 32)
+    for x in cols:
+        mean = sum(pixels[x, y] for y in range(0, height, step)) / (height // step)
+        if mean < thresh:
+            run += 1
+        else:
+            break
+    return run
+
+
+def crop_letterbox_bands(image: Any, *, thresh: int = 12):
+    """Crop uniform black rows/columns from a still. No fill."""
+    top = _black_run_rows(image, from_top=True, thresh=thresh)
+    bottom = _black_run_rows(image, from_top=False, thresh=thresh)
+    left = _black_run_cols(image, from_left=True, thresh=thresh)
+    right = _black_run_cols(image, from_left=False, thresh=thresh)
+    if top == 0 and bottom == 0 and left == 0 and right == 0:
+        return image, False
+    remaining_width = image.width - left - right
+    remaining_height = image.height - top - bottom
+    if remaining_width < 1 or remaining_height < 1:
+        return image, False
+    cropped = image.crop((left, top, image.width - right, image.height - bottom))
+    return cropped, True
+
+
+def crop_committed_human_thumbnails(root: Path = ROOT, *, thresh: int = 12) -> list[str]:
+    """Crop top/bottom black bands from committed Human JPEGs when media/ is absent."""
+    from PIL import Image  # type: ignore
+
+    thumbs = root / "site/assets/images/thumbnails/participants"
+    changed: list[str] = []
+    for path in sorted(thumbs.glob("*.jpg")):
+        with Image.open(path) as image:
+            rgb = image.convert("RGB")
+            cropped, did_crop = crop_letterbox_bands(rgb, thresh=thresh)
+            if not did_crop:
+                continue
+            payload = cropped.copy()
+        payload.save(path, format="JPEG", quality=95, optimize=True)
+        changed.append(path.name)
+    return changed
+
+
+def refresh_first_frame_manifest_from_public_thumbs(root: Path = ROOT) -> None:
+    manifest_path = root / "data/manifests/participant-first-frames.json"
+    manifest = read_json(manifest_path)
+    manifest["frameSettings"] = dict(FIRST_FRAME_SETTINGS)
+    for record in manifest["records"]:
+        public_path = root / record["publicThumbnailPath"]
+        image_info = validate_first_frame_image(public_path)
+        record["settings"] = dict(FIRST_FRAME_SETTINGS)
+        record["imageHash"] = sha256_file(public_path)
+        record.update(image_info)
+    write_json(manifest_path, manifest)
+
+
 def validate_first_frame_image(path: Path) -> dict[str, Any]:
     try:
         from PIL import Image, ImageStat  # type: ignore
@@ -336,10 +424,7 @@ def extract_first_frame(source: Path, output: Path) -> dict[str, Any]:
         if not temporary_path.is_file() or temporary_path.stat().st_size == 0:
             raise RuntimeError(f"ffmpeg produced no first frame: {source}")
         image_info = validate_first_frame_image(temporary_path)
-        if (
-            image_info["width"] != FIRST_FRAME_SETTINGS["width"]
-            or image_info["height"] != FIRST_FRAME_SETTINGS["height"]
-        ):
+        if not first_frame_fits_max_box(image_info["width"], image_info["height"]):
             raise RuntimeError(f"unexpected first-frame dimensions: {source}")
         temporary_path.replace(output)
         return image_info

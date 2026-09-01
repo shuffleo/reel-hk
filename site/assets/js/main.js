@@ -1,5 +1,6 @@
 import {
     buildMediaUrl,
+    cacheBustedThumbnailPath,
     validateAssetRecord,
     validateLabelRecord,
 } from './asset-utils.js';
@@ -673,6 +674,11 @@ document.addEventListener('DOMContentLoaded', () => {
         ) {
             hoverPreviewMesh.material.map = hoverPreviewMesh.userData.thumbnailTexture;
             hoverPreviewMesh.material.needsUpdate = true;
+            const restored = hoverPreviewMesh;
+            applyVideoMeshAspect(restored, restored.userData.thumbnailTexture.image, {
+                updateLayoutFit: false,
+                presentHoverScale: false,
+            });
         }
         if (hoverPreviewTexture) {
             hoverPreviewTexture.dispose();
@@ -747,9 +753,10 @@ document.addEventListener('DOMContentLoaded', () => {
             mesh.material.needsUpdate = true;
             hoverPreviewAttached = true;
             if (shouldApplyHoverSourceAspect({
-                hasThumbnailTexture: Boolean(mesh.userData.thumbnailTexture),
+                videoWidth: video.videoWidth,
+                videoHeight: video.videoHeight,
             })) {
-                applyVideoMeshAspect(mesh, video);
+                applyVideoMeshAspect(mesh, video, { updateLayoutFit: false });
             }
         };
 
@@ -1507,7 +1514,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 return {
                     ...video,
                     videoPath: buildMediaUrl(SITE_CONFIG.r2BaseUrl, video.r2Key),
-                    thumbnailPath: video.thumbnail,
+                    thumbnailPath: cacheBustedThumbnailPath(
+                        video.thumbnail,
+                        artifacts?.thumbnailPlaceholders?.sha256,
+                    ),
                 };
             });
             labels = labelData.map(label => {
@@ -3206,18 +3216,41 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function applyVideoMeshAspect(mesh, source) {
+    function presentHoverFocusScale(mesh) {
+        if (!mesh) return;
+        if (focusActive) {
+            if (mesh === hoveredMesh) {
+                mesh.scale.copy(
+                    mesh.userData.focusBaseScale ?? mesh.userData.baseScale,
+                ).multiplyScalar(1.12);
+            }
+            return;
+        }
+        if (mesh === highlightedMesh) {
+            mesh.scale.copy(mesh.userData.baseScale).multiplyScalar(1.2);
+        }
+    }
+
+    function applyVideoMeshAspect(mesh, source, {
+        updateLayoutFit = true,
+        presentHoverScale = true,
+    } = {}) {
         const imageAspect = imageAspectFromSource(source);
         if (imageAspect == null) return;
         const next = unitScaleForImageAspect(imageAspect, meshHalfWidth / meshHalfHeight);
         mesh.userData.unitScale = new THREE.Vector3(next.x, next.y, next.z);
-        const layoutScalar = Number.isFinite(mesh.userData.layoutWorldScalar)
-            && mesh.userData.layoutWorldScalar > 0
-            ? mesh.userData.layoutWorldScalar
-            : (mesh.userData.thumbnailScale ?? 1);
-        mesh.userData.layoutFitHalfWidth = meshHalfWidth * next.x * layoutScalar;
-        mesh.userData.layoutFitHalfHeight = meshHalfHeight * next.y * layoutScalar;
+        if (updateLayoutFit) {
+            const layoutScalar = Number.isFinite(mesh.userData.layoutWorldScalar)
+                && mesh.userData.layoutWorldScalar > 0
+                ? mesh.userData.layoutWorldScalar
+                : (mesh.userData.thumbnailScale ?? 1);
+            mesh.userData.layoutFitHalfWidth = meshHalfWidth * next.x * layoutScalar;
+            mesh.userData.layoutFitHalfHeight = meshHalfHeight * next.y * layoutScalar;
+        }
         applyVideoMeshWorldScale(mesh, mesh.userData.worldScalar, { updateLayoutFit: false });
+        if (presentHoverScale) {
+            presentHoverFocusScale(mesh);
+        }
     }
 
     function createVideoMeshes() {

@@ -68,10 +68,18 @@ test('stale empty-src load errors do not cancel the next hover preview', () => {
   }), false);
 });
 
-test('hover keeps the thumbnail silhouette once the still has loaded', () => {
-  assert.equal(shouldApplyHoverSourceAspect({ hasThumbnailTexture: true }), false);
-  assert.equal(shouldApplyHoverSourceAspect({ hasThumbnailTexture: false }), true);
-  assert.equal(shouldApplyHoverSourceAspect({}), true);
+test('hover applies WebM pixel aspect even when a still texture exists', () => {
+  assert.equal(shouldApplyHoverSourceAspect({
+    videoWidth: 480,
+    videoHeight: 640,
+  }), true);
+  assert.equal(shouldApplyHoverSourceAspect({
+    hasThumbnailTexture: true,
+    videoWidth: 480,
+    videoHeight: 640,
+  }), true);
+  assert.equal(shouldApplyHoverSourceAspect({ videoWidth: 0, videoHeight: 640 }), false);
+  assert.equal(shouldApplyHoverSourceAspect({}), false);
 });
 
 test('HTML HUD previews attach only for the current video request', () => {
@@ -215,5 +223,7 @@ test('hover-to-play is a Playwright mouse interaction, not a unit-only stub', ()
   assert.match(script, /label\[for="viz-analysis"\]/);
   assert.match(script, /label\[for="mode-video"\]/);
   assert.match(script, /after leaving Analysis/);
+  assert.match(script, /Hover preview stretched WebM/);
+  assert.match(script, /padded still/);
 });
 

@@ -45,6 +45,11 @@ test('hover preview interaction check moves the pointer and waits for playback',
   assert.match(hoverUi, /video\.currentTime > 0\.5/);
   assert.match(hoverUi, /!video\.paused/);
   assert.match(hoverUi, /Video Embedding after leaving Analysis/);
+  assert.match(hoverUi, /phy0001/);
+  assert.match(hoverUi, /Hover preview stretched WebM/);
+  assert.match(hoverUi, /padded still/);
+  assert.match(main, /cacheBustedThumbnailPath/);
+  assert.match(main, /videoWidth: video.videoWidth/);
   assert.match(welcomeLoad, /cache: 'no-store'/);
   assert.match(welcomeLoad, /Range: 'bytes=0-1'/);
   assert.doesNotMatch(welcomeLoad, /HTTP-cache video prefetch/);

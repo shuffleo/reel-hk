@@ -82,14 +82,84 @@ async function projectedVideoPoints(page) {
   });
 }
 
-async function hoverVideoUntilPlaying(page, { label = 'video thumbnail' } = {}) {
-  const points = await projectedVideoPoints(page);
-  const candidates = points.length > 0
-    ? points.slice(0, 16)
-    : null;
+async function frameVideoById(page, videoId) {
+  return page.evaluate((id) => {
+    const camera = window.__orbitControls?.object;
+    const controls = window.__orbitControls;
+    const scene = window.__explorerScene;
+    if (!camera || !controls || !scene) return null;
+    let mesh = null;
+    scene.traverse((object) => {
+      if (object.userData?.kind === 'video' && object.userData?.id === id) {
+        mesh = object;
+      }
+    });
+    if (!mesh) return null;
+    controls.autoRotate = false;
+    controls.enableDamping = false;
+    controls.target.copy(mesh.position);
+    camera.position.set(mesh.position.x, mesh.position.y, mesh.position.z + 90);
+    camera.updateMatrixWorld();
+    controls.update();
+    const projected = mesh.position.clone().project(camera);
+    const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
+    const y = (-projected.y * 0.5 + 0.5) * window.innerHeight;
+    window.__hoverMeshes ??= new Map();
+    window.__hoverMeshes.set(id, mesh);
+    return {
+      id,
+      x,
+      y,
+      scale: { x: mesh.scale.x, y: mesh.scale.y, z: mesh.scale.z },
+      unitScale: mesh.userData.unitScale
+        ? {
+          x: mesh.userData.unitScale.x,
+          y: mesh.userData.unitScale.y,
+          z: mesh.userData.unitScale.z,
+        }
+        : null,
+    };
+  }, videoId);
+}
+
+async function hoverVideoUntilPlaying(page, {
+  label = 'video thumbnail',
+  videoId = null,
+  forceDefaultPlane = false,
+} = {}) {
   let hoverPoint = null;
 
-  if (candidates) {
+  if (videoId) {
+    const framed = await frameVideoById(page, videoId);
+    if (!framed) {
+      throw new Error(`Could not locate ${videoId} in the scene`);
+    }
+    if (forceDefaultPlane) {
+      await page.evaluate((id) => {
+        const mesh = window.__hoverMeshes?.get(id);
+        if (!mesh) return;
+        // Simulate a padded 256×455 still so playback must re-aspect from the WebM.
+        mesh.userData.unitScale.set(1, 1, 1);
+        const scalar = mesh.userData.worldScalar || 1;
+        mesh.userData.baseScale.set(scalar, scalar, scalar);
+        mesh.scale.copy(mesh.userData.baseScale);
+      }, videoId);
+    }
+    await page.mouse.move(framed.x, framed.y);
+    await page.waitForTimeout(80);
+    const hit = await page.evaluate(() => window.__hoverHit);
+    if (hit?.kind !== 'video' || hit.id !== videoId) {
+      throw new Error(`Could not hover ${videoId}: hit=${JSON.stringify(hit)}`);
+    }
+    hoverPoint = { x: framed.x, y: framed.y, hit };
+  }
+
+  const points = hoverPoint ? null : await projectedVideoPoints(page);
+  const candidates = points && points.length > 0
+    ? points.slice(0, 16)
+    : null;
+
+  if (!hoverPoint && candidates) {
     for (const point of candidates) {
       await page.mouse.move(point.x, point.y);
       await page.waitForTimeout(80);
@@ -99,7 +169,7 @@ async function hoverVideoUntilPlaying(page, { label = 'video thumbnail' } = {}) 
         break;
       }
     }
-  } else {
+  } else if (!hoverPoint) {
     for (let y = 100; y < 700 && !hoverPoint; y += 20) {
       for (let x = 40; x < 640 && !hoverPoint; x += 20) {
         await page.mouse.move(x, y);
@@ -167,7 +237,9 @@ async function hoverVideoUntilPlaying(page, { label = 'video thumbnail' } = {}) 
 
   const scaleAfter = await page.evaluate((id) => {
     const mesh = window.__hoverMeshes?.get(id);
+    const video = window.__hoverPreviewVideo;
     if (!mesh) return null;
+    const planeAspect = 256 / 455;
     return {
       scale: { x: mesh.scale.x, y: mesh.scale.y, z: mesh.scale.z },
       unitScale: {
@@ -175,18 +247,22 @@ async function hoverVideoUntilPlaying(page, { label = 'video thumbnail' } = {}) 
         y: mesh.userData.unitScale.y,
         z: mesh.userData.unitScale.z,
       },
+      videoWidth: video?.videoWidth ?? 0,
+      videoHeight: video?.videoHeight ?? 0,
+      planeAspect,
     };
   }, hoverPoint.hit.id);
   if (!scaleAfter) {
     throw new Error(`Could not read thumbnail scale after hover preview (${label})`);
   }
-  const scaleChanged = ['x', 'y', 'z'].some((axis) => (
-    Math.abs(scaleAfter.scale[axis] - scaleBefore.scale[axis]) > 1e-6
-    || Math.abs(scaleAfter.unitScale[axis] - scaleBefore.unitScale[axis]) > 1e-6
-  ));
-  if (scaleChanged) {
+  if (!(scaleAfter.videoWidth > 0) || !(scaleAfter.videoHeight > 0)) {
+    throw new Error(`Hover preview missing video pixel size (${label})`);
+  }
+  const videoAspect = scaleAfter.videoWidth / scaleAfter.videoHeight;
+  const meshAspect = (scaleAfter.scale.x / scaleAfter.scale.y) * scaleAfter.planeAspect;
+  if (Math.abs(meshAspect - videoAspect) > 0.02) {
     throw new Error(
-      `Hover preview changed mesh scale from ${JSON.stringify(scaleBefore)} to ${JSON.stringify(scaleAfter)}`,
+      `Hover preview stretched WebM (${label}): mesh=${meshAspect.toFixed(4)} video=${videoAspect.toFixed(4)} ${JSON.stringify(scaleAfter)} before=${JSON.stringify(scaleBefore)}`,
     );
   }
   return hoverPoint;
@@ -205,15 +281,23 @@ async function main() {
     // production CORS response in this local-only check so it tests playback
     // behavior independently from the local server's random port.
     await page.route(`${MEDIA_ORIGIN}/**`, async (route) => {
-      const response = await route.fetch();
-      await route.fulfill({
-        response,
-        headers: {
-          ...response.headers(),
-          'access-control-allow-origin': '*',
-          'access-control-expose-headers': 'Accept-Ranges,Content-Length,Content-Range,ETag',
-        },
-      });
+      try {
+        const response = await route.fetch();
+        await route.fulfill({
+          response,
+          headers: {
+            ...response.headers(),
+            'access-control-allow-origin': '*',
+            'access-control-expose-headers': 'Accept-Ranges,Content-Length,Content-Range,ETag',
+          },
+        });
+      } catch {
+        try {
+          await route.abort();
+        } catch {
+          // Page/context already closed while a prefetch was in flight.
+        }
+      }
     });
 
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
@@ -293,6 +377,23 @@ async function main() {
       path: join(screenshotDir, 'hover-preview-playing.png'),
     });
 
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(400);
+    await page.evaluate(() => {
+      window.__hoverPreviewVideo = null;
+    });
+    const humanHover = await hoverVideoUntilPlaying(page, {
+      label: 'Human phy0001 WebM aspect after padded still',
+      videoId: 'phy0001',
+      forceDefaultPlane: true,
+    });
+    if (humanHover.hit.id !== 'phy0001') {
+      throw new Error(`expected phy0001 hover, got ${humanHover.hit.id}`);
+    }
+    await page.screenshot({
+      path: join(screenshotDir, 'hover-phy0001-aspect.png'),
+    });
+
     await page.locator('label[for="mode-pixel"]').click();
     await page.waitForTimeout(800);
     await page.locator('label[for="viz-analysis"]').click();
@@ -349,12 +450,15 @@ async function main() {
     console.log(
       'Hover preview UI check passed:',
       firstHover.hit.id,
+      'phy0001:',
+      humanHover.hit.id,
       'after-analysis:',
       afterAnalysis.hit.id,
       'label:',
       labelPoint.hit.id,
     );
   } finally {
+    await page.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {});
     await browser.close();
     server.close();
   }

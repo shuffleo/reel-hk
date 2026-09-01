@@ -111,7 +111,7 @@ class WebmIntegrationTests(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg required")
 class FirstFrameLetterboxTests(unittest.TestCase):
-    def test_landscape_source_is_padded_to_256x455_with_black_bands(self):
+    def test_landscape_source_keeps_aspect_without_black_bands(self):
         try:
             from PIL import Image
         except ImportError:
@@ -142,8 +142,10 @@ class FirstFrameLetterboxTests(unittest.TestCase):
                 check=True,
             )
             info = extract_first_frame(source, output)
-            self.assertEqual(info["width"], FIRST_FRAME_SETTINGS["width"])
-            self.assertEqual(info["height"], FIRST_FRAME_SETTINGS["height"])
+            self.assertLessEqual(info["width"], FIRST_FRAME_SETTINGS["width"])
+            self.assertLessEqual(info["height"], FIRST_FRAME_SETTINGS["height"])
+            self.assertGreater(info["width"], info["height"])
+            self.assertNotEqual(info["height"], FIRST_FRAME_SETTINGS["height"])
             with Image.open(output) as image:
                 gray = image.convert("L")
                 width, height = gray.size
@@ -151,8 +153,8 @@ class FirstFrameLetterboxTests(unittest.TestCase):
                 top = sum(pixels[x, 0] for x in range(0, width, 8)) / (width // 8)
                 mid = sum(pixels[x, height // 2] for x in range(0, width, 8)) / (width // 8)
                 bot = sum(pixels[x, height - 1] for x in range(0, width, 8)) / (width // 8)
-            self.assertLess(top, 8)
-            self.assertLess(bot, 8)
+            self.assertGreater(top, 200)
+            self.assertGreater(bot, 200)
             self.assertGreater(mid, 200)
 
 
