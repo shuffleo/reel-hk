@@ -257,6 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let hoverDetailPreviewVideo = null;
     let uiKitSession = null;
     let uiKitShellActive = false;
+    let uiKitStageOffsetObserver = null;
 
     // DOM Elements
     const preloader = document.getElementById('preloader-modal');
@@ -2206,10 +2207,37 @@ document.addEventListener('DOMContentLoaded', () => {
         await uiKitSession.hide();
     }
 
+    function syncUiKitStageOffset() {
+        if (!document.body.classList.contains('space-ui-kit') || !viewControls) {
+            document.documentElement.style.removeProperty('--ui-kit-stage-top');
+            return;
+        }
+        const bottom = viewControls.getBoundingClientRect().bottom;
+        const offset = Math.max(88, Math.ceil(bottom + 12));
+        document.documentElement.style.setProperty('--ui-kit-stage-top', `${offset}px`);
+    }
+
+    function observeUiKitStageOffset(active) {
+        if (active) {
+            if (typeof ResizeObserver === 'function' && viewControls) {
+                if (!uiKitStageOffsetObserver) {
+                    uiKitStageOffsetObserver = new ResizeObserver(() => syncUiKitStageOffset());
+                }
+                uiKitStageOffsetObserver.observe(viewControls);
+            }
+            syncUiKitStageOffset();
+            return;
+        }
+        uiKitStageOffsetObserver?.disconnect();
+        uiKitStageOffsetObserver = null;
+        document.documentElement.style.removeProperty('--ui-kit-stage-top');
+    }
+
     function syncUiKitExperimentShell() {
         const isUiKit = viewState.representation === 'ui-kit' || isEmptyLayout(viewState.layout);
         document.body.classList.toggle('space-ui-kit', isUiKit);
         if (!isUiKit) {
+            observeUiKitStageOffset(false);
             if (uiKitExperimentBar) uiKitExperimentBar.hidden = true;
             if (uiKitShellActive) {
                 uiKitShellActive = false;
@@ -2218,6 +2246,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (uiKitExperimentBar) uiKitExperimentBar.hidden = false;
+        observeUiKitStageOffset(true);
         if (renderer?.domElement) {
             renderer.domElement.style.visibility = '';
             renderer.domElement.style.opacity = '';
@@ -2232,6 +2261,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await unmountUiKitExperiment();
         uiKitShellActive = false;
         document.body.classList.remove('space-ui-kit');
+        observeUiKitStageOffset(false);
         if (uiKitExperimentBar) uiKitExperimentBar.hidden = true;
         const canvas = renderer?.domElement;
         if (fade && canvas) {
@@ -5417,6 +5447,7 @@ document.addEventListener('DOMContentLoaded', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
+        syncUiKitStageOffset();
         fitView({ animate: false, preserveZoom: true });
     }
 

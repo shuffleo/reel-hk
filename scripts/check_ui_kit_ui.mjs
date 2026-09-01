@@ -266,6 +266,17 @@ async function main() {
     if (!(await sceneHasName(page, 'uiKitWaves'))) {
       throw new Error('Waves lane did not add uiKitWaves');
     }
+    const wavesStack = await page.evaluate(() => {
+      const bar = document.getElementById('ui-kit-experiment-bar')?.getBoundingClientRect();
+      const toggle = document.getElementById('ui-kit-waves-toggle')?.getBoundingClientRect();
+      return {
+        barBottom: bar?.bottom ?? 0,
+        toggleTop: toggle?.top ?? 0,
+      };
+    });
+    if (wavesStack.toggleTop < wavesStack.barBottom - 1) {
+      throw new Error(`Waves toggle overlaps the experiment bar: ${JSON.stringify(wavesStack)}`);
+    }
     await page.click('#ui-kit-waves-toggle');
     await page.waitForFunction(() => (
       document.getElementById('ui-kit-waves-toggle')?.textContent === 'Experiment 6'

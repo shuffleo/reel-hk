@@ -143,6 +143,8 @@ test('leaving UI Kit unmounts the experiment before Video Embedding meshes', () 
   assert.match(css, /#ui-kit-experiment-bar\[hidden\]/);
   assert.match(css, /body\.space-ui-kit/);
   assert.match(css, /\.view-controls\.panel-minimized #ui-kit-experiment-bar/);
+  assert.match(css, /--ui-kit-stage-top/);
+  assert.match(main, /function syncUiKitStageOffset/);
   assert.doesNotMatch(css, /#ui-kit-experiment-bar\s*\{[^}]*position:\s*fixed/);
 });
 
