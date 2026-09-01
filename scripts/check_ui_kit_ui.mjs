@@ -69,6 +69,8 @@ async function countExtraCanvases(page) {
     [...document.querySelectorAll('canvas')].filter((canvas) => (
       !canvas.closest('#canvas-container')
       && !canvas.closest('#debug-section')
+      && !canvas.closest('#hover-detail')
+      && canvas.id !== 'video-scope-canvas'
     )).length
   ));
 }
@@ -174,6 +176,33 @@ async function main() {
     }
     if (empty.barHidden) {
       throw new Error('Experiment bar stayed hidden on UI Kit');
+    }
+    const barPlacement = await page.evaluate(() => {
+      const bar = document.getElementById('ui-kit-experiment-bar');
+      const topbar = document.getElementById('view-controls');
+      const space = document.getElementById('space-control-group');
+      return {
+        nested: Boolean(topbar?.contains(bar) && document.querySelector('#view-controls #ui-kit-experiment-bar')),
+        bar: bar?.getBoundingClientRect()?.toJSON() ?? null,
+        space: space?.getBoundingClientRect()?.toJSON() ?? null,
+        topbar: topbar?.getBoundingClientRect()?.toJSON() ?? null,
+      };
+    });
+    if (!barPlacement.nested) {
+      throw new Error('Experiment bar is not inside #view-controls');
+    }
+    if (
+      !barPlacement.bar
+      || !barPlacement.space
+      || barPlacement.bar.top + 1 < barPlacement.space.bottom
+    ) {
+      throw new Error(`Experiment bar is not under Space radios: ${JSON.stringify(barPlacement)}`);
+    }
+    if (
+      barPlacement.bar.left < barPlacement.topbar.left - 8
+      || barPlacement.bar.right > barPlacement.topbar.right + 8
+    ) {
+      throw new Error(`Experiment bar sits outside the Space topbar: ${JSON.stringify(barPlacement)}`);
     }
     if (empty.buttons.join(',') !== 'Floaters,Infinite,Chrome,Voxels,Waves,Kinetic,Bloom,Sort,Figma') {
       throw new Error(`Unexpected experiment buttons: ${empty.buttons.join(',')}`);
@@ -299,7 +328,10 @@ async function main() {
       sort: Boolean(document.getElementById('ui-kit-sort-enter')),
       figma: Boolean(document.getElementById('ui-kit-figma-glsl')),
       canvases: [...document.querySelectorAll('canvas')].filter((canvas) => (
-        !canvas.closest('#canvas-container') && !canvas.closest('#debug-section')
+        !canvas.closest('#canvas-container')
+        && !canvas.closest('#debug-section')
+        && !canvas.closest('#hover-detail')
+        && canvas.id !== 'video-scope-canvas'
       )).length,
     }));
     if (leftover.infinite || leftover.bloom || leftover.sort || leftover.figma || leftover.canvases !== 0) {

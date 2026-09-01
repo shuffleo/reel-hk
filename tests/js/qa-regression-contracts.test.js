@@ -64,8 +64,12 @@ test('hover preview interaction check moves the pointer and waits for playback',
 test('focus CLOSEST VIDEO header must fade in after the focus animation', () => {
   assert.match(focusVideoUi, /textContent !== 'CLOSEST VIDEO'/);
   assert.match(focusVideoUi, /opacity > 0\.9/);
+  assert.match(focusVideoUi, /video-scope-panel/);
+  assert.match(focusVideoUi, /data-scope="parade"/);
   assert.match(main, /fadeFocusRelatedHeaderIn\(\{\s*delay: FOCUS_TRANSITION_DURATION/);
   assert.match(main, /fadeBeamsHeadersIn\(\{\s*delay: animate \? duration : 0/);
+  assert.match(main, /function syncVideoScopePanel/);
+  assert.match(main, /ui\.videoScope/);
 });
 
 test('high-risk Fit and Pixel rebuild contracts stay on frozen extents and temp dirs', () => {
@@ -82,6 +86,7 @@ test('high-risk Fit and Pixel rebuild contracts stay on frozen extents and temp 
 test('UI Kit experiment bar ids are locked in the shell', () => {
   const registry = readFileSync(join(root, 'site/assets/js/ui-kit/registry.js'), 'utf8');
   assert.match(html, /id="ui-kit-experiment-bar"/);
+  assert.match(html, /id="view-controls"[\s\S]*id="ui-kit-experiment-bar"/);
   assert.match(html, /id="ui-kit-lane-floaters"/);
   assert.match(html, /id="ui-kit-stage"/);
   assert.match(html, /id="ui-kit-notes"/);

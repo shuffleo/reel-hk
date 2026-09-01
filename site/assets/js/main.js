@@ -83,6 +83,12 @@ import {
     xyAxisOverlayGeometry,
 } from './pixel-xy-axis.js';
 import { createUiKitController } from './ui-kit/bar.js';
+import {
+    downsampleVideoFrame,
+    drawVideoScope,
+    readVideoScope,
+    writeVideoScope,
+} from './video-scopes.js';
 import { SITE_CONFIG } from './site-config.js';
 import { createTourController } from './tour-controller.js';
 import { applyTourStepActions } from './tour-step-runner.js';
@@ -214,6 +220,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let cameraPoseHintCopied = false;
     const hoverPreviewSession = createPreviewSession();
     let hoverPreviewVideo = null;
+    let videoScopeRafId = 0;
+    let videoScopeLooping = false;
     let hoverPreviewTexture = null;
     let hoverPreviewMesh = null;
     let hoverPreviewAttached = false;
@@ -274,6 +282,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const hoverDetailContent = hoverDetail?.querySelector('.hover-detail-content');
     const hoverDetailTitle = document.getElementById('hover-detail-title');
     const hoverDetailLines = document.getElementById('hover-detail-lines');
+    const videoScopePanel = document.getElementById('video-scope-panel');
+    const videoScopeCanvas = document.getElementById('video-scope-canvas');
+    const videoScopeButtons = videoScopePanel
+        ? [...videoScopePanel.querySelectorAll('[data-scope]')]
+        : [];
     const focusUnmuteButton = document.getElementById('focus-unmute-button');
     const focusUnmuteLabel = document.getElementById('focus-unmute-label');
     const analysisLocaleCluster = document.getElementById('analysis-locale-cluster');
@@ -599,6 +612,9 @@ document.addEventListener('DOMContentLoaded', () => {
         hoverPreviewVideo.pause();
         hoverPreviewVideo.removeAttribute('src');
         hoverPreviewVideo.load();
+        if (globalThis.__hoverPreviewVideo === hoverPreviewVideo) {
+            globalThis.__hoverPreviewVideo = null;
+        }
         hoverPreviewVideo = null;
     }
 
@@ -764,7 +780,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function startHoverVideoPreview(mesh, { allowUnmute = false } = {}) {
         clearHoverVideoPreview();
-        if (mesh?.userData?.kind !== 'video' || !mesh.userData.videoPath) return;
+        if (mesh?.userData?.kind !== 'video' || !mesh.userData.videoPath) {
+            syncVideoScopePanel(mesh);
+            return;
+        }
 
         if (!mesh.userData.thumbnailTexture && mesh.material?.map) {
             mesh.userData.thumbnailTexture = mesh.material.map;
@@ -834,6 +853,82 @@ document.addEventListener('DOMContentLoaded', () => {
                 hoverPreviewAttached = false;
             });
         }
+        globalThis.__hoverPreviewVideo = hoverPreviewVideo;
+        syncVideoScopePanel(mesh);
+    }
+
+    function videoScopeShouldShow(mesh) {
+        return Boolean(
+            focusActive
+            && mesh?.userData?.kind === 'video'
+            && mesh === focusCenterObject
+        );
+    }
+
+    function syncVideoScopeButtons() {
+        const current = readVideoScope(getBrowserStorage());
+        videoScopeButtons.forEach((button) => {
+            const selected = button.dataset.scope === current;
+            button.classList.toggle('is-active', selected);
+            button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        });
+    }
+
+    function stopVideoScopeLoop() {
+        videoScopeLooping = false;
+        if (videoScopeRafId) {
+            cancelAnimationFrame(videoScopeRafId);
+            videoScopeRafId = 0;
+        }
+    }
+
+    function sampleAndDrawVideoScope() {
+        if (!videoScopeCanvas || !hoverPreviewVideo) return;
+        if (hoverPreviewVideo.readyState < 2 || !hoverPreviewVideo.videoWidth) return;
+        try {
+            const imageData = downsampleVideoFrame(hoverPreviewVideo);
+            const ctx = videoScopeCanvas.getContext('2d', { willReadFrequently: true });
+            if (!ctx) return;
+            drawVideoScope(ctx, imageData, readVideoScope(getBrowserStorage()));
+        } catch {
+            // CORS-tainted getImageData: skip the frame instead of crashing.
+        }
+    }
+
+    function startVideoScopeLoop() {
+        if (videoScopeLooping) return;
+        videoScopeLooping = true;
+        const tick = () => {
+            if (!videoScopeLooping) return;
+            sampleAndDrawVideoScope();
+            videoScopeRafId = requestAnimationFrame(tick);
+        };
+        videoScopeRafId = requestAnimationFrame(tick);
+    }
+
+    // Focus HUD scopes persist under ui.videoScope (not ui.viewSettings.v3).
+    function syncVideoScopePanel(mesh) {
+        if (!videoScopePanel) return;
+        const show = videoScopeShouldShow(mesh);
+        videoScopePanel.hidden = !show;
+        if (!show) {
+            stopVideoScopeLoop();
+            return;
+        }
+        syncVideoScopeButtons();
+        startVideoScopeLoop();
+    }
+
+    function bindVideoScopeButtons() {
+        videoScopeButtons.forEach((button) => {
+            button.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                writeVideoScope(button.dataset.scope, getBrowserStorage());
+                syncVideoScopeButtons();
+                sampleAndDrawVideoScope();
+            });
+        });
     }
 
     function updateHoverDetailHud(mesh) {
@@ -852,6 +947,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hoverDetail.removeAttribute('data-space');
             hoverDetailContent?.removeAttribute('data-hud-kind');
             hoverDetailContent?.querySelector('.hover-detail-thumbnails')?.remove();
+            syncVideoScopePanel(null);
             return;
         }
         clearHoverDetailTilePreview();
@@ -872,6 +968,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hoverDetail.removeAttribute('data-space');
             hoverDetailContent?.removeAttribute('data-hud-kind');
             hoverDetailContent?.querySelector('.hover-detail-thumbnails')?.remove();
+            syncVideoScopePanel(null);
             return;
         }
 
@@ -919,6 +1016,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         hoverDetail.classList.add('is-visible');
         hoverDetail.setAttribute('aria-hidden', 'false');
+        syncVideoScopePanel(mesh);
     }
 
     function createDriver(config) {
@@ -3061,6 +3159,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         highlightedMesh = object;
 
+        updateHoverDetailHud(object);
+
         const composition = applyFocusColumnLayout(
             object,
             focusNeighborIds,
@@ -3073,7 +3173,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         applyControlPolicy(viewState.layout);
         updateCrosshairVisibility();
-        updateHoverDetailHud(object);
 
         const isVideo = object.userData.kind === 'video';
         setFocusUnmuteVisible(isVideo);
@@ -4072,6 +4171,7 @@ document.addEventListener('DOMContentLoaded', () => {
             NAV_MINIMIZED_STORAGE_KEY,
         );
         replayTourButton?.addEventListener('click', startGuidedTour);
+        bindVideoScopeButtons();
 
         // View controls
         document.querySelectorAll('input[name="representation"]').forEach((radio) => {

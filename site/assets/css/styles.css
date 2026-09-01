@@ -1008,34 +1008,32 @@ body.focus-active #fit-view-button {
     text-shadow: none;
 }
 
-/* UI Kit experiment shell — visible only with body.space-ui-kit */
+/* UI Kit experiment shell — sits in the Space topbar so it cannot hide behind it */
 #ui-kit-experiment-bar {
-    position: fixed;
-    top: 72px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 110;
     display: none;
     flex-direction: column;
-    align-items: center;
-    gap: 6px;
+    align-items: flex-start;
+    gap: 4px;
+    margin-top: 4px;
     padding: 4px;
-    background: var(--ui-bg);
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--ui-bg-soft);
     border: 1px solid var(--ui-border);
     border-radius: var(--ui-radius);
-    max-width: calc(100vw - 32px);
 }
 body.space-ui-kit #ui-kit-experiment-bar:not([hidden]) {
     display: flex;
 }
-#ui-kit-experiment-bar[hidden] {
+#ui-kit-experiment-bar[hidden],
+.view-controls.panel-minimized #ui-kit-experiment-bar {
     display: none !important;
 }
 .ui-kit-lane-row,
 #ui-kit-stress-actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 2px;
 }
 #ui-kit-stress-actions[hidden] {
@@ -1217,4 +1215,53 @@ body.space-ui-kit #ui-kit-experiment-bar:not([hidden]) {
     border-radius: 4px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 11px;
+}
+
+body.focus-active .hover-detail-content:not([data-hud-kind="label"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    column-gap: 16px;
+    align-items: end;
+    max-width: 680px;
+}
+#video-scope-panel {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    width: 200px;
+    pointer-events: auto;
+}
+body.focus-active .hover-detail-content:not([data-hud-kind="label"]) #video-scope-panel:not([hidden]) {
+    display: flex;
+}
+#video-scope-panel[hidden] {
+    display: none !important;
+}
+#video-scope-canvas {
+    width: 200px;
+    height: 150px;
+    background: #101114;
+    border: 1px solid var(--ui-border);
+    border-radius: 4px;
+}
+.video-scope-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+.video-scope-buttons button {
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--ui-bg-soft);
+    color: var(--ui-fg);
+    font: inherit;
+    font-size: var(--ui-font-size);
+    cursor: pointer;
+    pointer-events: auto;
+}
+.video-scope-buttons button.is-active,
+.video-scope-buttons button[aria-pressed="true"] {
+    background: var(--ui-accent);
+    color: var(--ui-accent-ink);
 }

@@ -76,6 +76,12 @@ test('welcome UI Kit button and Space radio are present', () => {
 
 test('UI Kit experiment bar lists nine lanes in order', () => {
   assert.match(html, /id="ui-kit-experiment-bar"[^>]*hidden/);
+  const topbar = html.slice(
+    html.indexOf('id="view-controls"'),
+    html.indexOf('<!-- Filter Controls -->'),
+  );
+  assert.match(topbar, /id="ui-kit-experiment-bar"/);
+  assert.match(topbar, /control-cluster-label">Experiment</);
   const barStart = html.indexOf('id="ui-kit-experiment-bar"');
   const barSlice = html.slice(barStart, html.indexOf('id="ui-kit-stage"'));
   const labels = [...barSlice.matchAll(/data-ui-kit-lane="([^"]+)"[^>]*>\s*([^<]+)/g)]
@@ -136,6 +142,8 @@ test('leaving UI Kit unmounts the experiment before Video Embedding meshes', () 
   const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
   assert.match(css, /#ui-kit-experiment-bar\[hidden\]/);
   assert.match(css, /body\.space-ui-kit/);
+  assert.match(css, /\.view-controls\.panel-minimized #ui-kit-experiment-bar/);
+  assert.doesNotMatch(css, /#ui-kit-experiment-bar\s*\{[^}]*position:\s*fixed/);
 });
 
 test('each UI Kit lane mounter is registered and named in source', () => {

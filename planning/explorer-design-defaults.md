@@ -74,7 +74,12 @@ unit mesh), `scatterScale` `20`, and plots chosen `IP_*` features; packing
 and the in-canvas axis overlay are layout behavior, not new slider keys.
 Axis pair is stored in `ui.pixelXyAxes`, not `ui.viewSettings.v3`.
 UI Kit experiment choice is stored in `ui.uiKitExperiment` (also not
-`ui.viewSettings.v3`; that key is **not** bumped).
+`ui.viewSettings.v3`; that key is **not** bumped). The experiment bar lives
+inside `#view-controls` under an **Experiment** label so it sits with the
+Space radios instead of a separate overlay.
+Focus HUD picture scopes (Waveform / RGB Parade / Vectorscope / Histogram)
+persist in `ui.videoScope` (default `waveform`); that key is also **not**
+`ui.viewSettings.v3`. Scopes sample the already-playing focus preview only.
 
 ## XY Axis 20% thumbs (2026-09-01)
 

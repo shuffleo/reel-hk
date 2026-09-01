@@ -34,7 +34,12 @@ export function createUiKitController({
 
     function removeOrphanVfxCanvases() {
         document.querySelectorAll('canvas').forEach((canvas) => {
-            if (canvas.closest('#canvas-container') || canvas.closest('#debug-section')) return;
+            if (
+                canvas.closest('#canvas-container')
+                || canvas.closest('#debug-section')
+                || canvas.closest('#hover-detail')
+                || canvas.id === 'video-scope-canvas'
+            ) return;
             if (canvas.id === 'ui-kit-minimap' || canvas.classList.contains('ui-kit-minimap')) return;
             const z = Number.parseInt(getComputedStyle(canvas).zIndex, 10);
             if (z >= 9999 || canvas.dataset.vfxJs === 'true') {

@@ -127,25 +127,25 @@
                 </div>
             </div>
         </div>
-    </div>
-
-    <div id="ui-kit-experiment-bar" hidden>
-        <div class="ui-kit-lane-row" role="toolbar" aria-label="UI Kit experiments">
-            <button type="button" id="ui-kit-lane-floaters" data-ui-kit-lane="floaters" aria-pressed="true">Floaters</button>
-            <button type="button" id="ui-kit-lane-infinite" data-ui-kit-lane="infinite" aria-pressed="false">Infinite</button>
-            <button type="button" id="ui-kit-lane-chrome" data-ui-kit-lane="chrome" aria-pressed="false">Chrome</button>
-            <button type="button" id="ui-kit-lane-voxels" data-ui-kit-lane="voxels" aria-pressed="false">Voxels</button>
-            <button type="button" id="ui-kit-lane-waves" data-ui-kit-lane="waves" aria-pressed="false">Waves</button>
-            <button type="button" id="ui-kit-lane-kinetic" data-ui-kit-lane="kinetic" aria-pressed="false">Kinetic</button>
-            <button type="button" id="ui-kit-lane-bloom" data-ui-kit-lane="bloom" aria-pressed="false">Bloom</button>
-            <button type="button" id="ui-kit-lane-sort" data-ui-kit-lane="sort" aria-pressed="false">Sort</button>
-            <button type="button" id="ui-kit-lane-figma" data-ui-kit-lane="figma" aria-pressed="false">Figma</button>
-        </div>
-        <div id="ui-kit-stress-actions" hidden>
-            <button type="button" id="ui-kit-stress-morph-3d" data-ui-kit-stress="morph-3d">Morph 3D</button>
-            <button type="button" id="ui-kit-stress-morph-scatter" data-ui-kit-stress="morph-scatter">Morph Scatter</button>
-            <button type="button" id="ui-kit-stress-fade-3d" data-ui-kit-stress="fade-3d">Fade 3D</button>
-            <button type="button" id="ui-kit-stress-fade-scatter" data-ui-kit-stress="fade-scatter">Fade Scatter</button>
+        <div id="ui-kit-experiment-bar" hidden>
+            <span class="control-cluster-label">Experiment</span>
+            <div class="ui-kit-lane-row" role="toolbar" aria-label="UI Kit experiments">
+                <button type="button" id="ui-kit-lane-floaters" data-ui-kit-lane="floaters" aria-pressed="true">Floaters</button>
+                <button type="button" id="ui-kit-lane-infinite" data-ui-kit-lane="infinite" aria-pressed="false">Infinite</button>
+                <button type="button" id="ui-kit-lane-chrome" data-ui-kit-lane="chrome" aria-pressed="false">Chrome</button>
+                <button type="button" id="ui-kit-lane-voxels" data-ui-kit-lane="voxels" aria-pressed="false">Voxels</button>
+                <button type="button" id="ui-kit-lane-waves" data-ui-kit-lane="waves" aria-pressed="false">Waves</button>
+                <button type="button" id="ui-kit-lane-kinetic" data-ui-kit-lane="kinetic" aria-pressed="false">Kinetic</button>
+                <button type="button" id="ui-kit-lane-bloom" data-ui-kit-lane="bloom" aria-pressed="false">Bloom</button>
+                <button type="button" id="ui-kit-lane-sort" data-ui-kit-lane="sort" aria-pressed="false">Sort</button>
+                <button type="button" id="ui-kit-lane-figma" data-ui-kit-lane="figma" aria-pressed="false">Figma</button>
+            </div>
+            <div id="ui-kit-stress-actions" hidden>
+                <button type="button" id="ui-kit-stress-morph-3d" data-ui-kit-stress="morph-3d">Morph 3D</button>
+                <button type="button" id="ui-kit-stress-morph-scatter" data-ui-kit-stress="morph-scatter">Morph Scatter</button>
+                <button type="button" id="ui-kit-stress-fade-3d" data-ui-kit-stress="fade-3d">Fade 3D</button>
+                <button type="button" id="ui-kit-stress-fade-scatter" data-ui-kit-stress="fade-scatter">Fade Scatter</button>
+            </div>
         </div>
     </div>
 
@@ -490,6 +490,15 @@
             <div class="hover-detail-copy">
                 <h2 id="hover-detail-title"></h2>
                 <div id="hover-detail-lines"></div>
+            </div>
+            <div id="video-scope-panel" hidden>
+                <canvas id="video-scope-canvas" width="200" height="150" aria-label="Video scope"></canvas>
+                <div class="video-scope-buttons" role="toolbar" aria-label="Video scopes">
+                    <button type="button" data-scope="waveform" class="is-active" aria-pressed="true">Waveform</button>
+                    <button type="button" data-scope="parade" aria-pressed="false">RGB Parade</button>
+                    <button type="button" data-scope="vectorscope" aria-pressed="false">Vectorscope</button>
+                    <button type="button" data-scope="histogram" aria-pressed="false">Histogram</button>
+                </div>
             </div>
         </div>
     </aside>

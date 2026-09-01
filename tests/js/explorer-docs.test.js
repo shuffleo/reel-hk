@@ -176,10 +176,13 @@ test('README runbook help and boot contracts cover A–H invariants', () => {
   assert.match(readme, /@observablehq\/plot@0\.6\.17/);
   assert.match(readme, /https:\/\/observablehq\.com\/plot\/getting-started/);
   assert.match(readme, /ui\.uiKitExperiment/);
+  assert.match(readme, /Waveform \/ RGB Parade \/ Vectorscope \/ Histogram/);
   assert.match(readme, /0%.*before any download/s);
   assert.match(designDefaults, /ui\.uiKitExperiment/);
   assert.match(designDefaults, /ui\.pixelXyAxes/);
+  assert.match(designDefaults, /ui\.videoScope/);
   assert.match(dataSchema, /ui\.uiKitExperiment/);
+  assert.match(dataSchema, /ui\.videoScope/);
   assert.match(dataSchema, /0\.2×–2\.5×/);
   assert.match(dataSchema, /@vfx-js\/core/);
   assert.match(readme, /minDistance = fitDistance \/ 15/);

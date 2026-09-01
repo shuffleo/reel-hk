@@ -18,7 +18,8 @@ Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Ana
   (pinned `@observablehq/plot@0.6.17`; see
   [Plot getting started](https://observablehq.com/plot/getting-started))
 - UI Kit experiment bar: Floaters (empty), Infinite, Chrome, Voxels, Waves,
-  Kinetic, Bloom, Sort, Figma. Last lane in `ui.uiKitExperiment`. Infinite /
+  Kinetic, Bloom, Sort, Figma. Last lane in `ui.uiKitExperiment`. The bar sits
+  inside the Space topbar under an Experiment label. Infinite /
   Waves / Kinetic can Morph or Fade onto Video Embedding 3D or 2D Scatter.
 - BEAMS Keyword and Video layouts (taxonomy grids; thumbs under keywords)
 - Orbit and direct mouse navigation (disabled on Analysis)
@@ -41,6 +42,8 @@ Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Ana
 - Focused Video muted autoplay with an accessible topbar unmute control, plus
   muted looping previews for related-video hover and label matching-video HUD
   tiles
+- Focus HUD video scopes (Waveform / RGB Parade / Vectorscope / Histogram) on
+  the inner-page video HUD only; last scope in `ui.videoScope`
 - Four simultaneous Stats.js charts and a scrollable Debug log retaining the
   latest 25 interaction/load entries
 - Native HTML/CSS floating chrome (Explore/Navigation start collapsed for new users; sidebar includes Debug)

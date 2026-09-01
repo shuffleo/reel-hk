@@ -244,7 +244,9 @@ Design settings are stored per canonical space/layout view under
 `1.00×` in 3D, `0.70×` in Grid, and `0.85×` in Scatter; Pixel defaults are
 `1.00×` in 3D, `1.00×` in Grid, and `0.50×` in Scatter (scatter spread `20×`);
 Pixel XY Axis thumbs default to `0.20×`. Axis pair is `ui.pixelXyAxes`.
-UI Kit last experiment is `ui.uiKitExperiment`. Bloom/Sort/Figma may load
+UI Kit last experiment is `ui.uiKitExperiment`. Focus HUD video-scope choice
+is `ui.videoScope` (Waveform / RGB Parade / Vectorscope / Histogram; default
+waveform). Bloom/Sort/Figma may load
 `@vfx-js/core` / `@vfx-js/effects` from jsDelivr onto a dedicated `<video>`
 while the lane is mounted (not vendored; Rapier WASM is not shipped).
 Text uses label size `6–96px`, default `24px` in 3D/Scatter and `32px` in
