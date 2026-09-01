@@ -2197,6 +2197,7 @@ document.addEventListener('DOMContentLoaded', () => {
             onLeaveToVideo: (action) => {
                 void leaveUiKitToVideoEmbedding(action);
             },
+            onBarLayout: syncUiKitStageOffset,
             storage: getBrowserStorage(),
         });
         return uiKitSession;

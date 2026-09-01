@@ -13,6 +13,7 @@ export function createUiKitController({
     notesEl,
     getContext,
     onLeaveToVideo,
+    onBarLayout,
     storage,
 } = {}) {
     let unmount = null;
@@ -30,6 +31,7 @@ export function createUiKitController({
             stressEl.hidden = !laneAllowsStress(activeId);
         }
         document.body.dataset.uiKitLane = activeId;
+        onBarLayout?.();
     }
 
     function removeOrphanVfxCanvases() {
@@ -104,6 +106,7 @@ export function createUiKitController({
             return;
         }
         unmount = result;
+        onBarLayout?.();
     }
 
     barEl?.querySelectorAll('[data-ui-kit-lane]')?.forEach((button) => {
