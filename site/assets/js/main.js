@@ -66,9 +66,12 @@ import {
     WELCOME_JSON_STEPS,
 } from './welcome-load.js';
 import {
+    applyAnalysisCopy,
+    readAnalysisLocale,
     renderPixelAnalysis,
     unmountPixelAnalysis,
     validatePixelAnalysisArtifact,
+    writeAnalysisLocale,
 } from './pixel-analysis.js';
 import { SITE_CONFIG } from './site-config.js';
 import { createTourController } from './tour-controller.js';
@@ -250,6 +253,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const hoverDetailLines = document.getElementById('hover-detail-lines');
     const focusUnmuteButton = document.getElementById('focus-unmute-button');
     const focusUnmuteLabel = document.getElementById('focus-unmute-label');
+    const analysisLocaleCluster = document.getElementById('analysis-locale-cluster');
+    const analysisLocaleEn = document.getElementById('analysis-locale-en');
+    const analysisLocaleZh = document.getElementById('analysis-locale-zh');
     const viewControls = document.getElementById('view-controls');
     const viewControlsContent = document.getElementById('view-controls-content');
     const viewControlsToggle = document.getElementById('view-controls-toggle');
@@ -2004,6 +2010,17 @@ document.addEventListener('DOMContentLoaded', () => {
             scatterSettingsGroup.hidden = true;
             if (beamsSettingsGroup) beamsSettingsGroup.hidden = true;
         }
+        syncAnalysisLocaleCluster();
+    }
+
+    function syncAnalysisLocaleCluster() {
+        if (!analysisLocaleCluster) return;
+        const visible = isAnalysisLayout(viewState.layout)
+            && !document.body.classList.contains('tour-active');
+        analysisLocaleCluster.hidden = !visible;
+        const locale = readAnalysisLocale();
+        if (analysisLocaleEn) analysisLocaleEn.checked = locale === 'en';
+        if (analysisLocaleZh) analysisLocaleZh.checked = locale === 'zh';
     }
 
     function syncColorizeToggleUi() {
@@ -4002,6 +4019,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
+        const onAnalysisLocaleChange = (event) => {
+            const locale = event.target.value === 'zh' ? 'zh' : 'en';
+            writeAnalysisLocale(locale);
+            if (analysisPanel && pixelAnalysisArtifact) {
+                applyAnalysisCopy(analysisPanel, pixelAnalysisArtifact, locale);
+            }
+        };
+        analysisLocaleEn?.addEventListener('change', onAnalysisLocaleChange);
+        analysisLocaleZh?.addEventListener('change', onAnalysisLocaleChange);
     }
 
     function handleFilterChange(filterKey, selectEl) {
@@ -4505,13 +4531,19 @@ document.addEventListener('DOMContentLoaded', () => {
         applyControlPolicy('analysis');
         updateCrosshairVisibility();
         if (!pixelAnalysisArtifact || !analysisPanel) return;
-        renderPixelAnalysis(analysisPanel, pixelAnalysisArtifact).catch((error) => {
+        syncAnalysisLocaleCluster();
+        renderPixelAnalysis(
+            analysisPanel,
+            pixelAnalysisArtifact,
+            readAnalysisLocale(),
+        ).catch((error) => {
             debugLog('Unable to render Pixel analysis', { message: error.message });
         });
     }
 
     function exitAnalysisLayout() {
         document.body.classList.remove('analysis-layout');
+        if (analysisLocaleCluster) analysisLocaleCluster.hidden = true;
         if (analysisPanel) {
             analysisPanel.hidden = true;
             unmountPixelAnalysis(analysisPanel);

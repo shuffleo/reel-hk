@@ -22,7 +22,13 @@ test('topbar uses two rows and keeps focus audio beside layout actions', () => {
   assert.ok(topbar.includes('data-icon="fit"'));
   assert.ok(topbar.includes('data-icon="volume-mute"'));
   assert.ok(topbar.indexOf('id="view-controls-toggle"') < topbar.indexOf('id="space-control-group"'));
-  assert.equal(html.lastIndexOf('id="focus-unmute-button"') < html.indexOf('<!-- JS Libraries'), true);
+  assert.ok(topbar.includes('id="analysis-locale-cluster"'));
+  assert.ok(topbar.includes('id="analysis-locale-en"'));
+  assert.ok(topbar.includes('id="analysis-locale-zh"'));
+  assert.ok(topbar.includes('繁中'));
+  assert.ok(topbar.indexOf('id="analysis-locale-cluster"') > topbar.indexOf('id="fit-view-button"'));
+  assert.equal(html.includes('id="analysis-locale-cluster"')
+    && html.indexOf('id="analysis-locale-cluster"') < html.indexOf('id="analysis-panel"'), true);
 });
 
 test('all icon placeholders use the shared icon class', () => {
@@ -131,6 +137,10 @@ test('leaving Pixel Analysis tears down the panel and closest headers fade after
   assert.match(main, /fadeFocusRelatedHeaderIn\(\{\s*delay: FOCUS_TRANSITION_DURATION/);
   assert.match(main, /analysisLayoutShouldExit\(previousLayout, nextLayout\)/);
   assert.match(main, /function exitAnalysisLayout/);
+  assert.match(main, /applyAnalysisCopy/);
+  assert.match(main, /syncAnalysisLocaleCluster/);
+  assert.doesNotMatch(main, /createLocaleCluster/);
+  assert.doesNotMatch(html, /id="analysis-panel"[^>]*>[\s\S]*id="analysis-locale-cluster"/);
   assert.match(main, /document\.body\.classList\.contains\('analysis-layout'\)/);
   assert.match(main, /createHoverPreviewVideo/);
   assert.match(main, /shouldHandlePreviewMediaError/);

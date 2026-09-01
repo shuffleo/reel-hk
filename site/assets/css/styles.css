@@ -660,6 +660,9 @@ body {
 #analysis-panel[hidden] {
     display: none;
 }
+#analysis-locale-cluster[hidden] {
+    display: none;
+}
 .analysis-grid {
     display: grid;
     grid-template-columns: 1fr;
