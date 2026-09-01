@@ -104,6 +104,35 @@ async function main() {
       throw new Error(`Expected Plot SVG charts, got ${canvasHidden.charts}`);
     }
 
+    const localeUi = await desktop.evaluate(() => {
+      const cluster = document.getElementById('analysis-locale-cluster');
+      const panelCluster = document.querySelector('#analysis-panel #analysis-locale-cluster');
+      const firstTitle = document.querySelector('#analysis-panel .analysis-card h2')?.textContent ?? '';
+      return {
+        hidden: cluster?.hidden ?? true,
+        inTopbar: Boolean(cluster?.closest('.topbar-actions')),
+        inPanel: Boolean(panelCluster),
+        firstTitle,
+        chartCard: document.querySelector('#analysis-panel .analysis-chart')?.getAttribute('data-card') ?? '',
+      };
+    });
+    if (localeUi.hidden || !localeUi.inTopbar || localeUi.inPanel) {
+      throw new Error(`Locale toggle was not in the topbar: ${JSON.stringify(localeUi)}`);
+    }
+    await desktop.locator('label[for="analysis-locale-zh"]').click();
+    await desktop.waitForTimeout(200);
+    const afterZh = await desktop.evaluate(() => ({
+      title: document.querySelector('#analysis-panel .analysis-card h2')?.textContent ?? '',
+      chartCard: document.querySelector('#analysis-panel .analysis-chart')?.getAttribute('data-card') ?? '',
+      charts: document.querySelectorAll('#analysis-panel svg').length,
+    }));
+    if (afterZh.title === localeUi.firstTitle || !afterZh.title.includes('封閉')) {
+      throw new Error(`繁中 did not update card title: ${JSON.stringify(afterZh)}`);
+    }
+    if (afterZh.chartCard !== localeUi.chartCard || afterZh.charts !== canvasHidden.charts) {
+      throw new Error(`Locale changed charts: ${JSON.stringify({ localeUi, afterZh })}`);
+    }
+
     const mark = desktop.locator('#analysis-panel svg circle, #analysis-panel svg rect').first();
     await mark.hover({ timeout: 5000 });
     await desktop.waitForTimeout(400);
@@ -127,6 +156,12 @@ async function main() {
     });
     if (afterVideo.bodyClass || afterVideo.panelHidden === false) {
       throw new Error(`Analysis stayed up after Video Embedding: ${JSON.stringify(afterVideo)}`);
+    }
+    const localeHidden = await desktop.evaluate(() => (
+      document.getElementById('analysis-locale-cluster')?.hidden ?? true
+    ));
+    if (!localeHidden) {
+      throw new Error('Analysis locale stayed visible off Analysis');
     }
     if (afterVideo.canvasDisplay === 'none') {
       throw new Error(`WebGL canvas stayed hidden after leaving Analysis: ${JSON.stringify(afterVideo)}`);

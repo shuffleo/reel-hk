@@ -63,7 +63,7 @@ Before promoting a new semantic bundle:
    Keyword and Video; check Pixel → Analysis. Confirm per-space/layout Design
    defaults (`ui.viewSettings.v3`), persisted slider changes, Filter/Design
    accordions, compact topbar collapse without a duplicate Explore title,
-   focus mode entry/exit (60%/20%, badges, CLOSEST VIDEO / CLOSEST LABEL),
+   focus mode entry/exit (80%/20% of the topbar–HUD band, badges, CLOSEST VIDEO / CLOSEST LABEL),
    related hover playback, exclusive Colorize Source/Category overlays,
    pipeline + AI/Human filters, curated Pixel HUD fields, screen-relative
    sizing, BEAMS title fade/size control, Fit as a no-op on repeat, zoom to
@@ -100,6 +100,7 @@ Open <http://127.0.0.1:8000> and verify:
   active;
 - Pixel Information loads the validated `video-pixel-v1` 2D/3D coordinates and
   does not claim CLIP similarity;
+- Pixel → XY Axis scatters thumbs on chosen `IP_*` axes (not stacked on origin);
 - Pixel → Analysis shows twelve Plot cards, hides the WebGL canvas, and does
   not orbit/Fit/pan/zoom;
 - 2D Grid follows the selected projection, respects the items-per-row control,
@@ -110,7 +111,7 @@ Open <http://127.0.0.1:8000> and verify:
 - welcome stills-gate shows the percent bar until JSON + thumbnails +
   placeholders load, then Free explore / Guided tour; WebMs prefetch after;
 - focus mode works across Video, Pixel, Text, and BEAMS Video (1–3 related
-  items, 60%/20% HUD-aware composition, badges not ribbons, Escape restores
+  items, 80%/20% topbar–HUD-band composition, badges not ribbons, Escape restores
   camera);
 - Video, Pixel, and Text neighborhood thresholds, links, similarity labels,
   configurable dimming, filters, and scene rebuilds restore correctly;

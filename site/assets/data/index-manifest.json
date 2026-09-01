@@ -43,7 +43,7 @@
     },
     "pixelAnalysis": {
       "path": "assets/data/pixel-analysis.v1.json",
-      "sha256": "0cb5a809cbe7db2141bd8b458b5ad50c12f21559f26dc55f0b227e384c3a24f9"
+      "sha256": "d6c8a56e1fb6e107155fce62515c414eab3055e68575a2b2851036d3bb20c067"
     }
   },
   "sourceManifests": {

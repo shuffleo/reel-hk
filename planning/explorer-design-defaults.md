@@ -54,9 +54,24 @@ Changed in this iteration only (user-given values):
 | `beams.video.beamsInterGridGap` | `24` | Video |
 | `beams.video.beamsWithinGridGap` | `2` | Video |
 
+## Usable-band focus (2026-09-01)
+
+Changed in this iteration only (user-given values):
+
+| Key | Value | Scope |
+|---|---|---|
+| `FOCUS_PRESENTATION_SCREEN.centerViewportFraction` | `0.8` of topbar–HUD usable band | focus hero |
+| `FOCUS_PRESENTATION_SCREEN.relatedViewportFraction` | `0.2` of the same band | 1–3 related tiles |
+| `beams.keyword.beamsHeaderGap` / `beams.video.beamsHeaderGap` | `12` | title-to-content only; within-grid stays `2` on Video |
+
+Hero and related fractions apply to the CSS band from `#view-controls` bottom to `#hover-detail` / `.hover-detail-gradient` top, not the full window. `CLOSEST VIDEO` / `CLOSEST LABEL` stays inside that band. `beamsHeaderGap` is the category-title-to-content gap; it does **not** replace `beamsWithinGridGap`.
+
 `analysis` is a layout of `video-pixel` only. It stores a complete
 `viewSettingsFor` object so the key stays uniform; those sliders are hidden
-and the WebGL canvas is not shown.
+and the WebGL canvas is not shown. `xy-axis` is also a layout of
+`video-pixel` only: it clones scatter defaults (`thumbnailScale` `0.5`,
+`scatterScale` `20`) and plots chosen `IP_*` features; axis pair is stored
+in `ui.pixelXyAxes`, not `ui.viewSettings.v3`.
 
 ## Per-space / per-layout matrix
 
@@ -71,7 +86,9 @@ complete object. Video layout numbers are locked from the polish-controls pass.
 | video-pixel | 3d | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | 2d-grid | 1 | 56 | 4 | 20 | 45 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | 2d-scatter | 0.5 | 56 | 4 | 15 | 20 | 12 | 2 | — | 0.85 | 0.65 |
+| video-pixel | xy-axis | 0.5 | 56 | 4 | 15 | 20 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | analysis | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
+| ui-kit | empty | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
 | label | 3d | 1 | 24 | 4 | 10 | 45 | 12 | 2 | — | 0.61 | 0.65 |
 | label | 2d-grid | 1 | 32 | 4 | 10 | 45 | 12 | 2 | — | 0.61 | 0.65 |
 | label | 2d-scatter | 1 | 24 | 4 | 10 | 16 | 12 | 2 | — | 0.61 | 0.65 |
@@ -103,7 +120,7 @@ From `main.js` unless a later user value replaces them:
 - Initial `camera.position.z = 280`
 - Initial `controls.maxDistance = 1400`
 - Initial `controls.minDistance = 70` (Fit then sets `minDistanceForMaxZoom(fitDistance)` = `fitDistance / 15` so 1500% is reachable)
-- Shared focus presentation (`FOCUS_PRESENTATION_SCREEN`): center viewport fraction `0.6`, related `0.2`; gaps from screen pixels (`columnGapPx` 24, `rowGapPx` 12, `distanceSpanPx` 32, `badgePadPx` 8)
+- Shared focus presentation (`FOCUS_PRESENTATION_SCREEN`): center viewport fraction `0.8` and related `0.2` of the usable band from the topbar bottom to the HUD/gradient top; gaps from screen pixels (`columnGapPx` 24, `rowGapPx` 12, `distanceSpanPx` 32, `badgePadPx` 8). `CLOSEST VIDEO` / `CLOSEST LABEL` is clamped into that band, above the related column, and off the hero.
 - Focus scale policy: one multiplier for center and related (solo vs column, not Pixel vs Video)
 - Overlay dismiss: `MOTION.overlayMs = 160` (badge fade; connector ribbons are not drawn)
 
@@ -149,10 +166,12 @@ grid only.
 Scene labels are category-colored glyphs plus a drop shadow (no gray plate).
 Contrast is measured against scene dark `#121212`.
 
-Spaces: `video`, `video-pixel`, `label`, `beams`. Embedding spaces use `3d` /
-`2d-grid` / `2d-scatter`. Pixel Information also uses `analysis` (no
+Spaces: `video`, `video-pixel`, `label`, `beams`, `ui-kit`. Embedding spaces use `3d` /
+`2d-grid` / `2d-scatter`. Pixel Information also uses `xy-axis` (chosen `IP_*`
+scatter; defaults X=`IP_SatMed` Y=`IP_PctVer`) and `analysis` (no
 coordinates, canvas hidden). BEAMS uses `keyword` (taxonomy grid) and `video`
-(thumbs under keywords). Stored `label/beams` migrates to `beams/keyword`.
+(thumbs under keywords). `ui-kit` uses `empty` (black canvas, no meshes).
+Stored `label/beams` migrates to `beams/keyword`.
 
 ## Accessibility (WCAG 2.2 AA)
 

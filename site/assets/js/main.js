@@ -66,10 +66,19 @@ import {
     WELCOME_JSON_STEPS,
 } from './welcome-load.js';
 import {
+    applyAnalysisCopy,
+    readAnalysisLocale,
     renderPixelAnalysis,
     unmountPixelAnalysis,
     validatePixelAnalysisArtifact,
+    writeAnalysisLocale,
 } from './pixel-analysis.js';
+import {
+    applyXyCoordinates,
+    populatePixelXyAxisSelects,
+    readPixelXyAxes,
+    writePixelXyAxes,
+} from './pixel-xy-axis.js';
 import { SITE_CONFIG } from './site-config.js';
 import { createTourController } from './tour-controller.js';
 import { applyTourStepActions } from './tour-step-runner.js';
@@ -90,11 +99,14 @@ import {
     focusPresentationForViewport,
     focusRelatedHeaderCopy,
     focusBadgePosition,
+    clampFocusRelatedHeaderTop,
     unitScaleForImageAspect,
     getControlPolicy,
     isLayoutCompatibleWithRepresentation,
     isTaxonomyLayout,
     isAnalysisLayout,
+    isXyAxisLayout,
+    isEmptyLayout,
     analysisLayoutShouldExit,
     layoutBeams,
     layoutFocusColumn,
@@ -150,6 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'IP_LocCon',
     ]);
     let pixelFeaturesById = new Map();
+    let pixelFeatureNames = [];
     let thumbnailPlaceholdersById = new Map();
     let pixelAnalysisArtifact = null;
     const placeholderTexturesById = new Map();
@@ -233,12 +246,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const preloader = document.getElementById('preloader-modal');
     const startButton = document.getElementById('start-button');
     const guidedTourButton = document.getElementById('guided-tour-button');
+    const uiKitButton = document.getElementById('ui-kit-button');
     const loadingBarContainer = document.getElementById('loading-bar-container');
     const loadingBarFill = document.getElementById('loading-bar-fill');
     const loadingBarPercent = document.getElementById('loading-bar-percent');
     const canvasContainer = document.getElementById('canvas-container');
     const analysisPanel = document.getElementById('analysis-panel');
     const pixelAnalysisLayoutOption = document.getElementById('pixel-analysis-layout-option');
+    const pixelXyLayoutOption = document.getElementById('pixel-xy-layout-option');
     const crosshairOverlay = document.getElementById('crosshair-overlay');
     const crosshairHorizontal = document.getElementById('crosshair-horizontal');
     const crosshairVertical = document.getElementById('crosshair-vertical');
@@ -249,11 +264,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const hoverDetailLines = document.getElementById('hover-detail-lines');
     const focusUnmuteButton = document.getElementById('focus-unmute-button');
     const focusUnmuteLabel = document.getElementById('focus-unmute-label');
+    const analysisLocaleCluster = document.getElementById('analysis-locale-cluster');
+    const analysisLocaleEn = document.getElementById('analysis-locale-en');
+    const analysisLocaleZh = document.getElementById('analysis-locale-zh');
     const viewControls = document.getElementById('view-controls');
     const viewControlsContent = document.getElementById('view-controls-content');
     const viewControlsToggle = document.getElementById('view-controls-toggle');
     const beamsLayoutOptions = document.getElementById('beams-layout-options');
     const embeddingLayoutOptions = document.getElementById('embedding-layout-options');
+    const uiKitLayoutOptions = document.getElementById('ui-kit-layout-options');
+    const layoutControlGroup = document.getElementById('layout-control-group');
     const beamsSettingsGroup = document.getElementById('beams-settings-group');
     const beamsTitleSizeSlider = document.getElementById('beams-title-size-slider');
     const beamsTitleSizeValue = document.getElementById('beams-title-size-value');
@@ -261,6 +281,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const beamsInterGapValue = document.getElementById('beams-inter-gap-value');
     const beamsWithinGapSlider = document.getElementById('beams-within-gap-slider');
     const beamsWithinGapValue = document.getElementById('beams-within-gap-value');
+    const beamsHeaderGapControl = document.getElementById('beams-header-gap-control');
+    const beamsHeaderGapSlider = document.getElementById('beams-header-gap-slider');
+    const beamsHeaderGapValue = document.getElementById('beams-header-gap-value');
     const filterControls = document.getElementById('filter-controls');
     const filterControlsContent = document.getElementById('filter-controls-content');
     const filterPanelToggle = document.getElementById('filter-panel-toggle');
@@ -298,6 +321,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const scatterSettingsGroup = document.getElementById('scatter-settings-group');
     const scatterScaleSlider = document.getElementById('scatter-scale-slider');
     const scatterScaleValue = document.getElementById('scatter-scale-value');
+    const xyAxisSettings = document.getElementById('xy-axis-settings');
+    const xyAxisXSelect = document.getElementById('xy-axis-x');
+    const xyAxisYSelect = document.getElementById('xy-axis-y');
     const similaritySettingsGroup = document.getElementById('similarity-settings-group');
     const similarityThresholdSlider = document.getElementById('similarity-threshold-slider');
     const similarityThresholdValue = document.getElementById('similarity-threshold-value');
@@ -494,6 +520,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (beamsWithinGapSlider) {
             beamsWithinGapSlider.value = String(settings.beamsWithinGridGap);
             beamsWithinGapValue.textContent = String(settings.beamsWithinGridGap);
+        }
+        if (
+            beamsHeaderGapSlider
+            && Number.isFinite(settings.beamsHeaderGap)
+        ) {
+            beamsHeaderGapSlider.value = String(settings.beamsHeaderGap);
+            beamsHeaderGapValue.textContent = String(settings.beamsHeaderGap);
         }
         if (
             beamsTitleSizeSlider
@@ -1144,6 +1177,9 @@ document.addEventListener('DOMContentLoaded', () => {
         preloader.style.opacity = '0';
         preloader.style.display = 'none';
         updateCrosshairVisibility();
+        if (mode === 'ui-kit') {
+            viewState = createViewState({ representation: 'ui-kit', layout: 'empty' });
+        }
         await init();
         animate();
         if (mode === 'guided') {
@@ -1160,6 +1196,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     startButton.addEventListener('click', () => startApplication('free'));
     guidedTourButton.addEventListener('click', () => startApplication('guided'));
+    uiKitButton?.addEventListener('click', () => startApplication('ui-kit'));
 
     async function init() {
         debugLog('Application starting...');
@@ -1203,6 +1240,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setupFilters();
         setupEventListeners();
         updateVideoCount();
+        selectRadio('representation', viewState.representation);
 
         // Create the active representation's objects
         renderActiveNodes();
@@ -1308,6 +1346,7 @@ document.addEventListener('DOMContentLoaded', () => {
             || artifact.featureCount !== 77
             || artifact.assetCount !== expectedIds.length
             || !Array.isArray(artifact.featureNames)
+            || artifact.featureNames.length !== 77
             || !requiredNames.every((name) => artifact.featureNames.includes(name))
             || !Array.isArray(artifact.records)
         ) {
@@ -1322,18 +1361,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 || typeof record.id !== 'string'
                 || seen.has(record.id)
                 || !expected.has(record.id)
-                || requiredNames.some((name) => !Number.isFinite(record[name]))
+                || artifact.featureNames.some((name) => !Number.isFinite(record[name]))
             ) {
                 throw new Error('Pixel feature sidecar has an invalid ID join');
             }
             seen.add(record.id);
             featuresById.set(record.id, Object.fromEntries(
-                requiredNames.map((name) => [name, Number(record[name])]),
+                artifact.featureNames.map((name) => [name, Number(record[name])]),
             ));
         });
         if (seen.size !== expected.size) {
             throw new Error('Pixel feature sidecar is incomplete');
         }
+        pixelFeatureNames = [...artifact.featureNames];
         return featuresById;
     }
 
@@ -1688,6 +1728,7 @@ document.addEventListener('DOMContentLoaded', () => {
             filteredVideos = [...videos];
             filteredLabels = [...labels];
             debugLog(`Loaded and processed ${videos.length} videos and ${labels.length} labels.`);
+            syncPixelXyAxisControls();
         } catch (error) {
             debugLog('ERROR loading video data', { message: error.message });
             throw error;
@@ -1709,6 +1750,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function beginWelcomeLoad() {
         startButton.hidden = true;
         guidedTourButton.hidden = true;
+        if (uiKitButton) uiKitButton.hidden = true;
         if (loadingBarContainer) {
             loadingBarContainer.hidden = false;
             loadingBarContainer.setAttribute('role', 'progressbar');
@@ -1726,6 +1768,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (loadingBarContainer) loadingBarContainer.hidden = true;
         startButton.hidden = false;
         guidedTourButton.hidden = false;
+        if (uiKitButton) uiKitButton.hidden = false;
     }
 
     function preloadExplorerThumbnails() {
@@ -1964,18 +2007,40 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         labelSizeGroup.hidden = !visibility.showLabelSize;
         gridSettingsGroup.hidden = viewState.layout !== '2d-grid';
-        scatterSettingsGroup.hidden = viewState.layout !== '2d-scatter';
+        scatterSettingsGroup.hidden = viewState.layout !== '2d-scatter'
+            && viewState.layout !== 'xy-axis';
+        if (xyAxisSettings) {
+            xyAxisSettings.hidden = viewState.layout !== 'xy-axis';
+            if (!xyAxisSettings.hidden) {
+                xyAxisSettings.open = true;
+            }
+        }
         if (beamsSettingsGroup) {
             beamsSettingsGroup.hidden = !isTaxonomyLayout(viewState.layout);
         }
+        if (beamsHeaderGapControl) {
+            beamsHeaderGapControl.hidden = !isBeamsVideoLayout();
+        }
+        const isUiKit = viewState.representation === 'ui-kit' || isEmptyLayout(viewState.layout);
+        const filterSettings = document.getElementById('filter-settings');
+        const designSettings = document.getElementById('design-settings');
+        if (filterSettings) filterSettings.hidden = isUiKit;
+        if (designSettings) designSettings.hidden = isUiKit;
+        if (layoutControlGroup) layoutControlGroup.hidden = isUiKit;
         if (embeddingLayoutOptions) {
-            embeddingLayoutOptions.hidden = viewState.representation === 'beams';
+            embeddingLayoutOptions.hidden = viewState.representation === 'beams' || isUiKit;
         }
         if (beamsLayoutOptions) {
             beamsLayoutOptions.hidden = viewState.representation !== 'beams';
         }
+        if (uiKitLayoutOptions) {
+            uiKitLayoutOptions.hidden = true;
+        }
         if (pixelAnalysisLayoutOption) {
             pixelAnalysisLayoutOption.hidden = viewState.representation !== 'video-pixel';
+        }
+        if (pixelXyLayoutOption) {
+            pixelXyLayoutOption.hidden = viewState.representation !== 'video-pixel';
         }
         similaritySettingsGroup.hidden = (
             isAnalysisLayout(viewState.layout)
@@ -1983,13 +2048,44 @@ document.addEventListener('DOMContentLoaded', () => {
             || activeSimilarityEdges().length === 0
             || isBeamsVideoLayout()
         );
-        if (isAnalysisLayout(viewState.layout)) {
+        if (isAnalysisLayout(viewState.layout) || isUiKit) {
             if (thumbnailSizeGroup) thumbnailSizeGroup.hidden = true;
             labelSizeGroup.hidden = true;
             gridSettingsGroup.hidden = true;
             scatterSettingsGroup.hidden = true;
             if (beamsSettingsGroup) beamsSettingsGroup.hidden = true;
         }
+        syncAnalysisLocaleCluster();
+    }
+
+    function syncPixelXyAxisControls() {
+        populatePixelXyAxisSelects(
+            xyAxisXSelect,
+            xyAxisYSelect,
+            pixelFeatureNames,
+            readPixelXyAxes(getBrowserStorage(), pixelFeatureNames),
+        );
+    }
+
+    function persistPixelXyAxesFromSelects() {
+        writePixelXyAxes(
+            { x: xyAxisXSelect?.value, y: xyAxisYSelect?.value },
+            getBrowserStorage(),
+            pixelFeatureNames,
+        );
+        if (viewState.layout === 'xy-axis') {
+            transformView('xy-axis', { animate: false, fitAnimate: false });
+        }
+    }
+
+    function syncAnalysisLocaleCluster() {
+        if (!analysisLocaleCluster) return;
+        const visible = isAnalysisLayout(viewState.layout)
+            && !document.body.classList.contains('tour-active');
+        analysisLocaleCluster.hidden = !visible;
+        const locale = readAnalysisLocale();
+        if (analysisLocaleEn) analysisLocaleEn.checked = locale === 'en';
+        if (analysisLocaleZh) analysisLocaleZh.checked = locale === 'zh';
     }
 
     function syncColorizeToggleUi() {
@@ -2227,12 +2323,30 @@ document.addEventListener('DOMContentLoaded', () => {
         if (world.z < -1 || world.z > 1) {
             return;
         }
+        const headerLeft = (world.x * 0.5 + 0.5) * window.innerWidth;
+        const desiredTop = (-world.y * 0.5 + 0.5) * window.innerHeight;
+        const band = measureFocusUsableBand();
+        const headerBox = focusRelatedHeader.getBoundingClientRect();
+        const hero = activeObjects().find((object) => object.userData.id === focusCenterId);
+        const relatedRects = focusNeighborIds
+            .map((id) => activeObjects().find((object) => object.userData.id === id))
+            .map((object) => screenRectForFocusObject(object));
+        const top = clampFocusRelatedHeaderTop({
+            desiredTop,
+            topbarBottom: band.topbarBottom,
+            hudTop: band.hudTop,
+            headerHeight: headerBox.height || 16,
+            headerWidth: headerBox.width || 160,
+            headerLeft,
+            heroRect: screenRectForFocusObject(hero),
+            relatedRect: unionScreenRects(relatedRects),
+        });
         focusRelatedHeader.textContent = focusRelatedHeaderCopy(
             viewState.representation,
             viewState.layout,
         );
-        focusRelatedHeader.style.left = `${(world.x * 0.5 + 0.5) * window.innerWidth}px`;
-        focusRelatedHeader.style.top = `${(-world.y * 0.5 + 0.5) * window.innerHeight}px`;
+        focusRelatedHeader.style.left = `${headerLeft}px`;
+        focusRelatedHeader.style.top = `${top}px`;
     }
 
     function updateSimilarityLines() {
@@ -2581,6 +2695,66 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function measureFocusUsableBand() {
+        const viewportHeight = window.innerHeight;
+        const topbar = document.getElementById('view-controls');
+        const topbarBottom = topbar?.getBoundingClientRect().bottom ?? 0;
+        const hud = document.getElementById('hover-detail');
+        const gradient = document.querySelector('.hover-detail-gradient');
+        let hudTop = viewportHeight;
+        const hudRect = hud?.getBoundingClientRect();
+        if (hudRect && hudRect.height > 0) {
+            hudTop = hudRect.top;
+        }
+        const gradientRect = gradient?.getBoundingClientRect();
+        if (gradientRect && gradientRect.height > 0) {
+            hudTop = Math.min(hudTop, gradientRect.top);
+        }
+        return {
+            viewportHeight,
+            topbarBottom,
+            hudTop,
+            usableHeightPx: Math.max(0, hudTop - topbarBottom),
+        };
+    }
+
+    function projectWorldToScreen(x, y, z) {
+        const projected = new THREE.Vector3(x, y, z).project(camera);
+        return {
+            x: (projected.x * 0.5 + 0.5) * window.innerWidth,
+            y: (-projected.y * 0.5 + 0.5) * window.innerHeight,
+        };
+    }
+
+    function screenRectForFocusObject(object) {
+        if (!object || !camera) return null;
+        const halfW = focusHalfWidthAtCurrentScale(object);
+        const halfH = focusHalfHeightAtCurrentScale(object);
+        const corners = [
+            projectWorldToScreen(object.position.x - halfW, object.position.y + halfH, object.position.z),
+            projectWorldToScreen(object.position.x + halfW, object.position.y + halfH, object.position.z),
+            projectWorldToScreen(object.position.x - halfW, object.position.y - halfH, object.position.z),
+            projectWorldToScreen(object.position.x + halfW, object.position.y - halfH, object.position.z),
+        ];
+        return {
+            left: Math.min(...corners.map((corner) => corner.x)),
+            right: Math.max(...corners.map((corner) => corner.x)),
+            top: Math.min(...corners.map((corner) => corner.y)),
+            bottom: Math.max(...corners.map((corner) => corner.y)),
+        };
+    }
+
+    function unionScreenRects(rects) {
+        const valid = rects.filter(Boolean);
+        if (valid.length === 0) return null;
+        return {
+            left: Math.min(...valid.map((rect) => rect.left)),
+            right: Math.max(...valid.map((rect) => rect.right)),
+            top: Math.min(...valid.map((rect) => rect.top)),
+            bottom: Math.max(...valid.map((rect) => rect.bottom)),
+        };
+    }
+
     function focusViewportState() {
         const distance = camera && controls
             ? camera.position.distanceTo(controls.target)
@@ -2588,10 +2762,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const verticalFovRadians = camera?.fov
             ? camera.fov * (Math.PI / 180)
             : Math.PI / 3;
+        const band = measureFocusUsableBand();
         return {
             distance,
             verticalFovRadians,
-            viewportHeight: window.innerHeight,
+            viewportHeight: band.viewportHeight,
+            usableHeightPx: band.usableHeightPx,
         };
     }
 
@@ -3099,6 +3275,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function layoutSourceNodes(layout = viewState.layout) {
         if (representationUsesLabelNodes(viewState.representation) || isTaxonomyLayout(layout)) {
             return filteredLabels;
+        }
+        if (isXyAxisLayout(layout)) {
+            const axes = readPixelXyAxes(getBrowserStorage(), pixelFeatureNames);
+            applyXyCoordinates(filteredVideos, axes.x, axes.y);
         }
         return filteredVideos;
     }
@@ -3617,6 +3797,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderActiveNodes() {
         clearSceneObjects();
+        if (viewState.representation === 'ui-kit' || isEmptyLayout(viewState.layout)) {
+            return;
+        }
         if (isBeamsVideoLayout()) {
             createLabelSprites();
             createVideoMeshes();
@@ -3722,10 +3905,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         scatterScaleSlider.addEventListener('input', (event) => {
             updateActiveViewSetting('scatterScale', event.target.value);
-            if (viewState.layout === '2d-scatter') {
+            if (viewState.layout === '2d-scatter' || viewState.layout === 'xy-axis') {
                 transformView(viewState.layout, { animate: false, fitAnimate: false });
             }
         });
+        xyAxisXSelect?.addEventListener('change', persistPixelXyAxesFromSelects);
+        xyAxisYSelect?.addEventListener('change', persistPixelXyAxesFromSelects);
         similarityThresholdSlider.addEventListener('input', (event) => {
             updateActiveViewSetting('similarityThreshold', event.target.value);
             if (focusActive && focusCenterId) {
@@ -3893,6 +4078,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
+        if (beamsHeaderGapSlider) {
+            beamsHeaderGapSlider.addEventListener('input', (event) => {
+                updateActiveViewSetting('beamsHeaderGap', event.target.value);
+                if (isTaxonomyLayout(viewState.layout)) {
+                    transformView(viewState.layout, { animate: false, fitAnimate: false });
+                }
+            });
+        }
         if (beamsTitleSizeSlider) {
             beamsTitleSizeSlider.addEventListener('input', (event) => {
                 updateActiveViewSetting('beamsTitleSize', event.target.value);
@@ -3901,6 +4094,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
+        const onAnalysisLocaleChange = (event) => {
+            const locale = event.target.value === 'zh' ? 'zh' : 'en';
+            writeAnalysisLocale(locale);
+            if (analysisPanel && pixelAnalysisArtifact) {
+                applyAnalysisCopy(analysisPanel, pixelAnalysisArtifact, locale);
+            }
+        };
+        analysisLocaleEn?.addEventListener('change', onAnalysisLocaleChange);
+        analysisLocaleZh?.addEventListener('change', onAnalysisLocaleChange);
     }
 
     function handleFilterChange(filterKey, selectEl) {
@@ -4147,7 +4349,7 @@ document.addEventListener('DOMContentLoaded', () => {
     )) {
         const options = {
             representation: viewState.representation,
-            scale: layout === '2d-scatter'
+            scale: layout === '2d-scatter' || layout === 'xy-axis'
                 ? settings.scatterScale
                 : 2.5,
             horizontalSpacing: 40,
@@ -4170,6 +4372,9 @@ document.addEventListener('DOMContentLoaded', () => {
             options.verticalSpacing = settings.beamsWithinGridGap;
             options.interGridGap = settings.beamsInterGridGap;
             options.headerHeight = settings.beamsTitleSize * 2;
+            options.headerGap = Number.isFinite(settings.beamsHeaderGap)
+                ? settings.beamsHeaderGap
+                : settings.beamsWithinGridGap;
             options.taxonomy = beamsTaxonomy;
             options.itemSizes = new Map(
                 labelSprites.map((object) => [
@@ -4387,7 +4592,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ? THREE.TOUCH.PAN
             : THREE.TOUCH.ROTATE;
         if (navigationControls) {
-            navigationControls.hidden = isAnalysisLayout(layout);
+            navigationControls.hidden = isAnalysisLayout(layout) || isEmptyLayout(layout);
         }
     }
 
@@ -4401,13 +4606,19 @@ document.addEventListener('DOMContentLoaded', () => {
         applyControlPolicy('analysis');
         updateCrosshairVisibility();
         if (!pixelAnalysisArtifact || !analysisPanel) return;
-        renderPixelAnalysis(analysisPanel, pixelAnalysisArtifact).catch((error) => {
+        syncAnalysisLocaleCluster();
+        renderPixelAnalysis(
+            analysisPanel,
+            pixelAnalysisArtifact,
+            readAnalysisLocale(),
+        ).catch((error) => {
             debugLog('Unable to render Pixel analysis', { message: error.message });
         });
     }
 
     function exitAnalysisLayout() {
         document.body.classList.remove('analysis-layout');
+        if (analysisLocaleCluster) analysisLocaleCluster.hidden = true;
         if (analysisPanel) {
             analysisPanel.hidden = true;
             unmountPixelAnalysis(analysisPanel);

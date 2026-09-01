@@ -27,6 +27,7 @@ import {
     focusPresentationForViewport,
     focusRelatedHeaderCopy,
     focusBadgePosition,
+    clampFocusRelatedHeaderTop,
   unitScaleForImageAspect,
   gridCellAssignments,
   getControlPolicy,
@@ -34,6 +35,8 @@ import {
   defaultLayoutForRepresentation,
   isTaxonomyLayout,
   isAnalysisLayout,
+  isXyAxisLayout,
+  isEmptyLayout,
   analysisLayoutShouldExit,
   layoutBeams,
   beamsVideoKeywordHoverContext,
@@ -101,8 +104,8 @@ test('createViewState rejects unsupported representation or layout', () => {
 });
 
 test('space contract maps representations to layouts, coordinates, and edges', () => {
-  assert.deepEqual(REPRESENTATIONS, ['video', 'video-pixel', 'label', 'beams']);
-  assert.deepEqual(LAYOUTS, ['3d', '2d-grid', '2d-scatter', 'keyword', 'video', 'analysis']);
+  assert.deepEqual(REPRESENTATIONS, ['video', 'video-pixel', 'label', 'beams', 'ui-kit']);
+  assert.deepEqual(LAYOUTS, ['3d', '2d-grid', '2d-scatter', 'xy-axis', 'keyword', 'video', 'analysis', 'empty']);
   assert.equal(coordinateKeyForRepresentation('video', '3d'), 'coordinates');
   assert.equal(coordinateKeyForRepresentation('video', '2d-grid'), 'coordinates2d');
   assert.equal(
@@ -118,11 +121,21 @@ test('space contract maps representations to layouts, coordinates, and edges', (
   assert.equal(similarityKeyForRepresentation('video-pixel'), 'video-pixel');
   assert.equal(similarityKeyForRepresentation('label'), 'label');
   assert.equal(similarityKeyForRepresentation('beams'), 'label');
+  assert.equal(similarityKeyForRepresentation('ui-kit'), 'ui-kit');
   assert.equal(isTaxonomyLayout('keyword'), true);
   assert.equal(isTaxonomyLayout('video'), true);
   assert.equal(isTaxonomyLayout('3d'), false);
   assert.equal(isAnalysisLayout('analysis'), true);
   assert.equal(isAnalysisLayout('3d'), false);
+  assert.equal(isXyAxisLayout('xy-axis'), true);
+  assert.equal(isXyAxisLayout('2d-scatter'), false);
+  assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'video-pixel'), true);
+  assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'video'), false);
+  assert.equal(defaultLayoutForRepresentation('video-pixel', 'xy-axis'), 'xy-axis');
+  assert.equal(defaultLayoutForRepresentation('video', 'xy-axis'), '3d');
+  assert.equal(defaultLayoutForRepresentation('ui-kit', '3d'), 'empty');
+  assert.equal(isLayoutCompatibleWithRepresentation('empty', 'ui-kit'), true);
+  assert.equal(isEmptyLayout('empty'), true);
   assert.equal(analysisLayoutShouldExit('analysis', '3d'), true);
   assert.equal(analysisLayoutShouldExit('analysis', '2d-scatter'), true);
   assert.equal(analysisLayoutShouldExit('analysis', 'analysis'), false);
@@ -159,6 +172,10 @@ test('space contract maps representations to layouts, coordinates, and edges', (
     /Analysis layout does not use embedding coordinates/,
   );
   assert.throws(
+    () => coordinateKeyForRepresentation('video-pixel', 'xy-axis'),
+    /XY Axis layout does not use embedding coordinates/,
+  );
+  assert.throws(
     () => createViewState({ representation: 'video', layout: 'analysis' }),
     /only available for video-pixel/,
   );
@@ -167,6 +184,7 @@ test('space contract maps representations to layouts, coordinates, and edges', (
     { representation: 'video-pixel', layout: 'analysis' },
   );
   assert.deepEqual(layoutNodes([], 'analysis', { representation: 'video-pixel' }), []);
+  assert.deepEqual(layoutNodes([], 'empty', { representation: 'ui-kit' }), []);
 });
 
 test('view settings keep explicit per-space and per-layout defaults', () => {
@@ -185,6 +203,8 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].gridColumns, 20);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale, 0.5);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].scatterScale, 20);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.5);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 20);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel'].analysis.thumbnailScale, 1);
   assert.equal(viewSettingsKey('video-pixel', 'analysis'), 'video-pixel/analysis');
   assert.equal(VIEW_SETTING_DEFAULTS.label['3d'].labelSize, 24);
@@ -200,6 +220,11 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsTitleSize, 32);
   assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsInterGridGap, 24);
   assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsWithinGridGap, 2);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsHeaderGap, 12);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.keyword.beamsHeaderGap, 12);
+  assert.equal(VIEW_SETTING_RANGES.beamsHeaderGap.min, 0);
+  assert.equal(VIEW_SETTING_RANGES.beamsHeaderGap.max, 96);
+  assert.equal(VIEW_SETTING_RANGES.beamsHeaderGap.step, 1);
   assert.equal(viewSettingsKey('video-pixel', '2d-scatter'), 'video-pixel/2d-scatter');
   assert.equal(viewSettingsKey('beams', 'keyword'), 'beams/keyword');
   assert.deepEqual(viewSettingsFor('video', '2d-grid'), {
@@ -425,6 +450,49 @@ test('planViewTransition exposes BEAMS headers', () => {
   );
   assert.equal(videoTransition.headers.length, 5);
   assert.ok(videoTransition.positions.some((item) => item.id === 'b1:v1'));
+});
+
+test('BEAMS header gap separates titles from content without changing within-grid packing', () => {
+  const taxonomy = {
+    B: { nameZh: '信念', nameEn: 'Belief', labels: ['信仰'] },
+    E: { nameZh: '日常', nameEn: 'Everyday', labels: [] },
+    A: { nameZh: '藝術', nameEn: 'Arts', labels: [] },
+    M: { nameZh: '記憶', nameEn: 'Memories', labels: [] },
+    S: { nameZh: '主觀', nameEn: 'Subjective', labels: [] },
+  };
+  const result = layoutBeams(
+    [{ id: 'b1', text: '信仰', categoryCode: 'B' }],
+    {
+      taxonomy,
+      columns: 3,
+      horizontalSpacing: 2,
+      verticalSpacing: 2,
+      headerGap: 12,
+      headerHeight: 20,
+      itemSizes: { b1: { width: 10, height: 8 } },
+      stacks: {
+        b1: [
+          { id: 'v1', videoId: 'v1', width: 6, height: 10 },
+          { id: 'v2', videoId: 'v2', width: 6, height: 10 },
+        ],
+      },
+    },
+  );
+  const header = result.headers.find((item) => item.code === 'B');
+  const label = result.items[0];
+  const headerBottom = header.position.y - header.height / 2;
+  const labelTop = label.position.y + label.height / 2;
+  assert.ok(labelTop <= headerBottom);
+  assert.ok(Math.abs(headerBottom - labelTop - 12) < 1e-6);
+  const thumbs = result.stackItems.filter((item) => item.videoId);
+  assert.equal(thumbs.length, 2);
+  const sameRow = Math.abs(thumbs[0].position.y - thumbs[1].position.y) < 1e-6;
+  assert.ok(sameRow);
+  const gap = Math.abs(
+    (thumbs[0].position.x + thumbs[0].width / 2)
+    - (thumbs[1].position.x - thumbs[1].width / 2),
+  );
+  assert.ok(Math.abs(gap - 2) < 1e-6);
 });
 
 test('BEAMS Video layout wraps matching thumbs under each keyword', () => {
@@ -954,6 +1022,7 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
     primaryMouseAction: 'pan',
     autoRotate: false,
   });
+  assert.deepEqual(getControlPolicy('xy-axis', true), getControlPolicy('2d-scatter', true));
   assert.deepEqual(getControlPolicy('keyword', true), {
     showOrbit: false,
     showFit: true,
@@ -975,6 +1044,7 @@ test('getControlPolicy disables orbit rotation in both 2D layouts', () => {
     primaryMouseAction: 'pan',
     autoRotate: false,
   });
+  assert.deepEqual(getControlPolicy('empty', true), getControlPolicy('analysis', true));
   assert.deepEqual(getControlPolicy('3d', true, { focusLocked: true }), {
     showOrbit: false,
     showFit: false,
@@ -1037,24 +1107,32 @@ test('focus scale policy can size the hero and related tiles independently', () 
   });
 });
 
-test('focus presentation uses 60% hero and 20% related viewport heights', () => {
+test('focus presentation uses 80% hero and 20% related of the usable band', () => {
   const viewport = {
     distance: 200,
     verticalFovRadians: Math.PI / 3,
     viewportHeight: 720,
+    usableHeightPx: 400,
     neighborCount: 3,
     baseHalfHeight: 16,
   };
-  const visibleHeight = 2 * 200 * Math.tan((Math.PI / 3) / 2);
+  const frustumHeight = 2 * 200 * Math.tan((Math.PI / 3) / 2);
+  const usableWorld = frustumHeight * (400 / 720);
   const video = focusPresentationForViewport(viewport);
   const pixel = focusPresentationForViewport(viewport);
   assert.equal(video.centerScale, pixel.centerScale);
   assert.equal(video.relatedScale, pixel.relatedScale);
-  assert.equal(FOCUS_PRESENTATION_SCREEN.centerViewportFraction, 0.6);
+  assert.equal(FOCUS_PRESENTATION_SCREEN.centerViewportFraction, 0.8);
   assert.equal(FOCUS_PRESENTATION_SCREEN.relatedViewportFraction, 0.2);
-  assert.ok(Math.abs(video.centerScale * 32 - visibleHeight * 0.6) < 1e-6);
-  assert.ok(Math.abs(video.relatedScale * 32 - visibleHeight * 0.2) < 1e-6);
+  assert.ok(Math.abs(video.centerScale * 32 - usableWorld * 0.8) < 1e-6);
+  assert.ok(Math.abs(video.relatedScale * 32 - usableWorld * 0.2) < 1e-6);
   assert.ok(video.centerScale > video.relatedScale);
+  const windowOnly = focusPresentationForViewport({
+    ...viewport,
+    usableHeightPx: undefined,
+  });
+  assert.ok(Math.abs(windowOnly.centerScale * 32 - frustumHeight * 0.8) < 1e-6);
+  assert.ok(Math.abs(windowOnly.centerScale * 32 - frustumHeight * 0.6) > 1);
   assert.equal(video.columnGap, pixel.columnGap);
   assert.ok(video.columnGap > 0);
   assert.ok(video.rowGap > 0);
@@ -1066,6 +1144,39 @@ test('focus presentation uses 60% hero and 20% related viewport heights', () => 
   const solo = focusPresentationForViewport({ ...viewport, neighborCount: 0 });
   assert.equal(solo.centerScale, video.centerScale);
   assert.equal(FOCUS_PRESENTATION_SCREEN.columnGapPx, 24);
+});
+
+test('focus related header Y stays in the topbar–HUD band above related and off the hero', () => {
+  const top = clampFocusRelatedHeaderTop({
+    desiredTop: 80,
+    topbarBottom: 64,
+    hudTop: 500,
+    headerHeight: 16,
+    headerWidth: 120,
+    headerLeft: 400,
+    pad: 8,
+    relatedRect: { left: 340, right: 460, top: 240, bottom: 480 },
+    heroRect: { left: 80, right: 280, top: 100, bottom: 420 },
+  });
+  assert.ok(top - 16 >= 64 + 8);
+  assert.ok(top <= 500 - 8);
+  assert.ok(top <= 240);
+  assert.ok(top <= 100 || top - 16 >= 420);
+
+  const onHero = clampFocusRelatedHeaderTop({
+    desiredTop: 280,
+    topbarBottom: 48,
+    hudTop: 640,
+    headerHeight: 18,
+    headerWidth: 140,
+    headerLeft: 200,
+    pad: 8,
+    relatedRect: { left: 160, right: 240, top: 280, bottom: 500 },
+    heroRect: { left: 120, right: 280, top: 160, bottom: 480 },
+  });
+  assert.ok(onHero <= 160);
+  assert.ok(onHero - 18 >= 48 + 8);
+  assert.equal(FOCUS_PRESENTATION_SCREEN.headerPadPx, 8);
 });
 
 test('focus related header copy is CLOSEST VIDEO or CLOSEST LABEL', () => {

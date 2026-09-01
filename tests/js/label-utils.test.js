@@ -88,5 +88,13 @@ test('Label mode keeps category filtering and hides label/source/pipeline filter
     showLabelSize: true,
     showSimilarityThreshold: true,
   });
+  assert.deepEqual(getRepresentationFilterVisibility('ui-kit'), {
+    showCategory: false,
+    showLabel: false,
+    showSource: false,
+    showPipeline: false,
+    showLabelSize: false,
+    showSimilarityThreshold: false,
+  });
 });
 

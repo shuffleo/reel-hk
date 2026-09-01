@@ -68,11 +68,12 @@ async function main() {
     const gated = await page.evaluate(() => ({
       startHidden: document.getElementById('start-button')?.hidden,
       tourHidden: document.getElementById('guided-tour-button')?.hidden,
+      kitHidden: document.getElementById('ui-kit-button')?.hidden,
       barHidden: document.getElementById('loading-bar-container')?.hidden,
       percent: document.getElementById('loading-bar-percent')?.textContent,
       videos: document.querySelectorAll('video').length,
     }));
-    if (!gated.startHidden || !gated.tourHidden) {
+    if (!gated.startHidden || !gated.tourHidden || !gated.kitHidden) {
       throw new Error('Welcome buttons were visible before stills finished');
     }
     if (gated.barHidden) {
@@ -90,6 +91,7 @@ async function main() {
 
     await page.waitForSelector('#start-button', { state: 'visible', timeout: 30000 });
     await page.waitForSelector('#guided-tour-button', { state: 'visible' });
+    await page.waitForSelector('#ui-kit-button', { state: 'visible' });
     const ready = await page.evaluate(() => ({
       barHidden: document.getElementById('loading-bar-container')?.hidden,
       percent: document.getElementById('loading-bar-percent')?.textContent,

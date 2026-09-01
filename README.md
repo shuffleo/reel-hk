@@ -2,18 +2,17 @@
 
 An exploratory artefact from the 20 July 2025 Réel 香港：油麻地 AI 遊 walking tour and workshop. It places 140 Recraft + Kling videos and 60 Human-captured participant videos in a joint Three.js image latent space using CLIP embeddings and t-SNE coordinates.
 
-The site provides four explicit spaces: Video Embedding, Pixel Information,
-Text Embedding, and BEAMS. Their coordinates and cosine scores remain separate
-and are not cross-comparable. **Analysis** is a layout of Pixel Information,
-not a fifth space.
+The site provides four explicit coordinate spaces: Video Embedding, Pixel Information, Text Embedding, and BEAMS. Their coordinates and cosine scores remain separate and are not cross-comparable. **Analysis** is a layout of Pixel Information, not a fifth space. **UI Kit** is an empty-canvas space for rebuilding chrome later.
 
 Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Analytics work and the ImagePlot still-image browser (v2.2). ImagePlot is a methodological reference only: its formulas were independently reimplemented for this repository’s committed thumbnails. ImagePlot itself is a still-image tool, not a video/text backend, and its UI was not copied.
 
 ## Experience
 
-- Video Embedding, Pixel Information, Text Embedding, and BEAMS spaces
+- Video Embedding, Pixel Information, Text Embedding, BEAMS, and UI Kit spaces
 - 3D, 2D Grid, and 2D Scatter layouts for embedding spaces
-- Pixel Information also has **Analysis**: a 12-card Observable Plot grid
+- Pixel Information also has **XY Axis** (scatter of chosen ImagePlot `IP_*`
+  features; defaults X=`IP_SatMed`, Y=`IP_PctVer`) and **Analysis**: a 12-card
+  Observable Plot grid
   (pinned `@observablehq/plot@0.6.17`; see
   [Plot getting started](https://observablehq.com/plot/getting-started))
 - BEAMS Keyword and Video layouts (taxonomy grids; thumbs under keywords)
@@ -30,9 +29,9 @@ Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Ana
 - Same-space neighborhood links with configurable threshold and dimming
 - Per-space/layout visual settings persisted under `ui.viewSettings.v3`
 - Explore sidebar Filter and Design accordions with a sticky header
-- Welcome stills-gate: percent bar until JSON + thumbnails + 8×8 placeholders load, then Free explore / Guided tour; WebMs prefetch in the background via a `fetch` pool (one hover `<video>`)
+- Welcome stills-gate: percent bar until JSON + thumbnails + 8×8 placeholders load, then Free explore / Guided tour / UI Kit; WebMs prefetch in the background via a `fetch` pool (one hover `<video>`)
 - Hover HUD stable IDs for guided-tour anchoring
-- Focus mode: hero ≈ 60% viewport height, 1–3 related tiles ≈ 20% each, CLOSEST VIDEO or CLOSEST LABEL header, similarity **badges** (no connector ribbons)
+- Focus mode: hero ≈ 80% of the topbar–HUD band, 1–3 related tiles ≈ 20% of the same band, CLOSEST VIDEO or CLOSEST LABEL header clamped into that band, similarity **badges** (no connector ribbons)
 - Hovered/playing mesh draws on top (`renderOrder` + `depthTest = false`)
 - Focused Video muted autoplay with an accessible topbar unmute control, plus
   muted looping previews for related-video hover and label matching-video HUD
@@ -98,8 +97,8 @@ Video thumbnails are billboards and remain camera-facing during orbit, pan, and
 zoom. Fit uses a median-based target for the dominant cluster while retaining
 the full bounds needed to keep valid outliers visible. Canvas taps enter
 **focus mode** (not a modal): the selected node is centered in the usable
-viewport above the HUD and enlarges to about **60% of the viewport height**;
-one to three same-space neighbors appear at **20% height** in a ranked right
+band between the topbar and the HUD and enlarges to about **80% of that band**;
+one to three same-space neighbors appear at **20% of the same band** in a ranked right
 column under CLOSEST VIDEO or CLOSEST LABEL. Similarity number badges stay on
 the related tiles; connector ribbons are not drawn. Unrelated nodes fade out,
 navigation locks, and Escape / center / empty background restores the exact

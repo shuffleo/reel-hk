@@ -103,6 +103,16 @@ export function matchingVideosForLabel(label, videos) {
 }
 
 export function getRepresentationFilterVisibility(representation) {
+  if (representation === 'ui-kit') {
+    return {
+      showCategory: false,
+      showLabel: false,
+      showSource: false,
+      showPipeline: false,
+      showLabelSize: false,
+      showSimilarityThreshold: false,
+    };
+  }
   if (!['video', 'video-pixel', 'label', 'beams'].includes(representation)) {
     throw new Error(`unsupported representation: ${representation}`);
   }

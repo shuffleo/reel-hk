@@ -22,7 +22,13 @@ test('topbar uses two rows and keeps focus audio beside layout actions', () => {
   assert.ok(topbar.includes('data-icon="fit"'));
   assert.ok(topbar.includes('data-icon="volume-mute"'));
   assert.ok(topbar.indexOf('id="view-controls-toggle"') < topbar.indexOf('id="space-control-group"'));
-  assert.equal(html.lastIndexOf('id="focus-unmute-button"') < html.indexOf('<!-- JS Libraries'), true);
+  assert.ok(topbar.includes('id="analysis-locale-cluster"'));
+  assert.ok(topbar.includes('id="analysis-locale-en"'));
+  assert.ok(topbar.includes('id="analysis-locale-zh"'));
+  assert.ok(topbar.includes('繁中'));
+  assert.ok(topbar.indexOf('id="analysis-locale-cluster"') > topbar.indexOf('id="fit-view-button"'));
+  assert.equal(html.includes('id="analysis-locale-cluster"')
+    && html.indexOf('id="analysis-locale-cluster"') < html.indexOf('id="analysis-panel"'), true);
 });
 
 test('all icon placeholders use the shared icon class', () => {
@@ -131,6 +137,10 @@ test('leaving Pixel Analysis tears down the panel and closest headers fade after
   assert.match(main, /fadeFocusRelatedHeaderIn\(\{\s*delay: FOCUS_TRANSITION_DURATION/);
   assert.match(main, /analysisLayoutShouldExit\(previousLayout, nextLayout\)/);
   assert.match(main, /function exitAnalysisLayout/);
+  assert.match(main, /applyAnalysisCopy/);
+  assert.match(main, /syncAnalysisLocaleCluster/);
+  assert.doesNotMatch(main, /createLocaleCluster/);
+  assert.doesNotMatch(html, /id="analysis-panel"[^>]*>[\s\S]*id="analysis-locale-cluster"/);
   assert.match(main, /document\.body\.classList\.contains\('analysis-layout'\)/);
   assert.match(main, /createHoverPreviewVideo/);
   assert.match(main, /shouldHandlePreviewMediaError/);
@@ -176,6 +186,10 @@ test('BEAMS titles fade after the existing label transition', () => {
   assert.match(html, /beams-title-size-value"[^>]*>34px/);
   assert.match(html, /beams-inter-gap-value"[^>]*>16</);
   assert.match(main, /options\.headerHeight = settings\.beamsTitleSize \* 2/);
+  assert.match(main, /options\.headerGap = Number\.isFinite\(settings\.beamsHeaderGap\)/);
+  assert.match(html, /id="beams-header-gap-slider"/);
+  assert.match(html, /id="beams-header-gap-control"/);
+  assert.match(main, /beamsHeaderGapControl\.hidden = !isBeamsVideoLayout\(\)/);
   assert.match(html, /id="mode-beams"/);
   assert.match(html, /id="viz-keyword"/);
   assert.match(html, /value="video"/);
@@ -183,6 +197,11 @@ test('BEAMS titles fade after the existing label transition', () => {
   assert.match(html, /id="viz-analysis"/);
   assert.match(html, /id="analysis-panel"/);
   assert.match(html, /id="pixel-analysis-layout-option"/);
+  assert.match(html, /id="pixel-xy-layout-option"/);
+  assert.match(html, /id="viz-xy-axis"/);
+  assert.match(html, /id="xy-axis-settings"/);
+  assert.match(html, /id="xy-axis-x"/);
+  assert.match(html, /id="xy-axis-y"/);
   assert.doesNotMatch(html, /id="viz-beams"/);
   const labelTexture = main.slice(
     main.indexOf('function createLabelTexture'),
@@ -224,6 +243,11 @@ test('Explore groups filters and design controls into accordions', () => {
   assert.ok(filter.indexOf('id="category-filter"') < filter.indexOf('id="colorize-category-group"'));
   assert.ok(filter.indexOf('id="colorize-category-group"') < filter.indexOf('id="label-filter-group"'));
   assert.ok(filter.includes('id="filtered-count"'));
+  assert.ok(html.includes('id="xy-axis-settings"'));
+  assert.ok(
+    html.indexOf('id="filter-settings"') < html.indexOf('id="xy-axis-settings"')
+    && html.indexOf('id="xy-axis-settings"') < html.indexOf('id="design-settings"'),
+  );
   const designStart = html.indexOf('id="design-settings"');
   const designEnd = html.indexOf('</details>', designStart);
   const design = html.slice(designStart, designEnd);
@@ -241,8 +265,10 @@ test('welcome stills gate uses a percent bar before Free explore and Guided tour
   assert.ok(html.includes('id="loading-bar-percent"'));
   assert.match(html, /id="start-button"[^>]*hidden/);
   assert.match(html, /id="guided-tour-button"[^>]*hidden/);
+  assert.match(html, /id="ui-kit-button"[^>]*hidden/);
   assert.match(css, /#loading-bar-fill/);
   assert.match(css, /#start-button\[hidden\]/);
+  assert.match(css, /#ui-kit-button\[hidden\]/);
   assert.match(main, /function beginWelcomeLoad/);
   assert.match(main, /prefetchExplorerVideos/);
   assert.match(main, /prefetchUrls/);

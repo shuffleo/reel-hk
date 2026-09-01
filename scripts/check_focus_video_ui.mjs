@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Browser UI check: Video focus uses a 60%/20% column, CLOSEST VIDEO header,
+ * Browser UI check: Video focus uses an 80%/20% topbar–HUD band, CLOSEST VIDEO header,
  * similarity badges without ribbons, and hovered related tiles draw on top.
  */
 import { mkdirSync } from 'node:fs';
@@ -115,10 +115,37 @@ async function focusSnapshot(page) {
       bottom.y -= half;
       top.project(camera);
       bottom.project(camera);
+      const halfW = (object.userData.fitHalfWidth ?? 0)
+        * Math.abs((object.userData.focusBaseScale ?? object.scale).x
+          / (object.userData.baseScale?.x || 1));
+      const topLeft = object.position.clone();
+      const bottomRight = object.position.clone();
+      topLeft.x -= halfW;
+      topLeft.y += half;
+      bottomRight.x += halfW;
+      bottomRight.y -= half;
+      topLeft.project(camera);
+      bottomRight.project(camera);
       const screenH = Math.abs(top.y - bottom.y) * height / 2;
       const row = {
         id: object.userData.id,
         screenH,
+        left: Math.min(
+          (topLeft.x * 0.5 + 0.5) * window.innerWidth,
+          (bottomRight.x * 0.5 + 0.5) * window.innerWidth,
+        ),
+        right: Math.max(
+          (topLeft.x * 0.5 + 0.5) * window.innerWidth,
+          (bottomRight.x * 0.5 + 0.5) * window.innerWidth,
+        ),
+        top: Math.min(
+          (-topLeft.y * 0.5 + 0.5) * height,
+          (-bottomRight.y * 0.5 + 0.5) * height,
+        ),
+        bottom: Math.max(
+          (-topLeft.y * 0.5 + 0.5) * height,
+          (-bottomRight.y * 0.5 + 0.5) * height,
+        ),
         renderOrder: object.renderOrder,
         depthTest: object.material?.depthTest,
       };
@@ -239,6 +266,27 @@ async function main() {
     });
 
     const snapshot = await focusSnapshot(page);
+    const band = await page.evaluate(() => {
+      const viewportHeight = window.innerHeight;
+      const topbar = document.getElementById('view-controls');
+      const hud = document.getElementById('hover-detail');
+      const gradient = document.querySelector('.hover-detail-gradient');
+      const topbarBottom = topbar?.getBoundingClientRect().bottom ?? 0;
+      let hudTop = viewportHeight;
+      const hudRect = hud?.getBoundingClientRect();
+      if (hudRect && hudRect.height > 0) hudTop = hudRect.top;
+      const gradientRect = gradient?.getBoundingClientRect();
+      if (gradientRect && gradientRect.height > 0) {
+        hudTop = Math.min(hudTop, gradientRect.top);
+      }
+      const header = document.getElementById('focus-related-header');
+      return {
+        topbarBottom,
+        hudTop,
+        usable: hudTop - topbarBottom,
+        header: header ? header.getBoundingClientRect() : null,
+      };
+    });
     if (!snapshot?.center) {
       throw new Error('Focus center mesh was missing');
     }
@@ -254,14 +302,26 @@ async function main() {
     if (snapshot.badges < 1) {
       throw new Error('Expected similarity badges on related videos');
     }
-    const heroRatio = snapshot.center.screenH / 720;
-    if (heroRatio < 0.48 || heroRatio > 0.72) {
-      throw new Error(`Hero screen height ratio ${heroRatio.toFixed(3)} is outside 0.48–0.72`);
+    if (!band.header || band.header.top < band.topbarBottom - 1 || band.header.bottom > band.hudTop + 1) {
+      throw new Error(`CLOSEST VIDEO header ${JSON.stringify(band.header)} left the usable band ${JSON.stringify(band)}`);
+    }
+    if (band.header && snapshot.center) {
+      const overlapsHero = band.header.left < snapshot.center.right
+        && band.header.right > snapshot.center.left
+        && band.header.top < snapshot.center.bottom
+        && band.header.bottom > snapshot.center.top;
+      if (overlapsHero) {
+        throw new Error('CLOSEST VIDEO header overlapped the hero');
+      }
+    }
+    const heroRatio = snapshot.center.screenH / band.usable;
+    if (heroRatio < 0.65 || heroRatio > 0.95) {
+      throw new Error(`Hero screen height ratio ${heroRatio.toFixed(3)} is outside 0.65–0.95 of the usable band`);
     }
     snapshot.related.forEach((row) => {
-      const ratio = row.screenH / 720;
-      if (ratio < 0.12 || ratio > 0.32) {
-        throw new Error(`Related ${row.id} height ratio ${ratio.toFixed(3)} is outside 0.12–0.32`);
+      const ratio = row.screenH / band.usable;
+      if (ratio < 0.10 || ratio > 0.35) {
+        throw new Error(`Related ${row.id} height ratio ${ratio.toFixed(3)} is outside 0.10–0.35 of the usable band`);
       }
     });
 
@@ -358,6 +418,71 @@ async function main() {
     if (beams.neighborCount < 1) {
       throw new Error('BEAMS Video focus stayed solo');
     }
+    const beamsHeader = await page.evaluate(() => {
+      const header = document.getElementById('focus-related-header');
+      return header ? header.getBoundingClientRect().toJSON() : null;
+    });
+    if (beamsHeader && beams.center) {
+      const overlapsHero = beamsHeader.left < beams.center.right
+        && beamsHeader.right > beams.center.left
+        && beamsHeader.top < beams.center.bottom
+        && beamsHeader.bottom > beams.center.top;
+      if (overlapsHero) {
+        throw new Error('BEAMS Video CLOSEST VIDEO header overlapped the hero');
+      }
+    }
+
+    const phyPoint = await page.evaluate(() => {
+      const camera = window.__orbitControls?.object;
+      const scene = window.__explorerScene;
+      if (!camera || !scene) return null;
+      camera.updateMatrixWorld();
+      let found = null;
+      scene.traverse((object) => {
+        if (object.userData?.id !== 'phy0002' || object.userData?.kind !== 'video' || !object.visible) {
+          return;
+        }
+        const projected = object.position.clone().project(camera);
+        found = {
+          x: (projected.x * 0.5 + 0.5) * window.innerWidth,
+          y: (-projected.y * 0.5 + 0.5) * window.innerHeight,
+          z: projected.z,
+        };
+      });
+      return found && found.z > -1 && found.z < 1 ? found : null;
+    });
+    if (phyPoint) {
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(200);
+      await page.mouse.click(phyPoint.x, phyPoint.y);
+      const phyEntered = await page.waitForFunction(
+        () => document.body.classList.contains('focus-active')
+          && document.getElementById('hover-detail')?.getAttribute('data-node-id') === 'phy0002',
+        null,
+        { timeout: 2500 },
+      ).then(() => true).catch(() => false);
+      if (phyEntered) {
+        await page.evaluate(() => {
+          window.__focusCenterId = 'phy0002';
+        });
+        await page.waitForTimeout(900);
+        const phy = await focusSnapshot(page);
+        const phyHeader = await page.evaluate(() => {
+          const header = document.getElementById('focus-related-header');
+          return header && !header.hidden ? header.getBoundingClientRect().toJSON() : null;
+        });
+        if (phyHeader && phy?.center) {
+          const overlapsHero = phyHeader.left < phy.center.right
+            && phyHeader.right > phy.center.left
+            && phyHeader.top < phy.center.bottom
+            && phyHeader.bottom > phy.center.top;
+          if (overlapsHero) {
+            throw new Error('phy0002 CLOSEST VIDEO header overlapped the hero');
+          }
+        }
+      }
+    }
+
     writeFileSync(
       join(screenshotDir, 'focus-beams-video.png'),
       await page.screenshot({ type: 'png' }),

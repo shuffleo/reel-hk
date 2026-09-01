@@ -334,6 +334,10 @@ test('colorize overlays are visible only when the matching video meshes exist', 
     showColorizeSource: true,
     showColorizeCategory: true,
   });
+  assert.deepEqual(colorizeToggleVisibility('video-pixel', 'xy-axis'), {
+    showColorizeSource: true,
+    showColorizeCategory: true,
+  });
   assert.deepEqual(colorizeToggleVisibility('beams', 'video'), {
     showColorizeSource: false,
     showColorizeCategory: true,
@@ -347,6 +351,10 @@ test('colorize overlays are visible only when the matching video meshes exist', 
     showColorizeCategory: false,
   });
   assert.deepEqual(colorizeToggleVisibility('label', '3d'), {
+    showColorizeSource: false,
+    showColorizeCategory: false,
+  });
+  assert.deepEqual(colorizeToggleVisibility('ui-kit', 'empty'), {
     showColorizeSource: false,
     showColorizeCategory: false,
   });

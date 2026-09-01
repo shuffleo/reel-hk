@@ -38,6 +38,11 @@ and not a coordinate space. It is compatible only with `video-pixel`. Hide
 the WebGL canvas; do not invent CLIP/BGE joins, a second Fit path, or a
 `pixel` / `analysis` alias in projection filenames.
 
+`layout: "xy-axis"` is also a layout of `video-pixel` only. It min–maxes two
+`IP_*` columns from the public ImagePlot sidecar onto the existing 2D scatter
+path. Persist the pair in `ui.pixelXyAxes`, not `ui.viewSettings.v3`. Keep HUD
+copy on the five existing fields.
+
 ## Mistake: gray tiles when the placeholder sidecar fails
 
 `thumbnail-placeholders.v1.json` is required at boot (hashed like ImagePlot

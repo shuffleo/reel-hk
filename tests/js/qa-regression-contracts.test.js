@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { VIEW_SETTING_DEFAULTS } from '../../site/assets/js/visualization-utils.js';
+
 const root = join(fileURLToPath(new URL('../..', import.meta.url)));
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const workflow = readFileSync(join(root, '.github/workflows/test.yml'), 'utf8');
@@ -16,15 +18,19 @@ const pixelProjectionTest = readFileSync(
 );
 const welcomeLoad = readFileSync(join(root, 'site/assets/js/welcome-load.js'), 'utf8');
 const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
+const html = readFileSync(join(root, 'site/index.html'), 'utf8');
 
 test('CI npm test stays unit-only; Playwright hover/analysis/focus must run as ui jobs', () => {
   assert.equal(pkg.scripts.test, 'npm run test:js && npm run test:py');
   assert.match(pkg.scripts['test:ui'], /test:hover-ui/);
   assert.match(pkg.scripts['test:ui'], /test:analysis-ui/);
+  assert.match(pkg.scripts['test:ui'], /test:xy-ui/);
   assert.match(pkg.scripts['test:ui'], /test:focus-video-ui/);
+  assert.match(pkg.scripts['test:ui'], /test:welcome-ui/);
+  assert.match(pkg.scripts['test:ui'], /test:ui-kit-ui/);
   assert.equal(
     pkg.scripts['test:ci-ui'],
-    'npm run test:hover-ui && npm run test:analysis-ui && npm run test:focus-video-ui',
+    'npm run test:hover-ui && npm run test:analysis-ui && npm run test:xy-ui && npm run test:focus-video-ui && npm run test:ui-kit-ui',
   );
   assert.match(workflow, /npm run test:ci-ui/);
   assert.match(workflow, /playwright install --with-deps chromium/);
@@ -71,4 +77,26 @@ test('high-risk Fit and Pixel rebuild contracts stay on frozen extents and temp 
     pixelProjectionTest,
     /build_pixel_artifacts\(ROOT\)\s*$/m,
   );
+});
+
+test('new layout IDs keep radio order, topbar locale, and locked BEAMS within-gap', () => {
+  const scatter = html.indexOf('id="viz-2d-scatter"');
+  const xy = html.indexOf('id="viz-xy-axis"');
+  const analysis = html.indexOf('id="viz-analysis"');
+  assert.ok(scatter >= 0 && xy > scatter && analysis > xy);
+  const panelStart = html.indexOf('id="analysis-panel"');
+  const panelEnd = html.indexOf('</section>', panelStart);
+  const panel = html.slice(panelStart, panelEnd);
+  assert.doesNotMatch(panel, /analysis-locale/);
+  assert.match(html, /id="analysis-locale-cluster"/);
+  assert.match(html, /class="topbar-actions"/);
+  const topbar = html.slice(
+    html.indexOf('class="topbar-actions"'),
+    html.indexOf('id="analysis-locale-cluster"') + 80,
+  );
+  assert.match(topbar, /id="analysis-locale-cluster"/);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsWithinGridGap, 2);
+  assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsHeaderGap, 12);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 20);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.5);
 });
