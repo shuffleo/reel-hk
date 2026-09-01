@@ -126,6 +126,31 @@ async function main() {
       && document.getElementById('colorize-category-toggle')?.checked === false
     ));
 
+    const emptyPoint = await page.evaluate(() => {
+      const camera = window.__orbitControls?.object;
+      const scene = window.__explorerScene;
+      if (!camera || !scene) return { x: 8, y: 8 };
+      camera.updateMatrixWorld();
+      const occupied = [];
+      scene.traverse((object) => {
+        if (object.userData?.kind !== 'video' || !object.visible) return;
+        const projected = object.position.clone().project(camera);
+        occupied.push({
+          x: (projected.x * 0.5 + 0.5) * window.innerWidth,
+          y: (-projected.y * 0.5 + 0.5) * window.innerHeight,
+        });
+      });
+      for (let y = 8; y < 100; y += 8) {
+        for (let x = 8; x < 100; x += 8) {
+          if (occupied.every((point) => Math.hypot(point.x - x, point.y - y) > 56)) {
+            return { x, y };
+          }
+        }
+      }
+      return { x: 8, y: 8 };
+    });
+    await page.mouse.move(emptyPoint.x, emptyPoint.y);
+
     await page.waitForFunction(() => {
       const scene = window.__explorerScene;
       if (!scene) return false;
@@ -136,7 +161,7 @@ async function main() {
         count += 1;
         if (object.visible && object.material?.opacity > 0.5) ready += 1;
       });
-      return count >= 50 && ready >= 50;
+      return count >= 200 && ready === count;
     }, null, { timeout: 10000 });
 
     const sourceOverlays = await collectOverlays(page);
@@ -145,11 +170,16 @@ async function main() {
     if (ai.length === 0 || human.length === 0) {
       throw new Error('Colorize source did not cover both AI and Human meshes');
     }
-    if (ai.some((row) => row.hex !== '#3d7eff' || row.opacity !== 0.6)) {
-      throw new Error(`AI overlays were ${JSON.stringify(ai.slice(0, 3))}`);
+    const overlayFillOk = (row, hex) => (
+      row.hex === hex && Math.abs((row.opacity ?? 0) - 0.6) < 0.01
+    );
+    const badAi = ai.filter((row) => !overlayFillOk(row, '#3d7eff'));
+    if (badAi.length > 0) {
+      throw new Error(`AI overlays were ${JSON.stringify(badAi.slice(0, 3))}`);
     }
-    if (human.some((row) => row.hex !== '#f5d547' || row.opacity !== 0.6)) {
-      throw new Error(`Human overlays were ${JSON.stringify(human.slice(0, 3))}`);
+    const badHuman = human.filter((row) => !overlayFillOk(row, '#f5d547'));
+    if (badHuman.length > 0) {
+      throw new Error(`Human overlays were ${JSON.stringify(badHuman.slice(0, 3))}`);
     }
 
     mkdirSync(screenshotDir, { recursive: true });
