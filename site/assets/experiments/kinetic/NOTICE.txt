@@ -1,8 +1,3 @@
-Vendored from a Codrops MIT tutorial.
-Source, LICENSE, and attribution stay with the original authors.
-Réel Yau Ma Tei only swapped media URLs (thumbnails / R2 WebM) and the
-minimum routing/basePath needed to run this build as a static island.
-Do not treat this folder as an original implementation.
-
+Vendored DGFX/codrops-kinetic-images Tower, Paper, and Spiral.
+Collage loads same-origin thumbs without forcing CORS. Iframe is mounted at the directory URL.
 Upstream: https://github.com/DGFX/codrops-kinetic-images
-No LICENSE file upstream; Codrops tutorials are MIT. Tower = /, Spiral = /spiral/.

@@ -15,7 +15,7 @@ const EXPERIMENT_SRC = Object.freeze({
     chrome: 'assets/experiments/chrome/index.html',
     voxels: 'assets/experiments/voxels/index.html',
     waves: 'assets/experiments/waves/index.html#/experiment4',
-    kinetic: 'assets/experiments/kinetic/index.html',
+    kinetic: 'assets/experiments/kinetic/',
     bloom: 'assets/experiments/bloom/index.html',
     sort: 'assets/experiments/sort/index.html',
     figma: 'assets/experiments/figma/index.html',
@@ -118,7 +118,7 @@ export async function mountInfinite(ctx) {
     return mountIsland(ctx, {
         src: EXPERIMENT_SRC.infinite,
         title: 'Infinite',
-        body: 'Vendored MIT edoardolunardi/infinite-canvas (Codrops). Chunked infinite pan of our portrait thumbs. Morph/Fade leave UI Kit for Video Embedding. Island is disposed by removing the iframe.',
+        body: 'Vendored MIT edoardolunardi/infinite-canvas (Codrops). Dark #121212 stage, chunked infinite pan of our portrait thumbs. Morph/Fade leave UI Kit for Video Embedding. Island is disposed by removing the iframe.',
     });
 }
 
@@ -136,7 +136,7 @@ export async function mountVoxels(ctx) {
     return mountIsland(ctx, {
         src: EXPERIMENT_SRC.voxels,
         title: 'Voxels',
-        body: 'Vendored MIT 1kkaku-KJ/Codrops-Pixel-Voxel-Drop on gai0001. Sub-toggle Codrops drop | Taste footer (recreated from motion, not their bundle). Pause/unload happens when the iframe is removed.',
+        body: 'Vendored MIT 1kkaku-KJ/Codrops-Pixel-Voxel-Drop on gai0001. Sub-toggle Codrops drop | Taste footer (tastelabs.com hero embed). Pause/unload happens when the iframe is removed.',
         setup({ frame, stage }) {
             let taste = false;
             addSubToggle(stage, {
@@ -159,7 +159,7 @@ export async function mountWaves(ctx) {
     return mountIsland(ctx, {
         src: EXPERIMENT_SRC.waves,
         title: 'Waves',
-        body: 'Vendored MIT colindmg/r3f-experimental-carousel experiments 4 and 6 only, light overlay intact, our portrait thumbs. Morph/Fade leave UI Kit.',
+        body: 'Vendored MIT colindmg/r3f-experimental-carousel experiments 4 and 6 only, dark #121212 overlay, our portrait thumbs. Morph/Fade leave UI Kit.',
         setup({ frame, stage }) {
             let experiment = 4;
             addSubToggle(stage, {
@@ -199,7 +199,7 @@ export async function mountKinetic(ctx) {
                     spiral = !spiral;
                     event.currentTarget.textContent = spiral ? 'Spiral' : 'Tower';
                     frame.src = spiral
-                        ? 'assets/experiments/kinetic/spiral/index.html'
+                        ? 'assets/experiments/kinetic/spiral/'
                         : EXPERIMENT_SRC.kinetic;
                 },
             });
@@ -221,7 +221,7 @@ export async function mountSort(ctx) {
     return mountIsland(ctx, {
         src: EXPERIMENT_SRC.sort,
         title: 'Sort',
-        body: 'Vendored VFX-JS pixelsort example with PixelSortEffect as enter/exit/switch on a fake focus HUD (ids ui-kit-sort-enter / exit / switch). Production focusOnMesh stays Tween. Sort stays a UI Kit island and does not wrap production focus.',
+        body: 'Vendored VFX-JS pixelsort on two stills. Enter/exit/switch buttons drive PixelSortEffect (ids ui-kit-sort-enter / exit / switch). Production focusOnMesh stays Tween.',
     });
 }
 
@@ -230,7 +230,7 @@ export async function mountFigma(ctx) {
     return mountIsland(ctx, {
         src: EXPERIMENT_SRC.figma,
         title: 'Figma',
-        body: 'Vendored VFX-JS figma-effects work: sidebar (Warp, Slice shift, Pixel stretch, TilePixelate, Dither, …), params pane, live GLSL snippet (#ui-kit-figma-glsl) on a playing clip of ours.',
+        body: 'Vendored VFX-JS figma-effects work: sidebar shaders on our stills and 10 Human/AI clips in the Source dropdown. Live GLSL snippet (#ui-kit-figma-glsl).',
     });
 }
 

@@ -29,14 +29,18 @@ const root = join(fileURLToPath(new URL('../..', import.meta.url)));
 const html = readFileSync(join(root, 'site/index.html'), 'utf8');
 const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
 
-function readJsTree(dir) {
+function readTextTree(dir, match = /\.(js|css|html)$/) {
   const chunks = [];
   for (const name of readdirSync(dir, { withFileTypes: true })) {
     const next = join(dir, name.name);
-    if (name.isDirectory()) chunks.push(readJsTree(next));
-    else if (name.name.endsWith('.js')) chunks.push(readFileSync(next, 'utf8'));
+    if (name.isDirectory()) chunks.push(readTextTree(next, match));
+    else if (match.test(name.name)) chunks.push(readFileSync(next, 'utf8'));
   }
   return chunks.join('\n');
+}
+
+function readJsTree(dir) {
+  return readTextTree(dir, /\.js$/);
 }
 
 test('ui-kit is a space with an empty layout and no meshes', () => {
@@ -180,7 +184,7 @@ test('each UI Kit lane mounter is registered and named in source', () => {
   assert.match(lanes, /id: 'ui-kit-waves-toggle'/);
   assert.match(lanes, /export async function mountKinetic/);
   assert.match(lanes, /Tower/);
-  assert.match(lanes, /assets\/experiments\/kinetic\/spiral\/index\.html/);
+  assert.match(lanes, /assets\/experiments\/kinetic\/spiral\//);
   assert.match(lanes, /export async function mountVoxels/);
   assert.match(lanes, /Codrops drop/);
   assert.match(lanes, /export async function mountBloom/);
@@ -193,4 +197,32 @@ test('each UI Kit lane mounter is registered and named in source', () => {
   assert.match(figmaJs, /Warp:\{make/);
   assert.match(figma, /id="ui-kit-figma-glsl"/);
   assert.match(lanes, /ui-kit-experiment-frame/);
+});
+
+test('UI Kit islands match the requested dark stage, media, and controls', () => {
+  const infinite = readTextTree(join(root, 'site/assets/experiments/infinite'));
+  const waves = readTextTree(join(root, 'site/assets/experiments/waves'));
+  const chrome = readTextTree(join(root, 'site/assets/experiments/chrome'));
+  const bloom = readFileSync(join(root, 'site/assets/experiments/bloom/index.html'), 'utf8');
+  const sort = readFileSync(join(root, 'site/assets/experiments/sort/index.html'), 'utf8');
+  const figmaJs = readJsTree(join(root, 'site/assets/experiments/figma/assets'));
+  const taste = readFileSync(join(root, 'site/assets/experiments/voxels/taste.html'), 'utf8');
+  const voxelsJs = readJsTree(join(root, 'site/assets/experiments/voxels/assets/js'));
+  const lanes = readFileSync(join(root, 'site/assets/js/ui-kit/lanes.js'), 'utf8');
+
+  assert.match(infinite, /#121212/);
+  assert.match(waves, /#121212/);
+  assert.match(chrome, /#121212/);
+  assert.match(bloom, /assets\/experiments\/clips\/gai0001\.webm/);
+  assert.match(sort, /id="sort-a"/);
+  assert.match(sort, /id="sort-b"/);
+  assert.match(sort, /id="ui-kit-sort-enter"/);
+  assert.doesNotMatch(sort, /lenis|scroll-cue/);
+  assert.match(figmaJs, /AI gai0001/);
+  assert.match(figmaJs, /Human pev0001/);
+  assert.match(figmaJs, /AI gai0001 still/);
+  assert.doesNotMatch(figmaJs, /Upload image/);
+  assert.match(taste, /footertaste\.b-cdn\.net/);
+  assert.match(voxelsJs, /assets\/experiments\/clips\/gai0001\.webm/);
+  assert.match(lanes, /kinetic: 'assets\/experiments\/kinetic\/'/);
 });

@@ -7,13 +7,13 @@
   <style>
     html, body { margin: 0; height: 100%; background: #050505; display: grid; place-items: center; }
     video { max-height: 90vh; max-width: 90vw; background: #000; }
-    .note { position: fixed; left: 16px; bottom: 16px; color: #ddd; font: 12px/1.4 ui-sans-serif, system-ui; max-width: 420px; }
+    .note { position: fixed; left: 16px; bottom: 16px; color: #ddd; font: 12px/1.4 ui-sans-serif, system-ui; max-width: 420px; pointer-events: none; }
   </style>
-  <script type="module" crossorigin src="./assets/bloom-B9kYDw4O.js"></script>
+  <script type="module" crossorigin src="./assets/bloom-BfS72_kn.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/pixelsort-KdIYdqp3.js">
 </head>
 <body>
-  <video id="ui-kit-bloom-video" muted loop playsinline autoplay crossorigin="anonymous" src="https://pub-a45ce3f33c7040d9b08abe06a8db39ef.r2.dev/ai/gai0001e3ac2d34.webm"></video>
+  <video id="ui-kit-bloom-video" muted loop playsinline autoplay preload="auto" src="/assets/experiments/clips/gai0001.webm"></video>
   <p class="note">VFX-JS chain PixelateEffect({ size: 10 }) → ScanlineEffect({ spacing: 5 }) → BloomEffect({ threshold: 0.01, intensity: 10, pad: 200 }). Second WebGL context; explorer canvas stays hidden.</p>
 </body>
 </html>

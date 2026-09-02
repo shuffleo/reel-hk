@@ -5,6 +5,7 @@
  */
 import { mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { request as httpsRequest } from 'node:https';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +37,31 @@ function startStaticServer() {
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? '/', 'http://127.0.0.1');
     let relative = decodeURIComponent(url.pathname);
+    if (relative.startsWith('/r2/')) {
+      const target = new URL(
+        relative.slice(4),
+        'https://pub-a45ce3f33c7040d9b08abe06a8db39ef.r2.dev/',
+      );
+      const headers = {};
+      if (request.headers.range) headers.range = request.headers.range;
+      const upstream = httpsRequest(target, { headers, method: 'GET' }, (up) => {
+        const outHeaders = {
+          'Content-Type': up.headers['content-type'] ?? 'video/webm',
+          'Cache-Control': 'no-store',
+        };
+        if (up.headers['content-length']) outHeaders['Content-Length'] = up.headers['content-length'];
+        if (up.headers['accept-ranges']) outHeaders['Accept-Ranges'] = up.headers['accept-ranges'];
+        if (up.headers['content-range']) outHeaders['Content-Range'] = up.headers['content-range'];
+        response.writeHead(up.statusCode ?? 502, outHeaders);
+        up.pipe(response);
+      });
+      upstream.on('error', () => {
+        if (!response.headersSent) response.writeHead(502);
+        response.end('proxy error');
+      });
+      upstream.end();
+      return;
+    }
     if (relative === '/') relative = '/index.html';
     let filePath = normalize(join(siteRoot, relative));
     if (filePath.startsWith(siteRoot) && existsSync(filePath) && statSync(filePath).isDirectory()) {

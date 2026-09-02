@@ -2,66 +2,67 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Taste footer recreation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Taste Labs footer</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #0b0b0b; overflow: hidden; font-family: ui-sans-serif, system-ui, sans-serif; }
-    canvas { display: block; width: 100%; height: 100%; }
-    .note { position: fixed; left: 16px; bottom: 16px; color: #f4f4f4; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    /* Stolen from https://tastelabs.com/ homepage hero embed (footertaste CDN). */
+    #hero-video-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000;
+    }
+    #hero-video-wrapper video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
   </style>
 </head>
 <body>
-  <canvas id="c"></canvas>
-  <div class="note">Taste Labs footer recreated from motion only — not their bundle</div>
+  <div id="hero-video-wrapper">
+    <video id="video-hero" muted playsinline loop preload="auto">
+      <source src="https://footertaste.b-cdn.net/website_home/home_hero_loop_desktop.webm" type="video/webm">
+    </video>
+    <video id="video-preloader" muted playsinline preload="auto" poster="https://cdn.prod.website-files.com/6a1d5baf94efef5f7c435fc3/6a2a88c120da484882613836_MacBook%20Pro%2016_%20-%201.avif" style="z-index: 2;">
+      <source src="https://footertaste.b-cdn.net/website_home/home_hero_loader_desktop.webm" type="video/webm">
+    </video>
+  </div>
   <script>
-    const canvas = document.getElementById('c');
-    const ctx = canvas.getContext('2d');
-    const blocks = [];
-    function resize() {
-      canvas.width = innerWidth;
-      canvas.height = innerHeight;
-    }
-    function seed() {
-      blocks.length = 0;
-      const cols = 18;
-      const rows = 10;
-      const w = innerWidth / cols;
-      const h = 140 / rows;
-      const palette = ['#ff4d2e','#ffd447','#2ad4ff','#46e07b','#f2f2f2','#7a5cff'];
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          blocks.push({
-            x: x * w, y: innerHeight - 160 + y * h, w: w - 2, h: h - 2,
-            color: palette[(x + y) % palette.length],
-            vx: (Math.random() - 0.5) * 0.4,
-            vy: 0,
-            dropped: false,
-          });
+    document.addEventListener("DOMContentLoaded", function() {
+      const vidPreloader = document.getElementById('video-preloader');
+      const vidHero = document.getElementById('video-hero');
+      let loadedVideos = 0;
+
+      function videoReady() {
+        loadedVideos++;
+        if (loadedVideos === 2) {
+          vidPreloader.play();
         }
       }
-    }
-    addEventListener('resize', () => { resize(); seed(); });
-    addEventListener('pointerdown', () => {
-      blocks.forEach((b, i) => {
-        b.dropped = true;
-        b.vx = (Math.random() - 0.5) * 8;
-        b.vy = -4 - (i % 7);
+
+      if (vidPreloader.readyState >= 4) {
+        videoReady();
+      } else {
+        vidPreloader.addEventListener('canplaythrough', videoReady);
+      }
+
+      if (vidHero.readyState >= 4) {
+        videoReady();
+      } else {
+        vidHero.addEventListener('canplaythrough', videoReady);
+      }
+
+      vidPreloader.addEventListener('ended', function() {
+        vidHero.play();
+        vidPreloader.style.display = 'none';
       });
     });
-    resize();
-    seed();
-    (function tick() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      blocks.forEach((b) => {
-        if (b.dropped) {
-          b.vy += 0.35;
-          b.x += b.vx;
-          b.y += b.vy;
-        }
-        ctx.fillStyle = b.color;
-        ctx.fillRect(b.x, b.y, b.w, b.h);
-      });
-      requestAnimationFrame(tick);
-    })();
   </script>
 </body>
 </html>
