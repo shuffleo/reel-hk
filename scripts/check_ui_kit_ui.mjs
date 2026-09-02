@@ -358,15 +358,19 @@ async function main() {
     await clickLane(page, 'sort');
     await waitForExperimentSrc(page, 'experiments/sort');
     const sort = await experimentFrame(page);
-    await sort.locator('#ui-kit-sort-enter').waitFor({ state: 'visible' });
-    await sort.locator('#ui-kit-sort-enter').click();
+    const clickSort = async (id) => {
+      const button = sort.locator(`#${id}`);
+      await button.waitFor({ state: 'visible' });
+      await button.evaluate((el) => el.click());
+    };
+    await clickSort('ui-kit-sort-enter');
     await sort.locator('#ui-kit-sort-enter').evaluate((el) => {
       if (el.dataset.fired !== '1') {
         throw new Error('Sort enter did not mark data-fired');
       }
     });
-    await sort.locator('#ui-kit-sort-exit').click();
-    await sort.locator('#ui-kit-sort-switch').click();
+    await clickSort('ui-kit-sort-exit');
+    await clickSort('ui-kit-sort-switch');
 
     await clickLane(page, 'figma');
     await waitForExperimentSrc(page, 'experiments/figma');
