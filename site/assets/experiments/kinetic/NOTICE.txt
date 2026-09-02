@@ -1,0 +1,3 @@
+Vendored DGFX/codrops-kinetic-images Tower, Paper, and Spiral.
+Collage loads same-origin thumbs without forcing CORS. Iframe is mounted at the directory URL.
+Upstream: https://github.com/DGFX/codrops-kinetic-images

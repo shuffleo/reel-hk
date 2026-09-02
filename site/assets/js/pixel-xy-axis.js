@@ -164,6 +164,133 @@ export function applyXyCoordinates(nodes, xId, yId) {
     return nodes;
 }
 
+export const XY_AXIS_MAX_OVERLAP = 0.4;
+
+function hashId(id) {
+    const text = String(id ?? '');
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i += 1) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+}
+
+export function stableXyJitter(id, scale = 1e-3) {
+    const hash = hashId(id);
+    const x = ((hash & 0xffff) / 0xffff - 0.5) * 2 * scale;
+    const y = (((hash >>> 16) & 0xffff) / 0xffff - 0.5) * 2 * scale;
+    return { x, y };
+}
+
+export function aabbOverlapRatio(ax, ay, bx, by, halfWidth, halfHeight, otherHalfWidth, otherHalfHeight) {
+    const hwA = Number(halfWidth);
+    const hhA = Number(halfHeight);
+    const hwB = Number.isFinite(Number(otherHalfWidth)) ? Number(otherHalfWidth) : hwA;
+    const hhB = Number.isFinite(Number(otherHalfHeight)) ? Number(otherHalfHeight) : hhA;
+    if (!(hwA > 0) || !(hhA > 0) || !(hwB > 0) || !(hhB > 0)) return 0;
+    const overlapW = Math.max(
+        0,
+        Math.min(ax + hwA, bx + hwB) - Math.max(ax - hwA, bx - hwB),
+    );
+    const overlapH = Math.max(
+        0,
+        Math.min(ay + hhA, by + hhB) - Math.max(ay - hhA, by - hhB),
+    );
+    const intersection = overlapW * overlapH;
+    if (intersection <= 0) return 0;
+    return intersection / Math.min(4 * hwA * hhA, 4 * hwB * hhB);
+}
+
+export function packXyPositions(positions, {
+    halfWidth,
+    halfHeight,
+    itemHalves,
+    maxOverlap = XY_AXIS_MAX_OVERLAP,
+    maxIterations = 240,
+} = {}) {
+    const defaultHw = Number(halfWidth);
+    const defaultHh = Number(halfHeight);
+    if (!Array.isArray(positions) || positions.length < 2) {
+        return positions;
+    }
+    const extentOf = (id) => {
+        const custom = itemHalves instanceof Map ? itemHalves.get(id) : null;
+        const hw = Number(custom?.halfWidth);
+        const hh = Number(custom?.halfHeight);
+        return {
+            hw: hw > 0 ? hw : defaultHw,
+            hh: hh > 0 ? hh : defaultHh,
+        };
+    };
+    if (!(defaultHw > 0) || !(defaultHh > 0)) {
+        const any = positions.some((item) => {
+            const extent = extentOf(item.id);
+            return extent.hw > 0 && extent.hh > 0;
+        });
+        if (!any) return positions;
+    }
+    const packed = positions.map((item) => {
+        const extent = extentOf(item.id);
+        const jitter = stableXyJitter(item.id, Math.min(extent.hw, extent.hh) * 0.02 || 1e-3);
+        return {
+            id: item.id,
+            position: {
+                x: item.position.x + jitter.x,
+                y: item.position.y + jitter.y,
+                z: item.position.z,
+            },
+        };
+    });
+    const safeMax = Number.isFinite(Number(maxOverlap))
+        ? Number(maxOverlap)
+        : XY_AXIS_MAX_OVERLAP;
+    packed.sort((left, right) => {
+        if (left.position.x !== right.position.x) {
+            return left.position.x - right.position.x;
+        }
+        if (left.position.y !== right.position.y) {
+            return left.position.y - right.position.y;
+        }
+        return String(left.id).localeCompare(String(right.id));
+    });
+    const targetRatio = Math.max(0, safeMax - 1e-4);
+    const maxSweeps = Math.max(8, packed.length);
+    for (let sweep = 0; sweep < maxSweeps; sweep += 1) {
+        packed.sort((left, right) => {
+            if (left.position.x !== right.position.x) {
+                return left.position.x - right.position.x;
+            }
+            return String(left.id).localeCompare(String(right.id));
+        });
+        let moved = false;
+        for (let i = 1; i < packed.length; i += 1) {
+            for (let j = 0; j < i; j += 1) {
+                const left = extentOf(packed[j].id);
+                const right = extentOf(packed[i].id);
+                const a = packed[j].position;
+                const b = packed[i].position;
+                const minArea = Math.min(4 * left.hw * left.hh, 4 * right.hw * right.hh);
+                if (!(minArea > 0)) continue;
+                const targetArea = targetRatio * minArea;
+                const overlapH = Math.max(0, left.hh + right.hh - Math.abs(b.y - a.y));
+                if (overlapH <= 0) continue;
+                const overlapW = Math.max(0, left.hw + right.hw - Math.abs(b.x - a.x));
+                if (overlapW * overlapH <= targetArea) continue;
+                const maxOverlapW = targetArea / overlapH;
+                const minDx = left.hw + right.hw - maxOverlapW;
+                const nextX = a.x + minDx;
+                if (nextX > b.x + 1e-9) {
+                    b.x = nextX;
+                    moved = true;
+                }
+            }
+        }
+        if (!moved) break;
+    }
+    return packed;
+}
+
 function createOption(name, selected) {
     if (typeof document !== 'undefined' && document.createElement) {
         const option = document.createElement('option');
@@ -204,4 +331,105 @@ export function populatePixelXyAxisSelects(xSelect, ySelect, featureNames, axes)
     fill(xSelect, chosen.x);
     fill(ySelect, chosen.y);
     return chosen;
+}
+
+export function formatXyTick(value) {
+    if (!Number.isFinite(Number(value))) return '—';
+    const numeric = Number(value);
+    const abs = Math.abs(numeric);
+    if (abs >= 100) return numeric.toFixed(0);
+    if (abs >= 10) return numeric.toFixed(1);
+    return numeric.toFixed(2);
+}
+
+export function featureTickValues(nodes, featureId) {
+    const values = (Array.isArray(nodes) ? nodes : [])
+        .map((node) => featureNumber(node, featureId))
+        .filter((value) => value != null);
+    if (values.length === 0) {
+        return { min: 0, mid: 0, max: 0 };
+    }
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    return { min, mid: (min + max) / 2, max };
+}
+
+export function xyAxisOverlayGeometry(positions, {
+    xCaption = 'X',
+    yCaption = 'Y',
+    xTicks = { min: 0, mid: 0.5, max: 1 },
+    yTicks = { min: 0, mid: 0.5, max: 1 },
+    pad = 6,
+} = {}) {
+    const points = (Array.isArray(positions) ? positions : []).map((item) => (
+        item?.position ?? item
+    ));
+    const xs = points.map((point) => Number(point?.x)).filter(Number.isFinite);
+    const ys = points.map((point) => Number(point?.y)).filter(Number.isFinite);
+    if (xs.length === 0 || ys.length === 0) {
+        return null;
+    }
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const spanX = Math.max(maxX - minX, pad);
+    const spanY = Math.max(maxY - minY, pad);
+    const tick = Math.min(spanX, spanY) * 0.03 || pad * 0.25;
+    const labelPad = Math.max(pad, tick * 4);
+    const xTickValues = [xTicks.min, xTicks.mid, xTicks.max];
+    const yTickValues = [yTicks.min, yTicks.mid, yTicks.max];
+    const xWorld = [minX, (minX + maxX) / 2, maxX];
+    const yWorld = [minY, (minY + maxY) / 2, maxY];
+    return {
+        xLine: {
+            start: { x: minX, y: minY, z: 0 },
+            end: { x: maxX, y: minY, z: 0 },
+        },
+        yLine: {
+            start: { x: minX, y: minY, z: 0 },
+            end: { x: minX, y: maxY, z: 0 },
+        },
+        xTicks: xWorld.map((x, index) => ({
+            start: { x, y: minY, z: 0 },
+            end: { x, y: minY - tick, z: 0 },
+            position: { x, y: minY - tick - labelPad * 0.15, z: 0 },
+            label: formatXyTick(xTickValues[index]),
+        })),
+        yTicks: yWorld.map((y, index) => ({
+            start: { x: minX, y, z: 0 },
+            end: { x: minX - tick, y, z: 0 },
+            position: { x: minX - tick - labelPad * 0.2, y, z: 0 },
+            label: formatXyTick(yTickValues[index]),
+        })),
+        xCaption: {
+            position: { x: (minX + maxX) / 2, y: minY - labelPad, z: 0 },
+            label: xCaption,
+        },
+        yCaption: {
+            position: { x: minX - labelPad, y: (minY + maxY) / 2, z: 0 },
+            label: yCaption,
+        },
+        bounds: { minX, maxX, minY, maxY },
+        fitItems: [
+            { x: minX, y: minY, z: 0, halfWidth: labelPad, halfHeight: labelPad },
+            { x: maxX, y: minY, z: 0, halfWidth: labelPad, halfHeight: labelPad },
+            { x: minX, y: maxY, z: 0, halfWidth: labelPad, halfHeight: labelPad },
+            { x: maxX, y: maxY, z: 0, halfWidth: labelPad, halfHeight: labelPad },
+            {
+                x: (minX + maxX) / 2,
+                y: minY - labelPad,
+                z: 0,
+                halfWidth: spanX / 4,
+                halfHeight: labelPad / 2,
+            },
+            {
+                x: minX - labelPad,
+                y: (minY + maxY) / 2,
+                z: 0,
+                halfWidth: labelPad / 2,
+                halfHeight: spanY / 4,
+            },
+        ],
+    };
 }

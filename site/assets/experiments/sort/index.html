@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VFX-JS PixelSort</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #08090c; color: #e8eae3; font-family: ui-monospace, monospace; }
+    body { display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+    #ui-kit-sort-hud {
+      position: sticky;
+      top: 0;
+      z-index: 10010;
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      padding: 12px;
+      background: #08090c;
+    }
+    canvas { pointer-events: none; }
+    #ui-kit-sort-hud button {
+      background: #11141a; color: #ffee00; border: 1px solid rgba(255,255,255,.16);
+      padding: 8px 12px; cursor: pointer; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .stage {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 12px 12px;
+      min-height: 0;
+    }
+    .stage img {
+      width: 100%; height: 100%; object-fit: contain; background: #000; display: block;
+    }
+  </style>
+  <script type="module" crossorigin src="./assets/sort-Di12VkFQ.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/pixelsort-KdIYdqp3.js">
+</head>
+<body>
+  <div id="ui-kit-sort-hud">
+    <button type="button" id="ui-kit-sort-enter">Enter focus</button>
+    <button type="button" id="ui-kit-sort-exit">Exit focus</button>
+    <button type="button" id="ui-kit-sort-switch">Switch video</button>
+  </div>
+  <div class="stage">
+    <img id="sort-a" alt="pixel sort A" src="/assets/images/thumbnails/gai0001.jpg" />
+    <img id="sort-b" alt="pixel sort B" src="/assets/images/thumbnails/participants/pev0001.jpg" />
+  </div>
+</body>
+</html>

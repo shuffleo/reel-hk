@@ -26,6 +26,8 @@ test('topbar uses two rows and keeps focus audio beside layout actions', () => {
   assert.ok(topbar.includes('id="analysis-locale-en"'));
   assert.ok(topbar.includes('id="analysis-locale-zh"'));
   assert.ok(topbar.includes('繁中'));
+  assert.ok(topbar.includes('id="ui-kit-experiment-bar"'));
+  assert.ok(topbar.includes('>Experiment</span>'));
   assert.ok(topbar.indexOf('id="analysis-locale-cluster"') > topbar.indexOf('id="fit-view-button"'));
   assert.equal(html.includes('id="analysis-locale-cluster"')
     && html.indexOf('id="analysis-locale-cluster"') < html.indexOf('id="analysis-panel"'), true);
@@ -94,13 +96,16 @@ test('HUD uses a two-column metadata grid at rest', () => {
   assert.match(css, /\.hover-detail-content\[data-hud-kind="label"\]/);
   assert.match(css, /\.hover-detail-thumbnails\s*\{[\s\S]*overflow-x:\s*auto;/);
   assert.match(html, /class="hover-detail-copy"/);
+  assert.match(html, /id="video-scope-panel"/);
+  assert.match(css, /#video-scope-panel[\s\S]*pointer-events:\s*auto/);
+  assert.match(css, /grid-template-columns:\s*minmax\(0,\s*1fr\)\s*200px/);
 });
 
 test('label HUD tiles preview muted video without becoming focus targets', () => {
   const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
   const css = readFileSync(join(root, 'site/assets/css/styles.css'), 'utf8');
   assert.match(main, /shouldAttachHtmlVideoPreview/);
-  assert.match(main, /#view-controls, #filter-controls, #navigation-controls, #hover-detail/);
+  assert.match(main, /#view-controls, #filter-controls, #navigation-controls, #hover-detail, #ui-kit-experiment-bar, #ui-kit-stage, #ui-kit-notes/);
   assert.match(main, /hoverDetailPreviewVideo/);
   assert.match(css, /\.hover-detail-thumbnail\s*\{[\s\S]*pointer-events:\s*auto;/);
   assert.match(css, /\.hover-detail-thumbnail-video\s*\{/);
@@ -255,6 +260,7 @@ test('Explore groups filters and design controls into accordions', () => {
     'beams-title-size-slider', 'similarity-threshold-slider',
     'similarity-dim-slider', 'crosshair-toggle']
     .forEach((id) => assert.ok(design.includes(`id="${id}"`)));
+  assert.match(design, /id="thumbnail-scale-slider"[\s\S]*min="0.2"/);
 });
 
 test('welcome stills gate uses a percent bar before Free explore and Guided tour', () => {
@@ -263,6 +269,11 @@ test('welcome stills gate uses a percent bar before Free explore and Guided tour
   assert.ok(html.includes('id="loading-bar-container"'));
   assert.ok(html.includes('id="loading-bar-fill"'));
   assert.ok(html.includes('id="loading-bar-percent"'));
+  assert.match(html, /id="loading-bar-percent">0%</);
+  assert.doesNotMatch(
+    html,
+    /id="loading-bar-container"[^>]*\bhidden\b/,
+  );
   assert.match(html, /id="start-button"[^>]*hidden/);
   assert.match(html, /id="guided-tour-button"[^>]*hidden/);
   assert.match(html, /id="ui-kit-button"[^>]*hidden/);

@@ -138,6 +138,7 @@ test('explorer-design-defaults records v3 zoom focus overlays and Fit', () => {
   assert.equal(COLORIZE_SOURCE_FILLS.Human, '#f5d547');
   assert.equal(COLORIZE_STORAGE_KEY, 'ui.colorizeMode');
   assert.equal(CATEGORY_COLORS.B, '#ff6b6b');
+  assert.equal(VIEW_SETTING_RANGES.thumbnailScale.min, 0.2);
   assert.equal(VIEW_SETTING_RANGES.thumbnailScale.max, 2.5);
 });
 
@@ -174,7 +175,16 @@ test('README runbook help and boot contracts cover A–H invariants', () => {
   assert.match(readme, /layout of Pixel Information/);
   assert.match(readme, /@observablehq\/plot@0\.6\.17/);
   assert.match(readme, /https:\/\/observablehq\.com\/plot\/getting-started/);
-  assert.match(readme, /ui\.viewSettings\.v3/);
+  assert.match(readme, /ui\.uiKitExperiment/);
+  assert.match(readme, /Waveform \/ RGB Parade \/ Vectorscope \/ Histogram/);
+  assert.match(readme, /0%.*before any download/s);
+  assert.match(designDefaults, /ui\.uiKitExperiment/);
+  assert.match(designDefaults, /ui\.pixelXyAxes/);
+  assert.match(designDefaults, /ui\.videoScope/);
+  assert.match(dataSchema, /ui\.uiKitExperiment/);
+  assert.match(dataSchema, /ui\.videoScope/);
+  assert.match(dataSchema, /0\.2×–2\.5×/);
+  assert.match(dataSchema, /@vfx-js\/core/);
   assert.match(readme, /minDistance = fitDistance \/ 15/);
   assert.match(readme, /CLOSEST VIDEO or CLOSEST LABEL/);
   assert.match(readme, /depthTest = false/);

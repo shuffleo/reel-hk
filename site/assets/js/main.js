@@ -75,10 +75,20 @@ import {
 } from './pixel-analysis.js';
 import {
     applyXyCoordinates,
+    featureTickValues,
+    pixelXyAxisLabel,
     populatePixelXyAxisSelects,
     readPixelXyAxes,
     writePixelXyAxes,
+    xyAxisOverlayGeometry,
 } from './pixel-xy-axis.js';
+import { createUiKitController } from './ui-kit/bar.js';
+import {
+    downsampleVideoFrame,
+    drawVideoScope,
+    readVideoScope,
+    writeVideoScope,
+} from './video-scopes.js';
 import { SITE_CONFIG } from './site-config.js';
 import { createTourController } from './tour-controller.js';
 import { applyTourStepActions } from './tour-step-runner.js';
@@ -144,6 +154,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let beamsHeaderGroup = null;
     let beamsHeaderSprites = [];
     let beamsHeaderTweens = [];
+    let xyAxisGroup = null;
+    let xyAxisOverlayItems = [];
     let similarityLineGroup = null;
     let similarityLines = [];
     let focusSimilarityLabelGroup = null;
@@ -208,6 +220,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let cameraPoseHintCopied = false;
     const hoverPreviewSession = createPreviewSession();
     let hoverPreviewVideo = null;
+    let videoScopeRafId = 0;
+    let videoScopeLooping = false;
     let hoverPreviewTexture = null;
     let hoverPreviewMesh = null;
     let hoverPreviewAttached = false;
@@ -241,12 +255,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const hoverDetailPreviewSession = createPreviewSession();
     let hoverDetailPreviewTile = null;
     let hoverDetailPreviewVideo = null;
+    let uiKitSession = null;
+    let uiKitShellActive = false;
+    let uiKitStageOffsetObserver = null;
 
     // DOM Elements
     const preloader = document.getElementById('preloader-modal');
     const startButton = document.getElementById('start-button');
     const guidedTourButton = document.getElementById('guided-tour-button');
     const uiKitButton = document.getElementById('ui-kit-button');
+    const uiKitExperimentBar = document.getElementById('ui-kit-experiment-bar');
+    const uiKitStressActions = document.getElementById('ui-kit-stress-actions');
+    const uiKitStage = document.getElementById('ui-kit-stage');
+    const uiKitNotes = document.getElementById('ui-kit-notes');
     const loadingBarContainer = document.getElementById('loading-bar-container');
     const loadingBarFill = document.getElementById('loading-bar-fill');
     const loadingBarPercent = document.getElementById('loading-bar-percent');
@@ -262,6 +283,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const hoverDetailContent = hoverDetail?.querySelector('.hover-detail-content');
     const hoverDetailTitle = document.getElementById('hover-detail-title');
     const hoverDetailLines = document.getElementById('hover-detail-lines');
+    const videoScopePanel = document.getElementById('video-scope-panel');
+    const videoScopeCanvas = document.getElementById('video-scope-canvas');
+    const videoScopeButtons = videoScopePanel
+        ? [...videoScopePanel.querySelectorAll('[data-scope]')]
+        : [];
     const focusUnmuteButton = document.getElementById('focus-unmute-button');
     const focusUnmuteLabel = document.getElementById('focus-unmute-label');
     const analysisLocaleCluster = document.getElementById('analysis-locale-cluster');
@@ -587,6 +613,9 @@ document.addEventListener('DOMContentLoaded', () => {
         hoverPreviewVideo.pause();
         hoverPreviewVideo.removeAttribute('src');
         hoverPreviewVideo.load();
+        if (globalThis.__hoverPreviewVideo === hoverPreviewVideo) {
+            globalThis.__hoverPreviewVideo = null;
+        }
         hoverPreviewVideo = null;
     }
 
@@ -752,7 +781,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function startHoverVideoPreview(mesh, { allowUnmute = false } = {}) {
         clearHoverVideoPreview();
-        if (mesh?.userData?.kind !== 'video' || !mesh.userData.videoPath) return;
+        if (mesh?.userData?.kind !== 'video' || !mesh.userData.videoPath) {
+            syncVideoScopePanel(mesh);
+            return;
+        }
 
         if (!mesh.userData.thumbnailTexture && mesh.material?.map) {
             mesh.userData.thumbnailTexture = mesh.material.map;
@@ -822,6 +854,82 @@ document.addEventListener('DOMContentLoaded', () => {
                 hoverPreviewAttached = false;
             });
         }
+        globalThis.__hoverPreviewVideo = hoverPreviewVideo;
+        syncVideoScopePanel(mesh);
+    }
+
+    function videoScopeShouldShow(mesh) {
+        return Boolean(
+            focusActive
+            && mesh?.userData?.kind === 'video'
+            && mesh === focusCenterObject
+        );
+    }
+
+    function syncVideoScopeButtons() {
+        const current = readVideoScope(getBrowserStorage());
+        videoScopeButtons.forEach((button) => {
+            const selected = button.dataset.scope === current;
+            button.classList.toggle('is-active', selected);
+            button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        });
+    }
+
+    function stopVideoScopeLoop() {
+        videoScopeLooping = false;
+        if (videoScopeRafId) {
+            cancelAnimationFrame(videoScopeRafId);
+            videoScopeRafId = 0;
+        }
+    }
+
+    function sampleAndDrawVideoScope() {
+        if (!videoScopeCanvas || !hoverPreviewVideo) return;
+        if (hoverPreviewVideo.readyState < 2 || !hoverPreviewVideo.videoWidth) return;
+        try {
+            const imageData = downsampleVideoFrame(hoverPreviewVideo);
+            const ctx = videoScopeCanvas.getContext('2d', { willReadFrequently: true });
+            if (!ctx) return;
+            drawVideoScope(ctx, imageData, readVideoScope(getBrowserStorage()));
+        } catch {
+            // CORS-tainted getImageData: skip the frame instead of crashing.
+        }
+    }
+
+    function startVideoScopeLoop() {
+        if (videoScopeLooping) return;
+        videoScopeLooping = true;
+        const tick = () => {
+            if (!videoScopeLooping) return;
+            sampleAndDrawVideoScope();
+            videoScopeRafId = requestAnimationFrame(tick);
+        };
+        videoScopeRafId = requestAnimationFrame(tick);
+    }
+
+    // Focus HUD scopes persist under ui.videoScope (not ui.viewSettings.v3).
+    function syncVideoScopePanel(mesh) {
+        if (!videoScopePanel) return;
+        const show = videoScopeShouldShow(mesh);
+        videoScopePanel.hidden = !show;
+        if (!show) {
+            stopVideoScopeLoop();
+            return;
+        }
+        syncVideoScopeButtons();
+        startVideoScopeLoop();
+    }
+
+    function bindVideoScopeButtons() {
+        videoScopeButtons.forEach((button) => {
+            button.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                writeVideoScope(button.dataset.scope, getBrowserStorage());
+                syncVideoScopeButtons();
+                sampleAndDrawVideoScope();
+            });
+        });
     }
 
     function updateHoverDetailHud(mesh) {
@@ -840,6 +948,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hoverDetail.removeAttribute('data-space');
             hoverDetailContent?.removeAttribute('data-hud-kind');
             hoverDetailContent?.querySelector('.hover-detail-thumbnails')?.remove();
+            syncVideoScopePanel(null);
             return;
         }
         clearHoverDetailTilePreview();
@@ -860,6 +969,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hoverDetail.removeAttribute('data-space');
             hoverDetailContent?.removeAttribute('data-hud-kind');
             hoverDetailContent?.querySelector('.hover-detail-thumbnails')?.remove();
+            syncVideoScopePanel(null);
             return;
         }
 
@@ -907,6 +1017,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         hoverDetail.classList.add('is-visible');
         hoverDetail.setAttribute('aria-hidden', 'false');
+        syncVideoScopePanel(mesh);
     }
 
     function createDriver(config) {
@@ -1209,6 +1320,9 @@ document.addEventListener('DOMContentLoaded', () => {
         scene.add(focusSimilarityLabelGroup);
         beamsHeaderGroup = new THREE.Group();
         scene.add(beamsHeaderGroup);
+        xyAxisGroup = new THREE.Group();
+        xyAxisGroup.name = 'xyAxisGroup';
+        scene.add(xyAxisGroup);
         camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
         camera.position.z = 280; // Reduced by 100% from 560
         
@@ -2056,6 +2170,117 @@ document.addEventListener('DOMContentLoaded', () => {
             if (beamsSettingsGroup) beamsSettingsGroup.hidden = true;
         }
         syncAnalysisLocaleCluster();
+        syncUiKitExperimentShell();
+    }
+
+    function getUiKitContext() {
+        return {
+            scene,
+            camera,
+            renderer,
+            videos: filteredVideos.length ? filteredVideos : videos,
+            THREE,
+            TWEEN,
+            stage: uiKitStage,
+            notes: uiKitNotes,
+        };
+    }
+
+    function ensureUiKitSession() {
+        if (uiKitSession) return uiKitSession;
+        uiKitSession = createUiKitController({
+            barEl: uiKitExperimentBar,
+            stressEl: uiKitStressActions,
+            stageEl: uiKitStage,
+            notesEl: uiKitNotes,
+            getContext: getUiKitContext,
+            onLeaveToVideo: (action) => {
+                void leaveUiKitToVideoEmbedding(action);
+            },
+            onBarLayout: syncUiKitStageOffset,
+            storage: getBrowserStorage(),
+        });
+        return uiKitSession;
+    }
+
+    async function unmountUiKitExperiment() {
+        if (!uiKitSession) return;
+        await uiKitSession.hide();
+    }
+
+    function syncUiKitStageOffset() {
+        if (!document.body.classList.contains('space-ui-kit') || !viewControls) {
+            document.documentElement.style.removeProperty('--ui-kit-stage-top');
+            return;
+        }
+        const bottom = viewControls.getBoundingClientRect().bottom;
+        const offset = Math.max(88, Math.ceil(bottom + 12));
+        document.documentElement.style.setProperty('--ui-kit-stage-top', `${offset}px`);
+    }
+
+    function observeUiKitStageOffset(active) {
+        if (active) {
+            if (typeof ResizeObserver === 'function' && viewControls) {
+                if (!uiKitStageOffsetObserver) {
+                    uiKitStageOffsetObserver = new ResizeObserver(() => syncUiKitStageOffset());
+                }
+                uiKitStageOffsetObserver.observe(viewControls);
+            }
+            syncUiKitStageOffset();
+            return;
+        }
+        uiKitStageOffsetObserver?.disconnect();
+        uiKitStageOffsetObserver = null;
+        document.documentElement.style.removeProperty('--ui-kit-stage-top');
+    }
+
+    function syncUiKitExperimentShell() {
+        const isUiKit = viewState.representation === 'ui-kit' || isEmptyLayout(viewState.layout);
+        document.body.classList.toggle('space-ui-kit', isUiKit);
+        if (!isUiKit) {
+            observeUiKitStageOffset(false);
+            if (uiKitExperimentBar) uiKitExperimentBar.hidden = true;
+            if (uiKitShellActive) {
+                uiKitShellActive = false;
+                void unmountUiKitExperiment();
+            }
+            return;
+        }
+        if (uiKitExperimentBar) uiKitExperimentBar.hidden = false;
+        observeUiKitStageOffset(true);
+        if (renderer?.domElement) {
+            renderer.domElement.style.visibility = '';
+            renderer.domElement.style.opacity = '';
+            renderer.domElement.style.transition = '';
+        }
+        if (uiKitShellActive) return;
+        uiKitShellActive = true;
+        void ensureUiKitSession().show();
+    }
+
+    async function leaveUiKitToVideoEmbedding({ layout = '3d', fade = false } = {}) {
+        await unmountUiKitExperiment();
+        uiKitShellActive = false;
+        document.body.classList.remove('space-ui-kit');
+        observeUiKitStageOffset(false);
+        if (uiKitExperimentBar) uiKitExperimentBar.hidden = true;
+        const canvas = renderer?.domElement;
+        if (fade && canvas) {
+            canvas.style.opacity = '0';
+        }
+        setRepresentation('video');
+        if (layout === '2d-scatter') {
+            transformView('2d-scatter', { animate: !fade, fitAnimate: !fade });
+        } else if (!fade) {
+            transformView('2d-scatter', { animate: false, fitAnimate: false });
+            transformView('3d', { animate: true });
+        }
+        if (fade && canvas) {
+            requestAnimationFrame(() => {
+                canvas.style.transition = `opacity ${MOTION.fadeMs}ms ease`;
+                canvas.style.opacity = '1';
+            });
+        }
     }
 
     function syncPixelXyAxisControls() {
@@ -2074,7 +2299,7 @@ document.addEventListener('DOMContentLoaded', () => {
             pixelFeatureNames,
         );
         if (viewState.layout === 'xy-axis') {
-            transformView('xy-axis', { animate: false, fitAnimate: false });
+            transformView('xy-axis');
         }
     }
 
@@ -2965,6 +3190,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         highlightedMesh = object;
 
+        updateHoverDetailHud(object);
+
         const composition = applyFocusColumnLayout(
             object,
             focusNeighborIds,
@@ -2977,7 +3204,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         applyControlPolicy(viewState.layout);
         updateCrosshairVisibility();
-        updateHoverDetailHud(object);
 
         const isVideo = object.userData.kind === 'video';
         setFocusUnmuteVisible(isVideo);
@@ -3642,6 +3868,116 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function clearXyAxisOverlay() {
+        if (!xyAxisGroup) {
+            xyAxisOverlayItems = [];
+            return;
+        }
+        xyAxisOverlayItems.forEach((object) => {
+            xyAxisGroup.remove(object);
+            object.geometry?.dispose?.();
+            object.material?.map?.dispose?.();
+            object.material?.dispose?.();
+        });
+        xyAxisOverlayItems = [];
+        while (xyAxisGroup.children.length > 0) {
+            xyAxisGroup.remove(xyAxisGroup.children[0]);
+        }
+    }
+
+    function createXyOverlayTexture(text, { fontSize = 18, muted = false } = {}) {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        const padding = 6;
+        const ratio = sceneCanvasPixelRatio();
+        const font = `${muted ? '600' : '700'} ${fontSize}px ui-monospace, SFMono-Regular, Menlo, sans-serif`;
+        context.font = font;
+        const width = Math.ceil(context.measureText(text).width) + padding * 2;
+        const height = fontSize + padding * 2;
+        canvas.width = Math.ceil(width * ratio);
+        canvas.height = Math.ceil(height * ratio);
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        context.font = font;
+        context.fillStyle = muted ? 'rgba(201, 206, 214, 0.92)' : '#e7e9ed';
+        context.textBaseline = 'middle';
+        context.fillText(text, padding, height / 2);
+        return configureCanvasTexture(new THREE.CanvasTexture(canvas));
+    }
+
+    function addXyOverlayLine(start, end) {
+        const geometry = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(start.x, start.y, start.z ?? 0),
+            new THREE.Vector3(end.x, end.y, end.z ?? 0),
+        ]);
+        const line = new THREE.Line(
+            geometry,
+            new THREE.LineBasicMaterial({
+                color: 0xc9ced6,
+                transparent: true,
+                opacity: 0.85,
+                depthTest: false,
+            }),
+        );
+        line.renderOrder = -2;
+        xyAxisGroup.add(line);
+        xyAxisOverlayItems.push(line);
+    }
+
+    function addXyOverlaySprite(label, position, { fontSize = 16, muted = false } = {}) {
+        const texture = createXyOverlayTexture(label, { fontSize, muted });
+        const material = new THREE.SpriteMaterial({
+            map: texture,
+            transparent: true,
+            depthTest: false,
+            depthWrite: false,
+        });
+        const sprite = new THREE.Sprite(material);
+        const aspect = texture.image.width / texture.image.height;
+        const height = fontSize * 0.9;
+        sprite.scale.set(aspect * height, height, 1);
+        sprite.position.set(position.x, position.y, position.z ?? 0);
+        sprite.renderOrder = -1;
+        xyAxisGroup.add(sprite);
+        xyAxisOverlayItems.push(sprite);
+        return sprite;
+    }
+
+    function renderXyAxisOverlay(positions, nodes) {
+        clearXyAxisOverlay();
+        if (!isXyAxisLayout(viewState.layout) || !xyAxisGroup) {
+            return [];
+        }
+        const axes = readPixelXyAxes(getBrowserStorage(), pixelFeatureNames);
+        const overlay = xyAxisOverlayGeometry(positions, {
+            xCaption: pixelXyAxisLabel(axes.x),
+            yCaption: pixelXyAxisLabel(axes.y),
+            xTicks: featureTickValues(nodes, axes.x),
+            yTicks: featureTickValues(nodes, axes.y),
+        });
+        if (!overlay) {
+            return [];
+        }
+        addXyOverlayLine(overlay.xLine.start, overlay.xLine.end);
+        addXyOverlayLine(overlay.yLine.start, overlay.yLine.end);
+        overlay.xTicks.forEach((tick) => {
+            addXyOverlayLine(tick.start, tick.end);
+            addXyOverlaySprite(tick.label, tick.position, { fontSize: 14 });
+        });
+        overlay.yTicks.forEach((tick) => {
+            addXyOverlayLine(tick.start, tick.end);
+            addXyOverlaySprite(tick.label, tick.position, { fontSize: 14 });
+        });
+        addXyOverlaySprite(overlay.xCaption.label, overlay.xCaption.position, {
+            fontSize: 16,
+            muted: true,
+        });
+        addXyOverlaySprite(overlay.yCaption.label, overlay.yCaption.position, {
+            fontSize: 16,
+            muted: true,
+        });
+        return overlay.fitItems;
+    }
+
     function fadeBeamsHeadersIn({ delay = 0, duration = MOTION.fadeMs } = {}) {
         if (beamsHeaderSprites.length === 0) return;
         stopBeamsHeaderTweens();
@@ -3798,6 +4134,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderActiveNodes() {
         clearSceneObjects();
         if (viewState.representation === 'ui-kit' || isEmptyLayout(viewState.layout)) {
+            clearXyAxisOverlay();
             return;
         }
         if (isBeamsVideoLayout()) {
@@ -3865,6 +4202,7 @@ document.addEventListener('DOMContentLoaded', () => {
             NAV_MINIMIZED_STORAGE_KEY,
         );
         replayTourButton?.addEventListener('click', startGuidedTour);
+        bindVideoScopeButtons();
 
         // View controls
         document.querySelectorAll('input[name="representation"]').forEach((radio) => {
@@ -4192,7 +4530,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function onPointerDown(event) {
         const chromeTarget = event.target?.closest?.(
-            '#view-controls, #filter-controls, #navigation-controls, #hover-detail',
+            '#view-controls, #filter-controls, #navigation-controls, #hover-detail, #ui-kit-experiment-bar, #ui-kit-stage, #ui-kit-notes',
         );
         if (
             event.button !== 0
@@ -4240,7 +4578,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isTap = !isPointerDrag(start, current);
         const targetIsCanvas = event.target === renderer.domElement;
         const chromeTarget = event.target?.closest?.(
-            '#view-controls, #filter-controls, #navigation-controls, #hover-detail',
+            '#view-controls, #filter-controls, #navigation-controls, #hover-detail, #ui-kit-experiment-bar, #ui-kit-stage, #ui-kit-notes',
         );
         const tourActive = document.body.classList.contains('tour-active');
         const welcomeOpen = preloader.style.display !== 'none';
@@ -4355,6 +4693,27 @@ document.addEventListener('DOMContentLoaded', () => {
             horizontalSpacing: 40,
             verticalSpacing: 80,
         };
+        if (layout === 'xy-axis') {
+            options.halfWidth = meshHalfWidth * settings.thumbnailScale;
+            options.halfHeight = meshHalfHeight * settings.thumbnailScale;
+            options.itemHalves = new Map(
+                videoMeshes.map((mesh) => [
+                    objectLayoutId(mesh),
+                    {
+                        halfWidth: Number(
+                            mesh.userData.layoutFitHalfWidth
+                            ?? mesh.userData.fitHalfWidth
+                            ?? options.halfWidth,
+                        ),
+                        halfHeight: Number(
+                            mesh.userData.layoutFitHalfHeight
+                            ?? mesh.userData.fitHalfHeight
+                            ?? options.halfHeight,
+                        ),
+                    },
+                ]),
+            );
+        }
         if (layout === '2d-grid') {
             options.columns = settings.gridColumns;
             options.horizontalSpacing = settings.gridGap;
@@ -4495,6 +4854,7 @@ document.addEventListener('DOMContentLoaded', () => {
         debugLog(`Transforming to ${viewState.layout} view`);
         const positions = transition.positions;
         renderBeamsHeaders(transition.headers ?? []);
+        const xyAxisFitItems = renderXyAxisOverlay(positions, nodes);
         const positionsById = new Map(positions.map((item) => [item.id, item.position]));
 
         stopViewTweens();
@@ -4535,6 +4895,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     halfWidth: header.width / 2,
                     halfHeight: header.height / 2,
                 })),
+                xyAxisFitItems,
             ),
             { animate: fitAnimate, duration },
         );
@@ -4601,6 +4962,7 @@ document.addEventListener('DOMContentLoaded', () => {
         clearHoverVideoPreview();
         unlockOrbitForHover();
         updateHoverDetailHud(null);
+        clearXyAxisOverlay();
         document.body.classList.add('analysis-layout');
         if (analysisPanel) analysisPanel.hidden = false;
         applyControlPolicy('analysis');
@@ -5086,6 +5448,7 @@ document.addEventListener('DOMContentLoaded', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
+        syncUiKitStageOffset();
         fitView({ animate: false, preserveZoom: true });
     }
 

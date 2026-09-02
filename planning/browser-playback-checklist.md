@@ -43,6 +43,8 @@ Open <http://127.0.0.1:8000> (or the deployed Pages URL) and confirm:
 - [ ] Safari — B, E, A, M, and S clips play and seek.
 - [ ] thumbnails remain visible while a clip is loading;
 - [ ] focused Video starts muted with the topbar unmute control;
+- [ ] focused Video HUD shows Waveform / RGB Parade / Vectorscope / Histogram
+      and switching them redraws the scope; hover-only and label HUD hide it;
 - [ ] if autoplay is blocked, the thumbnail remains;
 - [ ] exiting focus stops playback;
 - [ ] the browser console has no CORS or MIME errors.
@@ -57,8 +59,16 @@ Open <http://127.0.0.1:8000> (or the deployed Pages URL) and confirm:
 - [ ] Pixel Information Analysis hides the canvas; switching Space to Video
       Embedding or Text Embedding restores that space's scene (not a frozen
       Analysis panel);
+- [ ] UI Kit experiment bar is hidden until Space = UI Kit; it sits inside
+      `#view-controls` under an Experiment label (not a separate overlay);
+      Floaters is empty;
+      lane switches and Space → Video Embedding remove the experiment iframe
+      (and therefore extra canvases/VFX/Rapier);
+      Morph/Fade on Infinite/Waves/Kinetic land on Video Embedding 3D or Scatter;
 - [ ] hovering a video thumbnail plays the muted WebM preview without a second
-      click, including after leaving Analysis;
+      click, including after leaving Analysis and after leaving UI Kit VFX
+      lanes (Bloom/Sort/Figma dispose their extra `<video>` / VFX context
+      before hover/focus range playback resumes);
 - [ ] Pixel HUD shows five curated still-frame fields;
 - [ ] Design controls show the correct per-space/layout defaults and persist
       changed screen-relative thumbnail/label size, BEAMS title size, and

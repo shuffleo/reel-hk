@@ -1,3 +1,5 @@
+import { packXyPositions } from './pixel-xy-axis.js';
+
 export const REPRESENTATIONS = Object.freeze(['video', 'video-pixel', 'label', 'beams', 'ui-kit']);
 export const LAYOUTS = Object.freeze([
   '3d',
@@ -17,7 +19,7 @@ export const PIXEL_XY_LAYOUT = 'xy-axis';
 export const BEAMS_CODES = Object.freeze(['B', 'E', 'A', 'M', 'S']);
 
 export const VIEW_SETTING_RANGES = Object.freeze({
-  thumbnailScale: Object.freeze({ min: 0.5, max: 2.5, step: 0.05 }),
+  thumbnailScale: Object.freeze({ min: 0.2, max: 2.5, step: 0.05 }),
   labelSize: Object.freeze({ min: 6, max: 96, step: 1 }),
   gridGap: Object.freeze({ min: 4, max: 96, step: 1 }),
   gridColumns: Object.freeze({ min: 1, max: 100, step: 1 }),
@@ -159,7 +161,7 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
     'xy-axis': Object.freeze({
-      thumbnailScale: 0.5,
+      thumbnailScale: 0.2,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,
@@ -961,7 +963,7 @@ export function layoutNodes(nodes, layout, options = {}) {
           : `${representation} 2D scatter requires a validated ${coordinateKey} projection`,
       );
     }
-    return nodes.map((node, index) => {
+    const mapped = nodes.map((node, index) => {
       const coordinates = node[coordinateKey];
       return {
         id: node.id,
@@ -971,6 +973,14 @@ export function layoutNodes(nodes, layout, options = {}) {
           z: index === 0 ? 0 : -index * 0.01,
         },
       };
+    });
+    if (layout !== 'xy-axis') {
+      return mapped;
+    }
+    return packXyPositions(mapped, {
+      halfWidth: settings.halfWidth,
+      halfHeight: settings.halfHeight,
+      itemHalves: settings.itemHalves,
     });
   }
 

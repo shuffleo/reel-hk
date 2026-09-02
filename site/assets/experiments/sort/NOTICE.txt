@@ -1,0 +1,2 @@
+Vendored VFX-JS (MIT).
+Upstream: https://github.com/fand/vfx-js

@@ -64,8 +64,12 @@ test('hover preview interaction check moves the pointer and waits for playback',
 test('focus CLOSEST VIDEO header must fade in after the focus animation', () => {
   assert.match(focusVideoUi, /textContent !== 'CLOSEST VIDEO'/);
   assert.match(focusVideoUi, /opacity > 0\.9/);
+  assert.match(focusVideoUi, /video-scope-panel/);
+  assert.match(focusVideoUi, /data-scope="parade"/);
   assert.match(main, /fadeFocusRelatedHeaderIn\(\{\s*delay: FOCUS_TRANSITION_DURATION/);
   assert.match(main, /fadeBeamsHeadersIn\(\{\s*delay: animate \? duration : 0/);
+  assert.match(main, /function syncVideoScopePanel/);
+  assert.match(main, /ui\.videoScope/);
 });
 
 test('high-risk Fit and Pixel rebuild contracts stay on frozen extents and temp dirs', () => {
@@ -77,6 +81,17 @@ test('high-risk Fit and Pixel rebuild contracts stay on frozen extents and temp 
     pixelProjectionTest,
     /build_pixel_artifacts\(ROOT\)\s*$/m,
   );
+});
+
+test('UI Kit experiment bar ids are locked in the shell', () => {
+  const registry = readFileSync(join(root, 'site/assets/js/ui-kit/registry.js'), 'utf8');
+  assert.match(html, /id="ui-kit-experiment-bar"/);
+  assert.match(html, /id="view-controls"[\s\S]*id="ui-kit-experiment-bar"/);
+  assert.match(html, /id="ui-kit-lane-floaters"/);
+  assert.match(html, /id="ui-kit-stage"/);
+  assert.match(html, /id="ui-kit-notes"/);
+  assert.match(main, /function unmountUiKitExperiment/);
+  assert.match(registry, /ui\.uiKitExperiment/);
 });
 
 test('new layout IDs keep radio order, topbar locale, and locked BEAMS within-gap', () => {
@@ -98,5 +113,5 @@ test('new layout IDs keep radio order, topbar locale, and locked BEAMS within-ga
   assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsWithinGridGap, 2);
   assert.equal(VIEW_SETTING_DEFAULTS.beams.video.beamsHeaderGap, 12);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 20);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.5);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.2);
 });

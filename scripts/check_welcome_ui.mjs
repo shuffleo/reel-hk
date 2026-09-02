@@ -58,11 +58,39 @@ async function main() {
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
   try {
-    await page.route('**/*.jpg', async (route) => {
+    await page.route('**/*.{jpg,json}', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 180));
       await route.continue();
     });
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
+
+    const firstPaint = await page.evaluate(() => {
+      const bar = document.getElementById('loading-bar-container');
+      const fill = document.getElementById('loading-bar-fill');
+      return {
+        barHidden: bar?.hidden ?? true,
+        barDisplay: bar ? getComputedStyle(bar).display : 'none',
+        percent: document.getElementById('loading-bar-percent')?.textContent,
+        ariaNow: bar?.getAttribute('aria-valuenow'),
+        fillWidth: fill?.style.width || getComputedStyle(fill ?? document.body).width,
+        startHidden: document.getElementById('start-button')?.hidden,
+        tourHidden: document.getElementById('guided-tour-button')?.hidden,
+        kitHidden: document.getElementById('ui-kit-button')?.hidden,
+      };
+    });
+    if (firstPaint.barHidden || firstPaint.barDisplay === 'none') {
+      throw new Error(`Loading bar was not visible at 0%: ${JSON.stringify(firstPaint)}`);
+    }
+    if (firstPaint.percent !== '0%') {
+      throw new Error(`Welcome percent was ${firstPaint.percent}; expected 0% before downloads`);
+    }
+    if (firstPaint.fillWidth && firstPaint.fillWidth !== '0%' && firstPaint.fillWidth !== '0px') {
+      throw new Error(`Loading fill was ${firstPaint.fillWidth}; expected 0% at first paint`);
+    }
+    if (!firstPaint.startHidden || !firstPaint.tourHidden || !firstPaint.kitHidden) {
+      throw new Error('Welcome buttons were visible at first paint');
+    }
+
     await page.waitForSelector('#loading-bar-container', { state: 'visible' });
 
     const gated = await page.evaluate(() => ({

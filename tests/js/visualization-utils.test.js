@@ -188,7 +188,7 @@ test('space contract maps representations to layouts, coordinates, and edges', (
 });
 
 test('view settings keep explicit per-space and per-layout defaults', () => {
-  assert.equal(VIEW_SETTING_RANGES.thumbnailScale.min, 0.5);
+  assert.equal(VIEW_SETTING_RANGES.thumbnailScale.min, 0.2);
   assert.equal(VIEW_SETTING_RANGES.thumbnailScale.max, 2.5);
   assert.equal(VIEW_SETTING_RANGES.thumbnailScale.step, 0.05);
   assert.equal(VIEW_SETTING_RANGES.gridGap.min, 4);
@@ -203,7 +203,7 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].gridColumns, 20);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale, 0.5);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].scatterScale, 20);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.5);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.2);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 20);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel'].analysis.thumbnailScale, 1);
   assert.equal(viewSettingsKey('video-pixel', 'analysis'), 'video-pixel/analysis');
@@ -238,6 +238,7 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
     similarityThreshold: 0.8,
     similarityDim: 0.65,
   });
+  assert.equal(normalizeViewSetting('thumbnailScale', 0.2), 0.2);
   assert.equal(normalizeViewSetting('thumbnailScale', 0.73), 0.75);
   assert.equal(normalizeViewSetting('thumbnailScale', 4), 2.5);
   assert.equal(normalizeViewSetting('gridColumns', 12.8), 13);

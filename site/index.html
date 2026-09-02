@@ -19,7 +19,7 @@
             <br><br>使用滑鼠探索，或切換 Orbit 自動旋轉模式。
         </p>
         <div id="preloader-interactive-area">
-            <div id="loading-bar-container" hidden>
+            <div id="loading-bar-container">
                 <div id="loading-bar-track">
                     <div id="loading-bar-fill"></div>
                 </div>
@@ -127,6 +127,26 @@
                 </div>
             </div>
         </div>
+        <div id="ui-kit-experiment-bar" hidden>
+            <span class="control-cluster-label">Experiment</span>
+            <div class="ui-kit-lane-row" role="toolbar" aria-label="UI Kit experiments">
+                <button type="button" id="ui-kit-lane-floaters" data-ui-kit-lane="floaters" aria-pressed="true">Floaters</button>
+                <button type="button" id="ui-kit-lane-infinite" data-ui-kit-lane="infinite" aria-pressed="false">Infinite</button>
+                <button type="button" id="ui-kit-lane-chrome" data-ui-kit-lane="chrome" aria-pressed="false">Chrome</button>
+                <button type="button" id="ui-kit-lane-voxels" data-ui-kit-lane="voxels" aria-pressed="false">Voxels</button>
+                <button type="button" id="ui-kit-lane-waves" data-ui-kit-lane="waves" aria-pressed="false">Waves</button>
+                <button type="button" id="ui-kit-lane-kinetic" data-ui-kit-lane="kinetic" aria-pressed="false">Kinetic</button>
+                <button type="button" id="ui-kit-lane-bloom" data-ui-kit-lane="bloom" aria-pressed="false">Bloom</button>
+                <button type="button" id="ui-kit-lane-sort" data-ui-kit-lane="sort" aria-pressed="false">Sort</button>
+                <button type="button" id="ui-kit-lane-figma" data-ui-kit-lane="figma" aria-pressed="false">Figma</button>
+            </div>
+            <div id="ui-kit-stress-actions" hidden>
+                <button type="button" id="ui-kit-stress-morph-3d" data-ui-kit-stress="morph-3d">Morph 3D</button>
+                <button type="button" id="ui-kit-stress-morph-scatter" data-ui-kit-stress="morph-scatter">Morph Scatter</button>
+                <button type="button" id="ui-kit-stress-fade-3d" data-ui-kit-stress="fade-3d">Fade 3D</button>
+                <button type="button" id="ui-kit-stress-fade-scatter" data-ui-kit-stress="fade-scatter">Fade Scatter</button>
+            </div>
+        </div>
     </div>
 
     <!-- Filter Controls -->
@@ -204,7 +224,7 @@
             <input
                 id="thumbnail-scale-slider"
                 type="range"
-                min="0.5"
+                min="0.2"
                 max="2.5"
                 step="0.05"
                 value="1"
@@ -452,6 +472,11 @@
     
     <!-- WebGL canvas will be inserted here by Three.js -->
     <div id="canvas-container"></div>
+    <div id="ui-kit-stage" class="ui-kit-stage" hidden></div>
+    <details id="ui-kit-notes" hidden>
+        <summary>Notes</summary>
+        <div id="ui-kit-notes-body"></div>
+    </details>
     <section id="analysis-panel" hidden aria-label="Pixel Information analysis"></section>
     <div id="crosshair-overlay" aria-hidden="true" hidden>
         <div id="crosshair-horizontal"></div>
@@ -465,6 +490,15 @@
             <div class="hover-detail-copy">
                 <h2 id="hover-detail-title"></h2>
                 <div id="hover-detail-lines"></div>
+            </div>
+            <div id="video-scope-panel" hidden>
+                <canvas id="video-scope-canvas" width="200" height="150" aria-label="Video scope"></canvas>
+                <div class="video-scope-buttons" role="toolbar" aria-label="Video scopes">
+                    <button type="button" data-scope="waveform" class="is-active" aria-pressed="true">Waveform</button>
+                    <button type="button" data-scope="parade" aria-pressed="false">RGB Parade</button>
+                    <button type="button" data-scope="vectorscope" aria-pressed="false">Vectorscope</button>
+                    <button type="button" data-scope="histogram" aria-pressed="false">Histogram</button>
+                </div>
             </div>
         </div>
     </aside>

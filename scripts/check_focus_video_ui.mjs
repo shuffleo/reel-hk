@@ -13,6 +13,7 @@ import { chromium } from 'playwright';
 const root = join(fileURLToPath(new URL('..', import.meta.url)));
 const siteRoot = join(root, 'site');
 const screenshotDir = '/opt/cursor/artifacts/screenshots';
+const MEDIA_ORIGIN = 'https://pub-a45ce3f33c7040d9b08abe06a8db39ef.r2.dev';
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -52,8 +53,8 @@ function startStaticServer() {
   });
 }
 
-async function projectedVideoPoints(page) {
-  return page.evaluate(() => {
+async function projectedKindPoints(page, kind) {
+  return page.evaluate((nodeKind) => {
     const camera = window.__orbitControls?.object;
     const scene = window.__explorerScene;
     if (!camera || !scene) return [];
@@ -62,7 +63,7 @@ async function projectedVideoPoints(page) {
     const height = window.innerHeight;
     const points = [];
     scene.traverse((object) => {
-      if (object.userData?.kind !== 'video' || !object.visible) return;
+      if (object.userData?.kind !== nodeKind || !object.visible) return;
       const projected = object.position.clone().project(camera);
       const x = (projected.x * 0.5 + 0.5) * width;
       const y = (-projected.y * 0.5 + 0.5) * height;
@@ -82,7 +83,70 @@ async function projectedVideoPoints(page) {
       }
     });
     return points;
+  }, kind);
+}
+
+async function projectedVideoPoints(page) {
+  return projectedKindPoints(page, 'video');
+}
+
+async function scopePanelState(page) {
+  return page.evaluate(() => {
+    const panel = document.getElementById('video-scope-panel');
+    const canvas = document.getElementById('video-scope-canvas');
+    const hidden = Boolean(panel?.hidden);
+    const display = panel ? getComputedStyle(panel).display : 'none';
+    let signal = false;
+    let signature = '';
+    try {
+      const ctx = canvas?.getContext('2d');
+      if (!ctx || !canvas) {
+        signature = 'missing';
+      } else {
+        const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let sum = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          sum += data[i] * 3 + data[i + 1] * 5 + data[i + 2] * 7;
+          if (data[i] > 24 || data[i + 1] > 24 || data[i + 2] > 28) signal = true;
+        }
+        signature = `${width}x${height}:${sum}`;
+      }
+    } catch (error) {
+      signature = `error:${error?.name ?? 'x'}`;
+    }
+    return {
+      hidden,
+      display,
+      visible: !hidden && display !== 'none',
+      signal,
+      signature,
+      active: panel?.querySelector('[aria-pressed="true"]')?.dataset.scope ?? null,
+      videoTime: window.__hoverPreviewVideo?.currentTime ?? 0,
+      paused: window.__hoverPreviewVideo?.paused ?? true,
+    };
   });
+}
+
+async function waitForVideoScope(page) {
+  await page.waitForFunction(() => {
+    const panel = document.getElementById('video-scope-panel');
+    if (!panel || panel.hidden || getComputedStyle(panel).display === 'none') return false;
+    const video = window.__hoverPreviewVideo;
+    return Boolean(video && !video.paused && video.currentTime > 0.5);
+  }, null, { timeout: 8000 });
+  await page.waitForFunction(() => {
+    const canvas = document.getElementById('video-scope-canvas');
+    if (!canvas) return false;
+    try {
+      const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] > 24 || data[i + 1] > 24 || data[i + 2] > 28) return true;
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }, null, { timeout: 8000 });
 }
 
 async function focusSnapshot(page) {
@@ -172,8 +236,31 @@ async function main() {
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
   try {
+    // The production R2 policy is origin-scoped. Replay CORS locally so
+    // Rec.709 scope sampling can read the already-playing preview frame.
+    await page.route(`${MEDIA_ORIGIN}/**`, async (route) => {
+      try {
+        const response = await route.fetch();
+        await route.fulfill({
+          response,
+          headers: {
+            ...response.headers(),
+            'access-control-allow-origin': '*',
+            'access-control-expose-headers': 'Accept-Ranges,Content-Length,Content-Range,ETag',
+          },
+        });
+      } catch {
+        try {
+          await route.abort();
+        } catch {
+          // Page already closed while a prefetch was in flight.
+        }
+      }
+    });
+
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => {
+      window.__hoverPreviewVideo = null;
       const OriginalOrbitControls = globalThis.THREE.OrbitControls;
       globalThis.THREE.OrbitControls = function ProbeOrbitControls(...args) {
         const controls = new OriginalOrbitControls(...args);
@@ -189,6 +276,13 @@ async function main() {
         return scene;
       };
       globalThis.THREE.Scene.prototype = OriginalScene.prototype;
+
+      const OriginalVideoTexture = globalThis.THREE.VideoTexture;
+      globalThis.THREE.VideoTexture = function ProbeVideoTexture(video) {
+        window.__hoverPreviewVideo = video;
+        return new OriginalVideoTexture(video);
+      };
+      globalThis.THREE.VideoTexture.prototype = OriginalVideoTexture.prototype;
     });
 
     await page.waitForSelector('#start-button', { state: 'visible', timeout: 30000 });
@@ -249,6 +343,40 @@ async function main() {
       throw new Error('Could not enter Video Embedding focus');
     }
     await page.waitForTimeout(900);
+    await waitForVideoScope(page);
+    const waveformState = await scopePanelState(page);
+    if (!waveformState.visible) {
+      throw new Error(`Video scope panel stayed hidden in focus: ${JSON.stringify(waveformState)}`);
+    }
+    if (waveformState.videoTime <= 0.5 || waveformState.paused) {
+      throw new Error(`Focus preview was not playing: ${JSON.stringify(waveformState)}`);
+    }
+    if (!waveformState.signal) {
+      throw new Error(`Waveform canvas stayed blank: ${JSON.stringify(waveformState)}`);
+    }
+    if (waveformState.active !== 'waveform') {
+      throw new Error(`Default scope was ${waveformState.active}`);
+    }
+    await page.click('#video-scope-panel [data-scope="parade"]');
+    await page.waitForFunction(() => (
+      document.querySelector('#video-scope-panel [data-scope="parade"]')?.getAttribute('aria-pressed') === 'true'
+    ), null, { timeout: 2000 });
+    await page.waitForTimeout(200);
+    const paradeState = await scopePanelState(page);
+    if (paradeState.active !== 'parade') {
+      throw new Error(`Parade did not become active: ${JSON.stringify(paradeState)}`);
+    }
+    if (!paradeState.signal) {
+      throw new Error(`Parade canvas stayed blank: ${JSON.stringify(paradeState)}`);
+    }
+    if (paradeState.signature === waveformState.signature) {
+      throw new Error(`Parade did not change pixels: ${JSON.stringify(paradeState)}`);
+    }
+    mkdirSync(screenshotDir, { recursive: true });
+    writeFileSync(
+      join(screenshotDir, 'focus-video-scopes.png'),
+      await page.screenshot({ type: 'png' }),
+    );
     await page.evaluate(() => {
       window.__focusNeighborIds = [];
       const scene = window.__explorerScene;
@@ -366,6 +494,11 @@ async function main() {
         && hovered.renderOrder > center.renderOrder,
       );
     }, related.id, { timeout: 5000 });
+
+    const relatedHoverScope = await scopePanelState(page);
+    if (relatedHoverScope.visible) {
+      throw new Error(`Video scopes stayed up while hovering a related tile: ${JSON.stringify(relatedHoverScope)}`);
+    }
 
     await page.locator('label[for="mode-beams"]').click();
     await page.waitForTimeout(400);
@@ -487,6 +620,60 @@ async function main() {
       join(screenshotDir, 'focus-beams-video.png'),
       await page.screenshot({ type: 'png' }),
     );
+
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(
+      () => !document.body.classList.contains('focus-active'),
+      null,
+      { timeout: 4000 },
+    );
+    const hoverOnlyPoints = await projectedVideoPoints(page);
+    if (hoverOnlyPoints.length === 0) {
+      throw new Error('Could not locate a video thumbnail after leaving focus');
+    }
+    await page.mouse.move(hoverOnlyPoints[0].x, hoverOnlyPoints[0].y);
+    await page.waitForFunction(() => (
+      document.getElementById('hover-detail')?.classList.contains('is-visible')
+      && document.getElementById('hover-detail')?.getAttribute('data-node-kind') === 'video'
+      && !document.body.classList.contains('focus-active')
+    ), null, { timeout: 4000 });
+    const hoverOnlyScope = await scopePanelState(page);
+    if (hoverOnlyScope.visible) {
+      throw new Error(`Video scopes showed on hover-only HUD: ${JSON.stringify(hoverOnlyScope)}`);
+    }
+
+    await page.locator('label[for="mode-label"]').click();
+    await page.waitForTimeout(1800);
+    await page.evaluate(() => {
+      if (window.__orbitControls) {
+        window.__orbitControls.autoRotate = false;
+        window.__orbitControls.enableDamping = false;
+      }
+    });
+    const labelPoints = await projectedKindPoints(page, 'label');
+    let labelFocused = false;
+    for (const point of labelPoints.slice(0, 16)) {
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(200);
+      await page.mouse.click(point.x, point.y);
+      const entered = await page.waitForFunction(
+        () => document.body.classList.contains('focus-active')
+          && document.querySelector('.hover-detail-content')?.getAttribute('data-hud-kind') === 'label',
+        null,
+        { timeout: 1800 },
+      ).then(() => true).catch(() => false);
+      if (entered) {
+        labelFocused = true;
+        break;
+      }
+    }
+    if (!labelFocused) {
+      throw new Error('Could not enter Text Embedding label focus');
+    }
+    const labelScope = await scopePanelState(page);
+    if (labelScope.visible) {
+      throw new Error(`Video scopes showed on label HUD: ${JSON.stringify(labelScope)}`);
+    }
 
     if (pageErrors.length > 0) {
       throw new Error(`Page errors: ${pageErrors.join('; ')}`);

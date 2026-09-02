@@ -115,6 +115,7 @@ async function main() {
       document.getElementById('viz-xy-axis')?.checked === true
       && document.getElementById('xy-axis-settings')?.hidden === false
     ), null, { timeout: 10000 });
+    await page.waitForTimeout(1600);
 
     await page.click('#filter-panel-toggle');
     await page.waitForSelector('#xy-axis-settings', { state: 'visible', timeout: 8000 });
@@ -140,20 +141,77 @@ async function main() {
       return count >= 50;
     }, null, { timeout: 15000 });
 
+    await page.waitForFunction(() => {
+      const scene = window.__explorerScene;
+      if (!scene) return false;
+      let overlay = false;
+      scene.traverse((object) => {
+        if (object.name === 'xyAxisGroup' && object.children.length > 0) overlay = true;
+      });
+      return overlay;
+    }, null, { timeout: 8000 });
+
     const before = uniqueSpread(await collectVideoPositions(page));
     if (before.unique < 20 || before.originCount > 5 || before.xSpan < 1 || before.ySpan < 1) {
       throw new Error(`XY thumbs stacked on origin: ${JSON.stringify(before)}`);
     }
+    const overlap = await page.evaluate(() => {
+      const scene = window.__explorerScene;
+      const thumbs = [];
+      scene.traverse((object) => {
+        if (object.userData?.kind !== 'video' || !object.visible) return;
+        const hw = Number(object.userData.layoutFitHalfWidth ?? object.userData.fitHalfWidth);
+        const hh = Number(object.userData.layoutFitHalfHeight ?? object.userData.fitHalfHeight);
+        thumbs.push({
+          x: object.position.x,
+          y: object.position.y,
+          hw,
+          hh,
+        });
+      });
+      let max = 0;
+      for (let i = 0; i < thumbs.length; i += 1) {
+        for (let j = i + 1; j < thumbs.length; j += 1) {
+          const a = thumbs[i];
+          const b = thumbs[j];
+          const overlapW = Math.max(
+            0,
+            Math.min(a.x + a.hw, b.x + b.hw) - Math.max(a.x - a.hw, b.x - b.hw),
+          );
+          const overlapH = Math.max(
+            0,
+            Math.min(a.y + a.hh, b.y + b.hh) - Math.max(a.y - a.hh, b.y - b.hh),
+          );
+          const area = Math.min(4 * a.hw * a.hh, 4 * b.hw * b.hh);
+          const ratio = area > 0 ? (overlapW * overlapH) / area : 0;
+          if (ratio > max) max = ratio;
+        }
+      }
+      return { max, count: thumbs.length };
+    });
+    if (overlap.max > 0.4 + 1e-4) {
+      throw new Error(`XY thumbs overlap ${overlap.max} of AABB area (max 0.4)`);
+    }
 
+    const sampleBefore = (await collectVideoPositions(page))[0];
     await page.selectOption('#xy-axis-y', 'IP_BrtMed');
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(1600);
     const after = uniqueSpread(await collectVideoPositions(page));
+    const sampleAfter = (await collectVideoPositions(page)).find((row) => row.id === sampleBefore?.id);
     const moved = await page.evaluate(() => (
       document.getElementById('xy-axis-y')?.value === 'IP_BrtMed'
     ));
     if (!moved) throw new Error('Y dropdown did not change');
     if (after.ySpan < 1) {
       throw new Error(`Y axis change did not spread thumbs: ${JSON.stringify(after)}`);
+    }
+    if (
+      sampleBefore
+      && sampleAfter
+      && sampleBefore.x === sampleAfter.x
+      && sampleBefore.y === sampleAfter.y
+    ) {
+      throw new Error(`Thumb ${sampleBefore.id} did not move after axis change`);
     }
 
     await page.locator('#colorize-source-toggle').click();
@@ -179,6 +237,17 @@ async function main() {
       document.getElementById('viz-2d-scatter')?.checked === true
       && document.getElementById('xy-axis-settings')?.hidden === true
     ), null, { timeout: 8000 });
+    const scatterOverlay = await page.evaluate(() => {
+      const scene = window.__explorerScene;
+      let count = 0;
+      scene?.traverse((object) => {
+        if (object.name === 'xyAxisGroup') count += object.children.length;
+      });
+      return count;
+    });
+    if (scatterOverlay > 0) {
+      throw new Error(`XY overlay stayed on scatter (${scatterOverlay} children)`);
+    }
 
     await page.locator('label[for="viz-analysis"]').click();
     await page.waitForSelector('#analysis-panel', { state: 'visible', timeout: 15000 });
