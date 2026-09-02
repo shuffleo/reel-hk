@@ -8,9 +8,12 @@
     html, body { margin: 0; height: 100%; background: #08090c; color: #e8eae3; font-family: ui-monospace, monospace; }
     body { display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
     #ui-kit-sort-hud {
+      position: relative;
+      z-index: 10010;
       display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-      padding: 12px; z-index: 2;
+      padding: 12px;
     }
+    canvas { pointer-events: none; }
     #ui-kit-sort-hud button {
       background: #11141a; color: #ffee00; border: 1px solid rgba(255,255,255,.16);
       padding: 8px 12px; cursor: pointer; letter-spacing: .08em; text-transform: uppercase;

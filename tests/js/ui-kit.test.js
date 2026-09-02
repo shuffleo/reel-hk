@@ -217,6 +217,7 @@ test('UI Kit islands match the requested dark stage, media, and controls', () =>
   assert.match(sort, /id="sort-a"/);
   assert.match(sort, /id="sort-b"/);
   assert.match(sort, /id="ui-kit-sort-enter"/);
+  assert.match(sort, /#ui-kit-sort-hud[\s\S]*z-index:\s*10010/);
   assert.doesNotMatch(sort, /lenis|scroll-cue/);
   assert.match(figmaJs, /AI gai0001/);
   assert.match(figmaJs, /AI gai0005/);
