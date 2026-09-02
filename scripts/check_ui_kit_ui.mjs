@@ -322,12 +322,29 @@ async function main() {
     await clickLane(page, 'kinetic');
     await page.waitForSelector('#ui-kit-kinetic-toggle');
     await waitForExperimentSrc(page, 'experiments/kinetic');
-    await (await experimentFrame(page)).locator('canvas').first().waitFor({ timeout: 20000 });
+    const kineticFrame = await experimentFrame(page);
+    await kineticFrame.locator('canvas').first().waitFor({ timeout: 20000 });
+    const kineticBody = await kineticFrame.locator('body').innerText();
+    if (/Application error/i.test(kineticBody)) {
+      throw new Error(`Kinetic crashed: ${kineticBody.slice(0, 240)}`);
+    }
 
     await clickLane(page, 'voxels');
     await page.waitForSelector('#ui-kit-voxels-toggle');
     await waitForExperimentSrc(page, 'experiments/voxels');
-    await (await experimentFrame(page)).locator('canvas, canvas, .content').first().waitFor({ timeout: 20000 });
+    const voxels = await experimentFrame(page);
+    await voxels.locator('canvas').first().waitFor({ timeout: 20000 });
+    await page.waitForFunction(() => {
+      const frame = document.getElementById('ui-kit-experiment-frame');
+      const doc = frame?.contentDocument;
+      const overlay = doc?.getElementById('loading-overlay');
+      if (!overlay) return true;
+      const style = frame.contentWindow.getComputedStyle(overlay);
+      return overlay.classList.contains('loaded')
+        || overlay.style.display === 'none'
+        || style.opacity === '0'
+        || style.visibility === 'hidden';
+    }, null, { timeout: 25000 });
 
     await clickLane(page, 'bloom');
     await waitForExperimentSrc(page, 'experiments/bloom');

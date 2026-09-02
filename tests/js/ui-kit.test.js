@@ -219,10 +219,18 @@ test('UI Kit islands match the requested dark stage, media, and controls', () =>
   assert.match(sort, /id="ui-kit-sort-enter"/);
   assert.doesNotMatch(sort, /lenis|scroll-cue/);
   assert.match(figmaJs, /AI gai0001/);
+  assert.match(figmaJs, /AI gai0005/);
   assert.match(figmaJs, /Human pev0001/);
+  assert.match(figmaJs, /Human pev0005/);
   assert.match(figmaJs, /AI gai0001 still/);
   assert.doesNotMatch(figmaJs, /Upload image/);
   assert.match(taste, /footertaste\.b-cdn\.net/);
   assert.match(voxelsJs, /assets\/experiments\/clips\/gai0001\.webm/);
+  assert.match(voxelsJs, /this\.handleMainAction\(\)/);
   assert.match(lanes, /kinetic: 'assets\/experiments\/kinetic\/'/);
+  const kineticJs = readJsTree(join(root, 'site/assets/experiments/kinetic/_next'));
+  assert.match(kineticJs, /\/assets\/experiments\/kinetic\/banner\.jpg/);
+  assert.match(kineticJs, /\/assets\/experiments\/kinetic\/paper\.glb/);
+  assert.match(kineticJs, /\/assets\/experiments\/kinetic\/spiral\.glb/);
+  assert.doesNotMatch(kineticJs, /\(0,\w+\.\w+\)\("\/banner\.jpg"\)/);
 });
