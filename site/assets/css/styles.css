@@ -130,7 +130,7 @@ body {
     border: 1px solid var(--ui-border);
     padding: 6px;
     border-radius: var(--ui-radius);
-    z-index: 100;
+    z-index: 130;
     font-size: var(--ui-font-size);
     max-width: calc(100vw - 32px);
     box-sizing: border-box;

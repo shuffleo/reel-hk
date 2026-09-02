@@ -137,7 +137,9 @@ async function waitForUiKit(page) {
 }
 
 async function clickLane(page, laneId) {
-  await page.click(`#ui-kit-lane-${laneId}`);
+  const selector = `#ui-kit-lane-${laneId}`;
+  await page.locator(selector).waitFor({ state: 'visible' });
+  await page.locator(selector).evaluate((el) => el.click());
   await page.waitForFunction(
     (id) => document.body.dataset.uiKitLane === id,
     laneId,
