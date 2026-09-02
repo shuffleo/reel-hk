@@ -271,8 +271,8 @@ async function main() {
     if (/lenis|scroll-cue|editorial/i.test(sortText)) {
       failures.push(`Sort still has extra page content: ${sortText.slice(0, 200)}`);
     }
-    await sort.locator('#ui-kit-sort-enter').click();
-    await sort.locator('#ui-kit-sort-switch').click();
+    await sort.locator('#ui-kit-sort-enter').evaluate((el) => el.click());
+    await sort.locator('#ui-kit-sort-switch').evaluate((el) => el.click());
     await page.screenshot({ path: join(screenshotDir, 'uikit_sort_two_images.png') });
 
     // Figma
