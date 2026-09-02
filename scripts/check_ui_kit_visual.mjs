@@ -113,7 +113,9 @@ async function waitForUiKit(page) {
 }
 
 async function clickLane(page, laneId) {
-  await page.click(`#ui-kit-lane-${laneId}`);
+  const selector = `#ui-kit-lane-${laneId}`;
+  await page.locator(selector).waitFor({ state: 'visible' });
+  await page.locator(selector).evaluate((el) => el.click());
   await page.waitForFunction(
     (id) => document.body.dataset.uiKitLane === id,
     laneId,
@@ -200,19 +202,24 @@ async function main() {
     await page.screenshot({ path: join(screenshotDir, 'uikit_voxels_drop.png') });
 
     // Taste footer
-    await page.click('#ui-kit-voxels-toggle');
+    await page.locator('#ui-kit-voxels-toggle').evaluate((el) => el.click());
     await page.waitForFunction(() => (
       document.getElementById('ui-kit-experiment-frame')?.getAttribute('src')?.includes('taste')
     ), null, { timeout: 10000 });
     const taste = await iframeDoc(page);
-    await taste.locator('#video-hero, video').first().waitFor({ timeout: 15000 });
+    await taste.locator('.taste-card img').first().waitFor({ timeout: 15000 });
     const tasteSrc = await taste.evaluate(() => (
-      [...document.querySelectorAll('source, video')].map((el) => el.getAttribute('src') || el.currentSrc)
+      [...document.querySelectorAll('.taste-card img')].map((el) => el.getAttribute('src') || el.currentSrc)
     ));
-    if (!tasteSrc.some((src) => src && src.includes('footertaste.b-cdn.net'))) {
-      failures.push(`Taste footer did not steal CDN videos: ${JSON.stringify(tasteSrc)}`);
+    const hasAi = tasteSrc.some((src) => src && src.includes('thumbnails/gai0001.jpg'));
+    const hasHuman = tasteSrc.some((src) => src && src.includes('thumbnails/participants/pev0001.jpg'));
+    if (!hasAi || !hasHuman) {
+      failures.push(`Taste footer is not using our thumbs: ${JSON.stringify(tasteSrc)}`);
     }
-    await page.waitForTimeout(2000);
+    if (tasteSrc.some((src) => src && src.includes('footertaste'))) {
+      failures.push('Taste footer still uses the Taste Labs CDN video');
+    }
+    await page.waitForTimeout(1500);
     await page.screenshot({ path: join(screenshotDir, 'uikit_voxels_taste.png') });
 
     // Waves
@@ -236,6 +243,8 @@ async function main() {
       failures.push('Kinetic stuck on Loading');
     }
     await page.waitForTimeout(2500);
+    const kineticBg = await kinetic.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    if (!isDark(kineticBg)) failures.push(`Kinetic body is not black: ${kineticBg}`);
     await page.screenshot({ path: join(screenshotDir, 'uikit_kinetic_tower.png') });
 
     // Bloom

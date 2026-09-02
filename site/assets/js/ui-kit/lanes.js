@@ -136,7 +136,7 @@ export async function mountVoxels(ctx) {
     return mountIsland(ctx, {
         src: EXPERIMENT_SRC.voxels,
         title: 'Voxels',
-        body: 'Vendored MIT 1kkaku-KJ/Codrops-Pixel-Voxel-Drop on gai0001. Sub-toggle Codrops drop | Taste footer (tastelabs.com hero embed). Pause/unload happens when the iframe is removed.',
+        body: 'Vendored MIT 1kkaku-KJ/Codrops-Pixel-Voxel-Drop on gai0001. Sub-toggle Codrops drop | Taste footer (our AI/Human thumbs on a 3D card fan). Pause/unload happens when the iframe is removed.',
         setup({ frame, stage }) {
             let taste = false;
             addSubToggle(stage, {

@@ -225,7 +225,10 @@ test('UI Kit islands match the requested dark stage, media, and controls', () =>
   assert.match(figmaJs, /Human pev0005/);
   assert.match(figmaJs, /AI gai0001 still/);
   assert.doesNotMatch(figmaJs, /Upload image/);
-  assert.match(taste, /footertaste\.b-cdn\.net/);
+  assert.match(taste, /assets\/images\/thumbnails\/gai0001\.jpg/);
+  assert.match(taste, /assets\/images\/thumbnails\/participants\/pev0001\.jpg/);
+  assert.match(taste, /taste-card/);
+  assert.doesNotMatch(taste, /footertaste/);
   assert.match(voxelsJs, /assets\/experiments\/clips\/gai0001\.webm/);
   assert.match(voxelsJs, /this\.handleMainAction\(\)/);
   assert.match(lanes, /kinetic: 'assets\/experiments\/kinetic\/'/);
@@ -234,4 +237,7 @@ test('UI Kit islands match the requested dark stage, media, and controls', () =>
   assert.match(kineticJs, /\/assets\/experiments\/kinetic\/paper\.glb/);
   assert.match(kineticJs, /\/assets\/experiments\/kinetic\/spiral\.glb/);
   assert.doesNotMatch(kineticJs, /\(0,\w+\.\w+\)\("\/banner\.jpg"\)/);
+  const kineticCss = readTextTree(join(root, 'site/assets/experiments/kinetic/_next/static/css'));
+  assert.match(kineticCss, /--color-background:#000/);
+  assert.match(kineticCss, /background-color:#000/);
 });

@@ -1,4 +1,4 @@
 Vendored from a Codrops MIT tutorial.
 Upstream: https://github.com/1kkaku-KJ/Codrops-Pixel-Voxel-Drop
 Video is a same-origin copy of gai0001 at /assets/experiments/clips/gai0001.webm.
-Taste footer is the live tastelabs.com hero embed (footertaste CDN), not a recreation.
+Taste footer is a live 3D card fan of our AI/Human stills (not the Taste Labs CDN video).
