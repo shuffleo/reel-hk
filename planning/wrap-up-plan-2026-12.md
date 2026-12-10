@@ -37,6 +37,11 @@ Pages origin, and one R2 object. It served `site/` locally. It did **not** run
 GitHub Actions run on `main` (`4089ae3`, 2 Sep 2026) is green:
 https://github.com/shuffleo/reel-yau-ma-tei/actions/runs/33598785261
 
+Opening this planning PR caused Cloudflare Pages to auto-build a **branch
+preview** (not production). That answers the stale `Git Provider: No` note:
+Git is connected. Production `https://reel-yau-ma-tei.pages.dev/` is still
+`main`. The preview URL is unused for LocalHost; `planning/` is not in `site/`.
+
 ---
 
 ## 1. Réel Yau Ma Tei — current state
@@ -140,7 +145,7 @@ unfinished or contradict itself.
 | R5 | Medium | Human HUD titles are placeholders: `Human pev0001`. `participantSlug` (`eva`, `hy`, `joseph`, `leo`) is in public `video-index.v2.json` and in R2 paths. Fine if that is the agreed public form; not fine if the portfolio should anonymise or name people properly. |
 | R6 | Medium | [`browser-playback-checklist.md`](browser-playback-checklist.md) is entirely unchecked. Manual Chrome / Firefox / Safari playback has never been recorded as done. One line still asks for “visible ribbons,” which the README forbids (“ribbons stay gone”). Docs fight each other. |
 | R7 | Medium | Desktop-only chrome. The only `@media` in `styles.css` is Analysis at 900px. Five Space radios + Layout + Orbit + Fit will overflow a phone. LocalHost reviewers may open the link on a phone. |
-| R8 | Low | `planning/deployment-notes.md` still says Cloudflare Pages `Git Provider: No`. Repo has **no** Pages deploy workflow, only `.github/workflows/test.yml`. Live matches `main` today; the next merge has no documented auto-deploy. |
+| R8 | Low (stale note) | `planning/deployment-notes.md` still says Cloudflare Pages `Git Provider: No`. **Superseded 10 Dec 2026:** PR #6 auto-deployed a Pages preview (`https://cursor-wrap-up-plan-2026-12.reel-yau-ma-tei.pages.dev`). There is still no in-repo Pages workflow (only `.github/workflows/test.yml`); deploy is the Cloudflare Git integration. Production remains `main`. Update the notes file when someone next touches deploy docs. |
 | R9 | Low | Media still on `*.r2.dev`. README already says move to a custom media domain before treating URLs as permanent. |
 | R10 | Low | No license (intentional until Leo provides terms). README says so. Hugging Face later cannot ship without this. |
 | R11 | Low | Public JSON still carries `participantSlug` and R2 folders named after people. Private `data/participant-media.json` is the archive; the public projection already leaks identity via path. |
@@ -244,7 +249,7 @@ portfolio URL.
 |---|---|---|---|
 | R-P1-1 | Decide Human titles: keep `Human pev0001`, use keyword + source, or display agreed names. Implement that one choice. | S | Ask Leo first (Q1). `participantSlug` is already public. |
 | R-P1-2 | Narrow-viewport pass: collapse Space radios, don’t cover the canvas with chrome, Analysis still readable. Do not redesign 3D nav for touch unless it is free. | M | One breakpoint. Don’t retune `VIEW_SETTING_DEFAULTS`. |
-| R-P1-3 | Confirm Pages deploy path (dashboard Git vs Wrangler vs Actions). Document the actual path in `deployment-notes.md`. Do not re-platform. | S | Ask Leo if dashboard still shows `Git Provider: No`. |
+| R-P1-3 | Refresh `planning/deployment-notes.md`: Pages is Git-connected; PRs get branch previews; production is `main`. No in-repo Pages workflow. Do not re-platform. | S | Evidence: Cloudflare bot on PR #6, 10 Dec 2026. |
 
 #### P2 — Lab, only if Leo wants a visible experiment
 
@@ -512,9 +517,10 @@ a later agent has to start without a reply.
    organisations named; walkers as “participants” unless Q1 says otherwise.*
 4. **English vs 繁中 default.** LocalHost is English-only. *Default: EN
    welcome first, 繁中 toggle, `lang` follows toggle.*
-5. **Pages deploy.** Is Cloudflare still `Git Provider: No`? Should wrap-up
-   avoid relying on auto-deploy from `main`? *Default: document whatever is
-   true; don’t change hosting.*
+5. **Pages deploy.** **Answered 10 Dec 2026:** Git is connected. PRs get
+   Cloudflare branch previews; production tracks `main`. Wrangler notes in
+   `deployment-notes.md` are stale. No further question unless Leo wants
+   previews turned off so planning PRs do not mint `*.pages.dev` URLs.
 6. **Hugging Face.** Still 17–21 Dec and only after an explicit go-ahead?
    *Default: yes. Not part of this wrap-up DoD.*
 
