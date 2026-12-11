@@ -263,7 +263,7 @@ Optional nested column `B_Map` (Human only): list of `{rawTag, B_Cat, K_Name, re
 
 ## 3. Dataset card contents
 
-Hub `README.md` with YAML metadata, then prose. Draft the card in a later PR; this section is the outline so Leo can edit claims.
+Hub `README.md` with YAML metadata, then prose. Draft card (planning only; not uploaded to Hugging Face): [`hf-dataset-card-draft.md`](hf-dataset-card-draft.md). This section is the outline so Leo can edit claims.
 
 ### 3.1 YAML (fill after §8)
 
@@ -505,6 +505,7 @@ Tick in a follow-up. Defaults below are recommendations, not actions.
 
 ## 9. Pointers
 
+- Dataset card draft: [`planning/hf-dataset-card-draft.md`](hf-dataset-card-draft.md)
 - Site schema: [`docs/data-schema.md`](../docs/data-schema.md)
 - Event: [`planning/event-context.md`](event-context.md)
 - BEAM(S): [`planning/beams-taxonomy.md`](beams-taxonomy.md), [`planning/beams-review.md`](beams-review.md)
