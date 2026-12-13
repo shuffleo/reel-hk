@@ -1327,6 +1327,7 @@ document.addEventListener('DOMContentLoaded', () => {
         camera.position.z = 280; // Reduced by 100% from 560
         
         renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
         renderer.setSize(window.innerWidth, window.innerHeight);
         canvasContainer.appendChild(renderer.domElement);
         initializeStatsMonitor();

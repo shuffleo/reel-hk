@@ -37,7 +37,7 @@ const SCENES = [
     setup: async (page) => page.locator('label[for="mode-beams"]').click(),
   },
 ];
-const MAX_MEAN_ERROR = Number(process.env.THREE_PARITY_MAX_MEAN_ERROR ?? 3);
+const MAX_MEAN_ERROR = Number(process.env.THREE_PARITY_MAX_MEAN_ERROR ?? 0.5);
 
 function startStaticServer() {
   const server = createServer((request, response) => {
