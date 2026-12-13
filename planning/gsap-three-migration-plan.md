@@ -63,9 +63,10 @@ index.html
     (`objectPositionTweens`, `focusOpacityTweens`, …) and `stop*Tweens()` helpers keep working.
   - opts: `durationMs`, `ease` (token name), `delayMs`, `onUpdate`, `onComplete`; `overwrite: false`
     (code already stops tweens explicitly, same as Tween.js).
-  - GSAP's own ticker is detached (`gsap.ticker.remove(gsap.updateRoot)`); `animate()`
-    calls `motion.update(now)` exactly where `TWEEN.update()` is today. One loop,
-    deterministic order: tweens → controls → render.
+  - Tweens are children of a paused GSAP timeline; `animate()` calls
+    `motion.update(performance.now())` exactly where `TWEEN.update()` is today.
+    One loop, deterministic order: tweens → controls → render. GSAP's global
+    ticker is untouched, so later DOM-only GSAP animation needs no special setup.
 
 ## Phases and dependencies
 
@@ -157,8 +158,8 @@ re-run parity against the preview origin if possible.
 | R6 | **VideoTexture** now uses `requestVideoFrameCallback` | Low / Medium | Keep `needsUpdate` assignment (harmless); hover preview suite | `hover-ui` |
 | R7 | **CDN / importmap** availability (jsDelivr outage, old Safari < 16.4) | Low / High | Pinned exact versions, `modulepreload`; same CDN already serves OrbitControls today. Self-host later if needed | Preview smoke |
 | R8 | **WebGL1-only devices** no longer supported (r163+) | Low / Low | Accept; document | — |
-| R9 | **GSAP vs Tween.js semantics**: GSAP reads start values lazily on first render, overwrite modes, `onUpdate` args | Medium / Medium | Adapter sets `overwrite: false`, `immediateRender: false`; call sites read state from their own objects, not callback args; unit tests pin delay/stop/complete | `motion.test.js`, focus suites |
-| R10 | **Two clocks** (GSAP ticker + our rAF) → one-frame lag, jitter between camera tween and `controls.update()` | High if naive / Medium | Detach GSAP ticker; drive from `animate()` where `TWEEN.update()` was | Unit test (no progress without `update`), focus suites |
+| R9 | **GSAP vs Tween.js semantics**: GSAP reads start values lazily on first render, overwrite modes, `onUpdate` args, and it stores a `_gsap` cache property on each target (Vector3, Material) | Medium / Medium | Adapter sets `overwrite: false`, `immediateRender: false`, `lazy: false`; call sites read state from their own objects, not callback args; nothing serializes tweened Three objects by spreading them; unit tests pin delay/stop/complete/restart | `motion.test.js`, focus suites |
+| R10 | **Two clocks** (GSAP ticker + our rAF) → one-frame lag, jitter between camera tween and `controls.update()` | High if naive / Medium | Scene tweens live on a **paused GSAP timeline** owned by `motion.js`; `animate()` advances it where `TWEEN.update()` was. GSAP's global ticker is left alone for future DOM-only animation (implementation choice made in P2, replacing "detach the global ticker") | Unit test (no progress without `update`, drivers isolated), focus suites |
 | R11 | **Render loop dies** on an exception → GSAP also freezes (it is driven by the loop) | Low / Medium | Same failure mode as Tween.js today; no new risk. DOM-only GSAP later can use its own context | — |
 | R12 | **Mixed systems** during P3 animate the same property | Medium / Medium | Migrate whole functions at once; each group's stop helpers stop both kinds until P4 | Group contract tests |
 | R13 | **Bundle size** (Three core grows; GSAP ~25 KB gz vs Tween ~3 KB) | Certain / Low | CDN cache, `modulepreload`; measure in PR | Network panel on preview |

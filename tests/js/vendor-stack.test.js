@@ -70,6 +70,18 @@ test('renderer keeps the r128 linear color pipeline', () => {
   assert.match(main, /renderer\.outputColorSpace = THREE\.LinearSRGBColorSpace/);
 });
 
+test('render loop advances the GSAP motion driver before controls and render', () => {
+  assert.match(main, /import \{ createMotion \} from '\.\/motion\.js'/);
+  assert.match(main, /const motion = createMotion\(globalThis\.gsap\)/);
+  const loop = main.slice(main.indexOf('function animate()'));
+  const updateAt = loop.indexOf('motion.update(now)', loop.indexOf('statsMonitor?.begin()'));
+  assert.ok(updateAt > 0, 'animate() must call motion.update(now)');
+  assert.ok(updateAt < loop.indexOf('controls.update()'), 'tweens apply before controls.update()');
+  assert.ok(loop.indexOf('controls.update()') < loop.indexOf('renderer.render('));
+  const analysisBranch = loop.slice(0, loop.indexOf('statsMonitor?.begin()'));
+  assert.match(analysisBranch, /motion\.update\(now\)/, 'Analysis layout still advances DOM-free tweens');
+});
+
 test('every THREE member the explorer uses exists in the pinned release', () => {
   const lib = { ...THREE, OrbitControls };
   const uses = new Set();

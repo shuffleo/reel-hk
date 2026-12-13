@@ -83,6 +83,7 @@ import {
     xyAxisOverlayGeometry,
 } from './pixel-xy-axis.js';
 import { createUiKitController } from './ui-kit/bar.js';
+import { createMotion } from './motion.js';
 import {
     downsampleVideoFrame,
     drawVideoScope,
@@ -247,6 +248,7 @@ document.addEventListener('DOMContentLoaded', () => {
         quadraticOut: TWEEN.Easing.Quadratic.Out,
         cubicOut: TWEEN.Easing.Cubic.Out,
     });
+    const motion = createMotion(globalThis.gsap);
     const pointerGesture = {
         pointerId: null,
         start: null,
@@ -5458,12 +5460,15 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(animate);
         
         try {
+            const now = performance.now();
             if (isAnalysisLayout(viewState.layout)) {
-                TWEEN.update();
+                TWEEN.update(now);
+                motion.update(now);
                 return;
             }
             statsMonitor?.begin();
-            TWEEN.update();
+            TWEEN.update(now);
+            motion.update(now);
             controls.update();
             if (hoverPreviewTexture) {
                 hoverPreviewTexture.needsUpdate = true;
