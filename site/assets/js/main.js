@@ -83,6 +83,7 @@ import {
     xyAxisOverlayGeometry,
 } from './pixel-xy-axis.js';
 import { createUiKitController } from './ui-kit/bar.js';
+import { createMotion } from './motion.js';
 import {
     downsampleVideoFrame,
     drawVideoScope,
@@ -243,10 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let welcomeTotalSteps = WELCOME_JSON_STEPS;
     const FOCUS_TRANSITION_DURATION = MOTION.focusMs;
     const FOCUS_OVERLAY_DURATION = MOTION.overlayMs;
-    const MOTION_EASE = Object.freeze({
-        quadraticOut: TWEEN.Easing.Quadratic.Out,
-        cubicOut: TWEEN.Easing.Cubic.Out,
-    });
+    const motion = createMotion(globalThis.gsap);
     const pointerGesture = {
         pointerId: null,
         start: null,
@@ -1327,6 +1325,7 @@ document.addEventListener('DOMContentLoaded', () => {
         camera.position.z = 280; // Reduced by 100% from 560
         
         renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
         renderer.setSize(window.innerWidth, window.innerHeight);
         canvasContainer.appendChild(renderer.domElement);
         initializeStatsMonitor();
@@ -2180,7 +2179,8 @@ document.addEventListener('DOMContentLoaded', () => {
             renderer,
             videos: filteredVideos.length ? filteredVideos : videos,
             THREE,
-            TWEEN,
+            gsap: globalThis.gsap,
+            motion,
             stage: uiKitStage,
             notes: uiKitNotes,
         };
@@ -2429,12 +2429,12 @@ document.addEventListener('DOMContentLoaded', () => {
         material,
         targetOpacity,
         duration = FOCUS_TRANSITION_DURATION,
-        ease = MOTION_EASE[MOTION.focusEase],
+        ease = MOTION.focusEase,
     ) {
-        const tween = new TWEEN.Tween(material)
-            .to({ opacity: targetOpacity }, duration)
-            .easing(ease)
-            .start();
+        const tween = motion.tween(material, { opacity: targetOpacity }, {
+            durationMs: duration,
+            ease,
+        });
         focusOpacityTweens.push(tween);
         return tween;
     }
@@ -2447,21 +2447,21 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         const duration = FOCUS_OVERLAY_DURATION;
-        const ease = MOTION_EASE[MOTION.overlayEase];
+        const ease = MOTION.overlayEase;
         similarityLines.forEach(({ line }) => {
             if (line?.material) tweenMaterialOpacity(line.material, 0, duration, ease);
         });
         focusSimilarityLabels.forEach(({ sprite }) => {
             if (sprite?.material) tweenMaterialOpacity(sprite.material, 0, duration, ease);
         });
-        const completion = new TWEEN.Tween({ progress: 0 })
-            .to({ progress: 1 }, duration)
-            .easing(ease)
-            .onComplete(() => {
+        const completion = motion.tween({ progress: 0 }, { progress: 1 }, {
+            durationMs: duration,
+            ease,
+            onComplete: () => {
                 clearSimilarityLines();
                 clearFocusSimilarityLabels();
-            })
-            .start();
+            },
+        });
         focusOpacityTweens.push(completion);
     }
 
@@ -2513,16 +2513,16 @@ document.addEventListener('DOMContentLoaded', () => {
         focusRelatedHeader.style.opacity = '0';
         focusRelatedHeader.hidden = false;
         const state = { opacity: 0 };
-        focusRelatedHeaderTween = new TWEEN.Tween(state)
-            .to({ opacity: 1 }, duration)
-            .delay(delay)
-            .easing(MOTION_EASE[MOTION.fadeEase])
-            .onUpdate(() => {
+        focusRelatedHeaderTween = motion.tween(state, { opacity: 1 }, {
+            durationMs: duration,
+            delayMs: delay,
+            ease: MOTION.fadeEase,
+            onUpdate: () => {
                 if (focusRelatedHeader) {
                     focusRelatedHeader.style.opacity = String(state.opacity);
                 }
-            })
-            .start();
+            },
+        });
     }
 
     function updateFocusRelatedHeader() {
@@ -2861,26 +2861,23 @@ document.addEventListener('DOMContentLoaded', () => {
             syncNavigationZoom();
             return;
         }
-        cameraPositionTween = new TWEEN.Tween(camera.position)
-            .to({
-                x: snapshot.position.x,
-                y: snapshot.position.y,
-                z: snapshot.position.z,
-            }, duration)
-            .easing(MOTION_EASE[MOTION.focusEase])
-            .start();
-        targetTween = new TWEEN.Tween(controls.target)
-            .to({
-                x: snapshot.target.x,
-                y: snapshot.target.y,
-                z: snapshot.target.z,
-            }, duration)
-            .easing(MOTION_EASE[MOTION.focusEase])
-            .onComplete(() => {
+        cameraPositionTween = motion.tween(camera.position, {
+            x: snapshot.position.x,
+            y: snapshot.position.y,
+            z: snapshot.position.z,
+        }, { durationMs: duration, ease: MOTION.focusEase });
+        targetTween = motion.tween(controls.target, {
+            x: snapshot.target.x,
+            y: snapshot.target.y,
+            z: snapshot.target.z,
+        }, {
+            durationMs: duration,
+            ease: MOTION.focusEase,
+            onComplete: () => {
                 controls.update();
                 syncNavigationZoom();
-            })
-            .start();
+            },
+        });
     }
 
     function snapshotFocusPositions() {
@@ -2912,10 +2909,10 @@ document.addEventListener('DOMContentLoaded', () => {
         activeObjects().forEach((object) => {
             const saved = positions.get(objectLayoutId(object));
             if (!saved) return;
-            const tween = new TWEEN.Tween(object.position)
-                .to(saved, duration)
-                .easing(MOTION_EASE[MOTION.focusEase])
-                .start();
+            const tween = motion.tween(object.position, saved, {
+                durationMs: duration,
+                ease: MOTION.focusEase,
+            });
             objectPositionTweens.push(tween);
         });
     }
@@ -3089,15 +3086,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 object.scale.copy(scale);
                 return;
             }
-            const positionTween = new TWEEN.Tween(object.position)
-                .to(target.position, duration)
-                .easing(MOTION_EASE[MOTION.focusEase])
-                .start();
+            const positionTween = motion.tween(object.position, {
+                x: target.position.x,
+                y: target.position.y,
+                z: target.position.z,
+            }, { durationMs: duration, ease: MOTION.focusEase });
             objectPositionTweens.push(positionTween);
-            const scaleTween = new TWEEN.Tween(object.scale)
-                .to({ x: scale.x, y: scale.y, z: scale.z }, duration)
-                .easing(MOTION_EASE[MOTION.focusEase])
-                .start();
+            const scaleTween = motion.tween(object.scale, { x: scale.x, y: scale.y, z: scale.z }, {
+                durationMs: duration,
+                ease: MOTION.focusEase,
+            });
             objectPositionTweens.push(scaleTween);
         });
         const targetIds = new Set(composition.targets.keys());
@@ -3109,10 +3107,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             const baseScale = object.userData.baseScale;
-            const scaleTween = new TWEEN.Tween(object.scale)
-                .to({ x: baseScale.x, y: baseScale.y, z: baseScale.z }, duration)
-                .easing(MOTION_EASE[MOTION.focusEase])
-                .start();
+            const scaleTween = motion.tween(object.scale, {
+                x: baseScale.x,
+                y: baseScale.y,
+                z: baseScale.z,
+            }, { durationMs: duration, ease: MOTION.focusEase });
             objectPositionTweens.push(scaleTween);
         });
         return composition;
@@ -3320,10 +3319,11 @@ document.addEventListener('DOMContentLoaded', () => {
             tweenMaterialOpacity(object.material, 1);
             if (object.userData.baseScale) {
                 const baseScale = object.userData.baseScale;
-                const scaleTween = new TWEEN.Tween(object.scale)
-                    .to({ x: baseScale.x, y: baseScale.y, z: baseScale.z }, FOCUS_TRANSITION_DURATION)
-                    .easing(MOTION_EASE[MOTION.focusEase])
-                    .start();
+                const scaleTween = motion.tween(object.scale, {
+                    x: baseScale.x,
+                    y: baseScale.y,
+                    z: baseScale.z,
+                }, { durationMs: FOCUS_TRANSITION_DURATION, ease: MOTION.focusEase });
                 objectPositionTweens.push(scaleTween);
             }
         });
@@ -3333,11 +3333,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 duration: FOCUS_TRANSITION_DURATION,
             });
         }
-        const completionTween = new TWEEN.Tween({ progress: 0 })
-            .to({ progress: 1 }, FOCUS_TRANSITION_DURATION)
-            .easing(MOTION_EASE[MOTION.focusEase])
-            .onComplete(finishExit)
-            .start();
+        const completionTween = motion.tween({ progress: 0 }, { progress: 1 }, {
+            durationMs: FOCUS_TRANSITION_DURATION,
+            ease: MOTION.focusEase,
+            onComplete: finishExit,
+        });
         focusOpacityTweens.push(completionTween);
         applyControlPolicy(viewState.layout);
         updateCrosshairVisibility();
@@ -3983,11 +3983,11 @@ document.addEventListener('DOMContentLoaded', () => {
         stopBeamsHeaderTweens();
         beamsHeaderSprites.forEach((sprite) => {
             sprite.material.opacity = 0;
-            const tween = new TWEEN.Tween(sprite.material)
-                .to({ opacity: 1 }, duration)
-                .delay(delay)
-                .easing(MOTION_EASE[MOTION.fadeEase])
-                .start();
+            const tween = motion.tween(sprite.material, { opacity: 1 }, {
+                durationMs: duration,
+                delayMs: delay,
+                ease: MOTION.fadeEase,
+            });
             beamsHeaderTweens.push(tween);
         });
     }
@@ -4858,7 +4858,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const positionsById = new Map(positions.map((item) => [item.id, item.position]));
 
         stopViewTweens();
-        const layoutEase = MOTION_EASE[MOTION.layoutEase];
+        const layoutEase = MOTION.layoutEase;
         objects.forEach((object) => {
             const target = positionsById.get(objectLayoutId(object));
             if (!target) {
@@ -4872,10 +4872,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 object.position.set(target.x, target.y, target.z);
                 return;
             }
-            const tween = new TWEEN.Tween(object.position)
-                .to(target, duration)
-                .easing(layoutEase)
-                .start();
+            const tween = motion.tween(object.position, {
+                x: target.x,
+                y: target.y,
+                z: target.z,
+            }, { durationMs: duration, ease: layoutEase });
             objectPositionTweens.push(tween);
         });
 
@@ -4907,13 +4908,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     const targetScale = object.userData.baseScale;
                     if (!previous || !targetScale) return;
                     object.scale.copy(previous);
-                    const scaleTween = new TWEEN.Tween(object.scale)
-                        .to(
-                            { x: targetScale.x, y: targetScale.y, z: targetScale.z },
-                            duration,
-                        )
-                        .easing(layoutEase)
-                        .start();
+                    const scaleTween = motion.tween(object.scale, {
+                        x: targetScale.x,
+                        y: targetScale.y,
+                        z: targetScale.z,
+                    }, { durationMs: duration, ease: layoutEase });
                     objectPositionTweens.push(scaleTween);
                 });
             }
@@ -5239,14 +5238,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const offset = new THREE.Vector3(delta.x, delta.y, delta.z);
         const targetCameraPosition = camera.position.clone().add(offset);
         const targetControlsTarget = controls.target.clone().add(offset);
-        cameraPositionTween = new TWEEN.Tween(camera.position)
-            .to(targetCameraPosition, navigationSettings.panDuration)
-            .easing(MOTION_EASE.cubicOut)
-            .start();
-        targetTween = new TWEEN.Tween(controls.target)
-            .to(targetControlsTarget, navigationSettings.panDuration)
-            .easing(MOTION_EASE.cubicOut)
-            .start();
+        const pan = { durationMs: navigationSettings.panDuration, ease: 'cubicOut' };
+        cameraPositionTween = motion.tween(camera.position, {
+            x: targetCameraPosition.x,
+            y: targetCameraPosition.y,
+            z: targetCameraPosition.z,
+        }, pan);
+        targetTween = motion.tween(controls.target, {
+            x: targetControlsTarget.x,
+            y: targetControlsTarget.y,
+            z: targetControlsTarget.z,
+        }, pan);
     }
 
     function focusHudVerticalInsetWorld(distance) {
@@ -5269,7 +5271,7 @@ document.addEventListener('DOMContentLoaded', () => {
         {
             animate = true,
             duration = MOTION.layoutMs,
-            easing = MOTION_EASE[MOTION.layoutEase],
+            easing = MOTION.layoutEase,
             preserveZoom = false,
             preserveDistance = false,
             targetCenter = null,
@@ -5325,14 +5327,14 @@ document.addEventListener('DOMContentLoaded', () => {
         stopCameraTweens();
 
         if (animate) {
-            cameraPositionTween = new TWEEN.Tween(camera.position)
-                .to(targetPosition, duration)
-                .easing(easing)
-                .start();
-            targetTween = new TWEEN.Tween(controls.target)
-                .to({ x: center.x, y: center.y, z: center.z }, duration)
-                .easing(easing)
-                .start();
+            cameraPositionTween = motion.tween(camera.position, targetPosition, {
+                durationMs: duration,
+                ease: easing,
+            });
+            targetTween = motion.tween(controls.target, { x: center.x, y: center.y, z: center.z }, {
+                durationMs: duration,
+                ease: easing,
+            });
         } else {
             camera.position.set(targetPosition.x, targetPosition.y, targetPosition.z);
             controls.target.set(center.x, center.y, center.z);
@@ -5400,7 +5402,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return fitCameraToPositions(positions, {
             animate,
             duration,
-            easing: MOTION_EASE[MOTION.focusEase],
+            easing: MOTION.focusEase,
             targetCenter: composition.layout.bounds.center,
             avoidHud: true,
             preserveDistance: true,
@@ -5457,12 +5459,13 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(animate);
         
         try {
+            const now = performance.now();
             if (isAnalysisLayout(viewState.layout)) {
-                TWEEN.update();
+                motion.update(now);
                 return;
             }
             statsMonitor?.begin();
-            TWEEN.update();
+            motion.update(now);
             controls.update();
             if (hoverPreviewTexture) {
                 hoverPreviewTexture.needsUpdate = true;

@@ -90,6 +90,12 @@ participants/<participant>/<asset-id><hash-prefix>.webm
 
 Folders represent provenance only. JSON stores identity, BEAM(S), tags, author, coordinates, paths, hashes, and review state.
 
+Runtime libraries load from pinned CDN URLs (no bundler); `package.json` devDependencies pin the same versions for tests:
+
+- **Three.js 0.187** + `OrbitControls` through the `index.html` import map. `assets/js/vendor-globals.js` republishes them as a mutable `window.THREE` for `main.js` and the Playwright probes. Color management is off and output is linear, matching the old r128 look (`scripts/check_three_parity_ui.mjs` guards this).
+- **GSAP 3.15** drives every explorer tween via `assets/js/motion.js`: a paused timeline advanced by the render loop, with the `MOTION` duration/ease tokens unchanged. GSAP is free for commercial use under the [GSAP Standard License](https://gsap.com/standard-license/).
+- Driver.js (welcome tour), Observable Plot (analysis charts), Stats.js (debug panel).
+
 ### 2D layout and interaction behavior
 
 2D Scatter uses the separately selected two-coordinate projection for the active

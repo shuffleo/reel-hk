@@ -160,6 +160,12 @@ npx wrangler r2 bucket cors set reel-yau-ma-tei-media \
 npx wrangler r2 bucket cors list reel-yau-ma-tei-media
 ```
 
+The explorer loads WebMs with `crossOrigin = 'anonymous'` (WebGL textures and
+scope sampling need untainted pixels), so a Pages branch preview such as
+`https://<branch-alias>.reel-yau-ma-tei.pages.dev` shows only still thumbnails
+until its exact origin is in the allow-list. R2 matches origins exactly; add
+the preview origin, re-apply, and remove it once the branch merges.
+
 The current Pages project is `reel-yau-ma-tei` and the current media base URL
 is recorded in `.env.example` and `site/assets/js/site-config.js`.
 

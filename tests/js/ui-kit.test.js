@@ -191,7 +191,7 @@ test('each UI Kit lane mounter is registered and named in source', () => {
   assert.match(bloom, /PixelateEffect\(\{ size: 10 \}\)/);
   assert.match(lanes, /export async function mountSort/);
   assert.match(sort, /id="ui-kit-sort-enter"/);
-  assert.match(lanes, /Production focusOnMesh stays Tween/);
+  assert.match(lanes, /Production focusOnMesh stays on the explorer motion driver/);
   assert.doesNotMatch(lanes, /activateFocusOnObject/);
   assert.match(lanes, /export async function mountFigma/);
   assert.match(figmaJs, /Warp:\{make/);

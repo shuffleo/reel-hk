@@ -127,10 +127,10 @@ test('text focus keeps similarity badges, hides ribbons, and names closest label
   assert.match(main, /focusRelatedHeaderCopy/);
   assert.match(main, /focusBadgePosition/);
   assert.match(main, /dismissFocusOverlays/);
-  assert.match(main, /MOTION_EASE\[MOTION\.overlayEase\]/);
+  assert.match(main, /const ease = MOTION\.overlayEase/);
   assert.match(main, /hoveredMesh \|\| highlightedMesh/);
   assert.match(main, /material\.depthTest = false/);
-  assert.match(main, /MOTION_EASE\[MOTION\.focusEase\]/);
+  assert.match(main, /ease = MOTION\.focusEase/);
   assert.match(html, /id="focus-related-header"/);
   assert.match(html, /最多三個最相關/);
   assert.doesNotMatch(html, /四個最相關影片/);
@@ -172,7 +172,7 @@ test('object sizing has one screen-relative calibration path', () => {
   assert.match(main, /updateLayoutFit: false/);
   assert.doesNotMatch(main, /skipPixelRefit/);
   assert.match(main, /duration = MOTION\.layoutMs/);
-  assert.match(main, /MOTION_EASE\[MOTION\.layoutEase\]/);
+  assert.match(main, /MOTION\.layoutEase/);
   assert.match(main, /configureCanvasTexture/);
   assert.match(main, /generateMipmaps = false/);
   assert.doesNotMatch(main, /0x555555/);
