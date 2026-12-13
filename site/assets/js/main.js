@@ -3986,11 +3986,11 @@ document.addEventListener('DOMContentLoaded', () => {
         stopBeamsHeaderTweens();
         beamsHeaderSprites.forEach((sprite) => {
             sprite.material.opacity = 0;
-            const tween = new TWEEN.Tween(sprite.material)
-                .to({ opacity: 1 }, duration)
-                .delay(delay)
-                .easing(MOTION_EASE[MOTION.fadeEase])
-                .start();
+            const tween = motion.tween(sprite.material, { opacity: 1 }, {
+                durationMs: duration,
+                delayMs: delay,
+                ease: MOTION.fadeEase,
+            });
             beamsHeaderTweens.push(tween);
         });
     }

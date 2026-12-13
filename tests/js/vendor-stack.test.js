@@ -93,6 +93,7 @@ const GSAP_MIGRATED = {
   fades: ['tweenMaterialOpacity', 'dismissFocusOverlays', 'fadeFocusRelatedHeaderIn'],
   camera: ['restoreCameraFromFocusSnapshot', 'panCamera', 'fitCameraToPositions'],
   layout: ['restoreFocusPositions', 'applyFocusColumnLayout', 'exitFocus', 'transformView'],
+  beams: ['fadeBeamsHeadersIn'],
 };
 
 for (const [group, names] of Object.entries(GSAP_MIGRATED)) {
