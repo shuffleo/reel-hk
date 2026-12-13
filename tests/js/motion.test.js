@@ -115,6 +115,19 @@ test('tweens on Vector3-like objects animate several properties together', () =>
   assert.deepEqual([position.x, position.y, position.z], [3, -6, 9]);
 });
 
+test('a previously tweened object can be the destination of another tween', () => {
+  const motion = createMotion(gsap);
+  const t0 = started(motion);
+  const source = { x: 0, y: 0, z: 0 };
+  motion.tween(source, { x: 5, y: 5, z: 5 }, { durationMs: 100, ease: 'cubicOut' });
+  motion.update(t0 + 100);
+  assert.ok('_gsap' in source, 'GSAP caches state on tween targets');
+  const camera = { x: 1, y: 1, z: 1 };
+  motion.tween(camera, source, { durationMs: 100, ease: 'cubicOut' });
+  motion.update(t0 + 200);
+  assert.deepEqual([camera.x, camera.y, camera.z], [5, 5, 5]);
+});
+
 test('a new tween restarts from the current value after stop(), like Tween.js', () => {
   const motion = createMotion(gsap);
   const t0 = started(motion);

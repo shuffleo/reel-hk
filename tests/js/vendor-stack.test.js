@@ -82,6 +82,27 @@ test('render loop advances the GSAP motion driver before controls and render', (
   assert.match(analysisBranch, /motion\.update\(now\)/, 'Analysis layout still advances DOM-free tweens');
 });
 
+function functionBody(name) {
+  const start = main.indexOf(`    function ${name}(`);
+  assert.ok(start >= 0, `main.js has no function ${name}`);
+  const next = main.indexOf('\n    function ', start + 1);
+  return main.slice(start, next < 0 ? undefined : next);
+}
+
+const GSAP_MIGRATED = {
+  fades: ['tweenMaterialOpacity', 'dismissFocusOverlays', 'fadeFocusRelatedHeaderIn'],
+};
+
+for (const [group, names] of Object.entries(GSAP_MIGRATED)) {
+  test(`${group} tweens run on the GSAP motion driver`, () => {
+    for (const name of names) {
+      const body = functionBody(name);
+      assert.doesNotMatch(body, /TWEEN/, `${name} still uses Tween.js`);
+      assert.match(body, /motion\.tween\(/, `${name} should use motion.tween`);
+    }
+  });
+}
+
 test('every THREE member the explorer uses exists in the pinned release', () => {
   const lib = { ...THREE, OrbitControls };
   const uses = new Set();

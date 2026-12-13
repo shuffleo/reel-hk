@@ -2432,12 +2432,12 @@ document.addEventListener('DOMContentLoaded', () => {
         material,
         targetOpacity,
         duration = FOCUS_TRANSITION_DURATION,
-        ease = MOTION_EASE[MOTION.focusEase],
+        ease = MOTION.focusEase,
     ) {
-        const tween = new TWEEN.Tween(material)
-            .to({ opacity: targetOpacity }, duration)
-            .easing(ease)
-            .start();
+        const tween = motion.tween(material, { opacity: targetOpacity }, {
+            durationMs: duration,
+            ease,
+        });
         focusOpacityTweens.push(tween);
         return tween;
     }
@@ -2450,21 +2450,21 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         const duration = FOCUS_OVERLAY_DURATION;
-        const ease = MOTION_EASE[MOTION.overlayEase];
+        const ease = MOTION.overlayEase;
         similarityLines.forEach(({ line }) => {
             if (line?.material) tweenMaterialOpacity(line.material, 0, duration, ease);
         });
         focusSimilarityLabels.forEach(({ sprite }) => {
             if (sprite?.material) tweenMaterialOpacity(sprite.material, 0, duration, ease);
         });
-        const completion = new TWEEN.Tween({ progress: 0 })
-            .to({ progress: 1 }, duration)
-            .easing(ease)
-            .onComplete(() => {
+        const completion = motion.tween({ progress: 0 }, { progress: 1 }, {
+            durationMs: duration,
+            ease,
+            onComplete: () => {
                 clearSimilarityLines();
                 clearFocusSimilarityLabels();
-            })
-            .start();
+            },
+        });
         focusOpacityTweens.push(completion);
     }
 
@@ -2516,16 +2516,16 @@ document.addEventListener('DOMContentLoaded', () => {
         focusRelatedHeader.style.opacity = '0';
         focusRelatedHeader.hidden = false;
         const state = { opacity: 0 };
-        focusRelatedHeaderTween = new TWEEN.Tween(state)
-            .to({ opacity: 1 }, duration)
-            .delay(delay)
-            .easing(MOTION_EASE[MOTION.fadeEase])
-            .onUpdate(() => {
+        focusRelatedHeaderTween = motion.tween(state, { opacity: 1 }, {
+            durationMs: duration,
+            delayMs: delay,
+            ease: MOTION.fadeEase,
+            onUpdate: () => {
                 if (focusRelatedHeader) {
                     focusRelatedHeader.style.opacity = String(state.opacity);
                 }
-            })
-            .start();
+            },
+        });
     }
 
     function updateFocusRelatedHeader() {
