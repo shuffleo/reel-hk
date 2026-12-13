@@ -166,6 +166,8 @@ re-run parity against the preview origin if possible.
 | R14 | **GSAP license** is GSAP's standard no-charge license, not MIT | Low / Low | Fine for this project; note in README | — |
 | R15 | **Timing-sensitive Playwright waits** | Medium / Low | Durations unchanged; adapter ends at exact `durationMs` | CI |
 | R16 | **UI Kit islands** | Low | Iframes bundle their own libraries; only `ctx.THREE.Color` is shared. Run `test:ui-kit-ui` | `ui-kit-ui` |
+| R17 | **Wheel zoom scales with `deltaY`** (0.187 `_getZoomScale`: `0.95^(zoomSpeed·|deltaY|/100)`; r128 used a fixed 0.95 per event). One mouse notch (≈100 px) matches r128; trackpads (many small deltas) zoom slower and smoother | Certain / Low | Accepted pending a trackpad check on the preview; restoring r128 would mean overriding a private OrbitControls method or tuning `zoomSpeed` | Preview drag/zoom smoke (prod 1141→1084 vs preview 1141→839 for one −600 px event) |
+| R18 | **Preview media CORS**: R2 allows exact origins only, so branch previews show stills and empty scopes | Certain / High for review | Add the preview origin to `infra/r2-cors.json` and the bucket; remove after merge (runbook) | Playback + scope smoke on preview |
 
 ## TDD map
 
@@ -180,6 +182,16 @@ re-run parity against the preview origin if possible.
 | Motion tokens unchanged | existing `visualization-utils.test.js` | unchanged |
 | No Tween in migrated groups, then none at all | `tests/js/vendor-stack.test.js` | P3 / P4 |
 | End-to-end focus, fit, hover, BEAMS, analysis, xy, UI Kit, welcome, keyboard, colorize | existing Playwright scripts | every phase |
+
+## Status
+
+- P0–P4 done; P5 PR open with a green CI and Cloudflare Pages build.
+- Parity: local vs r128 baseline 0.00; deployed preview vs production 0.00 (`--origin`).
+- Payload (compressed, from the CDN): r128 + OrbitControls + Tween.js ≈ 128 KB;
+  three 0.187 module + core + OrbitControls ≈ 167 KB, GSAP ESM (`index.js` →
+  `gsap-core` + `CSSPlugin`, unminified) ≈ 58 KB. jsDelivr's minified `gsap@3.15.1/+esm`
+  is ≈ 25 KB if the extra ≈ 33 KB matters.
+- Open: trackpad zoom feel (R17); remove the preview origin from R2 CORS after merge (R18).
 
 ## After this branch (not tonight)
 
