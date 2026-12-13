@@ -2864,26 +2864,23 @@ document.addEventListener('DOMContentLoaded', () => {
             syncNavigationZoom();
             return;
         }
-        cameraPositionTween = new TWEEN.Tween(camera.position)
-            .to({
-                x: snapshot.position.x,
-                y: snapshot.position.y,
-                z: snapshot.position.z,
-            }, duration)
-            .easing(MOTION_EASE[MOTION.focusEase])
-            .start();
-        targetTween = new TWEEN.Tween(controls.target)
-            .to({
-                x: snapshot.target.x,
-                y: snapshot.target.y,
-                z: snapshot.target.z,
-            }, duration)
-            .easing(MOTION_EASE[MOTION.focusEase])
-            .onComplete(() => {
+        cameraPositionTween = motion.tween(camera.position, {
+            x: snapshot.position.x,
+            y: snapshot.position.y,
+            z: snapshot.position.z,
+        }, { durationMs: duration, ease: MOTION.focusEase });
+        targetTween = motion.tween(controls.target, {
+            x: snapshot.target.x,
+            y: snapshot.target.y,
+            z: snapshot.target.z,
+        }, {
+            durationMs: duration,
+            ease: MOTION.focusEase,
+            onComplete: () => {
                 controls.update();
                 syncNavigationZoom();
-            })
-            .start();
+            },
+        });
     }
 
     function snapshotFocusPositions() {
@@ -5242,14 +5239,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const offset = new THREE.Vector3(delta.x, delta.y, delta.z);
         const targetCameraPosition = camera.position.clone().add(offset);
         const targetControlsTarget = controls.target.clone().add(offset);
-        cameraPositionTween = new TWEEN.Tween(camera.position)
-            .to(targetCameraPosition, navigationSettings.panDuration)
-            .easing(MOTION_EASE.cubicOut)
-            .start();
-        targetTween = new TWEEN.Tween(controls.target)
-            .to(targetControlsTarget, navigationSettings.panDuration)
-            .easing(MOTION_EASE.cubicOut)
-            .start();
+        const pan = { durationMs: navigationSettings.panDuration, ease: 'cubicOut' };
+        cameraPositionTween = motion.tween(camera.position, {
+            x: targetCameraPosition.x,
+            y: targetCameraPosition.y,
+            z: targetCameraPosition.z,
+        }, pan);
+        targetTween = motion.tween(controls.target, {
+            x: targetControlsTarget.x,
+            y: targetControlsTarget.y,
+            z: targetControlsTarget.z,
+        }, pan);
     }
 
     function focusHudVerticalInsetWorld(distance) {
@@ -5272,7 +5272,7 @@ document.addEventListener('DOMContentLoaded', () => {
         {
             animate = true,
             duration = MOTION.layoutMs,
-            easing = MOTION_EASE[MOTION.layoutEase],
+            easing = MOTION.layoutEase,
             preserveZoom = false,
             preserveDistance = false,
             targetCenter = null,
@@ -5328,14 +5328,14 @@ document.addEventListener('DOMContentLoaded', () => {
         stopCameraTweens();
 
         if (animate) {
-            cameraPositionTween = new TWEEN.Tween(camera.position)
-                .to(targetPosition, duration)
-                .easing(easing)
-                .start();
-            targetTween = new TWEEN.Tween(controls.target)
-                .to({ x: center.x, y: center.y, z: center.z }, duration)
-                .easing(easing)
-                .start();
+            cameraPositionTween = motion.tween(camera.position, targetPosition, {
+                durationMs: duration,
+                ease: easing,
+            });
+            targetTween = motion.tween(controls.target, { x: center.x, y: center.y, z: center.z }, {
+                durationMs: duration,
+                ease: easing,
+            });
         } else {
             camera.position.set(targetPosition.x, targetPosition.y, targetPosition.z);
             controls.target.set(center.x, center.y, center.z);
@@ -5403,7 +5403,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return fitCameraToPositions(positions, {
             animate,
             duration,
-            easing: MOTION_EASE[MOTION.focusEase],
+            easing: MOTION.focusEase,
             targetCenter: composition.layout.bounds.center,
             avoidHud: true,
             preserveDistance: true,

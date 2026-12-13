@@ -91,6 +91,7 @@ function functionBody(name) {
 
 const GSAP_MIGRATED = {
   fades: ['tweenMaterialOpacity', 'dismissFocusOverlays', 'fadeFocusRelatedHeaderIn'],
+  camera: ['restoreCameraFromFocusSnapshot', 'panCamera', 'fitCameraToPositions'],
 };
 
 for (const [group, names] of Object.entries(GSAP_MIGRATED)) {
