@@ -4,6 +4,9 @@
  *
  *   node scripts/check_three_parity_ui.mjs --capture /tmp/three-baseline
  *   node scripts/check_three_parity_ui.mjs --compare /tmp/three-baseline
+ *   node scripts/check_three_parity_ui.mjs --capture /tmp/prod --origin https://reel-yau-ma-tei.pages.dev
+ *
+ * Without --origin it serves the local site/ folder; with it, a deployed site.
  *
  * Captures the WebGL canvas for fixed scenes with auto-rotate and damping off,
  * then compares mean absolute RGB error per scene against a saved baseline.
@@ -71,10 +74,12 @@ function startStaticServer() {
 function parseArgs(argv) {
   const mode = argv.includes('--capture') ? 'capture' : argv.includes('--compare') ? 'compare' : null;
   const dir = argv[argv.indexOf(`--${mode}`) + 1];
-  if (!mode || !dir) {
-    throw new Error('Usage: check_three_parity_ui.mjs --capture <dir> | --compare <dir>');
+  const originAt = argv.indexOf('--origin');
+  const remoteOrigin = originAt >= 0 ? argv[originAt + 1] : null;
+  if (!mode || !dir || (originAt >= 0 && !remoteOrigin)) {
+    throw new Error('Usage: check_three_parity_ui.mjs --capture <dir> | --compare <dir> [--origin <url>]');
   }
-  return { mode, dir };
+  return { mode, dir, remoteOrigin };
 }
 
 async function captureScenes(page) {
@@ -129,8 +134,10 @@ async function meanError(page, left, right) {
 }
 
 async function main() {
-  const { mode, dir } = parseArgs(process.argv.slice(2));
-  const { server, origin } = await startStaticServer();
+  const { mode, dir, remoteOrigin } = parseArgs(process.argv.slice(2));
+  const { server, origin } = remoteOrigin
+    ? { server: null, origin: remoteOrigin }
+    : await startStaticServer();
   let browser = null;
   const pageErrors = [];
 
@@ -191,7 +198,7 @@ async function main() {
     console.log('Three.js visual parity check passed.');
   } finally {
     await browser?.close();
-    server.close();
+    server?.close();
   }
 }
 
