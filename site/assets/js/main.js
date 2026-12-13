@@ -2912,10 +2912,10 @@ document.addEventListener('DOMContentLoaded', () => {
         activeObjects().forEach((object) => {
             const saved = positions.get(objectLayoutId(object));
             if (!saved) return;
-            const tween = new TWEEN.Tween(object.position)
-                .to(saved, duration)
-                .easing(MOTION_EASE[MOTION.focusEase])
-                .start();
+            const tween = motion.tween(object.position, saved, {
+                durationMs: duration,
+                ease: MOTION.focusEase,
+            });
             objectPositionTweens.push(tween);
         });
     }
@@ -3089,15 +3089,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 object.scale.copy(scale);
                 return;
             }
-            const positionTween = new TWEEN.Tween(object.position)
-                .to(target.position, duration)
-                .easing(MOTION_EASE[MOTION.focusEase])
-                .start();
+            const positionTween = motion.tween(object.position, {
+                x: target.position.x,
+                y: target.position.y,
+                z: target.position.z,
+            }, { durationMs: duration, ease: MOTION.focusEase });
             objectPositionTweens.push(positionTween);
-            const scaleTween = new TWEEN.Tween(object.scale)
-                .to({ x: scale.x, y: scale.y, z: scale.z }, duration)
-                .easing(MOTION_EASE[MOTION.focusEase])
-                .start();
+            const scaleTween = motion.tween(object.scale, { x: scale.x, y: scale.y, z: scale.z }, {
+                durationMs: duration,
+                ease: MOTION.focusEase,
+            });
             objectPositionTweens.push(scaleTween);
         });
         const targetIds = new Set(composition.targets.keys());
@@ -3109,10 +3110,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             const baseScale = object.userData.baseScale;
-            const scaleTween = new TWEEN.Tween(object.scale)
-                .to({ x: baseScale.x, y: baseScale.y, z: baseScale.z }, duration)
-                .easing(MOTION_EASE[MOTION.focusEase])
-                .start();
+            const scaleTween = motion.tween(object.scale, {
+                x: baseScale.x,
+                y: baseScale.y,
+                z: baseScale.z,
+            }, { durationMs: duration, ease: MOTION.focusEase });
             objectPositionTweens.push(scaleTween);
         });
         return composition;
@@ -3320,10 +3322,11 @@ document.addEventListener('DOMContentLoaded', () => {
             tweenMaterialOpacity(object.material, 1);
             if (object.userData.baseScale) {
                 const baseScale = object.userData.baseScale;
-                const scaleTween = new TWEEN.Tween(object.scale)
-                    .to({ x: baseScale.x, y: baseScale.y, z: baseScale.z }, FOCUS_TRANSITION_DURATION)
-                    .easing(MOTION_EASE[MOTION.focusEase])
-                    .start();
+                const scaleTween = motion.tween(object.scale, {
+                    x: baseScale.x,
+                    y: baseScale.y,
+                    z: baseScale.z,
+                }, { durationMs: FOCUS_TRANSITION_DURATION, ease: MOTION.focusEase });
                 objectPositionTweens.push(scaleTween);
             }
         });
@@ -3333,11 +3336,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 duration: FOCUS_TRANSITION_DURATION,
             });
         }
-        const completionTween = new TWEEN.Tween({ progress: 0 })
-            .to({ progress: 1 }, FOCUS_TRANSITION_DURATION)
-            .easing(MOTION_EASE[MOTION.focusEase])
-            .onComplete(finishExit)
-            .start();
+        const completionTween = motion.tween({ progress: 0 }, { progress: 1 }, {
+            durationMs: FOCUS_TRANSITION_DURATION,
+            ease: MOTION.focusEase,
+            onComplete: finishExit,
+        });
         focusOpacityTweens.push(completionTween);
         applyControlPolicy(viewState.layout);
         updateCrosshairVisibility();
@@ -4858,7 +4861,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const positionsById = new Map(positions.map((item) => [item.id, item.position]));
 
         stopViewTweens();
-        const layoutEase = MOTION_EASE[MOTION.layoutEase];
+        const layoutEase = MOTION.layoutEase;
         objects.forEach((object) => {
             const target = positionsById.get(objectLayoutId(object));
             if (!target) {
@@ -4872,10 +4875,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 object.position.set(target.x, target.y, target.z);
                 return;
             }
-            const tween = new TWEEN.Tween(object.position)
-                .to(target, duration)
-                .easing(layoutEase)
-                .start();
+            const tween = motion.tween(object.position, {
+                x: target.x,
+                y: target.y,
+                z: target.z,
+            }, { durationMs: duration, ease: layoutEase });
             objectPositionTweens.push(tween);
         });
 
@@ -4907,13 +4911,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     const targetScale = object.userData.baseScale;
                     if (!previous || !targetScale) return;
                     object.scale.copy(previous);
-                    const scaleTween = new TWEEN.Tween(object.scale)
-                        .to(
-                            { x: targetScale.x, y: targetScale.y, z: targetScale.z },
-                            duration,
-                        )
-                        .easing(layoutEase)
-                        .start();
+                    const scaleTween = motion.tween(object.scale, {
+                        x: targetScale.x,
+                        y: targetScale.y,
+                        z: targetScale.z,
+                    }, { durationMs: duration, ease: layoutEase });
                     objectPositionTweens.push(scaleTween);
                 });
             }
