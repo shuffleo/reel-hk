@@ -52,6 +52,13 @@ test('legacy r128 classic scripts are gone', () => {
   assert.doesNotMatch(html, /examples\/js\//);
 });
 
+test('Tween.js is fully removed', () => {
+  assert.doesNotMatch(html, /tween\.js|tween\.umd/i);
+  assert.doesNotMatch(main, /\bTWEEN\b/);
+  assert.doesNotMatch(main, /MOTION_EASE\b/);
+  assert.doesNotMatch(main, /\.easing\(/);
+});
+
 test('vendor globals load before main.js and publish a mutable THREE', () => {
   const vendorAt = html.indexOf('<script type="module" src="assets/js/vendor-globals.js">');
   const mainAt = html.indexOf('<script type="module" src="assets/js/main.js">');

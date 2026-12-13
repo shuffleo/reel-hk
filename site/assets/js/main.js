@@ -244,10 +244,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let welcomeTotalSteps = WELCOME_JSON_STEPS;
     const FOCUS_TRANSITION_DURATION = MOTION.focusMs;
     const FOCUS_OVERLAY_DURATION = MOTION.overlayMs;
-    const MOTION_EASE = Object.freeze({
-        quadraticOut: TWEEN.Easing.Quadratic.Out,
-        cubicOut: TWEEN.Easing.Cubic.Out,
-    });
     const motion = createMotion(globalThis.gsap);
     const pointerGesture = {
         pointerId: null,
@@ -2183,7 +2179,8 @@ document.addEventListener('DOMContentLoaded', () => {
             renderer,
             videos: filteredVideos.length ? filteredVideos : videos,
             THREE,
-            TWEEN,
+            gsap: globalThis.gsap,
+            motion,
             stage: uiKitStage,
             notes: uiKitNotes,
         };
@@ -5464,12 +5461,10 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const now = performance.now();
             if (isAnalysisLayout(viewState.layout)) {
-                TWEEN.update(now);
                 motion.update(now);
                 return;
             }
             statsMonitor?.begin();
-            TWEEN.update(now);
             motion.update(now);
             controls.update();
             if (hoverPreviewTexture) {

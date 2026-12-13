@@ -1,7 +1,7 @@
 /**
  * UI Kit experiment lanes.
  *
- * The explorer stays vanilla Three r128. Named lanes (except Floaters) mount
+ * The explorer stays vanilla Three (no framework). Named lanes (except Floaters) mount
  * vendored Codrops / VFX-JS islands as a single iframe under
  * `site/assets/experiments/`. Steal their interaction; only media URLs,
  * HashRouter / basePath, and test-harness ids were changed.
@@ -104,7 +104,7 @@ export async function mountFloaters(ctx) {
     setNotes(
         ctx,
         'Floaters',
-        'Empty placeholder for a future floater experiment. Canvas stays #121212. Compat: r128 scene only. Extensible later. Cost: none.',
+        'Empty placeholder for a future floater experiment. Canvas stays #121212. Compat: explorer scene only. Extensible later. Cost: none.',
     );
     ctx.scene.background = new ctx.THREE.Color(0x121212);
     return () => {
@@ -217,11 +217,11 @@ export async function mountBloom(ctx) {
 }
 
 export async function mountSort(ctx) {
-    // Compat: stolen pixelsort work plus a small focus HUD. Production focusOnMesh stays Tween.
+    // Compat: stolen pixelsort work plus a small focus HUD. Production focusOnMesh stays on the explorer motion driver.
     return mountIsland(ctx, {
         src: EXPERIMENT_SRC.sort,
         title: 'Sort',
-        body: 'Vendored VFX-JS pixelsort on two stills. Enter/exit/switch buttons drive PixelSortEffect (ids ui-kit-sort-enter / exit / switch). Production focusOnMesh stays Tween.',
+        body: 'Vendored VFX-JS pixelsort on two stills. Enter/exit/switch buttons drive PixelSortEffect (ids ui-kit-sort-enter / exit / switch). Production focusOnMesh stays on the explorer motion driver.',
     });
 }
 
