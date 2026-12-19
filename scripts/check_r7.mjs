@@ -165,10 +165,27 @@ try {
   await ghost.waitFor({ state: "detached" });
   const labelDetail = page.locator('.detail[data-record-kind="label"][data-detail-present="true"]');
   await labelDetail.waitFor();
-  await labelDetail.locator("a.match").first().click();
-  await ghost.waitFor();
-  await ghost.locator(".word filter").waitFor({ state: "attached" });
+  const relatedLabel = labelDetail.locator("a.match").first();
+  const labelLink = await relatedLabel.getAttribute("href");
+  await page.evaluate(() => {
+    window.r7RelatedLabelFlight = false;
+    const observer = new MutationObserver((records) => {
+      for (const { addedNodes } of records) {
+        for (const node of addedNodes) {
+          if (node.matches?.('.record-flight[data-transfer="related"]')
+              && node.querySelector(".word filter")) {
+            window.r7RelatedLabelFlight = true;
+            observer.disconnect();
+          }
+        }
+      }
+    });
+    observer.observe(document.body, { childList: true });
+  });
+  await relatedLabel.click();
+  await page.waitForFunction(() => window.r7RelatedLabelFlight);
   await ghost.waitFor({ state: "detached" });
+  assert.equal(new URL(page.url()).hash, labelLink);
   await page.getByRole("button", { name: "Close detail" }).click();
   await page.getByRole("button", { name: "Return to the Réel archive" }).click();
   await page.locator('canvas[data-nodes="200"]').waitFor();
