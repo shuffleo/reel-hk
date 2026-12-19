@@ -188,6 +188,7 @@ async function main() {
       path: join(screenshotDir, 'pixel-analysis-to-text.png'),
       fullPage: true,
     });
+    await desktop.close();
 
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
     mobile.on('pageerror', (error) => pageErrors.push(error.message));
