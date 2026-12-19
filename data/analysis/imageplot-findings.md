@@ -6,7 +6,7 @@ This is a cultural reading of a measured corpus, not a Pixel-view shipping log. 
 
 **Corpus.** 200 still frames from committed site thumbnails (ImagePlot 256px longest-side). 140 Recraft→Kling clips (`pipelineSlug`: `recraft-kling`), 60 Human phone clips from the 20 July 2025 walk. 319 video–label rows. 35 official BEAM(S) keywords; 51 extra walker labels. Prompt form: 「最油麻地的___」. Still frames are not the videos; temporal motion is out of scope. One AI pipeline only.
 
-**Three spaces, not merged.** Pixel = 77 ImagePlot-parity measurements (public Pixel view uses ten standardized axes). CLIP = OpenAI ViT-L/14 on the same thumbnails (`video-v2`). BGE-M3 = label text (`label-v1`). CLIP distance is not BGE similarity. t-SNE in the explorer is a view of a model, not a map of Yau Ma Tei.
+**Three spaces, not merged.** Pixel = 77 ImagePlot-parity measurements (public Pixel view uses ten standardized axes). Pixel was recomputed after r18 cropped 47 participant thumbnails. CLIP = OpenAI ViT-L/14 on the original pre-crop thumbnails (`video-v2`); its coordinates and edges are unchanged. BGE-M3 = label text (`label-v1`). CLIP distance is not BGE similarity. t-SNE in the explorer is a view of a model, not a map of Yau Ma Tei.
 
 **Lenses, used one at a time.** Manovich: plot the distribution, keep the exception. Steyerl: rich vs poor image; later, the statistical mean image. Koblin: two crowds of traces, two clocks. Ridler: the labelled dataset is the work. Method for looking comes from Leo Lau, [Problems and Opportunity of Human Touch in AI Art](https://leolau.hk/writings/problems-and-opportunity-of-human-touch-in-ai-art-23a33cee4ef68360002482c557cad13f/): split authenticity into historical / type / expressive / experiential; treat Recraft–Kling, CLIP, BGE, and Pixel as materials with properties; punch up at pipelines and 港風 type-fluency, not at walkers; keep interesting flaws. Experiential authenticity (whether a clip “hit” someone) is not measured here.
 
@@ -24,7 +24,7 @@ This file is an organizer reading their own event. That is disclosed, not launde
 
 ## 2. Saturated output, grey street
 
-**Evidence.** `IP_SatMed` median AI 0.180 vs Human 0.120, Cliff’s δ = 0.456, p_BH = 9.4×10⁻⁶. `IP_SatH00` (least-saturated bin) median AI 0.159 vs Human 0.280, δ = −0.445, p_BH = 1.2×10⁻⁵. Both survive BEAMS-category standardization ([`imageplot-stats.md`](imageplot-stats.md), [`ai-human-raw-tests.v1.csv`](ai-human-raw-tests.v1.csv), [`ai-human-std-tests.v1.csv`](ai-human-std-tests.v1.csv)).
+**Evidence.** `IP_SatMed` median AI 0.180 vs Human 0.139, Cliff’s δ = 0.344, p_BH = 7.5×10⁻⁴. `IP_SatH00` (least-saturated bin) median AI 0.159 vs Human 0.244, δ = −0.275, p_BH = 4.8×10⁻³. Both estimates shrink versus the padded baseline and survive BEAMS-category standardization ([`imageplot-stats.md`](imageplot-stats.md), [`ai-human-raw-tests.v1.csv`](ai-human-raw-tests.v1.csv), [`ai-human-std-tests.v1.csv`](ai-human-std-tests.v1.csv)).
 
 **Finding (`test`).** On the same vocabulary, Recraft→Kling stills are more saturated; Human stills carry more near-grey pixels. The gap is not an artefact of who picked B vs E vs M.
 
@@ -32,17 +32,17 @@ This file is an organizer reading their own event. That is disclosed, not launde
 
 ## 3. Histogram tails
 
-**Evidence.** Darkest grey bin `IP_GryH01`: median AI 0.067 vs Human 0.026, δ = 0.566, p_BH = 1.8×10⁻⁸ (largest Pixel effect). Brightest bin `IP_GryH15`: median AI 0.0057 vs Human 0.0005, δ = 0.452, p_BH = 9.4×10⁻⁶. `IP_BrtEnt` median AI 4.62 vs Human 4.44, δ = 0.396, p_BH = 6.4×10⁻⁵. Letterboxing and text overlays can dominate edge/entropy outliers ([`imageplot-stats.md`](imageplot-stats.md)).
+**Evidence.** Grey bin `IP_GryH01`: median AI 0.067 vs Human 0.030, δ = 0.535, p_BH = 5.3×10⁻⁸. Brightest bin `IP_GryH15`: median AI 0.0057 vs Human 0.0006, δ = 0.437, p_BH = 1.4×10⁻⁵. `IP_BrtEnt` median AI 4.62 vs Human 4.52, δ = 0.271, p_BH = 0.0053. Letterboxing and text overlays can dominate edge/entropy outliers ([`imageplot-stats.md`](imageplot-stats.md)).
 
 **Finding (`test`).** AI stills put more mass at both ends of the brightness histogram; Human stills sit in midtones. That is a distribution, not “AI is brighter.”
 
-**Meaning (Manovich — keep the interesting flaw).** ImagePlot exists to stop us substituting a median for a culture. The tails are the Recraft–Kling *material*: crushed blacks and spare whites, the look of a mean cinematic still. Walker midtones and overlay outliers stay in the plot. Cleaning them out would be the neater story. Hue circular-mean medians also differ (AI 48.9° vs Human 27.8°). That is consistent with a warmer default, tagged `hypothesis` only: degrees are not a named filter, and we did not classify “golden hour” by eye on 200 frames.
+**Meaning (Manovich — keep the interesting flaw).** ImagePlot exists to stop us substituting a median for a culture. The tails are the Recraft–Kling *material*: crushed blacks and spare whites, the look of a mean cinematic still. Walker midtones and overlay outliers stay in the plot. Cleaning them out would be the neater story. Hue circular-mean medians also differ (AI 48.9° vs Human 30.9°). That is consistent with a warmer default, tagged `hypothesis` only: degrees are not a named filter, and we did not classify “golden hour” by eye on 200 frames.
 
 ## 4. Vertical structure
 
-**Evidence.** `IP_PctVer` (Sobel, vertical share of strong edges): median Human 0.305 vs AI 0.248, δ = −0.397, p_BH = 6.4×10⁻⁵. `IP_PctHor` moves the other way: AI 0.311 vs Human 0.250, δ = 0.388, p_BH = 8.2×10⁻⁵. Survives standardization.
+**Evidence.** `IP_PctVer` (Sobel, vertical share of strong edges): median Human 0.292 vs AI 0.248, δ = −0.309, p_BH = 0.0020. `IP_PctHor` moves the other way: AI 0.311 vs Human 0.250, δ = 0.338, p_BH = 0.00081. Survives standardization.
 
-**Finding (`test`).** Human stills contain a larger share of vertical edges; AI stills, horizontal. Both collections are vertical-format clips, so this is structure inside the frame, not phone vs landscape export.
+**Finding (`test`).** Human stills contain a larger share of vertical edges; AI stills, horizontal. Participant stills now retain their original aspect ratios; geometry and framing can both contribute to this result.
 
 **Meaning (sense of place as posture).** 地方感 is not a vibe we award to Human rows. It is time on the street plus what the camera is pointed at: signage, facades, people standing. Vertical edges are one cheap index of that posture. AI stills, answering 「最油麻地的___」 without standing there, lean horizontal. Place, here, is attachment measured as geometry — and only that.
 
@@ -72,7 +72,7 @@ This file is an organizer reading their own event. That is disclosed, not launde
 
 ## 8. Pixel neighbors are not CLIP neighbors
 
-**Evidence.** kNN overlap between CLIP cosine and Pixel cosine (same ten standardized ImagePlot axes as the public Pixel space): 0.090 at k=5 vs chance 0.025; 0.126 at k=10 vs chance 0.050 ([`clip-pixel-knn-overlap.v1.csv`](clip-pixel-knn-overlap.v1.csv)).
+**Evidence.** kNN overlap between CLIP cosine and Pixel cosine (same ten standardized ImagePlot axes as the public Pixel space): 0.089 at k=5 vs chance 0.025; 0.133 at k=10 vs chance 0.050 ([`clip-pixel-knn-overlap.v1.csv`](clip-pixel-knn-overlap.v1.csv)).
 
 **Finding (`fact`).** A clip’s Pixel neighbors and CLIP neighbors mostly disagree. Overlap is above chance and still low.
 
@@ -104,13 +104,17 @@ This file is an organizer reading their own event. That is disclosed, not launde
 
 ## 12. Three spaces, none of them the street
 
-**Evidence.** Pixel: AI/Human effects on saturation, grey tails, vertical edges; BEAMS Kruskal 0/17. CLIP: source purity 0.95 at k=10; BEAMS margin 0.009; Pixel∩CLIP kNN overlap 0.13 at k=10. BGE: BEAMS margin 0.029; 51 extra labels. Historical records: extractor `imageplot-behavioral-parity-2.2.v1`, feature CSV sha256 `652c8dd6a05fc853a3cc9a33974d1dc2e964cc767987b8bca6758d6c052f02ab`, CLIP `video-v2`, labels `label-v1` ([`imageplot-stats.md`](imageplot-stats.md), [`embedding-patterns.v1.json`](embedding-patterns.v1.json)).
+**Evidence.** Pixel: AI/Human effects on saturation, grey tails, vertical edges; BEAMS Kruskal 0/17. CLIP: source purity 0.95 at k=10; BEAMS margin 0.009; Pixel∩CLIP kNN overlap 0.13 at k=10. BGE: BEAMS margin 0.029; 51 extra labels. Historical records: extractor `imageplot-behavioral-parity-2.2.v1`, feature CSV sha256 `c96bd4511d060fd252eb15e5945622fb98ec18bd89018bda799023dcd583c758`, CLIP `video-v2`, labels `label-v1` ([`imageplot-stats.md`](imageplot-stats.md), [`embedding-patterns.v1.json`](embedding-patterns.v1.json)).
 
 **Finding (`fact`).** The three spaces disagree about what is near what. None of them is Yau Ma Tei. Documentation makes that inspectable.
 
 **Meaning (accountable process).** Leo: treat the system as material; document how the work arrived. Hashes and pipeline fields are historical authenticity, not kintsugi gold. The gold — if the metaphor is allowed once, as method not ornament — is choosing to keep the mismatch: rich vs poor stills, keyword vs look, official vs extra words, 10 s vs 50 s. Memory engineering, for this artefact, is not stuffing CLIP with more 港風. It is leaving the three distances visible so a later walk can argue with them.
 
 ---
+
+## What changed after cropping
+
+The main saturation, brightness-tail and edge-orientation results keep their direction and remain significant after false-discovery correction, though their effects shrink. Eight features newly pass the correction (including aspect ratio, a direct consequence of different framing); six no longer pass: `IP_SatH13`, `IP_GTC_Brt`, `IP_SatH04`, `IP_GBL_Hue`, `IP_SatH03`, and `IP_GTL_Sat`. Treat those results as sensitive to thumbnail preparation.
 
 ## What this cannot claim
 

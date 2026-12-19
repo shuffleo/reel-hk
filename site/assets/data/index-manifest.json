@@ -30,26 +30,26 @@
     },
     "imageplotFeatures": {
       "path": "assets/data/imageplot-features.v1.json",
-      "sha256": "86c0940ac12d15495b0529ac6bd7cc39fd409902f5f864160c08be9ac7c159a1"
+      "sha256": "fef0cd6eff56a212b16ef5b03837d99fc162c3eae47efb7ed198349c139d51f9"
     },
     "videoPixelEdges": {
       "path": "assets/data/video-pixel-similarity-edges.v1.json",
-      "sha256": "0d37095e0d3eb906bdd88aa0045bb1e08dac7a259b88dc4eb0592d4552554d27",
-      "sourceManifestSha256": "2ff22101cbc66e6e7d05e741f043594e02b1b330d5f94ad307471767fb9761f9"
+      "sha256": "c39baf03dcba7b7c6128143806aba98df7623b110f7803d5277c7787f6be9fe9",
+      "sourceManifestSha256": "09bab2b684651a51bc7215755ef09781666078f929540c37f9cf1c6f292989d5"
     },
     "thumbnailPlaceholders": {
       "path": "assets/data/thumbnail-placeholders.v1.json",
-      "sha256": "4d4c3cf3495ec70cdf6c9e13b0089039a90aac3a1ecc37d70983a3c878619fd8"
+      "sha256": "56174306257d446bcb62c875b4c0197b931f4169ce57e3df2d549d6dd9c2cbe6"
     },
     "pixelAnalysis": {
       "path": "assets/data/pixel-analysis.v1.json",
-      "sha256": "d6c8a56e1fb6e107155fce62515c414eab3055e68575a2b2851036d3bb20c067"
+      "sha256": "ca900e57ac2f66fabe60188a1e3b18bb5ebfc0fa47136a4e696459693b582948"
     }
   },
   "sourceManifests": {
     "video": "f34e9522279c340e93b8ac1fc48fdffaab7baba457b570964a81c28b3efaa100",
     "label": "ac2df07f1c982d4b4413744288e3f770f8feb75736cd7640f99d269527c53f6c",
-    "videoPixel": "2ff22101cbc66e6e7d05e741f043594e02b1b330d5f94ad307471767fb9761f9"
+    "videoPixel": "09bab2b684651a51bc7215755ef09781666078f929540c37f9cf1c6f292989d5"
   },
   "projections": {
     "video2d": {
@@ -64,13 +64,13 @@
     },
     "videoPixel2d": {
       "path": "assets/data/projections/video-pixel-2d-v1.json",
-      "sha256": "91ba7212daece9a0ee9f8afa4cd16e2bf6ba16f2b3dbb2b2058e379a48271224",
-      "sourceManifestSha256": "2ff22101cbc66e6e7d05e741f043594e02b1b330d5f94ad307471767fb9761f9"
+      "sha256": "14964bd2879470bdbe75d1c01792c534fd422f3125cf133ab73148079ea62dd2",
+      "sourceManifestSha256": "09bab2b684651a51bc7215755ef09781666078f929540c37f9cf1c6f292989d5"
     },
     "videoPixel3d": {
       "path": "assets/data/projections/video-pixel-3d-v1.json",
-      "sha256": "d3dfda96d82c45ddeac61d83066b71c88ec09413954edaa183a260917dff398f",
-      "sourceManifestSha256": "2ff22101cbc66e6e7d05e741f043594e02b1b330d5f94ad307471767fb9761f9"
+      "sha256": "34e93333d7ac845db3a470c94af3b624bf2c7b29d31e532a7a10f9c333e00f53",
+      "sourceManifestSha256": "09bab2b684651a51bc7215755ef09781666078f929540c37f9cf1c6f292989d5"
     }
   }
 }

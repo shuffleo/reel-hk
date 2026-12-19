@@ -10,7 +10,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const root = join(fileURLToPath(new URL('../..', import.meta.url)));
 const html = readFileSync(join(root, 'site/index.html'), 'utf8');
 const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
-const lanes = readFileSync(join(root, 'site/assets/js/ui-kit/lanes.js'), 'utf8');
+const uiKit = readFileSync(join(root, 'site/assets/js/ui-kit/bar.js'), 'utf8');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const THREE_VERSION = pkg.devDependencies.three;
 const GSAP_VERSION = pkg.devDependencies.gsap;
@@ -116,7 +116,7 @@ for (const [group, names] of Object.entries(GSAP_MIGRATED)) {
 test('every THREE member the explorer uses exists in the pinned release', () => {
   const lib = { ...THREE, OrbitControls };
   const uses = new Set();
-  const source = `${main}\n${lanes.replaceAll('ctx.THREE.', 'THREE.')}`;
+  const source = `${main}\n${uiKit}`;
   for (const match of source.matchAll(/\bTHREE\.([A-Za-z_][\w]*)(?:\.([A-Za-z_][\w]*))?/g)) {
     uses.add(match[2] && match[1] === match[1].toUpperCase() ? `${match[1]}.${match[2]}` : match[1]);
     if (match[1] === 'Cache' && match[2]) uses.add(`Cache.${match[2]}`);

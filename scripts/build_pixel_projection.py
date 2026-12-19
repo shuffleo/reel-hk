@@ -210,16 +210,40 @@ def build_pixel_artifacts(
     }
 
 
+def refresh_pixel_manifest(root: Path, paths: dict[str, Path]) -> None:
+    site = root / "site"
+    manifest_path = site / "assets/data/index-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    source_hash = sha256_file(root / "data/analysis/imageplot-features.v1.json")
+    manifest["sourceManifests"]["videoPixel"] = source_hash
+    for section, key, path in (
+        ("artifacts", "imageplotFeatures", site / "assets/data/imageplot-features.v1.json"),
+        ("artifacts", "videoPixelEdges", paths["edges"]),
+        ("projections", "videoPixel2d", paths["projection"]),
+        ("projections", "videoPixel3d", paths["projection3d"]),
+    ):
+        spec = {"path": path.relative_to(site).as_posix(), "sha256": sha256_file(path)}
+        if key != "imageplotFeatures":
+            spec["sourceManifestSha256"] = source_hash
+        manifest[section][key] = spec
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
-    paths = build_pixel_artifacts(args.root.resolve())
+    root = args.root.resolve()
+    paths = build_pixel_artifacts(root)
+    if (root / "site/assets/data/index-manifest.json").is_file():
+        refresh_pixel_manifest(root, paths)
     print(
         "Wrote "
-        f"{paths['projection'].relative_to(args.root)} "
-        f"{paths['projection3d'].relative_to(args.root)} "
-        f"{paths['edges'].relative_to(args.root)}"
+        f"{paths['projection'].relative_to(root)} "
+        f"{paths['projection3d'].relative_to(root)} "
+        f"{paths['edges'].relative_to(root)}"
     )
     return 0
 

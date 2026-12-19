@@ -205,8 +205,8 @@ def _prepare_staged_data(
 
     manifest_path = staged_data / "index-manifest.json"
     manifest = read_json(manifest_path)
-    manifest["sourceManifests"] = selection["sourceManifests"]
-    manifest["projections"] = {
+    manifest.setdefault("sourceManifests", {}).update(selection["sourceManifests"])
+    manifest.setdefault("projections", {}).update({
         name: {
             "path": item["path"],
             "sha256": item["sha256"],
@@ -214,7 +214,7 @@ def _prepare_staged_data(
         }
         for name, item in selection["artifacts"].items()
         if name in {"video2d", "label2d"}
-    }
+    })
     manifest.setdefault("artifacts", {})["labelEdges"] = {
         "path": selection["artifacts"]["labelEdges"]["path"],
         "sha256": sha256_file(staged_data / "label-similarity-edges.v1.json"),

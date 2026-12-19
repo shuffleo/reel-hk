@@ -6,7 +6,7 @@ Machine census and test tables. Cultural reading: `data/analysis/imageplot-findi
 - Videos: 200 (AI=140, Human=60)
 - Video–label rows: 319
 - Extractor: `imageplot-behavioral-parity-2.2.v1`
-- Feature CSV sha256: `652c8dd6a05fc853a3cc9a33974d1dc2e964cc767987b8bca6758d6c052f02ab`
+- Feature CSV sha256: `c96bd4511d060fd252eb15e5945622fb98ec18bd89018bda799023dcd583c758`
 - Random seed: `42`
 - Frame policy: committed site thumbnails; ImagePlot 256px longest-side resize
 
@@ -30,36 +30,36 @@ Top formal contrasts:
 
 | feature | n_AI | n_Human | median_AI | median_Human | cliffs_δ | p_BH | reject |
 |---|---:|---:|---:|---:|---:|---:|:---:|
-| IP_GryH01 | 140 | 60 | 0.0672 | 0.0265 | 0.566 | 1.82e-08 | True |
-| IP_GryH15 | 140 | 60 | 0.0057 | 0.0005 | 0.452 | 9.365e-06 | True |
-| IP_SatMed | 140 | 60 | 0.1795 | 0.1199 | 0.456 | 9.365e-06 | True |
-| IP_SatH00 | 140 | 60 | 0.1594 | 0.2800 | -0.445 | 1.199e-05 | True |
-| IP_HueMean | 140 | 60 | 48.8807 | 27.7690 | 0.435 | 1.724e-05 | True |
-| IP_GBL_Sat | 140 | 60 | 0.2062 | 0.1429 | 0.409 | 4.103e-05 | True |
-| IP_GTR_Sat | 140 | 60 | 0.2159 | 0.1419 | 0.412 | 4.103e-05 | True |
-| IP_SatH06 | 140 | 60 | 0.0449 | 0.0254 | 0.412 | 4.103e-05 | True |
-| IP_SatH08 | 140 | 60 | 0.0280 | 0.0131 | 0.409 | 4.103e-05 | True |
-| IP_BrtEnt | 140 | 60 | 4.6199 | 4.4405 | 0.396 | 6.371e-05 | True |
-| IP_PctVer | 140 | 60 | 0.2480 | 0.3051 | -0.397 | 6.371e-05 | True |
-| IP_GBC_Sat | 140 | 60 | 0.2053 | 0.1264 | 0.392 | 7.29e-05 | True |
+| IP_AspRat | 140 | 60 | 0.5625 | 0.5664 | -0.717 | 1.848e-25 | True |
+| IP_BrtStd | 140 | 60 | 0.2418 | 0.2102 | 0.544 | 4.335e-08 | True |
+| IP_GryH01 | 140 | 60 | 0.0672 | 0.0297 | 0.535 | 5.328e-08 | True |
+| IP_GryH00 | 140 | 60 | 0.0258 | 0.0101 | 0.442 | 1.416e-05 | True |
+| IP_GryH15 | 140 | 60 | 0.0057 | 0.0006 | 0.437 | 1.416e-05 | True |
+| IP_GryH08 | 140 | 60 | 0.0645 | 0.0875 | -0.380 | 0.000226 | True |
+| IP_GryH09 | 140 | 60 | 0.0579 | 0.0755 | -0.383 | 0.000226 | True |
+| IP_GryH07 | 140 | 60 | 0.0632 | 0.0930 | -0.374 | 0.0002754 | True |
+| IP_HueMean | 140 | 60 | 48.8807 | 30.8548 | 0.361 | 0.0004111 | True |
+| IP_SatH08 | 140 | 60 | 0.0280 | 0.0135 | 0.361 | 0.0004111 | True |
+| IP_SatH06 | 140 | 60 | 0.0450 | 0.0273 | 0.353 | 0.000551 | True |
+| IP_SatMed | 140 | 60 | 0.1795 | 0.1386 | 0.344 | 0.0007507 | True |
 
 ## AI vs Human (standardized to pooled BEAMS mix)
 Direct standardization by primary `B_CatCode` using pooled category shares.
 
 | feature | raw_mean_AI | raw_mean_Human | std_mean_AI | std_mean_Human | cliffs_δ | p_BH |
 |---|---:|---:|---:|---:|---:|---:|
-| IP_GryH01 | 0.0868 | 0.0418 | 0.0861 | 0.0424 | 0.566 | 1.82e-08 |
-| IP_GryH15 | 0.0242 | 0.0034 | 0.0242 | 0.0033 | 0.452 | 9.365e-06 |
-| IP_SatMed | 0.2008 | 0.1343 | 0.2012 | 0.1343 | 0.456 | 9.365e-06 |
-| IP_SatH00 | 0.1724 | 0.3057 | 0.1727 | 0.3091 | -0.445 | 1.199e-05 |
-| IP_HueMean | 95.0515 | 46.8196 | 94.8305 | 46.6812 | 0.435 | 1.724e-05 |
-| IP_GBL_Sat | 0.2443 | 0.1505 | 0.2444 | 0.1489 | 0.409 | 4.103e-05 |
-| IP_GTR_Sat | 0.2434 | 0.1600 | 0.2439 | 0.1611 | 0.412 | 4.103e-05 |
-| IP_SatH06 | 0.0526 | 0.0304 | 0.0522 | 0.0312 | 0.412 | 4.103e-05 |
-| IP_SatH08 | 0.0396 | 0.0180 | 0.0397 | 0.0182 | 0.409 | 4.103e-05 |
-| IP_BrtEnt | 4.5558 | 4.4163 | 4.5551 | 4.4150 | 0.396 | 6.371e-05 |
-| IP_PctVer | 0.2627 | 0.3184 | 0.2628 | 0.3156 | -0.397 | 6.371e-05 |
-| IP_GBC_Sat | 0.2309 | 0.1620 | 0.2301 | 0.1589 | 0.392 | 7.29e-05 |
+| IP_AspRat | 0.5625 | 0.6112 | 0.5625 | 0.6105 | -0.717 | 1.848e-25 |
+| IP_BrtStd | 0.2420 | 0.2017 | 0.2421 | 0.2014 | 0.544 | 4.335e-08 |
+| IP_GryH01 | 0.0868 | 0.0438 | 0.0861 | 0.0444 | 0.535 | 5.328e-08 |
+| IP_GryH00 | 0.0552 | 0.0168 | 0.0551 | 0.0164 | 0.442 | 1.416e-05 |
+| IP_GryH15 | 0.0242 | 0.0037 | 0.0242 | 0.0036 | 0.437 | 1.416e-05 |
+| IP_GryH08 | 0.0655 | 0.1011 | 0.0654 | 0.1038 | -0.380 | 0.000226 |
+| IP_GryH09 | 0.0603 | 0.0948 | 0.0603 | 0.0937 | -0.383 | 0.000226 |
+| IP_GryH07 | 0.0650 | 0.0894 | 0.0650 | 0.0893 | -0.374 | 0.0002754 |
+| IP_HueMean | 95.0515 | 48.1817 | 94.8305 | 47.9898 | 0.361 | 0.0004111 |
+| IP_SatH08 | 0.0396 | 0.0195 | 0.0397 | 0.0197 | 0.361 | 0.0004111 |
+| IP_SatH06 | 0.0526 | 0.0330 | 0.0522 | 0.0338 | 0.353 | 0.000551 |
+| IP_SatMed | 0.2008 | 0.1477 | 0.2012 | 0.1473 | 0.344 | 0.0007507 |
 
 ## BEAMS category patterns
 - Kruskal–Wallis BH rejects: 0 / 17 curated features
@@ -82,8 +82,8 @@ Direct standardization by primary `B_CatCode` using pooled category shares.
 
 ## Pixel / Image Features view decision
 - **Decision: RECOMMEND**
-- Strong raw features: IP_GryH01, IP_GryH15, IP_SatMed, IP_SatH00, IP_HueMean, IP_GBL_Sat, IP_GTR_Sat, IP_SatH06, IP_SatH08, IP_BrtEnt, IP_PctVer, IP_GBC_Sat, IP_PctHor, IP_SatH07, IP_SatH09, IP_GTC_Sat, IP_GryH02, IP_GBR_Sat, IP_SatH05, IP_SatH10, IP_SatH11, IP_GBC_Hue, IP_GryH14, IP_GryH08, IP_GBR_Hue, IP_GMR_Sat, IP_GTC_Brt, IP_GryH09, IP_GryH07
-- Legible candidates: IP_SatMed, IP_BrtEnt
+- Strong raw features: IP_AspRat, IP_BrtStd, IP_GryH01, IP_GryH00, IP_GryH15, IP_GryH08, IP_GryH09, IP_GryH07, IP_HueMean, IP_SatH08, IP_SatH06, IP_SatMed, IP_GBL_Brt, IP_GryH06, IP_PctHor, IP_SatH09, IP_SatH07, IP_GBR_Brt, IP_GBL_Sat, IP_GTR_Sat, IP_PctVer, IP_GTC_Hue, IP_GBC_Hue, IP_SatH10, IP_SatH11, IP_GBC_Sat, IP_GMR_Sat, IP_GryH14, IP_SatH05, IP_GryH02, IP_HueEnt, IP_GryH10
+- Legible candidates: IP_AspRat, IP_BrtStd, IP_SatMed, IP_HueEnt
 - Checklist: `{"stable_axes": true, "audience_legible": true, "non_redundant": true, "namespace_safe": true, "maintenance_ok": true, "survives_standardization": true}`
 - Rationale: Ship a curated Pixel view with offline coordinates.
 

@@ -12,7 +12,7 @@ import { chromium } from 'playwright';
 
 const root = join(fileURLToPath(new URL('..', import.meta.url)));
 const siteRoot = join(root, 'site');
-const screenshotDir = '/opt/cursor/artifacts/screenshots';
+const screenshotDir = (process.env.REEL_SCREENSHOTS || 'reports/screenshots');
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -188,6 +188,7 @@ async function main() {
       path: join(screenshotDir, 'pixel-analysis-to-text.png'),
       fullPage: true,
     });
+    await desktop.close();
 
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
     mobile.on('pageerror', (error) => pageErrors.push(error.message));

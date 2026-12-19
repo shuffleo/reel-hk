@@ -1,0 +1,160 @@
+{
+  "en": {
+    "description": "A walk and workshop about how Yau Ma Tei becomes recognisable in an image, through the people who film it and the models that generate it.",
+    "activityTitle": "The workshop",
+    "activity": [
+      "Walkers picked BEAM(S) words and made vertical, ten-second recordings while looking for moments that felt everyday, unexpected or poetic. The filming brief covered framing and avoiding covert recording.",
+      "Participants sent clips and their chosen terms through the workshop WhatsApp group. Back indoors, the clips ran on a projector next to generated videos. The group signalled agreement, disagreement or uncertainty before discussing what makes an image feel local."
+    ],
+    "question": "Does the Yau Ma Tei we filmed feel more like Yau Ma Tei than the images AI made?",
+    "archiveTitle": "The archive",
+    "counts": [
+      [
+        "200",
+        "clips"
+      ],
+      [
+        "60",
+        "recorded"
+      ],
+      [
+        "140",
+        "generated"
+      ]
+    ],
+    "archive": "Before the walk, BEAM(S) words were used to generate stills with Recraft AI and videos with KLING AI. The workshop also used Have I Been Trained? to look at what LAION-5B returned for 油麻地 and Yau Ma Tei. That search was a study of the dataset, separate from the production history of any one clip.",
+    "original": "Original AI video collection",
+    "labels": "The 35 starting BEAM(S) words",
+    "beams": "Culture critic 茹國烈 proposed four dimensions for reading urban culture. The workshop added S so participants could bring in their own experiences and ideas.",
+    "beamLink": "BEAM · How Cities Become Culture",
+    "recapTitle": "Workshop recordings",
+    "recaps": [
+      "Part 1 · BEAM and how cities become culture",
+      "Part 2 · Simulacra and Simulation"
+    ],
+    "faqTitle": "Frequently asked questions",
+    "faq": [
+      [
+        "What is BEAM(S)?",
+        "Belief and Value, Everyday Lifestyle, Arts and Creation, Memories, and the workshop’s additional category, Subjective Experience and Ideas."
+      ],
+      [
+        "What is Recraft AI?",
+        "A generative design platform. The project used it to generate still images from the workshop vocabulary."
+      ],
+      [
+        "What is KLING AI?",
+        "Kuaishou’s generative video tool. The project used it to turn AI still images into short moving clips."
+      ],
+      [
+        "What is LAION-5B?",
+        "A large index of image–text pairs published in 2022 for machine-learning research. The workshop used it to compare what an indexed corpus associates with the neighbourhood."
+      ],
+      [
+        "What is Have I Been Trained?",
+        "Spawning’s public search tool for investigating whether images appear in indexed training datasets."
+      ]
+    ],
+    "readingTitle": "Further reading and viewing",
+    "reading": [
+      [
+        "Visual culture",
+        [
+          "城市如何文化 — 茹國烈",
+          "Ways of Seeing — John Berger",
+          "Simulacra and Simulation — Jean Baudrillard",
+          "Hong Kong Visual Culture: The M+ Guide — Tina Pang",
+          "In Defense of the Poor Image — Hito Steyerl"
+        ]
+      ],
+      [
+        "Generative images",
+        [
+          "Total Pixel Space — Jacob Adler",
+          "Visualizing High-Dimensional Space — Google",
+          "The Breakthrough Behind Modern AI Image Generators — Depth First",
+          "Critical Topics: AI Images — Eryk Salvaggio (classes 4, 8, 13 and 16)"
+        ]
+      ]
+    ]
+  },
+  "zh-Hant": {
+    "description": "一次關於油麻地的散步和工作坊。我們並排看參加者實拍與模型生成的影像，問甚麼讓我們在一個畫面裡認出油麻地。",
+    "activityTitle": "活動怎樣進行？",
+    "activity": [
+      "參加者選幾個 BEAM(S) 詞語，沿路拍攝十秒直式短片。畫面可以有生活感、帶來驚喜，甚至帶點詩意。出發前也談過構圖和避免偷拍。",
+      "大家把影片和詞語經活動 WhatsApp 群組傳給主辦方。回室內後，實拍與生成短片一起投影播放。參加者先表達同意、反對或不肯定，再談何謂「在地」。"
+    ],
+    "question": "我們相機裡的油麻地，比 AI 生成的更有「油麻地感」嗎？",
+    "archiveTitle": "油麻地影像庫",
+    "counts": [
+      [
+        "200",
+        "段影片"
+      ],
+      [
+        "60",
+        "段實拍影片"
+      ],
+      [
+        "140",
+        "段生成影片"
+      ]
+    ],
+    "archive": "活動前，我們以 BEAM(S) 詞語用 Recraft AI 生成靜態圖片，再用 KLING AI 生成短片。工作坊也透過 Have I Been Trained? 搜尋 LAION-5B 中與「油麻地」及「Yau Ma Tei」相關的圖像，藉此觀察數據集如何呈現這個地方。",
+    "original": "原來的 AI 影片庫",
+    "labels": "最初的 35 個 BEAM(S) 關鍵詞",
+    "beams": "文化評論家茹國烈提出 BEAM 文化光譜，由四個維度理解城市文化。工作坊加上 S，讓參加者以自己的經驗和想法出發。",
+    "beamLink": "BEAM《城市如何文化》",
+    "recapTitle": "活動總結影片",
+    "recaps": [
+      "第一部分 · BEAM《城市如何文化》",
+      "第二部分 ·《仿物與擬像》"
+    ],
+    "faqTitle": "常見問題",
+    "faq": [
+      [
+        "BEAM(S) 是甚麼？",
+        "信念與價值觀、日常生活風格、藝術與創造、記憶，以及工作坊加上的主觀體驗概念。"
+      ],
+      [
+        "Recraft AI 是甚麼？",
+        "生成式設計平台。這個計劃用它把工作坊的詞語轉成靜態圖片。"
+      ],
+      [
+        "KLING AI 是甚麼？",
+        "快手推出的影片生成工具「可靈」。我們用它把 AI 圖片製成短片。"
+      ],
+      [
+        "LAION-5B 是甚麼？",
+        "2022 年發表的大型圖文索引，供機器學習研究使用。工作坊用它觀察網上圖像資料與油麻地的關聯。"
+      ],
+      [
+        "Have I Been Trained? 是甚麼？",
+        "Spawning 提供的公開搜尋工具，可查找圖像有沒有出現在已索引的訓練數據集裡。"
+      ]
+    ],
+    "readingTitle": "延伸閱讀與觀看",
+    "reading": [
+      [
+        "關於視覺文化",
+        [
+          "《城市如何文化》— 茹國烈",
+          "《觀看的方式》— John Berger",
+          "《仿物與擬像》— Jean Baudrillard",
+          "《香港視覺文化：M+ 指南》— Tina Pang",
+          "〈弱影像無罪〉— Hito Steyerl"
+        ]
+      ],
+      [
+        "關於生成式 AI 圖像",
+        [
+          "Total Pixel Space — Jacob Adler",
+          "Visualizing High-Dimensional Space — Google",
+          "The Breakthrough Behind Modern AI Image Generators — Depth First",
+          "Critical Topics: AI Images — Eryk Salvaggio（第 4、8、13、16 課）"
+        ]
+      ]
+    ]
+  }
+}

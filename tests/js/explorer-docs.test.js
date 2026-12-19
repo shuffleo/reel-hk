@@ -31,6 +31,7 @@ const bootContracts = readFileSync(
   'utf8',
 );
 const readme = readFileSync(join(root, 'README.md'), 'utf8');
+const legacyGuide = readFileSync(join(root, 'docs/legacy-explorer.md'), 'utf8');
 const html = readFileSync(join(root, 'site/index.html'), 'utf8');
 const main = readFileSync(join(root, 'site/assets/js/main.js'), 'utf8');
 
@@ -171,26 +172,33 @@ test('data-schema documents placeholder and analysis sidecars', () => {
   assert.equal(PLOT_VERSION, '0.6.17');
 });
 
-test('README runbook help and boot contracts cover A–H invariants', () => {
-  assert.match(readme, /layout of Pixel Information/);
-  assert.match(readme, /@observablehq\/plot@0\.6\.17/);
-  assert.match(readme, /https:\/\/observablehq\.com\/plot\/getting-started/);
-  assert.match(readme, /ui\.uiKitExperiment/);
-  assert.match(readme, /Waveform \/ RGB Parade \/ Vectorscope \/ Histogram/);
-  assert.match(readme, /0%.*before any download/s);
+test('public README leads to Dataset Lab, the CLI, and copy editing', () => {
+  assert.match(readme, /docs\/dataset-lab\.md/);
+  assert.match(readme, /scripts\/reel_lab\.py analyze/);
+  assert.match(readme, /npm run build/);
+  assert.match(readme, /docs\/ui-copy\.md/);
+});
+
+test('legacy guide, runbook and boot contracts cover A–H invariants', () => {
+  assert.match(legacyGuide, /layout of Pixel Information/);
+  assert.match(legacyGuide, /@observablehq\/plot@0\.6\.17/);
+  assert.match(legacyGuide, /https:\/\/observablehq\.com\/plot\/getting-started/);
+  assert.match(legacyGuide, /ui\.uiKitExperiment/);
+  assert.match(legacyGuide, /Waveform \/ RGB Parade \/ Vectorscope \/ Histogram/);
+  assert.match(legacyGuide, /0%.*before any download/s);
   assert.match(designDefaults, /ui\.uiKitExperiment/);
   assert.match(designDefaults, /ui\.pixelXyAxes/);
   assert.match(designDefaults, /ui\.videoScope/);
   assert.match(dataSchema, /ui\.uiKitExperiment/);
   assert.match(dataSchema, /ui\.videoScope/);
   assert.match(dataSchema, /0\.2×–2\.5×/);
-  assert.match(dataSchema, /@vfx-js\/core/);
-  assert.match(readme, /minDistance = fitDistance \/ 15/);
-  assert.match(readme, /CLOSEST VIDEO or CLOSEST LABEL/);
-  assert.match(readme, /depthTest = false/);
-  assert.match(readme, /npm run build:placeholders/);
-  assert.match(readme, /npm run publish:pixel-analysis/);
-  assert.match(readme, /do not silently reuse `v2`/i);
+  assert.match(dataSchema, /stores `floaters` in `ui\.uiKitExperiment`/);
+  assert.match(legacyGuide, /minDistance = fitDistance \/ 15/);
+  assert.match(legacyGuide, /CLOSEST VIDEO or CLOSEST LABEL/);
+  assert.match(legacyGuide, /depthTest = false/);
+  assert.match(legacyGuide, /npm run build:placeholders/);
+  assert.match(legacyGuide, /npm run publish:pixel-analysis/);
+  assert.match(legacyGuide, /do not silently reuse `v2`/i);
   assert.match(runbook, /npm run build:placeholders/);
   assert.match(runbook, /npm run publish:pixel-analysis/);
   assert.match(runbook, /Pixel → Analysis/);

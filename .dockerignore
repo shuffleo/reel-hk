@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+node_modules
+dist
+portable
+.venv
+.ml
+.models
+machine-output
+media
+**/__pycache__
+
+reel-library

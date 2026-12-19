@@ -1,3 +1,9 @@
+import { archivePreviewTitle, displayArchiveLabel, displayArchiveTitle } from './archive-labels.js';
+import { makeConnectionRibbon } from './connection-ribbon.js';
+import { folderCardPose, pileLookDefaults, scenePixelRatio, spreadGrid, stableUnit, videoTiltAt } from './pile-layout.js';
+import { drawPocket } from './folder-art.js';
+import { letterMotionDefaults, letterProfile, sampleLetter } from './letter-motion.js';
+import { makeLabelInk } from './label-ink.js';
 import {
     buildMediaUrl,
     cacheBustedThumbnailPath,
@@ -75,6 +81,8 @@ import {
 } from './pixel-analysis.js';
 import {
     applyXyCoordinates,
+    applyRankedXyCoordinates,
+    rankedFeatureTicks,
     featureTickValues,
     pixelXyAxisLabel,
     populatePixelXyAxisSelects,
@@ -143,10 +151,15 @@ import {
     worldHeightForScreenPixels,
 } from './visualization-utils.js';
 
-document.addEventListener('DOMContentLoaded', () => {
+if (!document.documentElement.hasAttribute('data-lenso')) {
+    document.addEventListener('DOMContentLoaded', () => mountExplorer());
+}
+
+export function mountExplorer(shell = null) {
     // Global variables
     let scene, camera, renderer, controls, raycaster;
     let videos = [];
+    const runwayClips = new Map();
     let filteredVideos = [];
     let labels = [];
     let filteredLabels = [];
@@ -175,6 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'IP_LocCon',
     ]);
     let pixelFeaturesById = new Map();
+    let localAxisStorage = null;
     let pixelFeatureNames = [];
     let thumbnailPlaceholdersById = new Map();
     let pixelAnalysisArtifact = null;
@@ -254,8 +268,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let hoverDetailPreviewTile = null;
     let hoverDetailPreviewVideo = null;
     let uiKitSession = null;
-    let uiKitShellActive = false;
-    let uiKitStageOffsetObserver = null;
 
     // DOM Elements
     const preloader = document.getElementById('preloader-modal');
@@ -263,8 +275,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const guidedTourButton = document.getElementById('guided-tour-button');
     const uiKitButton = document.getElementById('ui-kit-button');
     const uiKitExperimentBar = document.getElementById('ui-kit-experiment-bar');
-    const uiKitStressActions = document.getElementById('ui-kit-stress-actions');
-    const uiKitStage = document.getElementById('ui-kit-stage');
     const uiKitNotes = document.getElementById('ui-kit-notes');
     const loadingBarContainer = document.getElementById('loading-bar-container');
     const loadingBarFill = document.getElementById('loading-bar-fill');
@@ -792,7 +802,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const requestId = hoverPreviewSession.nextId();
         hoverPreviewVideo = createHoverPreviewVideo();
         const video = hoverPreviewVideo;
-        video.muted = !(allowUnmute && focusPlaybackUnmuted);
+        video.muted = shell ? shell.muted : !(allowUnmute && focusPlaybackUnmuted);
 
         const tryAttach = () => {
             if (!shouldAttachVideoTexture({
@@ -803,7 +813,7 @@ document.addEventListener('DOMContentLoaded', () => {
             })) {
                 return;
             }
-            if (hoverPreviewMesh !== mesh || !mesh.material) return;
+            if (hoverPreviewMesh !== mesh || !mesh.material || hoverPreviewAttached) return;
             if (hoverPreviewTexture) {
                 hoverPreviewTexture.dispose();
                 hoverPreviewTexture = null;
@@ -824,6 +834,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         video.onloadeddata = tryAttach;
+        video.onplaying = tryAttach;
         video.onerror = () => {
             if (!shouldHandlePreviewMediaError({
                 requestId,
@@ -834,12 +845,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             clearHoverVideoPreview();
         };
-        video.src = mesh.userData.videoPath;
+        video.src = runwayClips.get(mesh.userData.videoPath) ?? mesh.userData.videoPath;
         video.load();
         const playPromise = video.play();
         if (playPromise?.catch) {
             playPromise.catch(() => {
                 if (hoverPreviewSession.currentId() !== requestId) return;
+                if (!video.muted) {
+                    video.muted = true;
+                    video.play().catch(() => {});
+                }
                 // Autoplay blocked: keep thumbnail fallback.
                 if (
                     hoverPreviewMesh === mesh
@@ -931,6 +946,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateHoverDetailHud(mesh) {
+        if (shell) {
+            if (!mesh) return shell.onHover(null);
+            const { kind, id, text, source, category, categories } = mesh.userData;
+            const categoryNames = categories?.length ? categories.join(', ') : category;
+            const sources = kind === 'label'
+                ? [...new Set(matchingVideosForLabel(mesh.userData, filteredVideos).map(video => video.source).filter(Boolean))]
+                : source ? [source] : [];
+            shell.onHover({
+                kind, id, title: kind === 'label' ? text : archivePreviewTitle(mesh.userData, Boolean(localAxisStorage)),
+                space: viewState.representation,
+                lines: [
+                    categoryNames && `Category: ${categoryNames}`,
+                    sources.length && `Source: ${sources.join(' · ')}`,
+                ].filter(Boolean),
+            });
+            return;
+        }
         if (!hoverDetail || !hoverDetailTitle || !hoverDetailLines) return;
         const visible = hoverDetailVisibleForState({
             hasTarget: Boolean(mesh),
@@ -1307,6 +1339,14 @@ document.addEventListener('DOMContentLoaded', () => {
     guidedTourButton.addEventListener('click', () => startApplication('guided'));
     uiKitButton?.addEventListener('click', () => startApplication('ui-kit'));
 
+
+    function resizeRenderer() {
+        if (shell) {
+            renderer.setPixelRatio(scenePixelRatio(devicePixelRatio, innerWidth, innerHeight, shell.pixelLimit ?? 2));
+        }
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
     async function init() {
         debugLog('Application starting...');
         
@@ -1322,11 +1362,11 @@ document.addEventListener('DOMContentLoaded', () => {
         xyAxisGroup.name = 'xyAxisGroup';
         scene.add(xyAxisGroup);
         camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
-        camera.position.z = 280; // Reduced by 100% from 560
+        camera.position.z = 280;
         
         renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        resizeRenderer();
         canvasContainer.appendChild(renderer.domElement);
         initializeStatsMonitor();
         
@@ -1334,8 +1374,8 @@ document.addEventListener('DOMContentLoaded', () => {
         controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.autoRotate = true;
-        controls.maxDistance = 1400; // Reduced by 100% from 2800
-        controls.minDistance = 70;  // Reduced by 100% from 140
+        controls.maxDistance = 1400;
+        controls.minDistance = 70;
         applyControlPolicy(viewState.layout);
 
         // Raycaster for interaction
@@ -1356,8 +1396,10 @@ document.addEventListener('DOMContentLoaded', () => {
         selectRadio('representation', viewState.representation);
 
         // Create the active representation's objects
-        renderActiveNodes();
-        transformView(viewState.layout, { animate: false, fitAnimate: false });
+        if (!shell) {
+            renderActiveNodes();
+            transformView(viewState.layout, { animate: false, fitAnimate: false });
+        }
         tourController = createTourController({
             steps: DUMMY_TOUR_STEPS,
             driverFactory: createDriver,
@@ -1795,6 +1837,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }));
             labels = labels.map((label) => ({
                 ...label,
+                language: label.language || 'zh-Hant',
                 coordinates2d: labelCoordinates.get(label.id),
             }));
             const [videoEdges, labelEdges] = await Promise.all([
@@ -1836,6 +1879,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 label: labelEdges,
                 'video-pixel': videoPixelEdges,
             };
+            if (shell) {
+                videos = videos.map(row => ({
+                    ...row, title: displayArchiveTitle(row.title),
+                    label: displayArchiveLabel(row.label),
+                    labels: row.labels.map(displayArchiveLabel),
+                    tags: row.tags?.map(displayArchiveLabel),
+                }));
+                labels = labels.map(row => ({...row, text: displayArchiveLabel(row.text)}));
+                beamsTaxonomy = Object.fromEntries(Object.entries(beamsTaxonomy).map(([code, group]) => [
+                    code, {...group, labels: group.labels.map(displayArchiveLabel)},
+                ]));
+            }
             syncSimilarityControlsForRepresentation();
             runtimeManifest = manifest;
             filteredVideos = [...videos];
@@ -1850,6 +1905,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderWelcomeProgress() {
         const percent = welcomePercent(welcomeLoadedSteps, welcomeTotalSteps);
+        shell?.onLoadProgress?.(Math.min(86, Math.round(percent * .86)));
         if (loadingBarFill) loadingBarFill.style.width = `${percent}%`;
         if (loadingBarPercent) loadingBarPercent.textContent = `${percent}%`;
         loadingBarContainer?.setAttribute('aria-valuenow', String(percent));
@@ -1879,6 +1935,7 @@ document.addEventListener('DOMContentLoaded', () => {
         welcomeLoadedSteps = welcomeTotalSteps;
         renderWelcomeProgress();
         if (loadingBarContainer) loadingBarContainer.hidden = true;
+        shell?.onLoadProgress?.(100);
         startButton.hidden = false;
         guidedTourButton.hidden = false;
         if (uiKitButton) uiKitButton.hidden = false;
@@ -1899,7 +1956,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const image = new Image();
             image.decoding = 'async';
-            image.onload = finish;
+            image.onload = () => {
+                if (shell) THREE.Cache.add(`image:${video.thumbnailPath}`, image);
+                finish();
+            };
             image.onerror = finish;
             image.src = video.thumbnailPath;
         })));
@@ -1912,13 +1972,35 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    async function warmOpeningClips() {
+        const playable = videos.filter(video => video.videoPath);
+        const representative = ['Human', 'AI'].flatMap(source => playable.filter(video => video.source === source).slice(0, 3));
+        let finished = 0;
+        await Promise.all(representative.map(async video => {
+            try {
+                if (video.videoPath.startsWith('blob:')) return;
+                const response = await fetch(video.videoPath, { signal: AbortSignal.timeout(4500) });
+                if (response.ok && response.headers.get('content-type')?.includes('video/')) {
+                    const blob = await response.blob();
+                    if (blob.size && blob.size <= 8 * 1024 * 1024) runwayClips.set(video.videoPath, URL.createObjectURL(blob));
+                }
+            } catch {
+                // Delayed or unreachable clips can still load on demand.
+            } finally {
+                finished += 1;
+                shell.onLoadProgress?.(86 + Math.round(13 * finished / representative.length));
+            }
+        }));
+    }
+
     function ensureExplorerData() {
         if (!explorerDataPromise) {
             explorerDataPromise = loadVideoData()
                 .then(() => preloadExplorerThumbnails())
+                .then(() => shell && warmOpeningClips())
                 .then(() => {
                     finishWelcomeLoad();
-                    prefetchExplorerVideos();
+                    if (!shell) prefetchExplorerVideos();
                 });
         }
         return explorerDataPromise;
@@ -2169,118 +2251,24 @@ document.addEventListener('DOMContentLoaded', () => {
             if (beamsSettingsGroup) beamsSettingsGroup.hidden = true;
         }
         syncAnalysisLocaleCluster();
-        syncUiKitExperimentShell();
+        syncUiKitExperimentShell(isUiKit);
     }
 
-    function getUiKitContext() {
-        return {
-            scene,
-            camera,
-            renderer,
-            videos: filteredVideos.length ? filteredVideos : videos,
-            THREE,
-            gsap: globalThis.gsap,
-            motion,
-            stage: uiKitStage,
-            notes: uiKitNotes,
-        };
-    }
-
-    function ensureUiKitSession() {
-        if (uiKitSession) return uiKitSession;
-        uiKitSession = createUiKitController({
-            barEl: uiKitExperimentBar,
-            stressEl: uiKitStressActions,
-            stageEl: uiKitStage,
-            notesEl: uiKitNotes,
-            getContext: getUiKitContext,
-            onLeaveToVideo: (action) => {
-                void leaveUiKitToVideoEmbedding(action);
-            },
-            onBarLayout: syncUiKitStageOffset,
-            storage: getBrowserStorage(),
-        });
-        return uiKitSession;
-    }
-
-    async function unmountUiKitExperiment() {
-        if (!uiKitSession) return;
-        await uiKitSession.hide();
-    }
-
-    function syncUiKitStageOffset() {
-        if (!document.body.classList.contains('space-ui-kit') || !viewControls) {
-            document.documentElement.style.removeProperty('--ui-kit-stage-top');
-            return;
-        }
-        const bottom = viewControls.getBoundingClientRect().bottom;
-        const offset = Math.max(88, Math.ceil(bottom + 12));
-        document.documentElement.style.setProperty('--ui-kit-stage-top', `${offset}px`);
-    }
-
-    function observeUiKitStageOffset(active) {
-        if (active) {
-            if (typeof ResizeObserver === 'function' && viewControls) {
-                if (!uiKitStageOffsetObserver) {
-                    uiKitStageOffsetObserver = new ResizeObserver(() => syncUiKitStageOffset());
-                }
-                uiKitStageOffsetObserver.observe(viewControls);
-            }
-            syncUiKitStageOffset();
-            return;
-        }
-        uiKitStageOffsetObserver?.disconnect();
-        uiKitStageOffsetObserver = null;
-        document.documentElement.style.removeProperty('--ui-kit-stage-top');
-    }
-
-    function syncUiKitExperimentShell() {
-        const isUiKit = viewState.representation === 'ui-kit' || isEmptyLayout(viewState.layout);
+    function syncUiKitExperimentShell(isUiKit) {
         document.body.classList.toggle('space-ui-kit', isUiKit);
         if (!isUiKit) {
-            observeUiKitStageOffset(false);
-            if (uiKitExperimentBar) uiKitExperimentBar.hidden = true;
-            if (uiKitShellActive) {
-                uiKitShellActive = false;
-                void unmountUiKitExperiment();
-            }
+            uiKitSession?.hide();
             return;
         }
-        if (uiKitExperimentBar) uiKitExperimentBar.hidden = false;
-        observeUiKitStageOffset(true);
-        if (renderer?.domElement) {
-            renderer.domElement.style.visibility = '';
-            renderer.domElement.style.opacity = '';
-            renderer.domElement.style.transition = '';
-        }
-        if (uiKitShellActive) return;
-        uiKitShellActive = true;
-        void ensureUiKitSession().show();
-    }
-
-    async function leaveUiKitToVideoEmbedding({ layout = '3d', fade = false } = {}) {
-        await unmountUiKitExperiment();
-        uiKitShellActive = false;
-        document.body.classList.remove('space-ui-kit');
-        observeUiKitStageOffset(false);
-        if (uiKitExperimentBar) uiKitExperimentBar.hidden = true;
-        const canvas = renderer?.domElement;
-        if (fade && canvas) {
-            canvas.style.opacity = '0';
-        }
-        setRepresentation('video');
-        if (layout === '2d-scatter') {
-            transformView('2d-scatter', { animate: !fade, fitAnimate: !fade });
-        } else if (!fade) {
-            transformView('2d-scatter', { animate: false, fitAnimate: false });
-            transformView('3d', { animate: true });
-        }
-        if (fade && canvas) {
-            requestAnimationFrame(() => {
-                canvas.style.transition = `opacity ${MOTION.fadeMs}ms ease`;
-                canvas.style.opacity = '1';
-            });
-        }
+        uiKitSession ??= createUiKitController({
+            barEl: uiKitExperimentBar,
+            notesEl: uiKitNotes,
+            body: document.body,
+            scene,
+            THREE,
+            storage: getBrowserStorage(),
+        });
+        uiKitSession.show();
     }
 
     function syncPixelXyAxisControls() {
@@ -2288,7 +2276,7 @@ document.addEventListener('DOMContentLoaded', () => {
             xyAxisXSelect,
             xyAxisYSelect,
             pixelFeatureNames,
-            readPixelXyAxes(getBrowserStorage(), pixelFeatureNames),
+            readPixelXyAxes(localAxisStorage ?? getBrowserStorage(), pixelFeatureNames),
         );
     }
 
@@ -2574,10 +2562,40 @@ document.addEventListener('DOMContentLoaded', () => {
         focusRelatedHeader.style.top = `${top}px`;
     }
 
+    const edgePalettes = new WeakMap();
+    function connectorContact(object, other, inverse) {
+        const delta = other.position.clone().sub(object.position).applyQuaternion(inverse);
+        const halfW = object.scale.x * (object.isSprite ? .45 : meshHalfWidth);
+        const halfH = object.scale.y * (object.isSprite ? .27 : meshHalfHeight);
+        const cut = 1 / Math.max(Math.abs(delta.x) / halfW, Math.abs(delta.y) / halfH, 1e-5);
+        const amount = Math.min(.48, cut) * .95;
+        const u = Math.max(0, Math.min(1, .5 + delta.x * amount / (2 * halfW)));
+        const v = Math.max(0, Math.min(1, .5 - delta.y * amount / (2 * halfH)));
+        const image = object.userData.thumbnailTexture?.image;
+        let palette = image && edgePalettes.get(image);
+        if (image?.width && !palette) {
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = 8;
+            const ctx = canvas.getContext('2d', {willReadFrequently:true});
+            try {
+                ctx.drawImage(image, 0, 0, 8, 8);
+                palette = ctx.getImageData(0, 0, 8, 8).data;
+            } catch { palette = []; }
+            edgePalettes.set(image, palette);
+        }
+        const index = (Math.round(v * 7) * 8 + Math.round(u * 7)) * 4;
+        const color = palette?.length
+            ? new THREE.Color().setRGB(palette[index] / 255, palette[index + 1] / 255, palette[index + 2] / 255)
+            : object.material.color.clone();
+        color.lerp(new THREE.Color('#e2e2e2'), .21);
+        return {point:object.position.clone().lerp(other.position, amount), color};
+    }
+
     function updateSimilarityLines() {
         const objectsById = new Map(
             activeObjects().map((object) => [object.userData.id, object]),
         );
+        const inverse = camera.quaternion.clone().invert();
         similarityLines.forEach((lineEntry) => {
             const {
                 line,
@@ -2594,6 +2612,24 @@ document.addEventListener('DOMContentLoaded', () => {
             const points = focusConnector
                 ? focusConnectorPoints(source, target)
                 : [source.position, target.position];
+            const uniforms = line.material.uniforms;
+            if (uniforms) {
+                const style = {hairline:0,slime:1,signal:2}[shell.links?.style] ?? 1;
+                const start = connectorContact(source, target, inverse);
+                const end = connectorContact(target, source, inverse);
+                uniforms.first.value.copy(start.point);
+                uniforms.last.value.copy(end.point);
+                uniforms.fromInk.value.copy(start.color);
+                uniforms.toInk.value.copy(end.color);
+                uniforms.viewport.value.set(innerWidth,innerHeight);
+                uniforms.seconds.value = shell.reduced ? 0 : performance.now()/1000;
+                uniforms.style.value = style;
+                uniforms.thickness.value = style === 0 ? .85 : shell.links?.width ?? 2.4;
+                uniforms.speed.value = shell.reduced ? 0 : shell.links?.speed ?? .7;
+                uniforms.alpha.value = shell.links?.opacity ?? .48;
+                line.visible = true;
+                return;
+            }
             const values = line.geometry.attributes.position.array;
             values[0] = points[0].x;
             values[1] = points[0].y;
@@ -2692,6 +2728,7 @@ document.addEventListener('DOMContentLoaded', () => {
         animateFocus = false,
         animateRestore = false,
     } = {}) {
+        if (isPileView()) return;
         const objects = activeObjects();
         const beamsVideoIdle = isBeamsVideoLayout()
             && !(focusActive && focusHighlight)
@@ -2769,36 +2806,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (animateRestore) stopFocusOpacityTweens();
-        objects.forEach((object) => {
-            object.userData.focusPickable = true;
-            object.visible = true;
-            if (animateRestore) {
-                tweenMaterialOpacity(object.material, 1);
-            } else {
-                object.material.opacity = 1;
-            }
-        });
-        beamsHeaderSprites.forEach((sprite) => {
-            sprite.visible = true;
-        });
-
         const contexts = [hoverHighlight, tourHighlight].filter(Boolean);
         const merged = mergeHighlightContexts(contexts);
-        if (contexts.length === 0) {
-            objects.forEach((object) => {
-                object.material.opacity = 1;
-            });
-            return;
+        const dimOpacity = opacityForDimStrength(Math.max(0, ...contexts.map(context => context.dimStrength ?? 0)));
+        for (const object of objects) {
+            object.userData.focusPickable = true;
+            object.visible = true;
+            const opacity = !contexts.length || highlightContainsObject(merged.nodeIds, object) ? 1 : dimOpacity;
+            if (shell && !shell.reduced) object.userData.hoverOpacityTarget = opacity;
+            else if (animateRestore) tweenMaterialOpacity(object.material, opacity);
+            else object.material.opacity = opacity;
         }
-        const dimStrength = Math.max(
-            ...contexts.map((context) => context.dimStrength ?? 0),
-        );
-        const dimOpacity = opacityForDimStrength(dimStrength);
-        objects.forEach((object) => {
-            object.material.opacity = highlightContainsObject(merged.nodeIds, object)
-                ? 1
-                : dimOpacity;
-        });
+        for (const sprite of beamsHeaderSprites) sprite.visible = true;
+        if (!contexts.length) return;
         const objectsById = new Map(
             objects.map((activeObject) => [activeObject.userData.id, activeObject]),
         );
@@ -2810,7 +2830,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 source.position.clone(),
                 target.position.clone(),
             ]);
-            const line = new THREE.Line(
+            const line = shell ? makeConnectionRibbon(THREE) : new THREE.Line(
                 geometry,
                 new THREE.LineBasicMaterial({
                     color: new THREE.Color(
@@ -2823,6 +2843,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     depthTest: false,
                 }),
             );
+            if (shell) geometry.dispose();
             line.renderOrder = -1;
             similarityLines.push({
                 line,
@@ -2853,6 +2874,7 @@ document.addEventListener('DOMContentLoaded', () => {
         stopCameraTweens();
         if (Number.isFinite(snapshot.fitDistance) && snapshot.fitDistance > 0) {
             navigationSettings.fitDistance = snapshot.fitDistance;
+            applyViewZoomBounds();
         }
         if (!animate) {
             camera.position.copy(snapshot.position);
@@ -3405,6 +3427,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- 3D MESH CREATION ---
     function clearSceneObjects() {
+        if (shell) {
+            stopPileTweens();
+            if (openPile) shell.onPile(null);
+            openPile = beforePile = pileHover = null;
+            pileLabels.clear();
+            pileCards.clear();
+            delete renderer.domElement.dataset.piles;
+            delete renderer.domElement.dataset.expandedPile;
+        }
         exitFocus({ restoreCamera: false });
         clearHoverVideoPreview();
         unlockOrbitForHover();
@@ -3419,8 +3450,21 @@ document.addEventListener('DOMContentLoaded', () => {
         videoMeshes.forEach((mesh) => {
             disposeColorizeOverlay(mesh);
             scene.remove(mesh);
+            if (shell) {
+                mesh.userData.fanTween?.kill();
+                mesh.userData.fanRoll?.kill();
+                mesh.userData.hoverBounce?.kill();
+                tiltedCards.delete(mesh);
+                mesh.material.dispose();
+            }
         });
         labelSprites.forEach((sprite) => {
+            const back = sprite.userData.folderBack;
+            if (back) {
+                scene.remove(back);
+                back.material.map?.dispose();
+                back.material.dispose();
+            }
             scene.remove(sprite);
             sprite.material.map?.dispose();
             sprite.material.dispose();
@@ -3503,15 +3547,19 @@ document.addEventListener('DOMContentLoaded', () => {
             return filteredLabels;
         }
         if (isXyAxisLayout(layout)) {
-            const axes = readPixelXyAxes(getBrowserStorage(), pixelFeatureNames);
-            applyXyCoordinates(filteredVideos, axes.x, axes.y);
+            const axes = readPixelXyAxes(localAxisStorage ?? getBrowserStorage(), pixelFeatureNames);
+            if (shell) applyRankedXyCoordinates(filteredVideos, axes);
+            else applyXyCoordinates(filteredVideos, axes.x, axes.y);
         }
         return filteredVideos;
     }
 
     function pickableObjects() {
-        return activeObjects().filter((object) => {
+        const records = activeObjects().filter((object) => {
             if (!object.visible || object.userData.focusPickable === false) return false;
+            if (isPileView() && openPile) {
+                return object.userData.kind === 'video' && object.userData.pile === openPile;
+            }
             if (
                 focusActive
                 && isBeamsVideoLayout()
@@ -3520,6 +3568,31 @@ document.addEventListener('DOMContentLoaded', () => {
                 return false;
             }
             return true;
+        });
+        if (isPileView() && !openPile) {
+            records.push(...labelSprites.map(label => label.userData.folderBack).filter(back => back?.visible));
+        }
+        return records;
+    }
+
+    function pointerHits() {
+        // Keep XY hit areas at their plotted size so an enlarged card does not
+        // trap the pointer over neighbouring cards.
+        const enlarged = shell && viewState.layout === 'xy-axis' ? highlightedMesh : null;
+        const displayScale = enlarged?.scale.clone();
+        if (enlarged) {
+            enlarged.scale.copy(enlarged.userData.baseScale);
+            enlarged.updateMatrixWorld(true);
+        }
+        const hits = raycaster.intersectObjects(pickableObjects());
+        if (enlarged) {
+            enlarged.scale.copy(displayScale);
+            enlarged.updateMatrixWorld(true);
+        }
+        return hits.filter(({object, uv}) => {
+            if (!object.userData.pocketOwner || !uv) return true;
+            return uv.x > .025 && uv.x < .975 && uv.y > .045
+                && (uv.y < .76 || (uv.y < .95 && uv.x < .38));
         });
     }
 
@@ -3633,7 +3706,9 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (mesh === highlightedMesh) {
-            mesh.scale.copy(mesh.userData.baseScale).multiplyScalar(1.2);
+            const xyHover = shell && viewState.layout === 'xy-axis';
+            if (xyHover) mesh.userData.hoverBounce?.kill();
+            mesh.scale.copy(mesh.userData.baseScale).multiplyScalar(xyHover ? 2.5 : 1.2);
         }
     }
 
@@ -3659,14 +3734,31 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function createVideoMeshes() {
-        const geometry = new THREE.PlaneGeometry(
-            meshHalfWidth * 2,
-            meshHalfHeight * 2,
-        );
-        const thumbnailScale = settingsForView().thumbnailScale;
+    const thumbnails = new Map();
+    function thumbnailTexture(video) {
+        let texture = thumbnails.get(video.id);
+        if (!texture) {
+            texture = new THREE.TextureLoader().load(video.thumbnailPath);
+            texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+            thumbnails.set(video.id, texture);
+        }
+        return texture;
+    }
+
+    let clipGeometry;
+
+    function videoPlacements() {
         let placements;
-        if (isBeamsVideoLayout()) {
+        if (isPileView()) {
+            const catalog = new Map();
+            for (const label of filteredLabels) {
+                const matching = matchingVideosForLabel(label, filteredVideos);
+                if (matching.length) catalog.set(label.id, matching);
+            }
+            placements = [...catalog].flatMap(([id, list]) => list.map(video => ({
+                video, instanceId: id + ':' + video.id,
+            })));
+        } else if (isBeamsVideoLayout()) {
             const result = layoutBeams(filteredLabels, layoutOptionsFor('video'));
             const videosById = new Map(videos.map((video) => [video.id, video]));
             placements = result.stackItems
@@ -3682,6 +3774,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }));
         }
 
+        return placements;
+    }
+
+    function createVideoMeshes(placements = videoPlacements()) {
+        clipGeometry ??= new THREE.PlaneGeometry(meshHalfWidth * 2, meshHalfHeight * 2);
+        const thumbnailScale = settingsForView().thumbnailScale;
         placements.forEach(({ video, instanceId }) => {
             const material = new THREE.MeshBasicMaterial({
                 color: meshTintColorForVideo(video.id),
@@ -3692,7 +3790,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 depthTest: true,
                 depthWrite: false // Disable depth writing to prevent z-fighting
             });
-            const mesh = new THREE.Mesh(geometry, material);
+            const mesh = new THREE.Mesh(clipGeometry, material);
             mesh.scale.setScalar(thumbnailScale);
             mesh.userData = {
                 ...video,
@@ -3709,8 +3807,24 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             attachColorizeOverlay(mesh);
 
-            const textureLoader = new THREE.TextureLoader();
-            textureLoader.load(video.thumbnailPath,
+            if (shell) {
+                const texture = thumbnailTexture(video);
+                mesh.userData.thumbnailTexture = texture;
+                mesh.userData.pileRotation = 0;
+                const image = texture.image || THREE.Cache.get(`image:${video.thumbnailPath}`);
+                if (image) applyVideoMeshAspect(mesh, image);
+                if (texture.image) {
+                    mesh.userData.textureReady = true;
+                    mesh.material.map = texture;
+                    mesh.material.color.set(0xffffff);
+                }
+                if (instanceId) {
+                    const id = instanceId.split(':')[0];
+                    mesh.userData.pile = id;
+                    if (!pileCards.has(id)) pileCards.set(id, []);
+                    pileCards.get(id).push(mesh);
+                }
+            } else new THREE.TextureLoader().load(video.thumbnailPath,
                 (texture) => {
                     mesh.userData.thumbnailTexture = texture;
                     applyVideoMeshAspect(mesh, texture.image);
@@ -3730,15 +3844,48 @@ document.addEventListener('DOMContentLoaded', () => {
             scene.add(mesh);
         });
         syncColorizeOverlays();
-        applySeededLayoutPositions();
+        if (!shell) applySeededLayoutPositions();
         debugLog(`Created ${videoMeshes.length} video meshes.`);
     }
 
+    function createPocketTexture(label, back, fontSize = labelTextSize) {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        const tag = (shell.pileStyle ?? pileLookDefaults).pileTheme !== 'folder';
+        const width = (tag ? 4.7 : 5.2) * fontSize;
+        const height = (back ? 3.42 : tag ? 1.12 : 1.51) * fontSize;
+        const ratio = sceneCanvasPixelRatio();
+        canvas.width = Math.ceil(width * ratio);
+        canvas.height = Math.ceil(height * ratio);
+        context.scale(ratio, ratio);
+        const color = getCategoryColor(label.categoryCode);
+        drawPocket(context, width, height, color, (shell.pileStyle ?? pileLookDefaults).folderColor, {back, tag});
+        if (!back) {
+            context.font = `550 ${fontSize * .94}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+            context.fillStyle = '#eee6d9';
+            context.shadowColor = color;
+            context.shadowBlur = fontSize * .13;
+            context.textBaseline = 'middle';
+            context.textAlign = 'center';
+            context.fillText(label.text, width / 2, height * .53, width - fontSize * .65);
+        }
+        return configureCanvasTexture(new THREE.CanvasTexture(canvas));
+    }
+
     function createLabelTexture(label, fontSize = labelTextSize) {
+        if (isPileView()) return createPocketTexture(label, false, fontSize);
+        const ratio = sceneCanvasPixelRatio();
+        if (shell) {
+            const font = `600 ${fontSize}px system-ui, sans-serif`;
+            const { canvas, ...ink } = makeLabelInk(label.text, font, fontSize, ratio);
+            const texture = configureCanvasTexture(new THREE.CanvasTexture(canvas));
+            texture.colorSpace = THREE.NoColorSpace;
+            texture.userData.ink = ink;
+            return texture;
+        }
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
         const padding = 22;
-        const ratio = sceneCanvasPixelRatio();
         const font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
         context.font = font;
         const textWidth = Math.ceil(context.measureText(label.text).width);
@@ -3748,7 +3895,6 @@ document.addEventListener('DOMContentLoaded', () => {
         context.font = font;
         context.shadowColor = 'rgba(0, 0, 0, 0.88)';
         context.shadowBlur = 10;
-        context.shadowOffsetX = 0;
         context.shadowOffsetY = 1;
         context.fillStyle = getCategoryColor(label.categoryCode);
         context.textBaseline = 'alphabetic';
@@ -3810,7 +3956,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const subtitleFont = `500 ${subtitleFontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
         context.font = titleFont;
         const title = `${header.code} ${header.nameZh}`;
-        const subtitle = header.nameEn;
+        const subtitle = shell?.language === 'zh-Hant' ? '' : header.nameEn;
         const width = Math.max(
             context.measureText(title).width,
             (context.font = subtitleFont, context.measureText(subtitle).width),
@@ -3904,7 +4050,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return configureCanvasTexture(new THREE.CanvasTexture(canvas));
     }
 
-    function addXyOverlayLine(start, end) {
+    function addXyOverlayLine(start, end, opacity = .85) {
         const geometry = new THREE.BufferGeometry().setFromPoints([
             new THREE.Vector3(start.x, start.y, start.z ?? 0),
             new THREE.Vector3(end.x, end.y, end.z ?? 0),
@@ -3914,7 +4060,7 @@ document.addEventListener('DOMContentLoaded', () => {
             new THREE.LineBasicMaterial({
                 color: 0xc9ced6,
                 transparent: true,
-                opacity: 0.85,
+                opacity,
                 depthTest: false,
             }),
         );
@@ -3923,7 +4069,7 @@ document.addEventListener('DOMContentLoaded', () => {
         xyAxisOverlayItems.push(line);
     }
 
-    function addXyOverlaySprite(label, position, { fontSize = 16, muted = false } = {}) {
+    function addXyOverlaySprite(label, position, { fontSize = 16, muted = false, dx = 0, dy = 0 } = {}) {
         const texture = createXyOverlayTexture(label, { fontSize, muted });
         const material = new THREE.SpriteMaterial({
             map: texture,
@@ -3937,6 +4083,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sprite.scale.set(aspect * height, height, 1);
         sprite.position.set(position.x, position.y, position.z ?? 0);
         sprite.renderOrder = -1;
+        if (shell) sprite.userData.screenAxis = {x:position.x,y:position.y,dx,dy,aspect,fontSize,label};
         xyAxisGroup.add(sprite);
         xyAxisOverlayItems.push(sprite);
         return sprite;
@@ -3947,7 +4094,40 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isXyAxisLayout(viewState.layout) || !xyAxisGroup) {
             return [];
         }
-        const axes = readPixelXyAxes(getBrowserStorage(), pixelFeatureNames);
+        const axes = readPixelXyAxes(localAxisStorage ?? getBrowserStorage(), pixelFeatureNames);
+        if (shell) {
+            const {xyFrame: frame,halfHeight,halfWidth} = layoutOptionsFor('xy-axis');
+            const left = -frame.width / 2;
+            const right = -left;
+            const bottom = -frame.height / 2;
+            const top = -bottom;
+            const xTicks = rankedFeatureTicks(nodes, axes.x);
+            const yTicks = rankedFeatureTicks(nodes, axes.y);
+            const metric = new Intl.NumberFormat(shell.language, {
+                maximumSignificantDigits: innerWidth <= 720 ? 4 : 6,
+            });
+            const caption = value => value === null ? '—' : metric.format(value);
+            for (let i = 0; i <= 4; i += 1) {
+                const x = left + frame.width * i / 4;
+                const y = bottom + frame.height * i / 4;
+                addXyOverlayLine({ x, y: bottom }, { x, y: top }, i === 0 ? .64 : .19);
+                addXyOverlayLine({ x: left, y }, { x: right, y }, i === 0 ? .64 : .19);
+                const endpoint = i === 0 || i === 4;
+                const xLabel = addXyOverlaySprite(caption(xTicks[i]), { x, y: bottom },
+                    { fontSize: 15, muted: !endpoint, dy: -20 });
+                const yLabel = addXyOverlaySprite(caption(yTicks[i]), { x: left, y },
+                    { fontSize: 15, muted: !endpoint, dx: -5 });
+                xLabel.center.x = .5;
+                yLabel.center.x = 1;
+            }
+            addXyOverlaySprite(shell.xyLabels?.x || 'X', {x:0,y:bottom}, {fontSize:20,dx:0,dy:-43});
+            const yTitle=addXyOverlaySprite(shell.xyLabels?.y || 'Y', {x:left,y:top}, {fontSize:20,dx:0,dy:22});
+            yTitle.center.x=0;
+            return [
+                {x:left,y:top,z:0,halfWidth:Math.max(halfWidth * 2, 45),halfHeight:42},
+                {x:right,y:bottom,z:0,halfWidth:Math.max(halfWidth * 2, 45),halfHeight:Math.max(halfHeight * 2, 42)},
+            ];
+        }
         const overlay = xyAxisOverlayGeometry(positions, {
             xCaption: pixelXyAxisLabel(axes.x),
             yCaption: pixelXyAxisLabel(axes.y),
@@ -3996,8 +4176,8 @@ document.addEventListener('DOMContentLoaded', () => {
         return defaultLabelSpriteHeight * (fontSize / defaultLabelFontSize);
     }
 
-    function createLabelSprites() {
-        filteredLabels.forEach((label) => {
+    function createLabelSprites(rows = filteredLabels) {
+        rows.forEach((label) => {
             const texture = createLabelTexture(label);
             const material = new THREE.SpriteMaterial({
                 map: texture,
@@ -4006,7 +4186,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 depthWrite: false,
             });
             const sprite = new THREE.Sprite(material);
-            const aspect = texture.image.width / texture.image.height;
+            const aspect = texture.userData.ink?.aspect ?? texture.image.width / texture.image.height;
             const height = labelSpriteHeight();
             sprite.scale.set(aspect * height, height, 1);
             sprite.userData = {
@@ -4019,10 +4199,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 layoutFitHalfWidth: (aspect * height) / 2,
                 layoutFitHalfHeight: height / 2,
             };
+            if (shell) {
+                sprite.userData.textureSize = labelTextSize;
+                sprite.userData.phase = stableUnit(label.id, 91) * 7;
+                sprite.userData.speed = 0.6 + stableUnit(label.id, 44) * 1.1;
+                sprite.userData.jitter = 0;
+                if (isPileView()) pileLabels.set(label.id, sprite);
+                else configureLivingLabel(sprite);
+            }
             labelSprites.push(sprite);
             scene.add(sprite);
         });
-        applySeededLayoutPositions();
+        if (!shell) applySeededLayoutPositions();
         debugLog(`Created ${labelSprites.length} label sprites.`);
     }
 
@@ -4045,11 +4233,16 @@ document.addEventListener('DOMContentLoaded', () => {
     function resizeLabelSpritesToSize(nextSize) {
         labelTextSize = nextSize;
         labelSprites.forEach((sprite) => {
+            const pocket = isPileView() ? `${shell.pileStyle.pileTheme}:${shell.pileStyle.folderColor}` : '';
+            if (shell && sprite.userData.textureSize === nextSize && sprite.userData.pocket === pocket) return;
+            sprite.userData.textureSize = nextSize;
+            sprite.userData.pocket = pocket;
             const previousTexture = sprite.material.map;
             const texture = createLabelTexture(sprite.userData);
-            const aspect = texture.image.width / texture.image.height;
+            const aspect = texture.userData.ink?.aspect ?? texture.image.width / texture.image.height;
             const height = labelSpriteHeight();
             sprite.material.map = texture;
+            if (texture.userData.ink && sprite.userData.wordUniforms) updateLabelInkLayout(sprite);
             sprite.material.needsUpdate = true;
             previousTexture?.dispose();
             sprite.scale.set(aspect * height, height, 1);
@@ -4077,8 +4270,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const viewportHeight = window.innerHeight;
         const fov = camera.fov * (Math.PI / 180);
         const settings = settingsForView();
+        const xyScale = shell && viewState.layout === 'xy-axis' ? (shell.xyBottom ? 1.24 : 1.85) : 1;
         const thumbnailHeight = worldHeightForScreenPixels(
-            thumbnailBaseScreenPixels * settings.thumbnailScale,
+            thumbnailBaseScreenPixels * settings.thumbnailScale * xyScale,
             distance,
             fov,
             viewportHeight,
@@ -4155,11 +4349,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function sortActiveObjects() {
-        const cameraPosition = camera.position.clone();
+        const cameraPosition = camera.position;
         const objects = activeObjects();
         objects.sort((a, b) => {
-            const distanceA = a.position.distanceTo(cameraPosition);
-            const distanceB = b.position.distanceTo(cameraPosition);
+            const distanceA = a.position.distanceToSquared(cameraPosition);
+            const distanceB = b.position.distanceToSquared(cameraPosition);
             return distanceB - distanceA;
         }).forEach((object, index) => {
             object.renderOrder = index;
@@ -4170,7 +4364,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (focusCenterObject) {
             focusCenterObject.renderOrder = topOrder;
         }
-        if (overlay) {
+        if (isPileView()) {
+            for (const sprite of labelSprites) sprite.renderOrder = topOrder + 2;
+        }
+        if (overlay && (!isPileView() || openPile)) {
             overlay.renderOrder = topOrder + 1;
             if (overlay.material) overlay.material.depthTest = false;
         }
@@ -4319,7 +4516,8 @@ document.addEventListener('DOMContentLoaded', () => {
             button.addEventListener('click', () => {
                 if (focusControlsLocked(focusActive)) return;
                 panCamera(direction);
-                pulsePanButton(direction);
+                shell?.onDirty(true);
+        pulsePanButton(direction);
             });
         });
         controls.addEventListener('change', syncNavigationZoom);
@@ -4520,6 +4718,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- INTERACTION ---
     function onMouseMove(event) {
+        if (shell && (!shell.active || event.target !== renderer.domElement || event.pointerType === 'touch')) {
+            mouse.set(2, 2);
+            return;
+        }
+        if (shell && crosshairEnabled) {
+            document.documentElement.style.setProperty('--cross-x', event.clientX + 'px');
+            document.documentElement.style.setProperty('--cross-y', event.clientY + 'px');
+        }
         mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
         mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
         if (crosshairHorizontal && crosshairVertical) {
@@ -4530,7 +4736,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function onPointerDown(event) {
         const chromeTarget = event.target?.closest?.(
-            '#view-controls, #filter-controls, #navigation-controls, #hover-detail, #ui-kit-experiment-bar, #ui-kit-stage, #ui-kit-notes',
+            '#view-controls, #filter-controls, #navigation-controls, #hover-detail, #ui-kit-notes',
         );
         if (
             event.button !== 0
@@ -4564,12 +4770,107 @@ document.addEventListener('DOMContentLoaded', () => {
         mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
         mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
         raycaster.setFromCamera(mouse, camera);
-        const candidates = pickableObjects();
-        return raycaster.intersectObjects(candidates)[0]?.object ?? null;
+        const object = pointerHits()[0]?.object;
+        return object?.userData.pocketOwner ?? object ?? null;
+    }
+
+    function stageLabelFrame(object) {
+        const image = object.material.map?.image;
+        if (!image?.width || !image.height) return null;
+        // Render the selected sprite through its existing glyph shader, in isolation.
+        const width = image.height * (object.userData.aspect || image.width / image.height);
+        const ratio = Math.min(1.8, 760 / Math.max(width, image.height));
+        const w = Math.max(1, Math.ceil(width * ratio));
+        const h = Math.max(1, Math.ceil(image.height * ratio));
+        const target = new THREE.WebGLRenderTarget(w, h, {depthBuffer: false});
+        target.texture.colorSpace = THREE.SRGBColorSpace;
+        const previous = renderer.getRenderTarget();
+        const clear = renderer.getClearColor(new THREE.Color());
+        const alpha = renderer.getClearAlpha();
+        const snapshot = new THREE.Scene();
+        const lens = new THREE.OrthographicCamera(-.5, .5, .5, -.5, .1, 10);
+        lens.position.z = 2;
+        snapshot.add(new THREE.Sprite(object.material));
+        const pixels = new Uint8Array(w * h * 4);
+        try {
+            renderer.setRenderTarget(target);
+            renderer.setClearColor(0, 0);
+            renderer.clear();
+            renderer.render(snapshot, lens);
+            renderer.readRenderTargetPixels(target, 0, 0, w, h, pixels);
+        } finally {
+            renderer.setRenderTarget(previous);
+            renderer.setClearColor(clear, alpha);
+            target.dispose();
+        }
+        // Preserve the actual glyph margins and relative size, including the goo.
+        let left = w, right = -1, top = h, bottom = -1;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            if (pixels[(y * w + x) * 4 + 3] < 6) continue;
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+            top = Math.min(top, h - y - 1);
+            bottom = Math.max(bottom, h - y - 1);
+        }
+        if (right < left || bottom < top) return null;
+        const frame = document.createElement('canvas');
+        frame.width = right - left + 1;
+        frame.height = bottom - top + 1;
+        const context = frame.getContext('2d');
+        const data = context.createImageData(frame.width, frame.height);
+        for (let y = 0; y < frame.height; y++) for (let x = 0; x < frame.width; x++) {
+            const src = ((h - top - y - 1) * w + left + x) * 4;
+            const dest = (y * frame.width + x) * 4;
+            const a = pixels[src + 3];
+            for (let c = 0; c < 3; c++) data.data[dest + c] = a ? Math.min(255, pixels[src + c] * 255 / a) : 0;
+            data.data[dest + 3] = a;
+        }
+        context.putImageData(data, 0, 0);
+        return {frame, crop: [left / w, top / h, frame.width / w, frame.height / h]};
+    }
+
+    function stageClipFrame(object) {
+        const image = object.material.map?.image ?? object.userData.thumbnailTexture?.image;
+        const width = image?.videoWidth || image?.naturalWidth || image?.width;
+        const height = image?.videoHeight || image?.naturalHeight || image?.height;
+        if (!width || !height) return null;
+        const factor = Math.min(1, 960 / Math.max(width, height));
+        const frame = document.createElement('canvas');
+        frame.width = Math.round(width * factor);
+        frame.height = Math.round(height * factor);
+        try {
+            frame.getContext('2d').drawImage(image, 0, 0, frame.width, frame.height);
+            return frame;
+        } catch { return null; }
+    }
+
+    function recordFlight(object) {
+        if (shell.reduced) return null;
+        camera.updateMatrixWorld();
+        const center = object.position.clone().project(camera);
+        const video = object.userData.kind === 'video';
+        const width = object.scale.x * (video ? meshHalfWidth * 2 : 1);
+        const height = object.scale.y * (video ? meshHalfHeight * 2 : 1);
+        const edge = new THREE.Vector3(width / 2, height / 2, 0).applyQuaternion(camera.quaternion)
+            .add(object.position).project(camera);
+        const canvas = renderer.domElement.getBoundingClientRect();
+        const w = Math.abs(edge.x - center.x) * canvas.width;
+        const h = Math.abs(edge.y - center.y) * canvas.height;
+        if (w < 2 || h < 2 || center.z > 1 || center.z < -1) return null;
+        const label = video ? null : stageLabelFrame(object);
+        const [ox, oy, sx, sy] = label?.crop ?? [0, 0, 1, 1];
+        const surface = label?.frame ?? (video ? stageClipFrame(object) : null);
+        return {
+            left: canvas.left + (center.x + 1) * canvas.width / 2 + (ox - .5) * w,
+            top: canvas.top + (1 - center.y) * canvas.height / 2 + (oy - .5) * h,
+            width: w * sx, height: h * sy, aspect: width * sx / (height * sy), stage: true, surface,
+            playbackTime: video ? object.material.map?.image?.currentTime : undefined,
+        };
     }
 
     function onPointerUp(event) {
         if (event.pointerId !== pointerGesture.pointerId) return;
+        if (shell?.returningRecord) { clearPointerGesture(); return; }
         const start = pointerGesture.start;
         const current = pointerGesture.current ?? {
             x: event.clientX,
@@ -4578,7 +4879,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isTap = !isPointerDrag(start, current);
         const targetIsCanvas = event.target === renderer.domElement;
         const chromeTarget = event.target?.closest?.(
-            '#view-controls, #filter-controls, #navigation-controls, #hover-detail, #ui-kit-experiment-bar, #ui-kit-stage, #ui-kit-notes',
+            '#view-controls, #filter-controls, #navigation-controls, #hover-detail, #ui-kit-notes',
         );
         const tourActive = document.body.classList.contains('tour-active');
         const welcomeOpen = preloader.style.display !== 'none';
@@ -4591,6 +4892,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!targetIsCanvas) return;
 
         const object = objectAtPointer(event);
+        if (isPileView()) {
+            if (object?.userData.kind === 'label' || (!openPile && object?.userData.pile)) {
+                togglePile(object.userData.pile || object.userData.id);
+            } else if (openPile && object?.userData.pile === openPile) {
+                stopCameraTweens();
+                shell.onSelect('video', object.userData.id, recordFlight(object));
+            } else if (openPile) {
+                togglePile(null);
+            }
+            return;
+        }
         const action = focusTapAction({
             focusActive,
             hitId: object?.userData?.id ?? null,
@@ -4599,6 +4911,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         if (action === 'enter' && object) {
             if (isBeamsVideoLayout() && object.userData.kind === 'label') return;
+            if (shell) {
+                stopCameraTweens();
+                shell.onSelect(object.userData.kind, object.userData.id, recordFlight(object));
+                return;
+            }
             enterFocus(object);
             return;
         }
@@ -4617,15 +4934,76 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (nextMesh === highlightedMesh) return;
+        if (isPileView() && !openPile) {
+            if (!shell.pileStyle) return;
+            const nextPile = nextMesh?.userData.pile || nextMesh?.userData.id || null;
+            if (pileHover !== nextPile) {
+                const changed = [pileHover, nextPile];
+                pileHover = nextPile;
+                for (const id of changed) {
+                    for (const card of pileCards.get(id) || []) {
+                        if (!card.visible) continue;
+                        const label = pileLabels.get(id);
+                        const home = label.userData.pileHome;
+                        const size = layoutSizeForObject(card);
+                        const cards = pileCards.get(id);
+                        const spread = id === nextPile ? shell.pileSpread : 1;
+                        const offset = folderCardPose(card.userData.instanceId, cards.indexOf(card), size, spread, shell.pileStyle);
+                        const target = {x:home.x + offset.x, y:home.y + offset.y};
+                        const duration = id === nextPile ? .37 : .31;
+                        const delay = stableUnit(card.userData.instanceId, 12) * .045;
+                        card.userData.fanTween?.kill();
+                        card.userData.fanRoll?.kill();
+                        if (shell.reduced) {
+                            Object.assign(card.position, target);
+                            card.userData.pileRotation = offset.rotation;
+                        } else {
+                            card.userData.fanTween = gsap.to(card.position, {...target, duration, delay, ease:'power3.out',overwrite:'auto'});
+                            card.userData.fanRoll = gsap.to(card.userData, {
+                                pileRotation:offset.rotation, duration, delay, ease:'power3.out', overwrite:'auto',
+                            });
+                        }
+                    }
+                }
+            }
+            highlightedMesh = nextMesh;
+            const clip = nextMesh?.userData.kind === 'video' ? nextMesh
+                : (pileCards.get(nextPile) ?? []).findLast(card => card.visible && card.userData.videoPath);
+            if (clip !== hoverPreviewMesh) {
+                if (clip) startHoverVideoPreview(clip);
+                else clearHoverVideoPreview();
+            }
+            updateHoverDetailHud(nextMesh ? pileLabels.get(nextPile) : null);
+            return;
+        }
         if (highlightedMesh) {
+            highlightedMesh.userData.hoverBounce?.kill();
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale);
         }
         clearLabelHoverState();
         clearHoverVideoPreview();
         highlightedMesh = nextMesh;
         if (highlightedMesh) {
-            highlightedMesh.scale.copy(highlightedMesh.userData.baseScale).multiplyScalar(1.2);
-            applyLabelHoverState(highlightedMesh);
+            if (viewApproach) {
+                viewApproach.stop();
+                viewApproach = null;
+            }
+            const xyHover = shell && viewState.layout === 'xy-axis';
+            const hoverScale = xyHover ? 2.5 : isPileView() ? 1.035 : 1.2;
+            highlightedMesh.scale.copy(highlightedMesh.userData.baseScale).multiplyScalar(hoverScale);
+            if (shell && !shell.reduced && highlightedMesh.userData.kind === 'video') {
+                const node = highlightedMesh;
+                const scale = node.userData.baseScale;
+                node.userData.hoverBounce = gsap.fromTo(node.scale,
+                    {x:scale.x*.99,y:scale.y*.96},
+                    {x:scale.x*(xyHover ? 2.5 : 1.10), y:scale.y*(xyHover ? 2.5 : 1.10),
+                        duration:xyHover ? .24 : .48, ease:xyHover ? 'power3.out' : 'elastic.out(1,.52)', overwrite:'auto'});
+            }
+            if (shell?.wiggle && highlightedMesh.userData.kind === 'label') {
+                const data = highlightedMesh.userData;
+                gsap.fromTo(data, {jitter: 1}, {jitter: 0, duration: 0.56, ease: 'power3.out', overwrite: 'auto'});
+            }
+            if (!isPileView()) applyLabelHoverState(highlightedMesh);
             lockOrbitForHover();
             startHoverVideoPreview(highlightedMesh);
         } else {
@@ -4671,15 +5049,25 @@ document.addEventListener('DOMContentLoaded', () => {
     function checkIntersections() {
         if (
             focusTransitioning
+            || performance.now() < (shell?.pickAfter ?? 0)
             || document.body.classList.contains('tour-active')
             || hoverDetail?.matches(':hover')
         ) return;
         raycaster.setFromCamera(mouse, camera);
-        const intersects = raycaster.intersectObjects(pickableObjects());
-        const nextMesh = intersects.length > 0 ? intersects[0].object : null;
+        const intersects = pointerHits();
+        const hit = intersects[0]?.object;
+        const nextMesh = hit?.userData.pocketOwner ?? hit ?? null;
         setHighlightedMesh(nextMesh);
+        if (shell && !shell.reduced && shell.active && shell.pileStyle?.videoTilt > 0
+            && !pointerGesture.start && nextMesh?.userData.kind === 'video') {
+            const uv = intersects[0].uv;
+            if (uv) {
+                nextMesh.userData.hoverTiltTarget = videoTiltAt(uv.x, uv.y, shell.pileStyle.videoTilt);
+                tiltedCards.add(nextMesh);
+            }
+        }
     }
-    
+
     // --- VIEW TRANSFORMATIONS ---
     function layoutOptionsFor(layout, settings = settingsForView(
         viewState.representation,
@@ -4687,6 +5075,7 @@ document.addEventListener('DOMContentLoaded', () => {
     )) {
         const options = {
             representation: viewState.representation,
+            fitEmbeddingCloud: Boolean(shell?.fitEmbeddingCloud),
             scale: layout === '2d-scatter' || layout === 'xy-axis'
                 ? settings.scatterScale
                 : 2.5,
@@ -4696,6 +5085,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (layout === 'xy-axis') {
             options.halfWidth = meshHalfWidth * settings.thumbnailScale;
             options.halfHeight = meshHalfHeight * settings.thumbnailScale;
+            if (shell) {
+                const availHeight = Math.max(160, innerHeight - (shell.xyBottom || 0));
+                const ratio = Math.max(.67, Math.min(1.8, (innerWidth - (shell.xyInset || 0)) / availHeight));
+                const height = 230 + settings.scatterScale * 8;
+                options.scale = 1;
+                options.xyFrame = {width:height * ratio, height};
+            }
             options.itemHalves = new Map(
                 videoMeshes.map((mesh) => [
                     objectLayoutId(mesh),
@@ -4715,6 +5111,7 @@ document.addEventListener('DOMContentLoaded', () => {
             );
         }
         if (layout === '2d-grid') {
+            options.uniformGrid = Boolean(shell && viewState.representation === 'video-pixel');
             options.columns = settings.gridColumns;
             options.horizontalSpacing = settings.gridGap;
             options.verticalSpacing = settings.gridGap;
@@ -4761,11 +5158,36 @@ document.addEventListener('DOMContentLoaded', () => {
         return options;
     }
 
+    let viewApproach = null;
+
     function stopCameraTweens() {
+        viewApproach?.stop();
+        viewApproach = null;
         cameraPositionTween?.stop();
         targetTween?.stop();
         cameraPositionTween = null;
         targetTween = null;
+    }
+
+    function approachView(delay = .24) {
+        if (!shell?.active || shell.reduced || shell.overlay || !navigationSettings.fitDistance) return;
+        viewApproach?.stop();
+        const progress = { zoom: 1 };
+        let previous = 1;
+        camera.userData.approach = null;
+        viewApproach = motion.tween(progress, { zoom: Math.min(1.3, Number(zoomPercentageInput.max) / 100) }, {
+            durationMs: 2500, delayMs: delay * 1000, ease: 'cubicOut',
+            onUpdate: () => {
+                const direction = camera.position.clone().sub(controls.target);
+                const initial = camera.userData.approach?.initial ?? direction.length();
+                camera.position.copy(controls.target).addScaledVector(direction, previous / progress.zoom);
+                previous = progress.zoom;
+                camera.userData.approach = {
+                    initial, zoom: previous, distance: camera.position.distanceTo(controls.target),
+                };
+            },
+            onComplete: () => { viewApproach = null; syncNavigationZoom(); },
+        });
     }
 
     function stopViewTweens() {
@@ -4778,6 +5200,12 @@ document.addEventListener('DOMContentLoaded', () => {
         type,
         { animate = true, fitAnimate = animate, duration = MOTION.layoutMs } = {},
     ) {
+        if (isPileView() && type === 'video') {
+            resizeLabelSpritesToSize(settingsForView().labelSize);
+            applyThumbnailGeometry(settingsForView().thumbnailScale);
+            showPiles({animate});
+            return true;
+        }
         const previousLayout = viewState.layout;
         const targetView = createViewState({ ...viewState, layout: type });
         if (isAnalysisLayout(targetView.layout)) {
@@ -4847,10 +5275,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         viewState = transition.viewState;
         syncActiveViewSettings();
-        selectRadio('visualization', viewState.layout);
         applyControlPolicy(viewState.layout);
-        syncSimilarityControlsForRepresentation();
-        updateFilterVisibility();
+        if (!shell) {
+            selectRadio('visualization', viewState.layout);
+            syncSimilarityControlsForRepresentation();
+            updateFilterVisibility();
+        }
         debugLog(`Transforming to ${viewState.layout} view`);
         const positions = transition.positions;
         renderBeamsHeaders(transition.headers ?? []);
@@ -4858,7 +5288,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const positionsById = new Map(positions.map((item) => [item.id, item.position]));
 
         stopViewTweens();
-        const layoutEase = MOTION.layoutEase;
+        const layoutEase = shell?.filterMotion ? (shell.motionStyle?.curve ?? 'glide') : MOTION.layoutEase;
         objects.forEach((object) => {
             const target = positionsById.get(objectLayoutId(object));
             if (!target) {
@@ -4868,6 +5298,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             object.visible = true;
+            if (object.userData.newToFilter) {
+                delete object.userData.newToFilter;
+                object.position.set(target.x, target.y, target.z);
+                gsap.to(object.material, {opacity: 1, duration: .32, ease: 'power2.out'});
+                return;
+            }
             if (!animate) {
                 object.position.set(target.x, target.y, target.z);
                 return;
@@ -4876,7 +5312,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 x: target.x,
                 y: target.y,
                 z: target.z,
-            }, { durationMs: duration, ease: layoutEase });
+            }, { durationMs: duration, ease: layoutEase,
+                delayMs: shell?.filterMotion ? stableUnit(String(objectLayoutId(object)), 55) * 75 : 0 });
             objectPositionTweens.push(tween);
         });
 
@@ -4898,7 +5335,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 })),
                 xyAxisFitItems,
             ),
-            { animate: fitAnimate, duration },
+            { animate: fitAnimate, duration, easing: layoutEase,
+                preserveOrbitAngle: Boolean(shell?.filterMotion && viewState.layout === '3d') },
         );
         if (fitSucceeded) {
             applyScreenRelativeObjectScales(navigationSettings.fitDistance);
@@ -4988,7 +5426,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (camera && renderer) {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            resizeRenderer();
         }
     }
 
@@ -5132,6 +5570,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 controls.minDistance = Math.min(distance, controls.maxDistance);
             }
         }
+        applyViewZoomBounds();
         camera.position.set(pose.position.x, pose.position.y, pose.position.z);
         controls.target.set(pose.target.x, pose.target.y, pose.target.z);
         controls.update();
@@ -5139,7 +5578,19 @@ document.addEventListener('DOMContentLoaded', () => {
         return true;
     }
 
-    function setZoomPercentage(value) {
+    function applyViewZoomBounds() {
+        const fit = navigationSettings.fitDistance;
+        if (!shell || !fit || !controls) return;
+        controls.minDistance = fit * 100 / Number(zoomPercentageInput.max);
+        controls.maxDistance = fit * 100 / Number(zoomPercentageInput.min);
+        const far = controls.maxDistance + 2 * fit;
+        if (camera.far < far) {
+            camera.far = far;
+            camera.updateProjectionMatrix();
+        }
+    }
+
+    function setZoomPercentage(value, animate = false) {
         const requested = Number(value);
         if (!Number.isFinite(requested) || !navigationSettings.fitDistance) return;
         const minPercentage = Number(zoomPercentageInput.min);
@@ -5158,8 +5609,15 @@ document.addEventListener('DOMContentLoaded', () => {
             controls.maxDistance,
         );
         stopCameraTweens();
-        camera.position.copy(controls.target).add(direction.multiplyScalar(distance));
-        controls.update();
+        const destination = direction.multiplyScalar(distance).add(controls.target);
+        if (animate) {
+            cameraPositionTween = motion.tween(camera.position,
+                {x:destination.x,y:destination.y,z:destination.z},
+                {durationMs:MOTION.panMs,ease:MOTION.focusEase});
+        } else {
+            camera.position.copy(destination);
+            controls.update();
+        }
         zoomPercentageInput.value = String(Math.round(percentage));
     }
 
@@ -5194,6 +5652,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function handlePanKeyboard(event) {
+        if (shell && (!shell.active || event.target.closest('button, input, select, textarea, [role="dialog"]'))) return;
         if (
             event.defaultPrevented
             || event.altKey
@@ -5210,12 +5669,58 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!direction) return;
         event.preventDefault();
         panCamera(direction);
+        shell?.onDirty(true);
         pulsePanButton(direction);
     }
 
     function handlePanKeyboardUp(event) {
         const direction = panDirectionForKey(event.key);
         if (direction) clearPanButtonFeedback(direction);
+    }
+
+    let panBounds = null;
+    let cameraGesture = false;
+    let panKeyboardUntil = 0;
+    let keepCameraInBounds = false;
+
+    function updatePanBounds(bounds, fitCenter) {
+        if (!shell) return;
+        panBounds = {
+            min: new THREE.Vector3(
+                Math.min(bounds.min.x, fitCenter.x),
+                Math.min(bounds.min.y, fitCenter.y),
+                Math.min(bounds.min.z, fitCenter.z),
+            ),
+            max: new THREE.Vector3(
+                Math.max(bounds.max.x, fitCenter.x),
+                Math.max(bounds.max.y, fitCenter.y),
+                Math.max(bounds.max.z, fitCenter.z),
+            ),
+        };
+        keepCameraInBounds = false;
+    }
+
+    function limitStagePan(now, elapsed) {
+        if (!shell || !panBounds || !keepCameraInBounds) return;
+        const distance = camera.position.distanceTo(controls.target);
+        const halfHeight = distance * Math.tan(camera.fov * Math.PI / 360);
+        const margin = new THREE.Vector3(halfHeight * camera.aspect, halfHeight, halfHeight).multiplyScalar(.20);
+        const min = panBounds.min.clone().sub(margin);
+        const max = panBounds.max.clone().add(margin);
+        const engaging = cameraGesture || now < panKeyboardUntil;
+        const recovery = controls.target.clone().clamp(min, max);
+        const before = controls.target.clone();
+        if (engaging) {
+            const overshoot = margin.clone().multiplyScalar(1.35);
+            controls.target.clamp(min.sub(overshoot), max.add(overshoot));
+        } else {
+            const remaining = before.distanceTo(recovery);
+            const blend = shell.reduced || remaining < .03 ? 1 : 1 - Math.exp(-elapsed / 88);
+            controls.target.lerp(recovery, blend);
+            if (remaining < .03) keepCameraInBounds = false;
+        }
+        camera.position.add(controls.target.clone().sub(before));
+        camera.lookAt(controls.target);
     }
 
     function panCamera(direction) {
@@ -5239,6 +5744,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const targetCameraPosition = camera.position.clone().add(offset);
         const targetControlsTarget = controls.target.clone().add(offset);
         const pan = { durationMs: navigationSettings.panDuration, ease: 'cubicOut' };
+        if (shell) {
+            keepCameraInBounds = true;
+            panKeyboardUntil = performance.now() + pan.durationMs;
+        }
         cameraPositionTween = motion.tween(camera.position, {
             x: targetCameraPosition.x,
             y: targetCameraPosition.y,
@@ -5276,6 +5785,8 @@ document.addEventListener('DOMContentLoaded', () => {
             preserveDistance = false,
             targetCenter = null,
             avoidHud = false,
+            preserveOrbitAngle = false,
+            toolbarSpace = 0,
         } = {},
     ) {
         if (!camera || !controls || positions.length === 0) return false;
@@ -5289,10 +5800,15 @@ document.addEventListener('DOMContentLoaded', () => {
             : null;
 
         const fov = camera.fov * (Math.PI / 180);
+        const inset = shell && viewState.layout === 'xy-axis' ? shell.xyInset : 0;
+        const bottomInset = shell && viewState.layout === 'xy-axis' ? shell.xyBottom : 0;
+        const usableHeight = Math.max(160, innerHeight - (bottomInset ? bottomInset + 80 : 0) - toolbarSpace);
+        const fitFov = 2 * Math.atan(Math.tan(fov/2) * usableHeight/innerHeight);
         const currentDistance = camera.position.distanceTo(controls.target);
         const distance = preserveDistance && currentDistance > 0
             ? currentDistance
-            : computeFitDistance(bounds, fov, camera.aspect, 1.15);
+            : computeFitDistance(bounds, fitFov, (innerWidth-(inset || 0))/usableHeight,
+                isPileView() ? (shell.mobileBeam ? 1.38 : 1.18) : shell && viewState.layout === 'xy-axis' ? 1.24 : shell ? 1.36 : 1.15);
         const center = targetCenter
             ? new THREE.Vector3(
                 Number.isFinite(targetCenter.x) ? targetCenter.x : bounds.center.x,
@@ -5304,14 +5820,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 bounds.center.y,
                 bounds.center.z,
             );
+        const unit = 2 * distance * Math.tan(fov/2) / innerHeight;
+        if (inset) center.x += unit * inset / 2;
+        if (bottomInset) center.y -= unit * (bottomInset - 65) / 2;
+        if (isPileView() && shell.mobileBeam && !openPile) center.y += unit * 35;
         if (avoidHud) {
             center.y -= focusHudVerticalInsetWorld(distance);
         }
-        const targetPosition = {
-            x: center.x,
-            y: center.y,
-            z: center.z + distance,
-        };
+        if (toolbarSpace) center.y += unit * toolbarSpace * .48;
+        const direction = preserveOrbitAngle
+            ? camera.position.clone().sub(controls.target).normalize()
+            : new THREE.Vector3(0, 0, 1);
+        updatePanBounds(bounds, center);
+        const targetPosition = center.clone().addScaledVector(direction, distance);
         if (!preserveDistance) {
             const cameraLimits = fitCameraLimits(distance);
             controls.maxDistance = Math.max(controls.maxDistance, cameraLimits.maxDistance);
@@ -5322,6 +5843,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (controls) {
                 const minimumZoom = minDistanceForMaxZoom(distance);
                 controls.minDistance = Math.min(minimumZoom, controls.maxDistance);
+                applyViewZoomBounds();
             }
         }
         stopCameraTweens();
@@ -5345,6 +5867,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function fitView(options = {}) {
+        if (isPileView()) {
+            if (openPile) fitOpenPile(options.animate && !shell.reduced ? shell.layoutSeconds * 1000 : 0);
+            else showPiles(options);
+            return true;
+        }
         if (isAnalysisLayout(viewState.layout)) return false;
         const { snapObjects = true, ...fitOptions } = options;
         const nodes = layoutSourceNodes();
@@ -5377,7 +5904,7 @@ document.addEventListener('DOMContentLoaded', () => {
             : [];
         stopViewTweens();
         const fitted = fitCameraToPositions(
-            positions.concat(headerPositions),
+            positions.concat(headerPositions, shell ? renderXyAxisOverlay(layoutPositions,nodes) : []),
             fitOptions,
         );
         if (fitted) {
@@ -5449,47 +5976,783 @@ document.addEventListener('DOMContentLoaded', () => {
         exitFocus({ restoreCamera: false });
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        syncUiKitStageOffset();
+        resizeRenderer();
         fitView({ animate: false, preserveZoom: true });
     }
 
     // --- RENDER LOOP ---
+    let previousPaint = 0;
     function animate() {
         requestAnimationFrame(animate);
+        if (shell && (!shell.active || document.hidden)) return;
         
         try {
             const now = performance.now();
+            const elapsed = Math.min(48, previousPaint ? now - previousPaint : 16);
+            previousPaint = now;
             if (isAnalysisLayout(viewState.layout)) {
                 motion.update(now);
                 return;
             }
             statsMonitor?.begin();
-            motion.update(now);
-            controls.update();
+            if (!shell?.returningRecord) {
+                motion.update(now);
+                controls.update();
+                limitStagePan(now, elapsed);
+            }
+            if (shell && viewState.layout === 'xy-axis') {
+                const unit = 2 * Math.abs(camera.position.z) * Math.tan(camera.fov*Math.PI/360) / innerHeight;
+                for (const item of xyAxisOverlayItems) {
+                    const label = item.userData.screenAxis;
+                    if (!label) continue;
+                    const screenHeight = (label.fontSize + 8) * unit;
+                    item.scale.set(label.aspect * screenHeight, screenHeight, 1);
+                    item.position.set(label.x + label.dx*unit, label.y + label.dy*unit, 0);
+                }
+            }
             if (hoverPreviewTexture) {
                 hoverPreviewTexture.needsUpdate = true;
             }
             syncBillboardQuaternions(videoMeshes, camera);
+            if (isPileView()) {
+                for (const card of videoMeshes) if (card.visible) card.rotateZ(card.userData.pileRotation);
+            }
 
             // Update active object sorting on each frame
             sortActiveObjects();
             if (!focusTransitioning) {
-                updateSimilarityLines();
-                updateFocusSimilarityLabels();
-                updateFocusRelatedHeader();
+                if (similarityLines.length) updateSimilarityLines();
+                if (focusSimilarityLabels.length) updateFocusSimilarityLabels();
+                if (focusActive) updateFocusRelatedHeader();
             }
             
-            checkIntersections();
-            syncColorizeOverlays();
+            if (!shell?.returningRecord) checkIntersections();
+            if (shell && !isPileView()) for (const object of activeObjects()) {
+                const target = object.userData.hoverOpacityTarget;
+                if (target === undefined) continue;
+                const difference = target - object.material.opacity;
+                object.material.opacity += Math.abs(difference) < .002
+                    ? difference : difference * (1 - Math.exp(-elapsed / 112));
+            }
+            if (shell) for (const card of tiltedCards) {
+                const data = card.userData;
+                const target = !shell.reduced && shell.pileStyle.videoTilt > 0 && card === highlightedMesh && !pointerGesture.start
+                    ? data.hoverTiltTarget : null;
+                const angles = data.hoverTilt ??= {x: 0, y: 0};
+                angles.x = target ? THREE.MathUtils.lerp(angles.x, target.x, .15) : angles.x * .81;
+                angles.y = target ? THREE.MathUtils.lerp(angles.y, target.y, .15) : angles.y * .81;
+                card.rotateY(angles.y);
+                card.rotateX(angles.x);
+                if (!target && Math.abs(angles.x) + Math.abs(angles.y) < .0005) tiltedCards.delete(card);
+            }
+            if (!shell || colorizeMode !== 'off') syncColorizeOverlays();
+            if (shell && !isPileView()) {
+                for (const sprite of labelSprites) {
+                    if (sprite !== shell.heldRecord) animateLivingLabel(sprite, now);
+                }
+            }
+            if (shell) {
+                for (const mesh of videoMeshes) {
+                    const data = mesh.userData;
+                    const texture = data.thumbnailTexture;
+                    if (data.textureReady || !texture?.image || hoverPreviewAttached && hoverPreviewMesh === mesh) continue;
+                    mesh.material.map = texture;
+                    mesh.material.color.set(0xffffff);
+                    mesh.material.needsUpdate = true;
+                    data.textureReady = true;
+                    applyVideoMeshAspect(mesh, texture.image);
+                }
+            }
             renderer.render(scene, camera);
             statsMonitor?.end();
             updateStatsCustomPanels();
         } catch (error) {
+            if (shell) { shell.active = false; shell.onError(error); }
             debugLog('ERROR in animate loop', { message: error.message, stack: error.stack });
             // To prevent crashing the browser with continuous errors, we stop the loop
             // by not requesting the next frame if an error occurs.
             return;
         }
     }
-});
+    const maxShaderGlyphs = 36;
+
+    function updateLabelInkLayout(sprite) {
+        const ink = sprite.material.map.userData.ink;
+        const uniforms = sprite.userData.wordUniforms;
+        uniforms.uGlyphLayout.value.set(ink.width, ink.margin, ink.cell, ink.height);
+        sprite.userData.emHeight = ink.emHeight;
+    }
+
+    function configureLivingLabel(sprite) {
+        const count = sprite.material.map.userData.ink.count;
+        const profiles = Array.from({ length: Math.min(count, maxShaderGlyphs) }, (_, i) =>
+            letterProfile(sprite.userData.text, i));
+        const poses = Array.from({ length: maxShaderGlyphs }, () => new THREE.Vector4());
+        const uniforms = {
+            uWordTime: {value: 0}, uGoo: {value: 0}, uSoftGoo: {value: 0},
+            uGlyphs: {value: count}, uGlyphLayout: {value: new THREE.Vector4()},
+            uInkStyle: {value: 0}, uInkEnergy: {value: .5}, uLetterPoses: {value: poses},
+        };
+        sprite.userData.wordUniforms = uniforms;
+        sprite.userData.wordProfiles = profiles;
+        updateLabelInkLayout(sprite);
+        sprite.material.onBeforeCompile = shader => {
+            Object.assign(shader.uniforms, uniforms);
+            shader.fragmentShader = shader.fragmentShader.replace('#include <map_pars_fragment>', `
+                #include <map_pars_fragment>
+                uniform float uWordTime,uGoo,uSoftGoo,uGlyphs,uInkStyle,uInkEnergy;
+                uniform vec4 uGlyphLayout;
+                uniform vec4 uLetterPoses[${maxShaderGlyphs}];
+                #ifdef USE_MAP
+                vec3 sampleGlyph(vec2 p, float i) {
+                    if (i < 0. || i >= uGlyphs) return vec3(0.);
+                    vec4 pose = i < float(${maxShaderGlyphs}) ? uLetterPoses[int(i)] : vec4(0.);
+                    vec2 uv = vec2(p.x-i-.5,p.y-.5) - pose.xy;
+                    uv.y *= uGlyphLayout.w;
+                    float c = cos(pose.z), s = sin(pose.z);
+                    uv = mat2(c,s,-s,c)*uv;
+                    uv /= vec2(1.-pose.w*.6,1.+pose.w)*uGlyphLayout.zw;
+                    uv += .5;
+                    if (any(lessThan(uv,vec2(0.))) || any(greaterThanEqual(uv,vec2(1.)))) return vec3(0.);
+                    return texture2D(map,vec2((uv.x+i)/uGlyphs,uv.y)).rgb;
+                }
+                #endif
+            `).replace('#include <map_fragment>',`
+                #ifdef USE_MAP
+                    vec2 p=vec2(vMapUv.x*uGlyphLayout.x-uGlyphLayout.y,vMapUv.y);
+                    float column=floor(p.x);
+                    vec3 center=sampleGlyph(p,column);
+                    vec3 left=sampleGlyph(p,column-1.);
+                    vec3 right=sampleGlyph(p,column+1.);
+                    float a=max(center.r,max(left.r,right.r));
+                    if (uGoo > .001) {
+                        float c=mix(center.g,center.b,uSoftGoo);
+                        float l=mix(left.g,left.b,uSoftGoo);
+                        float r=mix(right.g,right.b,uSoftGoo);
+                        float field=1.-(1.-c)*(1.-l)*(1.-r);
+                        // A softer threshold at joins leaves the interior strokes readable.
+                        float overlap=c+l+r-max(c,max(l,r));
+                        float bridge=smoothstep(.06,.18,overlap);
+                        float edge=fwidth(field)*.48 + .012;
+                        float cutoff=mix(.47,.355,uGoo)-.08*bridge*uGoo;
+                        a=max(a,smoothstep(cutoff-edge,cutoff+edge,field));
+                    }
+                    if(uInkStyle > .5) {
+                        float shift=sin(uWordTime*1.6 + p.y*7.)*(.04+.18*uInkEnergy);
+                        vec2 shifted=p+vec2(shift,.02*uInkEnergy);
+                        float echo=sampleGlyph(shifted,floor(shifted.x)).r*(.22+.38*uInkEnergy);
+                        if(uInkStyle>1.5) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.78,1.),max(0.,echo-a));
+                        else diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.59,.76),max(0.,echo-a));
+                        a=max(a,echo);
+                    }
+                    diffuseColor.a*=a;
+                #endif
+            `);
+        };
+        sprite.material.customProgramCacheKey = () => 'reel-glyph-fields';
+    }
+
+    function animateLivingLabel(sprite) {
+        const {wordUniforms: uniforms, wordProfiles, jitter, emHeight} = sprite.userData;
+        if (!uniforms) return;
+        const clock = gsap.ticker.time;
+        const intensity = shell.reduced ? 0 : shell.wiggle || 0;
+        const style = {...(shell.letterMotion ?? letterMotionDefaults), intensity};
+        const spring = shell.reduced ? 0 : jitter;
+        wordProfiles.forEach((profile, i) => {
+            const pose = sampleLetter(profile, clock, style, spring);
+            uniforms.uLetterPoses.value[i].set(pose.x*.01,-pose.y*.01*emHeight,pose.rotation*Math.PI/180,pose.stretch);
+        });
+        uniforms.uWordTime.value = clock;
+        uniforms.uGoo.value = shell.goo && intensity ? Math.min(1, .43 + intensity*.72 + spring*.08) : 0;
+        uniforms.uSoftGoo.value = style.goo === 'Soft merge' ? 1 : .42;
+        uniforms.uInkStyle.value = shell.reduced ? 0 : ({echo:1, prism:2}[shell.motionStyle?.ink] ?? 0);
+        uniforms.uInkEnergy.value = shell.motionStyle?.energy ?? .5;
+    }
+
+    const tiltedCards = new Set();
+    const pileLabels = new Map(), pileCards = new Map();
+    let pileTweens = [];
+    let pileHover = null, openPile = null, beforePile = null;
+    const isPileView = () => Boolean(shell && isBeamsVideoLayout());
+
+    function stopPileTweens() {
+        pileTweens.forEach(tween => tween.stop());
+        pileTweens = [];
+    }
+
+    function tweenPile(target, values, duration, delay = 0, ease = 'cubicInOut') {
+        if (!duration) {
+            Object.assign(target, values);
+            return;
+        }
+        pileTweens.push(motion.tween(target, values, {
+            durationMs: duration, delayMs: delay, ease,
+        }));
+    }
+
+    function syncPocketBack(label, x, y, z, width, height, opacity, duration, delay) {
+        const visible = shell.pileStyle.pileTheme === 'folder';
+        let back = label.userData.folderBack;
+        if (!back && !visible) return;
+        if (!back) {
+            back = new THREE.Sprite(new THREE.SpriteMaterial({transparent: true, depthTest: false, depthWrite: false}));
+            back.renderOrder = -1;
+            back.position.set(x, y + height * .025, z);
+            back.material.opacity = opacity;
+            back.userData.pocketOwner = label;
+            label.userData.folderBack = back;
+            scene.add(back);
+        }
+        const key = label.userData.pocket + ':' + labelTextSize;
+        if (visible && back.userData.pocket !== key) {
+            back.material.map?.dispose();
+            back.material.map = createPocketTexture(label.userData, true);
+            back.material.needsUpdate = true;
+            back.userData.pocket = key;
+        }
+        back.visible = visible;
+        gsap.killTweensOf(back.scale);
+        back.scale.set(width, height * .88, 1);
+        tweenPile(back.position, {x, y: y + height * .025, z}, duration);
+        tweenPile(back.material, {opacity}, duration * .62, delay);
+    }
+
+    function showPiles({ animate = true, restore = null, refit = true } = {}) {
+        if (!isPileView()) return;
+        stopPileTweens();
+        const duration = animate && !shell.reduced ? shell.layoutSeconds * 1000 : 0;
+        const s = settingsForView();
+        const w = meshHalfWidth * 2 * s.thumbnailScale;
+        const h = meshHalfHeight * 2 * s.thumbnailScale;
+        const options = layoutOptionsFor('video', s);
+        options.columns = 3;
+        if (!shell.mobileBeam) options.columnsByCode = {E:4};
+        options.horizontalSpacing += 9;
+        options.verticalSpacing += 10;
+        options.codes = [...new Set(filteredLabels.map(label => label.categoryCode))]
+            .sort((a, b) => 'BEAMS'.indexOf(a) - 'BEAMS'.indexOf(b));
+        options.stacks = undefined;
+        options.itemSizes = new Map(labelSprites.map(sprite => {
+            const size = layoutSizeForObject(sprite);
+            return [sprite.userData.id, { width: Math.max(size.width, w * 2.25), height: h * 1.48 }];
+        }));
+        const plan = layoutBeams(filteredLabels, options);
+        const bounds = [];
+        for (const item of plan.items) {
+            const label = pileLabels.get(item.id);
+            if (!label) continue;
+            const x = item.left + item.cellWidth / 2;
+            const y = item.position.y;
+            const width = Math.min(item.cellWidth * .94, w * 2.19);
+            label.userData.pileHome = {x, y, z: 1.6};
+            const tag = (shell.pileStyle ?? pileLookDefaults).pileTheme !== 'folder';
+            label.scale.set(width, h * (tag ? .25 : .44), 1);
+            label.userData.baseScale.copy(label.scale);
+            label.userData.fitHalfWidth = width / 2;
+            label.userData.fitHalfHeight = label.scale.y / 2;
+            label.userData.layoutFitHalfWidth = width / 2;
+            label.userData.layoutFitHalfHeight = label.scale.y / 2;
+            if (!duration || !label.userData.pilePlaced) label.position.set(x, y - h * .35, 1.6);
+            label.userData.pilePlaced = true;
+            bounds.push({...label.userData.pileHome, halfWidth: item.cellWidth / 2, halfHeight: h * .77});
+        }
+        renderBeamsHeaders(plan.headers);
+        if (duration) fadeBeamsHeadersIn({ delay: 0, duration: Math.min(170, duration) });
+        else beamsHeaderSprites.forEach(sprite => {sprite.material.opacity = 1;});
+        pileViewTransform(duration);
+        if (refit && bounds.length) {
+            if (openPile) {
+                fitOpenPile(duration);
+            } else {
+                fitCameraToPositions(bounds.concat(beamsHeaderSprites.map(sprite => ({
+                    x: sprite.position.x, y: sprite.position.y, z: 0,
+                    halfWidth: sprite.userData.fitHalfWidth, halfHeight: sprite.userData.fitHalfHeight,
+                }))), { animate: Boolean(duration), duration });
+            }
+        }
+        if (restore) {
+            stopCameraTweens();
+            const pose = normalizeCameraPose(restore);
+            if (pose) {
+                tweenPile(camera.position, pose.position, duration);
+                tweenPile(controls.target, pose.target, duration);
+            }
+        }
+        applyControlPolicy('video');
+        sortActiveObjects();
+        renderer.domElement.dataset.piles = String(pileLabels.size);
+    }
+
+    let expandedBounds = [];
+    function pileViewTransform(duration, closing = false) {
+        stopPileTweens();
+        const focus = openPile && pileLabels.get(openPile)?.userData.pileHome;
+        for (const [id, cards] of pileCards) {
+            const label = pileLabels.get(id);
+            if (!label?.userData.pileHome) continue;
+            const home = label.userData.pileHome;
+            const expanded = openPile === id;
+            delete label.userData.newToFilter;
+            const recede = Boolean(openPile && !expanded);
+            const wasExpanded = label.userData.expanded;
+            label.userData.expanded = expanded;
+            const sizes = cards.map(layoutSizeForObject);
+            const height = 2 * meshHalfHeight * settingsForView().thumbnailScale;
+            const dx = recede && focus ? (home.x - focus.x) * .12 : 0;
+            const dy = recede && focus ? (home.y - focus.y) * .12 : 0;
+            const pocketOpacity = expanded ? 0 : recede ? .12 : 1;
+            const fadeDelay = closing ? duration * (wasExpanded ? .12 : .35) : 0;
+            syncPocketBack(label, home.x + dx, home.y + dy, recede ? -43 : -2,
+                label.scale.x, height, pocketOpacity, duration, fadeDelay);
+            const gap = settingsForView().beamsWithinGridGap;
+            const grid = expanded
+                ? spreadGrid(sizes, Math.min(cards.length, innerWidth < 720 ? 3 : 5), gap)
+                : [];
+            if (expanded) expandedBounds = [];
+            cards.forEach((card, i) => {
+                card.userData.fanTween?.kill();
+                card.userData.fanRoll?.kill();
+                const isNew = card.userData.newToFilter;
+                delete card.userData.newToFilter;
+                const size = sizes[i];
+                const fan = pileHover === id ? shell.pileSpread : 1;
+                const offset = folderCardPose(card.userData.instanceId, i, size, fan, shell.pileStyle);
+                const x = home.x + (expanded ? grid[i].x : offset.x) + dx;
+                const y = home.y + (expanded ? grid[i].y : offset.y) + dy;
+                const z = expanded ? 1 : Math.min(i, 12) * .09 - (recede ? 41 : 0);
+                if (expanded) {
+                    expandedBounds.push({x, y, z, halfWidth: size.width / 2, halfHeight: size.height / 2});
+                }
+                const visible = expanded || i >= cards.length - 4;
+                const isLeaving = card.visible && !visible;
+                card.visible = visible || (isLeaving && Boolean(duration));
+                if (!visible && !isLeaving) {
+                    card.material.opacity = 0;
+                    card.position.set(x, y, z);
+                    return;
+                }
+                const centerDelay = expanded && duration
+                    ? (Math.min(4, Math.hypot(grid[i].x / size.width, grid[i].y / size.height))
+                        + stableUnit(card.userData.instanceId, 79) * .32) * shell.pileStyle.pileStagger * 1000
+                    : 0;
+                tweenPile(card.position, {x, y, z}, isNew ? 0 : duration, centerDelay);
+                const roll = expanded ? 0 : offset.rotation;
+                tweenPile(card.userData, {pileRotation:roll}, duration, centerDelay);
+                if (isLeaving && duration) {
+                    pileTweens.push(motion.tween(card.material, {opacity: 0}, {
+                        durationMs: duration * 0.48, ease: MOTION.fadeEase,
+                        onComplete: () => {card.visible = false;},
+                    }));
+                } else {
+                    tweenPile(card.material, {opacity: visible ? (recede ? .12 : 1) : 0}, duration * .59, !wasExpanded ? fadeDelay : 0);
+                }
+            });
+            label.visible = true;
+            tweenPile(label.material, {opacity: pocketOpacity}, duration * .62, fadeDelay);
+            tweenPile(label.position, {
+                x: home.x + dx, y: home.y + dy - height * .37, z: recede ? -39 : 1.6,
+            }, duration);
+        }
+        for (const sprite of beamsHeaderSprites) {
+            tweenPile(sprite.material, {opacity: openPile ? .10 : 1}, duration * .54, closing ? duration * .42 : 0);
+        }
+    }
+
+    function fitOpenPile(duration) {
+        fitCameraToPositions(expandedBounds, {
+            animate: Boolean(duration), duration, easing: MOTION.focusEase,
+            toolbarSpace: innerWidth <= 720 ? 162 : 150,
+        });
+    }
+
+    function togglePile(id) {
+        if (!isPileView() || (id && !pileCards.has(id))) return false;
+        const next = id === openPile ? null : id;
+        if (next === openPile) return false;
+        const duration = shell.reduced ? 0 : shell.pileStyle.pileSeconds * 1000;
+        shell.pickAfter = performance.now() + duration;
+        setHighlightedMesh(null);
+        if (next) {
+            beforePile = { camera: snapshotCameraForFocus(), panBounds };
+            openPile = next;
+            stopViewTweens();
+            pileHover = null;
+            pileViewTransform(duration);
+            fitOpenPile(duration);
+            renderer.domElement.dataset.expandedPile = next;
+        } else {
+            openPile = null;
+            stopViewTweens();
+            pileHover = null;
+            pileViewTransform(duration, true);
+            if (beforePile) {
+                panBounds = beforePile.panBounds;
+                keepCameraInBounds = false;
+                restoreCameraFromFocusSnapshot(beforePile.camera, {animate: Boolean(duration), duration});
+            }
+            delete renderer.domElement.dataset.expandedPile;
+            beforePile = null;
+        }
+        sortActiveObjects();
+        shell.onPile(openPile);
+        return true;
+    }
+
+    const retiringObjects = new Map();
+
+    function detachObject(object) {
+        scene.remove(object);
+        if (object.isSprite) {
+            object.material.map?.dispose();
+            const back = object.userData.folderBack;
+            if (back) {
+                scene.remove(back);
+                back.material.map?.dispose();
+                back.material.dispose();
+            }
+        } else disposeColorizeOverlay(object);
+        tiltedCards.delete(object);
+        object.material.dispose();
+    }
+
+    function reclaimObject(key) {
+        const departure = retiringObjects.get(key);
+        if (!departure) return null;
+        retiringObjects.delete(key);
+        departure.scale.kill();
+        departure.fade.kill();
+        const object = departure.object;
+        delete object.userData.reelRetiring;
+        return object;
+    }
+
+    function clearRetiringObjects() {
+        for (const key of retiringObjects.keys()) detachObject(reclaimObject(key));
+    }
+
+    function retireObject(object) {
+        if (!object.visible || object.material.opacity < .01) return detachObject(object);
+        const key = objectLayoutId(object);
+        object.userData.reelRetiring = true;
+        const back = object.userData.folderBack;
+        const seconds = shell.motionStyle?.retire ?? .4;
+        retiringObjects.set(key, {
+            object,
+            scale: gsap.to(object.scale, {x: 0, y: 0, z: 0, duration: seconds, ease: 'power2.inOut'}),
+            fade: gsap.to([object.material, ...(back ? [back.material] : [])], {
+                opacity: 0, duration: seconds, ease: 'power2.out', onComplete: () => {
+                    retiringObjects.delete(key);
+                    detachObject(object);
+                },
+            }),
+        });
+        if (back) gsap.to(back.scale, {x: 0, y: 0, duration: seconds, ease: 'power2.inOut'});
+    }
+
+    function reconcileFilter() {
+        const labelsUsed = isBeamsVideoLayout() || representationUsesLabelNodes(viewState.representation);
+        const rows = labelsUsed ? filteredLabels : [];
+        const placements = !labelsUsed || isBeamsVideoLayout() ? videoPlacements() : [];
+        const byId = new Map(activeObjects().map(object => [objectLayoutId(object), object]));
+        const reuse = (id) => {
+            const object = byId.get(id) ?? reclaimObject(id);
+            byId.delete(id);
+            if (object) gsap.to(object.material, {opacity: 1, duration: .24, overwrite: 'auto'});
+            return object;
+        };
+        const retainedLabels = rows.map(row => reuse(row.id));
+        const retainedClips = placements.map(({video, instanceId}) => reuse(instanceId ?? video.id));
+        for (const object of byId.values()) retireObject(object);
+        labelSprites = retainedLabels.filter(Boolean);
+        videoMeshes = retainedClips.filter(Boolean);
+        for (const label of labelSprites) {
+            if (isPileView()) pileLabels.set(label.userData.id, label);
+        }
+        for (const card of videoMeshes) {
+            const id = card.userData.pile;
+            if (id) {
+                if (!pileCards.has(id)) pileCards.set(id, []);
+                pileCards.get(id).push(card);
+            }
+        }
+        const countLabels = labelSprites.length, countClips = videoMeshes.length;
+        createLabelSprites(rows.filter((_, index) => !retainedLabels[index]));
+        createVideoMeshes(placements.filter((_, index) => !retainedClips[index]));
+        for (const object of [...labelSprites.slice(countLabels), ...videoMeshes.slice(countClips)]) {
+            object.userData.newToFilter = true;
+            object.material.opacity = 0;
+        }
+    }
+
+    let noteFade;
+    function fadeSavedView() {
+        noteFade?.kill();
+        canvasContainer.querySelector('.saved-view-fade')?.remove();
+        const frame = document.createElement('canvas');
+        const scale = Math.min(1,1000/innerWidth);
+        frame.width = Math.round(innerWidth*scale);
+        frame.height = Math.round(innerHeight*scale);
+        frame.className = 'saved-view-fade';
+        frame.setAttribute('aria-hidden','true');
+        renderer.render(scene,camera);
+        frame.getContext('2d').drawImage(renderer.domElement,0,0,frame.width,frame.height);
+        canvasContainer.append(frame);
+        noteFade = gsap.to(frame,{opacity:0,duration:.42,ease:'power2.out',onComplete:()=>frame.remove()});
+    }
+
+    // The public shell drives this same scene. Legacy site/index.html keeps its
+    // original control listeners for regression checks and the guided tour.
+    if (shell) {
+        mouse.set(2, 2);
+        let selectionKey;
+        return ensureExplorerData().then(async () => {
+            await startApplication('free');
+            document.addEventListener('visibilitychange', () => motion.resetClock());
+            controls.addEventListener('start', () => {
+                stopCameraTweens();
+                cameraGesture = true;
+                keepCameraInBounds = true;
+                panKeyboardUntil = 0;
+                shell.onDirty(true);
+            });
+            controls.addEventListener('end', () => {
+                cameraGesture = false;
+            });
+            renderer.domElement.addEventListener('webglcontextlost', () => shell.onContext(true));
+            renderer.domElement.addEventListener('webglcontextrestored', () => shell.onContext(false));
+            const archive = {
+                videos, labels, taxonomy: beamsTaxonomy, edges: similarityEdgesByRepresentation,
+                axes: pixelFeatureNames,
+            };
+            const archiveFeatures = pixelFeaturesById;
+            return {
+                ...archive,
+                switchCollection(collection) {
+                    clearRetiringObjects();
+                    if (localAxisStorage) {
+                        for (const record of videos) {
+                            thumbnails.get(record.id)?.dispose();
+                            thumbnails.delete(record.id);
+                            THREE.Cache.remove(`image:${record.thumbnailPath}`);
+                        }
+                    }
+                    const next = collection ?? archive;
+                    const axisValues = new Map();
+                    localAxisStorage = collection ? {
+                        getItem: (key) => axisValues.get(key),
+                        setItem: (key, value) => axisValues.set(key, value),
+                        removeItem: (key) => axisValues.delete(key),
+                    } : null;
+                    videos = next.videos;
+                    labels = next.labels;
+                    beamsTaxonomy = next.taxonomy;
+                    similarityEdgesByRepresentation = next.edges;
+                    pixelFeatureNames = next.axes;
+                    pixelFeaturesById = collection
+                        ? new Map(videos.map(({id, pixelFeatures}) => [id, pixelFeatures]))
+                        : archiveFeatures;
+                    selectionKey = undefined;
+                    stopViewTweens();
+                    return { videos, labels, taxonomy: beamsTaxonomy, edges: similarityEdgesByRepresentation,
+                        axes: pixelFeatureNames, local: Boolean(collection) };
+                },
+                getAxes: () => readPixelXyAxes(localAxisStorage ?? getBrowserStorage(), pixelFeatureNames),
+                setPresentation({minZoom = 10,maxZoom = 1500,language,xyLabels,xyInset,xyBottom,mobileBeam,links,pileStyle,motionStyle}) {
+                    zoomPercentageInput.min = String(minZoom);
+                    zoomPercentageInput.max = String(maxZoom);
+                    applyViewZoomBounds();
+                    const next = JSON.stringify([language,xyLabels,xyInset,xyBottom,mobileBeam,
+                        pileStyle?.pileTheme, pileStyle?.folderColor, pileStyle?.folderReveal]);
+                    if (next !== shell.presentationKey) {
+                        shell.presentationKey = next;
+                        shell.presentationChanged = true;
+                    }
+                    Object.assign(shell,{language,xyLabels,xyInset,xyBottom,mobileBeam,links,motionStyle, pileStyle: pileStyle ?? pileLookDefaults});
+                },
+                exportKnobs() {
+                    return {views:structuredClone(viewSettingsByKey),camera:{panStep:Number(panStepInput.value),crosshair:crosshairEnabled},
+                        axes:readPixelXyAxes(localAxisStorage ?? getBrowserStorage(),pixelFeatureNames)};
+                },
+                resetKnobs() {
+                    const store = getBrowserStorage();
+                    try {
+                        store?.removeItem(VIEW_SETTINGS_STORAGE_KEY);
+                        (localAxisStorage ?? store)?.removeItem('ui.pixelXyAxes');
+                    } catch {}
+                    initializeViewSettings();
+                    panStepInput.value = panStepInput.defaultValue;
+                    setCrosshairPreference(store,false);
+                    setCrosshairEnabled(false);
+                    shell.onCrosshair(false);
+                    transformView(viewState.layout,{animate:false});
+                    shell.onDirty(false);
+                },
+                show(active) {
+                    const entering = active && !shell.active;
+                    if (active !== shell.active) motion.resetClock();
+                    shell.active = active;
+                    if (entering && !shell.entered) {
+                        shell.entered = true;
+                        approachView(.58);
+                    }
+                    if (!active) {
+                        cameraGesture = false;
+                        keepCameraInBounds = false;
+                        mouse.set(2, 2);
+                        setHighlightedMesh(null);
+                        clearHoverVideoPreview();
+                    }
+                    controls.enabled = active;
+                },
+                update([representation, layout], ids, axes, reduced, seconds, restore, beam) {
+                    shell.reduced = reduced;
+                    shell.layoutSeconds = seconds;
+                    shell.pileSpread ??= 1.85;
+                    const kind = representation === 'video-pixel' ? 'video' : representation;
+                    const key = JSON.stringify([kind, ids, beam]);
+                    const replace = selectionKey !== key;
+                    const axesChanged = axes && JSON.stringify(axes) !== JSON.stringify(
+                        readPixelXyAxes(localAxisStorage ?? getBrowserStorage(), pixelFeatureNames));
+                    if (axesChanged) writePixelXyAxes(axes, localAxisStorage ?? getBrowserStorage(), pixelFeatureNames);
+                    const presentationChanged = shell.presentationChanged;
+                    shell.presentationChanged = false;
+                    if (!replace && !axesChanged && viewState.representation === representation && viewState.layout === layout && !restore
+                        && !(presentationChanged && (layout === 'xy-axis' || representation === 'beams'))) return;
+                    if (restore && !reduced && shell.active) fadeSavedView();
+                    stopViewTweens();
+                    setHighlightedMesh(null);
+                    const filterMotion = selectionKey && replace && shell.active && !reduced && !restore
+                        && representation === viewState.representation && layout === viewState.layout;
+                    const newView = representation !== viewState.representation || layout !== viewState.layout;
+                    if (replace) {
+                        const wanted = new Set(ids.videos), words = new Set(ids.labels);
+                        shell.fitEmbeddingCloud = kind === 'label' ? words.size < labels.length : wanted.size < videos.length;
+                        filteredVideos = videos.filter(v => wanted.has(v.id));
+                        filteredLabels = labels.filter(l => words.has(l.id)
+                            && (representation !== 'beams' || ((!beam || l.categoryCode === beam)
+                                && l.matchingVideoIds.some(id => wanted.has(id)))));
+                        viewState = createViewState({representation, layout});
+                        syncActiveViewSettings();
+                        if (filterMotion && !openPile) {
+                            stopPileTweens();
+                            pileCards.clear();
+                            pileLabels.clear();
+                            reconcileFilter();
+                        } else {
+                            clearRetiringObjects();
+                            renderActiveNodes();
+                        }
+                    } else if (viewState.representation !== representation) {
+                        viewState = createViewState({representation, layout});
+                        syncActiveViewSettings();
+                    }
+                    selectionKey = key;
+                    shell.filterMotion = Boolean(filterMotion);
+                    if (filterMotion) shell.pickAfter = performance.now() + 480;
+                    const animate = (!replace || filterMotion) && !reduced && !restore;
+                    transformView(layout, {animate, fitAnimate: animate, duration: Math.max(filterMotion ? 480 : 0, seconds * 1000)});
+                    shell.filterMotion = false;
+                    if (restore) setCameraPose(restore);
+                    else if (newView) approachView(animate ? seconds + .08 : .21);
+                    shell.onDirty(Boolean(restore));
+                    renderer.domElement.dataset.layout = layout;
+                    renderer.domElement.dataset.space = representation;
+                    renderer.domElement.dataset.nodes = String(activeObjects().length);
+                },
+                similarityThreshold(space) {
+                    const layout = viewState.representation === space ? viewState.layout : '3d';
+                    return settingsForView(space, layout).similarityThreshold;
+                },
+                getKnobs() { return {...settingsForView(), panStep: Number(panStepInput.value),
+                    zoom: Number(zoomPercentageInput.value), crosshair: crosshairEnabled}; },
+                tune(name, value) {
+                    if (name === 'panStep') return void (panStepInput.value = String(value));
+                    if (name === 'zoom') { setZoomPercentage(value); shell.onDirty(true); return; }
+                    if (name === 'crosshair') {
+                        setCrosshairPreference(getBrowserStorage(), value);
+                        setCrosshairEnabled(value);
+                        shell.onCrosshair(value);
+                        return;
+                    }
+                    updateActiveViewSetting(name, value);
+                    if (name.startsWith('similarity')) {
+                        if (highlightedMesh) applyLabelHoverState(highlightedMesh);
+                    } else transformView(viewState.layout, {animate: false, fitAnimate: false});
+                },
+                quality(pixelLimit) {
+                    if (shell.pixelLimit === pixelLimit) return;
+                    shell.pixelLimit = pixelLimit;
+                    resizeRenderer();
+                },
+                openPile: togglePile,
+                holdRecord(kind, id) {
+                    const object = pickableObjects().find(candidate =>
+                        candidate.userData.kind === kind && candidate.userData.id === id);
+                    if (!object) return null;
+                    const rect = recordFlight(object);
+                    if (!rect || rect.left >= innerWidth || rect.top >= innerHeight
+                        || rect.left + rect.width <= 0 || rect.top + rect.height <= 0) return null;
+                    const material = object.material;
+                    const wasVisible = material.visible;
+                    material.visible = false;
+                    shell.returningRecord = true;
+                    shell.heldRecord = object;
+                    controls.enabled = false;
+                    return {
+                        rect,
+                        release() {
+                            material.visible = wasVisible;
+                            // Paint the restored tile before removing the overlaid frame.
+                            renderer.render(scene, camera);
+                            motion.resetClock();
+                            shell.returningRecord = false;
+                            shell.heldRecord = null;
+                            controls.enabled = shell.active;
+                        },
+                    };
+                },
+
+                playback(orbit, muted, speed, tint, wiggle, goo, spread, labelColors, letterMotion) {
+                    shell.letterMotion = letterMotion;
+                    shell.pileSpread = spread;
+                    shell.goo = goo;
+                    shell.wiggle = wiggle;
+                    shell.muted = muted;
+                    if (hoverPreviewVideo) hoverPreviewVideo.muted = muted;
+                    controls.autoRotateSpeed = speed;
+                    autoRotateToggle.checked = orbit;
+                    applyControlPolicy(viewState.layout);
+                    if (colorizeMode !== (tint || 'off')) applyColorizeMode(tint || 'off');
+                    const sourceByVideo = tint === 'source' ? new Map(videos.map(({id, source}) => [id, source])) : null;
+                    for (const sprite of labelSprites) {
+                        const record = sprite.userData;
+                        const sources = sourceByVideo
+                            ? new Set(record.matchingVideoIds.map(id => sourceByVideo.get(id)))
+                            : new Set();
+
+                        const sourceFill = sources.size === 1
+                            ? COLORIZE_SOURCE_FILLS[[...sources][0]] : '#ffffff';
+                        const color = isPileView() ? '#ffffff'
+                            : tint === 'source' ? sourceFill
+                            : tint === 'category' || labelColors ? getCategoryColor(record.categoryCode) : '#ffffff';
+                        sprite.material.color.set(color);
+                    }
+                },
+                pose() {
+                    syncNavigationZoom();
+                    // GSAP decorates animated vectors with circular _gsap references.
+                    return normalizeCameraPose({position: camera.position, target: controls.target,
+                        zoomPercentage: Number(zoomPercentageInput.value)});
+                },
+                fit(animate) { fitView({animate}); shell.onDirty(false); },
+                pan(direction) { panCamera(direction); shell.onDirty(true); },
+                zoom(amount) {
+                    stopCameraTweens();
+                    setZoomPercentage(Number(zoomPercentageInput.value) * amount, !shell.reduced);
+                    shell.onDirty(true);
+                },
+            };
+        });
+    }
+}

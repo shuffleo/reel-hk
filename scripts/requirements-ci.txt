@@ -7,3 +7,5 @@ scipy>=1.11,<2
 pillow>=9.0.0
 scikit-learn==1.6.1
 umap-learn==0.5.7
+-r requirements-lab.txt
+httpx==0.28.1

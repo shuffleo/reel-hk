@@ -1,3 +1,0 @@
-Vendored MIT colindmg/r3f-experimental-carousel (experiments 4 and 6).
-Stage background darkened to #121212. Overlay text kept readable.
-Upstream: https://github.com/colindmg/r3f-experimental-carousel

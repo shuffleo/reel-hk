@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import tempfile
@@ -12,7 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_pixel_projection import CURATED_AXES, build_pixel_artifacts  # noqa: E402
+from build_pixel_projection import (  # noqa: E402
+    CURATED_AXES, build_pixel_artifacts, refresh_pixel_manifest,
+)
 
 
 @unittest.skipUnless(
@@ -20,6 +23,35 @@ from build_pixel_projection import CURATED_AXES, build_pixel_artifacts  # noqa: 
     "imageplot features required",
 )
 class PixelProjectionTests(unittest.TestCase):
+    def test_pixel_manifest_refresh_preserves_other_spaces(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = root / "site/assets/data"
+            data.mkdir(parents=True)
+            features = root / "data/analysis/imageplot-features.v1.json"
+            features.parent.mkdir(parents=True)
+            features.write_bytes(b"new features")
+            (data / features.name).write_bytes(b"public features")
+            paths = {key: data / f"{key}.json" for key in ("projection", "projection3d", "edges")}
+            for path in paths.values():
+                path.write_bytes(path.name.encode())
+            manifest = data / "index-manifest.json"
+            manifest.write_text(json.dumps({
+                "artifacts": {"labelEdges": {"sha256": "unchanged"}},
+                "projections": {},
+                "sourceManifests": {"video": "unchanged"},
+            }))
+
+            refresh_pixel_manifest(root, paths)
+
+            updated = json.loads(manifest.read_text())
+            source_hash = hashlib.sha256(features.read_bytes()).hexdigest()
+            self.assertEqual(updated["sourceManifests"], {"video": "unchanged", "videoPixel": source_hash})
+            self.assertEqual(updated["artifacts"]["labelEdges"], {"sha256": "unchanged"})
+            for spec in (updated["artifacts"]["videoPixelEdges"], *updated["projections"].values()):
+                self.assertEqual(spec["sourceManifestSha256"], source_hash)
+                self.assertEqual(spec["sha256"], hashlib.sha256((root / "site" / spec["path"]).read_bytes()).hexdigest())
+
     def test_committed_pixel_artifacts_match_video_ids(self) -> None:
         projection = json.loads(
             (ROOT / "site/assets/data/projections/video-pixel-2d-v1.json").read_text(
