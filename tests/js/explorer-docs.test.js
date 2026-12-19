@@ -192,7 +192,7 @@ test('legacy guide, runbook and boot contracts cover A–H invariants', () => {
   assert.match(dataSchema, /ui\.uiKitExperiment/);
   assert.match(dataSchema, /ui\.videoScope/);
   assert.match(dataSchema, /0\.2×–2\.5×/);
-  assert.match(dataSchema, /@vfx-js\/core/);
+  assert.match(dataSchema, /stores `floaters` in `ui\.uiKitExperiment`/);
   assert.match(legacyGuide, /minDistance = fitDistance \/ 15/);
   assert.match(legacyGuide, /CLOSEST VIDEO or CLOSEST LABEL/);
   assert.match(legacyGuide, /depthTest = false/);

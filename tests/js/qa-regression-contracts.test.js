@@ -83,15 +83,11 @@ test('high-risk Fit and Pixel rebuild contracts stay on frozen extents and temp 
   );
 });
 
-test('UI Kit experiment bar ids are locked in the shell', () => {
-  const registry = readFileSync(join(root, 'site/assets/js/ui-kit/registry.js'), 'utf8');
-  assert.match(html, /id="ui-kit-experiment-bar"/);
+test('UI Kit keeps the Floaters topbar and notes hooks', () => {
   assert.match(html, /id="view-controls"[\s\S]*id="ui-kit-experiment-bar"/);
   assert.match(html, /id="ui-kit-lane-floaters"/);
-  assert.match(html, /id="ui-kit-stage"/);
   assert.match(html, /id="ui-kit-notes"/);
-  assert.match(main, /function unmountUiKitExperiment/);
-  assert.match(registry, /ui\.uiKitExperiment/);
+  assert.match(main, /uiKitSession\?\.hide\(\)/);
 });
 
 test('new layout IDs keep radio order, topbar locale, and locked BEAMS within-gap', () => {

@@ -246,14 +246,9 @@ Design settings are stored per canonical space/layout view under
 `1.00×` in 3D, `0.70×` in Grid, and `0.85×` in Scatter; Pixel defaults are
 `1.00×` in 3D, `1.00×` in Grid, and `0.50×` in Scatter (scatter spread `20×`);
 Pixel XY Axis thumbs default to `0.20×`. Axis pair is `ui.pixelXyAxes`.
-UI Kit last experiment is `ui.uiKitExperiment`. Focus HUD video-scope choice
-is `ui.videoScope` (Waveform / RGB Parade / Vectorscope / Histogram; default
-waveform). Named UI Kit lanes (except Floaters) load vendored static islands
-from `site/assets/experiments/` in an iframe. Infinite / Waves / Kinetic /
-Chrome / Voxels are Codrops tutorial builds (MIT or Codrops-MIT); Bloom /
-Sort / Figma vendor `@vfx-js/core` + `@vfx-js/effects`. Rapier WASM ships
-inside the Voxels island only. Taste Labs footer is recreated from observation
-and is not their bundle.
+When UI Kit opens, it stores `floaters` in `ui.uiKitExperiment`, replacing any
+previously saved demo lane. Focus HUD video-scope choice is `ui.videoScope`
+(Waveform / RGB Parade / Vectorscope / Histogram; default waveform).
 Text uses label size `6–96px`, default `24px` in 3D/Scatter and `32px` in
 Grid. Grid gap is `4–96` (default `4`). BEAMS Keyword defaults are label `40`,
 title `34`, inter-grid `16`, within-grid `4`; BEAMS Video defaults are thumb

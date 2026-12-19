@@ -4,7 +4,7 @@
 
 An exploratory artefact from the 20 July 2025 Réel 香港：油麻地 AI 遊 walking tour and workshop. It places 140 Recraft + Kling videos and 60 Human-captured participant videos in a joint Three.js image latent space using CLIP embeddings and t-SNE coordinates.
 
-The site provides four explicit coordinate spaces: Video Embedding, Pixel Information, Text Embedding, and BEAMS. Their coordinates and cosine scores remain separate and are not cross-comparable. **Analysis** is a layout of Pixel Information, not a fifth space. **UI Kit** is a fifth space with a compact experiment topbar (Floaters is an empty `#121212` canvas; named lanes are isolated prototypes). Morph/Fade stress tests leave UI Kit and land on Video Embedding.
+The site provides four explicit coordinate spaces: Video Embedding, Pixel Information, Text Embedding, and BEAMS. Their coordinates and cosine scores remain separate and are not cross-comparable. **Analysis** is a layout of Pixel Information, not a fifth space. **UI Kit** is a separate, non-coordinate space with an empty `#121212` Floaters canvas.
 
 Still-frame Image Features analysis is inspired by Lev Manovich’s Cultural Analytics work and the ImagePlot still-image browser (v2.2). ImagePlot is a methodological reference only: its formulas were independently reimplemented for this repository’s committed thumbnails. ImagePlot itself is a still-image tool, not a video/text backend, and its UI was not copied.
 
@@ -18,7 +18,7 @@ Use Node 22.12+ and Python 3.12. From the repository root run `npm ci`, `npm run
 - [Investigation and findings](investigation.md)
 - [Offline machine labels](analysis-runbook.md)
 
-The Lenso shell in `app/` mounts the same Three scene, camera, data validators and layout driver as the original site. The current visitor UI uses Video embeddings, Colour data and Labels. BEAMS appears under Video. Pixel analysis, developer experiments and the old guided tour remain accessible through the original entry during migration. That entry is kept for comparison and regression testing.
+The Lenso shell in `app/` mounts the same Three scene, camera, data validators and layout driver as the original site. The current visitor UI uses Video embeddings, Colour data and Labels. BEAMS appears under Video. Pixel analysis, the Floaters UI Kit and the old guided tour remain accessible through the original entry during migration. That entry is kept for comparison and regression testing.
 
 ## Original explorer experience
 
@@ -31,12 +31,9 @@ The Lenso shell in `app/` mounts the same Three scene, camera, data validators a
   Observable Plot grid
   (pinned `@observablehq/plot@0.6.17`; see
   [Plot getting started](https://observablehq.com/plot/getting-started))
-- UI Kit experiment bar: Floaters (empty), Infinite, Chrome, Voxels, Waves,
-  Kinetic, Bloom, Sort, Figma. Last lane in `ui.uiKitExperiment`. The bar sits
-  inside the Space topbar under an Experiment label. Named lanes (except
-  Floaters) mount vendored Codrops / VFX-JS islands from
-  `site/assets/experiments/` in an iframe. Infinite / Waves / Kinetic can Morph
-  or Fade onto Video Embedding 3D or 2D Scatter.
+- The UI Kit experiment bar sits inside the Space topbar and shows only
+  Floaters. Opening UI Kit replaces any old `ui.uiKitExperiment` choice with
+  `floaters`. Select Video Embedding in Space to return to the archive.
 - BEAMS Keyword and Video layouts (taxonomy grids; thumbs under keywords)
 - Orbit and direct mouse navigation (disabled on Analysis)
 - True separately reduced 2D Video, Pixel, and Text projections when selected

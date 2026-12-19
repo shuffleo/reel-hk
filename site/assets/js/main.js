@@ -268,8 +268,6 @@ export function mountExplorer(shell = null) {
     let hoverDetailPreviewTile = null;
     let hoverDetailPreviewVideo = null;
     let uiKitSession = null;
-    let uiKitShellActive = false;
-    let uiKitStageOffsetObserver = null;
 
     // DOM Elements
     const preloader = document.getElementById('preloader-modal');
@@ -277,8 +275,6 @@ export function mountExplorer(shell = null) {
     const guidedTourButton = document.getElementById('guided-tour-button');
     const uiKitButton = document.getElementById('ui-kit-button');
     const uiKitExperimentBar = document.getElementById('ui-kit-experiment-bar');
-    const uiKitStressActions = document.getElementById('ui-kit-stress-actions');
-    const uiKitStage = document.getElementById('ui-kit-stage');
     const uiKitNotes = document.getElementById('ui-kit-notes');
     const loadingBarContainer = document.getElementById('loading-bar-container');
     const loadingBarFill = document.getElementById('loading-bar-fill');
@@ -2255,118 +2251,24 @@ export function mountExplorer(shell = null) {
             if (beamsSettingsGroup) beamsSettingsGroup.hidden = true;
         }
         syncAnalysisLocaleCluster();
-        syncUiKitExperimentShell();
+        syncUiKitExperimentShell(isUiKit);
     }
 
-    function getUiKitContext() {
-        return {
-            scene,
-            camera,
-            renderer,
-            videos: filteredVideos.length ? filteredVideos : videos,
-            THREE,
-            gsap: globalThis.gsap,
-            motion,
-            stage: uiKitStage,
-            notes: uiKitNotes,
-        };
-    }
-
-    function ensureUiKitSession() {
-        if (uiKitSession) return uiKitSession;
-        uiKitSession = createUiKitController({
-            barEl: uiKitExperimentBar,
-            stressEl: uiKitStressActions,
-            stageEl: uiKitStage,
-            notesEl: uiKitNotes,
-            getContext: getUiKitContext,
-            onLeaveToVideo: (action) => {
-                void leaveUiKitToVideoEmbedding(action);
-            },
-            onBarLayout: syncUiKitStageOffset,
-            storage: getBrowserStorage(),
-        });
-        return uiKitSession;
-    }
-
-    async function unmountUiKitExperiment() {
-        if (!uiKitSession) return;
-        await uiKitSession.hide();
-    }
-
-    function syncUiKitStageOffset() {
-        if (!document.body.classList.contains('space-ui-kit') || !viewControls) {
-            document.documentElement.style.removeProperty('--ui-kit-stage-top');
-            return;
-        }
-        const bottom = viewControls.getBoundingClientRect().bottom;
-        const offset = Math.max(88, Math.ceil(bottom + 12));
-        document.documentElement.style.setProperty('--ui-kit-stage-top', `${offset}px`);
-    }
-
-    function observeUiKitStageOffset(active) {
-        if (active) {
-            if (typeof ResizeObserver === 'function' && viewControls) {
-                if (!uiKitStageOffsetObserver) {
-                    uiKitStageOffsetObserver = new ResizeObserver(() => syncUiKitStageOffset());
-                }
-                uiKitStageOffsetObserver.observe(viewControls);
-            }
-            syncUiKitStageOffset();
-            return;
-        }
-        uiKitStageOffsetObserver?.disconnect();
-        uiKitStageOffsetObserver = null;
-        document.documentElement.style.removeProperty('--ui-kit-stage-top');
-    }
-
-    function syncUiKitExperimentShell() {
-        const isUiKit = viewState.representation === 'ui-kit' || isEmptyLayout(viewState.layout);
+    function syncUiKitExperimentShell(isUiKit) {
         document.body.classList.toggle('space-ui-kit', isUiKit);
         if (!isUiKit) {
-            observeUiKitStageOffset(false);
-            if (uiKitExperimentBar) uiKitExperimentBar.hidden = true;
-            if (uiKitShellActive) {
-                uiKitShellActive = false;
-                void unmountUiKitExperiment();
-            }
+            uiKitSession?.hide();
             return;
         }
-        if (uiKitExperimentBar) uiKitExperimentBar.hidden = false;
-        observeUiKitStageOffset(true);
-        if (renderer?.domElement) {
-            renderer.domElement.style.visibility = '';
-            renderer.domElement.style.opacity = '';
-            renderer.domElement.style.transition = '';
-        }
-        if (uiKitShellActive) return;
-        uiKitShellActive = true;
-        void ensureUiKitSession().show();
-    }
-
-    async function leaveUiKitToVideoEmbedding({ layout = '3d', fade = false } = {}) {
-        await unmountUiKitExperiment();
-        uiKitShellActive = false;
-        document.body.classList.remove('space-ui-kit');
-        observeUiKitStageOffset(false);
-        if (uiKitExperimentBar) uiKitExperimentBar.hidden = true;
-        const canvas = renderer?.domElement;
-        if (fade && canvas) {
-            canvas.style.opacity = '0';
-        }
-        setRepresentation('video');
-        if (layout === '2d-scatter') {
-            transformView('2d-scatter', { animate: !fade, fitAnimate: !fade });
-        } else if (!fade) {
-            transformView('2d-scatter', { animate: false, fitAnimate: false });
-            transformView('3d', { animate: true });
-        }
-        if (fade && canvas) {
-            requestAnimationFrame(() => {
-                canvas.style.transition = `opacity ${MOTION.fadeMs}ms ease`;
-                canvas.style.opacity = '1';
-            });
-        }
+        uiKitSession ??= createUiKitController({
+            barEl: uiKitExperimentBar,
+            notesEl: uiKitNotes,
+            body: document.body,
+            scene,
+            THREE,
+            storage: getBrowserStorage(),
+        });
+        uiKitSession.show();
     }
 
     function syncPixelXyAxisControls() {
@@ -4834,7 +4736,7 @@ export function mountExplorer(shell = null) {
 
     function onPointerDown(event) {
         const chromeTarget = event.target?.closest?.(
-            '#view-controls, #filter-controls, #navigation-controls, #hover-detail, #ui-kit-experiment-bar, #ui-kit-stage, #ui-kit-notes',
+            '#view-controls, #filter-controls, #navigation-controls, #hover-detail, #ui-kit-notes',
         );
         if (
             event.button !== 0
@@ -4977,7 +4879,7 @@ export function mountExplorer(shell = null) {
         const isTap = !isPointerDrag(start, current);
         const targetIsCanvas = event.target === renderer.domElement;
         const chromeTarget = event.target?.closest?.(
-            '#view-controls, #filter-controls, #navigation-controls, #hover-detail, #ui-kit-experiment-bar, #ui-kit-stage, #ui-kit-notes',
+            '#view-controls, #filter-controls, #navigation-controls, #hover-detail, #ui-kit-notes',
         );
         const tourActive = document.body.classList.contains('tour-active');
         const welcomeOpen = preloader.style.display !== 'none';
@@ -6075,7 +5977,6 @@ export function mountExplorer(shell = null) {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         resizeRenderer();
-        syncUiKitStageOffset();
         fitView({ animate: false, preserveZoom: true });
     }
 

@@ -1,8 +1,5 @@
-Vendored UI Kit experiment islands.
+# Retained sample clip
 
-Each folder is a static build of a Codrops or VFX-JS demo. The explorer
-mounts one island at a time in `#ui-kit-experiment-frame`. Media URLs point
-at `/assets/images/thumbnails/{id}.jpg`, same-origin `/assets/experiments/clips/`,
-and `/r2/` (proxied public R2). See NOTICE.txt in each folder.
-
-Do not add React/R3F/Tailwind/Leva/Framer to the explorer package.json.
+`clips/gai0001.webm` is the sculpture sample used by Dataset Lab, the offline
+preview, and browser regression checks. Its path is unchanged. The production
+import does not include the third-party UI Kit demos.
