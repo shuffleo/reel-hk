@@ -684,7 +684,17 @@ function App() {
     root.setProperty("--frost", settings.frost);
     root.setProperty("--glass-tint", settings.tint);
   }, [settings.blur, settings.opacity, settings.frost, settings.tint]);
+  const reserveModeWidth = !mobile && !narrow && Boolean(panel);
   const compactModes = (!mobile && (narrow || panel)) || (mobile && tiny);
+  const viewSegments = (
+    <Segments
+      views
+      label={t("toolbar.viewMode")}
+      value={mode}
+      options={layouts[type]}
+      onChange={(mode) => patch({ mode })}
+    />
+  );
   const views = stage && (
     <div className={"view-picker " + (compactModes ? "compact" : "")}>
       <GlassMorph id="view-glass" />
@@ -706,15 +716,7 @@ function App() {
           >
             {t("mode." + mode)}
           </Selector>
-        ) : (
-          <Segments
-            views
-            label={t("toolbar.viewMode")}
-            value={mode}
-            options={layouts[type]}
-            onChange={(mode) => patch({ mode })}
-          />
-        )}
+        ) : viewSegments}
       </motion.div>
     </div>
   );
@@ -889,7 +891,14 @@ function App() {
                     >
                       <span className="content-type-caption">{t("type." + type)}</span>
                     </Selector>
-                    {!mobile && views}
+                    {!mobile && (reserveModeWidth ? (
+                      <div className="view-picker-anchor">
+                        <div className="view-picker view-picker-sizer" inert aria-hidden="true">
+                          <div className="view-content">{viewSegments}</div>
+                        </div>
+                        {views}
+                      </div>
+                    ) : views)}
                   </div>
                   {activeBeam && !alternate && !pile && beamGroups.length > 1 && (
                     <div className="beam-picker">

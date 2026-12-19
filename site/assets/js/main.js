@@ -6374,7 +6374,7 @@ export function mountExplorer(shell = null) {
         shell.pickAfter = performance.now() + duration;
         setHighlightedMesh(null);
         if (next) {
-            beforePile = snapshotCameraForFocus();
+            beforePile = { camera: snapshotCameraForFocus(), panBounds };
             openPile = next;
             stopViewTweens();
             pileHover = null;
@@ -6386,7 +6386,11 @@ export function mountExplorer(shell = null) {
             stopViewTweens();
             pileHover = null;
             pileViewTransform(duration, true);
-            if (beforePile) restoreCameraFromFocusSnapshot(beforePile, {animate: Boolean(duration), duration});
+            if (beforePile) {
+                panBounds = beforePile.panBounds;
+                keepCameraInBounds = false;
+                restoreCameraFromFocusSnapshot(beforePile.camera, {animate: Boolean(duration), duration});
+            }
             delete renderer.domElement.dataset.expandedPile;
             beforePile = null;
         }

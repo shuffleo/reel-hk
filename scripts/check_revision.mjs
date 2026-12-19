@@ -85,8 +85,9 @@ try {
   );
   const anchor = await button('Content type').boundingBox();
   await button('Filter').click();
+  await button('View mode').waitFor();
   assert.equal(
-    await page.getByRole('radio', { name: 'Layout', exact: true }).count(),
+    await page.getByRole('radiogroup', { name: 'View mode', exact: true }).count(),
     0,
   );
   assert(
@@ -110,13 +111,10 @@ try {
   await page.mouse.move(clip.x, clip.y);
   const hud = page.locator('#stage-readout[data-node-id="gai0001"]');
   await hud.waitFor();
-  assert.equal(
-    await hud
-      .locator('p')
-      .allTextContents()
-      .then((lines) => lines.includes('Pipeline: Recraft → Kling')),
-    true,
-  );
+  const source = hud.locator('dl > div').filter({
+    has: page.getByText('Source', { exact: true }),
+  });
+  assert.equal(await source.locator('dd').textContent(), 'AI');
   await radio('Similarity').click();
   const segment = radio('Similarity');
   assert(
@@ -144,16 +142,24 @@ try {
       window.drawnScene?.scene.children.some((node) => node.userData.id === id),
     sculpture,
   );
-  const before = await camera();
+  const settledCamera = () => page.waitForFunction(async () => {
+    const frame = window.drawnScene;
+    const position = frame.camera.position.clone();
+    for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+    return frame !== window.drawnScene
+      && position.distanceToSquared(window.drawnScene.camera.position) < 1e-8
+      && position.toArray();
+  });
+  const before = await (await settledCamera()).jsonValue();
   const stack = await point(sculpture);
   await page.mouse.click(stack.x, stack.y);
   await page.waitForSelector('canvas[data-expanded-pile]');
   assert.notDeepEqual(before, await camera());
   await page.mouse.click(4, 470);
   await page.waitForSelector('canvas:not([data-expanded-pile])');
-  assert(
-    (await camera()).every((value, i) => Math.abs(value - before[i]) < 0.05),
-  );
+  const after = await (await settledCamera()).jsonValue();
+  assert(after.every((value, i) => Math.abs(value - before[i]) < 0.05),
+    `Closing a pile should restore camera ${before}, got ${after}`);
   await button('Tune').click();
   await page.getByText('Thumbnail size', { exact: true }).waitFor();
   await button('Tune').click();
@@ -171,7 +177,7 @@ try {
       .isVisible(),
   );
   await page.mouse.click(5, 450);
-  await page.waitForURL('**/#/explore');
+  await page.waitForURL(origin + '?devmode=true#/explore');
   await page.goto(origin + '?devmode=true#/label/traffic--lbl57f78ba1f93f');
   await page.locator('.glyph-field').waitFor();
   assert(

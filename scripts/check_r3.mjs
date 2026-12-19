@@ -229,7 +229,7 @@ try {
         "Mobile group picker must stay above BEAMS scene heading",
       );
     }
-    await button("Language").click();
+    await button(desktop ? "Language" : "More").click();
     await button("繁體中文").click();
     assert.equal(await page.locator("html").getAttribute("lang"), "zh-Hant");
     await radio("立體").click();

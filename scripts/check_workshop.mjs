@@ -47,14 +47,14 @@ try {
   assert.equal(await page.locator(".map-label").count(), 9);
   const before = await page
     .locator(".track")
-    .evaluate((node) => parseFloat(node.style.strokeDashoffset));
+    .evaluate((node) => node.getTotalLength());
   await story.evaluate((node) => {
     node.scrollTop = node.scrollHeight;
   });
   await page.waitForFunction(
     (previous) =>
-      parseFloat(document.querySelector(".track").style.strokeDashoffset) <
-      previous * 0.25,
+      document.querySelector(".track").getTotalLength() >
+      previous + document.querySelector(".route-guide").getTotalLength() * 0.75,
     before,
   );
   await story.evaluate((node) => {

@@ -28,7 +28,10 @@ try {
   await p.waitForFunction(
     () => getComputedStyle(document.querySelector('.walker')).opacity > 0.8,
   );
-  await tap('Start explore');
+  await p.getByRole('button', { name: 'Start explore', exact: true })
+    .filter({ hasText: 'Start explore' })
+    .tap();
+  await p.waitForURL('**/#/explore');
   await p.waitForSelector('[data-nodes="200"]');
   await tap('Content type');
   await tap('Content type');

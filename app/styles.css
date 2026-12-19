@@ -1300,6 +1300,16 @@ dt {
   position: relative;
   background: transparent;
 }
+.view-picker-anchor {
+  display: grid;
+  justify-items: start;
+}
+.view-picker-anchor > .view-picker {
+  grid-area: 1 / 1;
+}
+.view-picker-sizer {
+  visibility: hidden;
+}
 .view-content {
   position: relative;
 }
