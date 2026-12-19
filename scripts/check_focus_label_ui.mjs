@@ -254,10 +254,10 @@ async function main() {
     }
 
     mkdirSync(join(root, 'tmp'), { recursive: true });
-    mkdirSync('/opt/cursor/artifacts/screenshots', { recursive: true });
+    mkdirSync((process.env.REEL_SCREENSHOTS || 'reports/screenshots'), { recursive: true });
     const png = await page.screenshot({ fullPage: false });
     writeFileSync(screenshotPath, png);
-    writeFileSync('/opt/cursor/artifacts/screenshots/focus-label-3d.png', png);
+    writeFileSync(`${process.env.REEL_SCREENSHOTS || 'reports/screenshots'}/focus-label-3d.png`, png);
 
     if (pageErrors.length > 0) {
       throw new Error(`Page errors: ${pageErrors.join('; ')}`);

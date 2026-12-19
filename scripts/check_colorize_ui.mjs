@@ -12,7 +12,7 @@ import { chromium } from 'playwright';
 
 const root = join(fileURLToPath(new URL('..', import.meta.url)));
 const siteRoot = join(root, 'site');
-const screenshotDir = '/opt/cursor/artifacts/screenshots';
+const screenshotDir = (process.env.REEL_SCREENSHOTS || 'reports/screenshots');
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',

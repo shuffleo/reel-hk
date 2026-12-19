@@ -4,7 +4,7 @@
       "allowed": {
         "origins": [
           "https://reel-yau-ma-tei.pages.dev",
-          "https://cursor-gsap-three-upgrade-74.reel-yau-ma-tei.pages.dev",
+          "https://import-production-r18.reel-yau-ma-tei.pages.dev",
           "http://localhost:8000",
           "http://localhost:8001",
           "http://127.0.0.1:8000",

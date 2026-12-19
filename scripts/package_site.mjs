@@ -2,8 +2,9 @@ import { cpSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const output = process.argv[2] ?? 'dist';
-for (const name of ['data', 'images'])
+for (const name of ['data', 'images', 'css', 'js', 'vendor'])
   cpSync('site/assets/' + name, join(output, 'assets', name), { recursive: true });
+cpSync('site/index.html', join(output, 'legacy.html'));
 const file = process.env.REEL_MACHINE_LABELS;
 if (file) {
   const data = JSON.parse(readFileSync(file, 'utf8'));

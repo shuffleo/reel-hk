@@ -175,6 +175,14 @@ The repository-level `wrangler.toml` pins
 `pages_build_output_dir = "./dist"`. The Pages build command is
 `npm run build`. The repository root and the legacy `site/` directory are
 source inputs, so publish the generated output directory.
+The build exposes the legacy explorer at `/legacy.html` for the guided tour,
+debug UI, and Colour → Analysis cards.
+
+For a branch preview without changing the live project's build settings
+first, build locally and deploy `dist` with `--branch import-production-r18`
+instead of `--branch main`. Verify the branch alias and its R2 playback
+before configuring the production build and merging. Keep the last working
+production deployment available for rollback.
 
 For a direct deployment:
 
