@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.media_pipeline import validate_webm_probe
+from scripts.media_pipeline import extract_first_frame, FIRST_FRAME_SETTINGS, validate_webm_probe
 
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg required")
@@ -107,6 +107,55 @@ class WebmIntegrationTests(unittest.TestCase):
         self.assertTrue(any("VP9" in error for error in errors))
         self.assertTrue(any("30 fps" in error for error in errors))
         self.assertTrue(any("Opus" in error for error in errors))
+
+
+@unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg required")
+class FirstFrameLetterboxTests(unittest.TestCase):
+    def test_landscape_source_keeps_aspect_without_black_bands(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow required")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "landscape.webm"
+            output = Path(tmp) / "frame.jpg"
+            subprocess.run(
+                [
+                    "ffmpeg",
+                    "-hide_banner",
+                    "-loglevel",
+                    "error",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=c=white:s=320x180:d=0.2",
+                    "-c:v",
+                    "libvpx-vp9",
+                    "-deadline",
+                    "realtime",
+                    "-cpu-used",
+                    "8",
+                    "-y",
+                    str(source),
+                ],
+                check=True,
+            )
+            info = extract_first_frame(source, output)
+            self.assertLessEqual(info["width"], FIRST_FRAME_SETTINGS["width"])
+            self.assertLessEqual(info["height"], FIRST_FRAME_SETTINGS["height"])
+            self.assertGreater(info["width"], info["height"])
+            self.assertNotEqual(info["height"], FIRST_FRAME_SETTINGS["height"])
+            with Image.open(output) as image:
+                gray = image.convert("L")
+                width, height = gray.size
+                pixels = gray.load()
+                top = sum(pixels[x, 0] for x in range(0, width, 8)) / (width // 8)
+                mid = sum(pixels[x, height // 2] for x in range(0, width, 8)) / (width // 8)
+                bot = sum(pixels[x, height - 1] for x in range(0, width, 8)) / (width // 8)
+            self.assertGreater(top, 200)
+            self.assertGreater(bot, 200)
+            self.assertGreater(mid, 200)
 
 
 if __name__ == "__main__":

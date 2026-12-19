@@ -43,7 +43,11 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build_pixel_artifacts(root: Path = ROOT) -> dict[str, Path]:
+def build_pixel_artifacts(
+    root: Path = ROOT,
+    *,
+    output_root: Path | None = None,
+) -> dict[str, Path]:
     features_csv = root / "data/analysis/imageplot-features.v1.csv"
     features_manifest = root / "data/analysis/imageplot-features.v1.json"
     video_index = root / "site/assets/data/video-index.v2.json"
@@ -185,9 +189,10 @@ def build_pixel_artifacts(root: Path = ROOT) -> dict[str, Path]:
         ],
     }
 
-    projection_path = root / "site/assets/data/projections/video-pixel-2d-v1.json"
-    projection_3d_path = root / "site/assets/data/projections/video-pixel-3d-v1.json"
-    edges_path = root / "site/assets/data/video-pixel-similarity-edges.v1.json"
+    write_root = Path(output_root) if output_root is not None else Path(root)
+    projection_path = write_root / "site/assets/data/projections/video-pixel-2d-v1.json"
+    projection_3d_path = write_root / "site/assets/data/projections/video-pixel-3d-v1.json"
+    edges_path = write_root / "site/assets/data/video-pixel-similarity-edges.v1.json"
     projection_path.parent.mkdir(parents=True, exist_ok=True)
     projection_path.write_text(
         json.dumps(projection_2d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

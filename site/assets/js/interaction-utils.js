@@ -5,6 +5,17 @@ export const CROSSHAIR_STORAGE_KEY = 'ui.crosshair';
 export const EXPLORE_MINIMIZED_STORAGE_KEY = 'ui.exploreMinimized';
 export const NAV_MINIMIZED_STORAGE_KEY = 'ui.navMinimized';
 export const VIEW_CONTROLS_MINIMIZED_STORAGE_KEY = 'ui.viewControlsMinimized';
+export const COLORIZE_STORAGE_KEY = 'ui.colorizeMode';
+export const COLORIZE_MODES = Object.freeze(['off', 'source', 'category']);
+/** Exclusive source vs category overlay fills. See planning/explorer-design-defaults.md. */
+export const COLORIZE_SOURCE_FILLS = Object.freeze({
+  AI: '#3d7eff',
+  Human: '#f5d547',
+});
+export const COLORIZE_OVERLAY_OPACITY = 0.6;
+export const CAMERA_POSE_COPIED_MS = 1200;
+export const CAMERA_POSE_HINT_COPY = 'Copy to clipboard';
+export const CAMERA_POSE_HINT_COPIED = 'Copied';
 export { FOCUS_MAX_NEIGHBORS };
 
 export function isPointerDrag(start, end, threshold = DEFAULT_POINTER_DRAG_THRESHOLD) {
@@ -184,4 +195,79 @@ export function shouldPauseOrbitForHover({
     && layout === '3d'
     && autoRotate,
   );
+}
+
+export function exclusiveColorizeMode({
+  sourceChecked = false,
+  categoryChecked = false,
+  changed = null,
+} = {}) {
+  if (changed === 'source') return sourceChecked ? 'source' : 'off';
+  if (changed === 'category') return categoryChecked ? 'category' : 'off';
+  if (sourceChecked && !categoryChecked) return 'source';
+  if (categoryChecked && !sourceChecked) return 'category';
+  return 'off';
+}
+
+export function getColorizePreference(storage, fallback = 'off') {
+  try {
+    const value = storage?.getItem(COLORIZE_STORAGE_KEY);
+    if (COLORIZE_MODES.includes(value)) return value;
+  } catch {
+    return fallback;
+  }
+  return COLORIZE_MODES.includes(fallback) ? fallback : 'off';
+}
+
+export function setColorizePreference(storage, mode) {
+  const value = COLORIZE_MODES.includes(mode) ? mode : 'off';
+  try {
+    storage?.setItem(COLORIZE_STORAGE_KEY, value);
+  } catch {
+    // Storage can be unavailable in private browsing or restricted contexts.
+  }
+  return value;
+}
+
+export function colorizeToggleVisibility(representation, layout) {
+  if (layout === 'analysis' || representation === 'ui-kit') {
+    return {
+      showColorizeSource: false,
+      showColorizeCategory: false,
+    };
+  }
+  const isVideoSpace = representation === 'video' || representation === 'video-pixel';
+  const hasVideoMeshes = isVideoSpace
+    || (representation === 'beams' && layout === 'video');
+  return {
+    showColorizeSource: isVideoSpace,
+    showColorizeCategory: hasVideoMeshes,
+  };
+}
+
+export function colorizeOverlayVisible({
+  mode = 'off',
+  representation,
+  layout,
+} = {}) {
+  if (mode === 'source') {
+    return representation === 'video' || representation === 'video-pixel';
+  }
+  if (mode === 'category') {
+    return representation === 'video'
+      || representation === 'video-pixel'
+      || (representation === 'beams' && layout === 'video');
+  }
+  return false;
+}
+
+export function colorizeOverlayOpacity({
+  mode = 'off',
+  representation,
+  layout,
+  faded = false,
+} = {}) {
+  if (faded) return 0;
+  if (!colorizeOverlayVisible({ mode, representation, layout })) return 0;
+  return COLORIZE_OVERLAY_OPACITY;
 }

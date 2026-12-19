@@ -36,6 +36,14 @@
       "path": "assets/data/video-pixel-similarity-edges.v1.json",
       "sha256": "0d37095e0d3eb906bdd88aa0045bb1e08dac7a259b88dc4eb0592d4552554d27",
       "sourceManifestSha256": "2ff22101cbc66e6e7d05e741f043594e02b1b330d5f94ad307471767fb9761f9"
+    },
+    "thumbnailPlaceholders": {
+      "path": "assets/data/thumbnail-placeholders.v1.json",
+      "sha256": "4d4c3cf3495ec70cdf6c9e13b0089039a90aac3a1ecc37d70983a3c878619fd8"
+    },
+    "pixelAnalysis": {
+      "path": "assets/data/pixel-analysis.v1.json",
+      "sha256": "d6c8a56e1fb6e107155fce62515c414eab3055e68575a2b2851036d3bb20c067"
     }
   },
   "sourceManifests": {

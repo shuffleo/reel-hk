@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  CATEGORY_COLORS,
+  categoryOverlayHex,
   contrastRatio,
   getCategoryColor,
+  averageHexColors,
   getNodeCategories,
   getNodeLabels,
   getRepresentationFilterVisibility,
@@ -18,6 +21,18 @@ test('getCategoryColor returns distinct dark-mode-safe BEAM(S) colors', () => {
   colors.forEach((color) => {
     assert.ok(contrastRatio(color, LABEL_SCENE_DARK) >= 3);
   });
+});
+
+test('average of two BEAMS hexes is the mean RGB', () => {
+  assert.equal(
+    averageHexColors([CATEGORY_COLORS.B, CATEGORY_COLORS.S]),
+    '#b2a5a5',
+  );
+  assert.equal(
+    categoryOverlayHex({ categoryCodes: ['M', 'S'] }),
+    averageHexColors([CATEGORY_COLORS.M, CATEGORY_COLORS.S]),
+  );
+  assert.equal(categoryOverlayHex({ categoryCode: 'A' }), CATEGORY_COLORS.A);
 });
 
 test('node helpers preserve exact participant raw labels and categories', () => {
@@ -72,6 +87,14 @@ test('Label mode keeps category filtering and hides label/source/pipeline filter
     showPipeline: false,
     showLabelSize: true,
     showSimilarityThreshold: true,
+  });
+  assert.deepEqual(getRepresentationFilterVisibility('ui-kit'), {
+    showCategory: false,
+    showLabel: false,
+    showSource: false,
+    showPipeline: false,
+    showLabelSize: false,
+    showSimilarityThreshold: false,
   });
 });
 

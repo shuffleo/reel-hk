@@ -1,27 +1,62 @@
-export const REPRESENTATIONS = Object.freeze(['video', 'video-pixel', 'label', 'beams']);
-export const LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter', 'keyword', 'video']);
+import { packXyPositions, arrangeRankedXy } from './pixel-xy-axis.js';
+
+export const REPRESENTATIONS = Object.freeze(['video', 'video-pixel', 'label', 'beams', 'ui-kit']);
+export const LAYOUTS = Object.freeze([
+  '3d',
+  '2d-grid',
+  '2d-scatter',
+  'xy-axis',
+  'keyword',
+  'video',
+  'analysis',
+  'empty',
+]);
 export const EMBEDDING_LAYOUTS = Object.freeze(['3d', '2d-grid', '2d-scatter']);
 export const BEAMS_LAYOUTS = Object.freeze(['keyword', 'video']);
+/** Layout of `video-pixel` only — not a fifth space. See README and docs/data-schema.md. */
+export const PIXEL_ANALYSIS_LAYOUT = 'analysis';
+export const PIXEL_XY_LAYOUT = 'xy-axis';
 export const BEAMS_CODES = Object.freeze(['B', 'E', 'A', 'M', 'S']);
 
 export const VIEW_SETTING_RANGES = Object.freeze({
-  thumbnailScale: Object.freeze({ min: 0.5, max: 2.5, step: 0.05 }),
+  thumbnailScale: Object.freeze({ min: 0.2, max: 2.5, step: 0.05 }),
   labelSize: Object.freeze({ min: 6, max: 96, step: 1 }),
   gridGap: Object.freeze({ min: 4, max: 96, step: 1 }),
   gridColumns: Object.freeze({ min: 1, max: 100, step: 1 }),
   scatterScale: Object.freeze({ min: 0.5, max: 60, step: 0.5 }),
   beamsInterGridGap: Object.freeze({ min: 4, max: 96, step: 1 }),
   beamsWithinGridGap: Object.freeze({ min: 2, max: 96, step: 1 }),
+  beamsHeaderGap: Object.freeze({ min: 0, max: 96, step: 1 }),
   beamsTitleSize: Object.freeze({ min: 12, max: 64, step: 1 }),
   similarityThreshold: Object.freeze({ min: 0.25, max: 0.85, step: 0.01 }),
   similarityDim: Object.freeze({ min: 0, max: 1, step: 0.05 }),
 });
 
+/** HTML zoom max. Reachable only if minDistance = fitDistance / (max/100). */
+export const MAX_ZOOM_PERCENT = 1500;
+export const PLACEHOLDER_TINT_FEATURES = Object.freeze([
+  'IP_RMean',
+  'IP_GMean',
+  'IP_BMean',
+]);
+
+export function meshTintFromImageplotMeans(record) {
+  const r = Number(record?.IP_RMean);
+  const g = Number(record?.IP_GMean);
+  const b = Number(record?.IP_BMean);
+  if (![r, g, b].every((value) => Number.isFinite(value))) {
+    return { r: 1, g: 1, b: 1 };
+  }
+  return {
+    r: Math.min(1, Math.max(0, r)),
+    g: Math.min(1, Math.max(0, g)),
+    b: Math.min(1, Math.max(0, b)),
+  };
+}
+
 export const MOTION = Object.freeze({
   layoutMs: 1500,
   layoutEase: 'quadraticOut',
-  entranceMs: 1500,
-  entranceEase: 'quadraticOut',
   focusMs: 720,
   focusEase: 'cubicOut',
   fadeMs: 360,
@@ -29,18 +64,18 @@ export const MOTION = Object.freeze({
   overlayMs: 160,
   overlayEase: 'quadraticOut',
   panMs: 280,
-  entranceStartScale: 10,
-  entranceMapTimeoutMs: 8000,
 });
 
+/** Focus column: hero 80% / related 20% of the topbar–HUD usable band. */
 export const FOCUS_PRESENTATION_SCREEN = Object.freeze({
-  soloViewportFraction: 0.52,
-  columnViewportFraction: 0.72,
+  centerViewportFraction: 0.8,
+  relatedViewportFraction: 0.2,
   columnGapPx: 24,
   rowGapPx: 12,
   distanceSpanPx: 32,
   badgePadPx: 8,
   badgeHeightPx: 28,
+  headerPadPx: 8,
   minScale: 0.5,
   maxScale: 8,
 });
@@ -125,6 +160,28 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityThreshold: 0.85,
       similarityDim: 0.65,
     }),
+    'xy-axis': Object.freeze({
+      thumbnailScale: 0.2,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 15,
+      scatterScale: 20,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.85,
+      similarityDim: 0.65,
+    }),
+    analysis: Object.freeze({
+      thumbnailScale: 1,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 15,
+      scatterScale: 45,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.85,
+      similarityDim: 0.65,
+    }),
   }),
   label: Object.freeze({
     '3d': Object.freeze({
@@ -161,29 +218,44 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
   }),
-  beams: Object.freeze({
+    beams: Object.freeze({
     keyword: Object.freeze({
       thumbnailScale: 1,
-      labelSize: 24,
+      labelSize: 40,
       gridGap: 4,
       gridColumns: 10,
       scatterScale: 45,
-      beamsInterGridGap: 32,
-      beamsWithinGridGap: 2,
-      beamsTitleSize: 24,
+      beamsInterGridGap: 16,
+      beamsWithinGridGap: 4,
+      beamsHeaderGap: 12,
+      beamsTitleSize: 34,
       similarityThreshold: 0.61,
       similarityDim: 0.65,
     }),
     video: Object.freeze({
-      thumbnailScale: 1,
+      thumbnailScale: 0.5,
       labelSize: 24,
       gridGap: 4,
       gridColumns: 10,
       scatterScale: 45,
-      beamsInterGridGap: 32,
+      beamsInterGridGap: 24,
       beamsWithinGridGap: 2,
-      beamsTitleSize: 24,
+      beamsHeaderGap: 12,
+      beamsTitleSize: 32,
       similarityThreshold: 0.61,
+      similarityDim: 0.65,
+    }),
+  }),
+  'ui-kit': Object.freeze({
+    empty: Object.freeze({
+      thumbnailScale: 1,
+      labelSize: 56,
+      gridGap: 4,
+      gridColumns: 15,
+      scatterScale: 45,
+      beamsInterGridGap: 12,
+      beamsWithinGridGap: 2,
+      similarityThreshold: 0.8,
       similarityDim: 0.65,
     }),
   }),
@@ -209,6 +281,7 @@ const REPRESENTATION_SIMILARITY_KEYS = Object.freeze({
   'video-pixel': 'video-pixel',
   label: 'label',
   beams: 'label',
+  'ui-kit': 'ui-kit',
 });
 
 const DEFAULT_LAYOUT_OPTIONS = Object.freeze({
@@ -218,6 +291,15 @@ const DEFAULT_LAYOUT_OPTIONS = Object.freeze({
 });
 
 function incompatibleLayoutMessage(layout, representation) {
+  if (layout === 'analysis') {
+    return 'layout analysis is only available for video-pixel';
+  }
+  if (layout === 'xy-axis') {
+    return 'layout xy-axis is only available for video-pixel';
+  }
+  if (layout === 'empty' || representation === 'ui-kit') {
+    return 'layout empty is only available for ui-kit';
+  }
   if (layout === 'keyword' || layout === 'video' || representation === 'beams') {
     return `layout ${layout} is only available for beams`;
   }
@@ -258,6 +340,46 @@ export function isTaxonomyLayout(layout) {
   return layout === 'keyword' || layout === 'video';
 }
 
+export function isAnalysisLayout(layout) {
+  return layout === 'analysis';
+}
+
+export function isXyAxisLayout(layout) {
+  return layout === 'xy-axis';
+}
+
+export function isEmptyLayout(layout) {
+  return layout === 'empty';
+}
+
+/** True when leaving Pixel Analysis for any other layout (including a space change). */
+export function analysisLayoutShouldExit(currentLayout, nextLayout) {
+  return isAnalysisLayout(currentLayout) && !isAnalysisLayout(nextLayout);
+}
+
+export function beamsVideoKeywordHoverContext(
+  labelId,
+  instanceIds = [],
+  dimStrength = 0,
+) {
+  if (typeof labelId !== 'string' || !labelId) {
+    return { nodeIds: [], edges: [], dimStrength: 0 };
+  }
+  const prefix = `${labelId}:`;
+  const nodeIds = [labelId];
+  (instanceIds ?? []).forEach((instanceId) => {
+    if (typeof instanceId === 'string' && instanceId.startsWith(prefix)) {
+      nodeIds.push(instanceId);
+    }
+  });
+  const numericDim = Number(dimStrength);
+  return {
+    nodeIds,
+    edges: [],
+    dimStrength: Number.isFinite(numericDim) ? numericDim : 0,
+  };
+}
+
 export function representationUsesLabelNodes(representation) {
   return representation === 'label' || representation === 'beams';
 }
@@ -265,7 +387,9 @@ export function representationUsesLabelNodes(representation) {
 export function isLayoutCompatibleWithRepresentation(layout, representation) {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
+  if (representation === 'ui-kit') return layout === 'empty';
   if (representation === 'beams') return isTaxonomyLayout(layout);
+  if (layout === 'analysis' || layout === 'xy-axis') return representation === 'video-pixel';
   return layout === '3d' || layout === '2d-grid' || layout === '2d-scatter';
 }
 
@@ -277,14 +401,30 @@ export function defaultLayoutForRepresentation(representation, currentLayout) {
   ) {
     return currentLayout;
   }
-  return representation === 'beams' ? 'keyword' : '3d';
+  return representation === 'ui-kit'
+    ? 'empty'
+    : representation === 'beams' ? 'keyword' : '3d';
 }
 
 export function coordinateKeyForRepresentation(representation, layout = '3d') {
   assertSupported(representation, REPRESENTATIONS, 'representation');
   assertSupported(layout, LAYOUTS, 'layout');
-  if (representation === 'beams') {
-    throw new Error('BEAMS layouts do not use embedding coordinates');
+  if (
+    representation === 'beams'
+    || representation === 'ui-kit'
+    || layout === 'analysis'
+    || layout === 'xy-axis'
+    || layout === 'empty'
+  ) {
+    throw new Error(
+      layout === 'analysis'
+        ? 'Analysis layout does not use embedding coordinates'
+        : layout === 'xy-axis'
+          ? 'XY Axis layout does not use embedding coordinates'
+          : representation === 'ui-kit' || layout === 'empty'
+            ? 'UI Kit does not use embedding coordinates'
+            : 'BEAMS layouts do not use embedding coordinates',
+    );
   }
   return REPRESENTATION_COORDINATE_KEYS[representation][
     layout === '3d' ? '3d' : '2d'
@@ -625,8 +765,12 @@ export function layoutBeams(nodes, options = {}) {
   const headerHeight = Number.isFinite(options.headerHeight)
     ? options.headerHeight
     : 44;
+  const headerGap = Number.isFinite(options.headerGap)
+    ? options.headerGap
+    : verticalSpacing;
 
-  const gridPlans = BEAMS_CODES.map((code) => {
+  const gridPlans = (options.codes?.length ? options.codes : BEAMS_CODES).map((code) => {
+    const groupColumns = options.columnsByCode?.[code] ?? columns;
     const group = nodes
       .filter((node) => node.categoryCode === code)
       .sort((left, right) => {
@@ -636,16 +780,16 @@ export function layoutBeams(nodes, options = {}) {
           || leftOrder[1].localeCompare(rightOrder[1])
           || leftOrder[2].localeCompare(rightOrder[2]);
       });
-    const rows = Math.max(1, Math.ceil(Math.max(group.length, 1) / columns));
-    const columnWidths = Array.from({ length: columns }, () => 0);
+    const rows = Math.max(1, Math.ceil(Math.max(group.length, 1) / groupColumns));
+    const columnWidths = Array.from({ length: groupColumns }, () => 0);
     const rowHeights = Array.from({ length: rows }, () => 0);
     const cellPlans = group.map((node, index) => {
-      const column = index % columns;
-      const row = Math.floor(index / columns);
+      const column = index % groupColumns;
+      const row = Math.floor(index / groupColumns);
       const labelSize = sizeFor(node, options.itemSizes);
       const stack = wrapStack(
         stackItemsFor(node.id, options.stacks),
-        columns,
+        groupColumns,
         horizontalSpacing,
         verticalSpacing,
       );
@@ -665,10 +809,10 @@ export function layoutBeams(nodes, options = {}) {
       };
     });
     const width = columnWidths.reduce((total, value) => total + value, 0)
-      + Math.max(0, columns - 1) * horizontalSpacing;
+      + Math.max(0, groupColumns - 1) * horizontalSpacing;
     const contentHeight = rowHeights.reduce((total, value) => total + value, 0)
       + Math.max(0, rows - 1) * verticalSpacing;
-    const height = headerHeight + verticalSpacing + contentHeight;
+    const height = headerHeight + headerGap + contentHeight;
     return {
       code,
       group,
@@ -698,6 +842,7 @@ export function layoutBeams(nodes, options = {}) {
       code: grid.code,
       nameZh: taxonomy[grid.code].nameZh,
       nameEn: taxonomy[grid.code].nameEn,
+      left: cursorX,
       position: {
         x: cursorX + grid.width / 2,
         y: headerY,
@@ -714,7 +859,7 @@ export function layoutBeams(nodes, options = {}) {
       columnCursor += width + horizontalSpacing;
     });
 
-    let rowCursor = topY - headerHeight - verticalSpacing;
+    let rowCursor = topY - headerHeight - headerGap;
     const rowCenters = grid.rowHeights.map((height) => {
       const center = rowCursor - height / 2;
       rowCursor -= height + verticalSpacing;
@@ -724,7 +869,7 @@ export function layoutBeams(nodes, options = {}) {
     grid.cellPlans.forEach((cell) => {
       const cellHeight = grid.rowHeights[cell.row];
       const cellWidth = grid.columnWidths[cell.column];
-      const cellCenterX = columnOffsets[cell.column] + cellWidth / 2;
+      const columnLeft = columnOffsets[cell.column];
       const cellCenterY = rowCenters[cell.row];
       const cellTop = cellCenterY + cellHeight / 2;
       const hasStack = cell.stack.placements.length > 0;
@@ -733,17 +878,20 @@ export function layoutBeams(nodes, options = {}) {
         categoryCode: grid.code,
         row: cell.row,
         column: cell.column,
+        left: columnLeft,
         position: {
-          x: cellCenterX,
+          x: columnLeft + cell.labelSize.width / 2,
           y: hasStack ? cellTop - cell.labelSize.height / 2 : cellCenterY,
           z: zIndex === 0 ? 0 : -zIndex * 0.01,
         },
         width: cell.labelSize.width,
         height: cell.labelSize.height,
+        cellWidth,
       });
       zIndex += 1;
       if (!hasStack) return;
       const stackTop = cellTop - cell.labelSize.height - verticalSpacing;
+      const stackCenterX = columnLeft + cell.stack.width / 2;
       cell.stack.placements.forEach((placement) => {
         stackItems.push({
           id: `${cell.node.id}:${placement.videoId}`,
@@ -752,8 +900,9 @@ export function layoutBeams(nodes, options = {}) {
           categoryCode: grid.code,
           row: placement.row,
           column: placement.column,
+          left: columnLeft,
           position: {
-            x: cellCenterX + placement.localX,
+            x: stackCenterX + placement.localX,
             y: stackTop - placement.localY,
             z: zIndex === 0 ? 0 : -zIndex * 0.01,
           },
@@ -770,6 +919,28 @@ export function layoutBeams(nodes, options = {}) {
   return { items, headers, stackItems };
 }
 
+/** Center and uniformly scale an embedding projection without changing distance ratios. */
+function fitEmbeddingCloud(projected, scale) {
+  if (!projected.length) return [];
+  const axes = ['x', 'y', 'z'];
+  const center = Object.fromEntries(axes.map(axis => [
+    axis, projected.reduce((sum, {position}) => sum + position[axis], 0) / projected.length,
+  ]));
+  const radius = Math.max(...projected.map(({position}) =>
+    Math.hypot(...axes.map(axis => position[axis] - center[axis])),
+  ));
+  // Bound the magnification so near-identical points do not become a sparse shell.
+  const normalization = radius > 1e-6
+    ? Math.max(.45, Math.min(2.5, (38 + Math.sqrt(projected.length) * 15) / radius))
+    : 1;
+  return projected.map(({id, position}) => ({
+    id,
+    position: Object.fromEntries(axes.map(axis => [
+      axis, (position[axis] - center[axis]) * normalization * scale,
+    ])),
+  }));
+}
+
 export function layoutNodes(nodes, layout, options = {}) {
   const representation = options.representation ?? 'video';
   assertSupported(representation, REPRESENTATIONS, 'representation');
@@ -777,40 +948,43 @@ export function layoutNodes(nodes, layout, options = {}) {
   if (!isLayoutCompatibleWithRepresentation(layout, representation)) {
     throw new Error(incompatibleLayoutMessage(layout, representation));
   }
+  if (layout === 'analysis' || layout === 'empty') {
+    return [];
+  }
   const settings = { ...DEFAULT_LAYOUT_OPTIONS, ...options };
 
   if (layout === '3d') {
     const coordinateKey = coordinateKeyForRepresentation(representation, layout);
-    return nodes.map((node) => {
+    const projected = nodes.map((node) => {
       const coordinates = coordinateFor(node, coordinateKey);
       if (!coordinates) {
         throw new Error(
           `${representation} 3D layout requires a validated ${coordinateKey} projection`,
         );
       }
-      return {
-        id: node.id,
-        position: {
-          x: coordinates.x * settings.scale,
-          y: coordinates.y * settings.scale,
-          z: coordinates.z * settings.scale,
-        },
-      };
+      return {id: node.id, position: coordinates};
     });
+    return settings.fitEmbeddingCloud
+      ? fitEmbeddingCloud(projected, settings.scale)
+      : projected.map(({id, position: {x, y, z}}) => ({
+        id, position: {x: x * settings.scale, y: y * settings.scale, z: z * settings.scale},
+      }));
   }
 
-  if (layout === '2d-scatter') {
-    const coordinateKey = coordinateKeyForRepresentation(representation, layout);
+  if (layout === '2d-scatter' || layout === 'xy-axis') {
+    const coordinateKey = layout === 'xy-axis' ? 'coordinatesXy' : coordinateKeyForRepresentation(representation, layout);
     if (!nodes.every((node) => (
       Array.isArray(node[coordinateKey])
       && node[coordinateKey].length === 2
       && node[coordinateKey].every((value) => Number.isFinite(value))
     ))) {
       throw new Error(
-        `${representation} 2D scatter requires a validated ${coordinateKey} projection`,
+        layout === 'xy-axis'
+          ? `${representation} XY Axis requires min-max IP feature coordinates`
+          : `${representation} 2D scatter requires a validated ${coordinateKey} projection`,
       );
     }
-    return nodes.map((node, index) => {
+    const mapped = nodes.map((node, index) => {
       const coordinates = node[coordinateKey];
       return {
         id: node.id,
@@ -820,6 +994,15 @@ export function layoutNodes(nodes, layout, options = {}) {
           z: index === 0 ? 0 : -index * 0.01,
         },
       };
+    });
+    if (layout !== 'xy-axis') {
+      return mapped;
+    }
+    if (settings.xyFrame) return arrangeRankedXy(mapped, { ...settings, ...settings.xyFrame });
+    return packXyPositions(mapped, {
+      halfWidth: settings.halfWidth,
+      halfHeight: settings.halfHeight,
+      itemHalves: settings.itemHalves,
     });
   }
 
@@ -861,6 +1044,12 @@ export function layoutNodes(nodes, layout, options = {}) {
     );
   });
 
+  if (settings.uniformGrid) {
+    const tileHeight = Math.max(...rowHeights);
+    const tileWidth = Math.max(...columnWidths);
+    rowHeights.fill(tileHeight);
+    columnWidths.fill(tileWidth);
+  }
   const totalWidth = columnWidths.reduce((total, width) => total + width, 0)
     + Math.max(0, columns - 1) * settings.horizontalSpacing;
   const totalHeight = rowHeights.reduce((total, height) => total + height, 0)
@@ -884,7 +1073,7 @@ export function layoutNodes(nodes, layout, options = {}) {
     positionsById.set(node.id, {
       x: columnOffsets[assignment.column] + columnWidths[assignment.column] / 2,
       y: rowCenters[assignment.row],
-      z: (assignment.row * columns + assignment.column) === 0
+      z: settings.uniformGrid || (assignment.row * columns + assignment.column) === 0
         ? 0
         : -(assignment.row * columns + assignment.column) * 0.01,
       width: size.width,
@@ -1039,6 +1228,55 @@ export function fitCameraLimits(
   };
 }
 
+export function minDistanceForMaxZoom(
+  fitDistance,
+  maxZoomPercent = MAX_ZOOM_PERCENT,
+) {
+  if (!Number.isFinite(fitDistance) || fitDistance <= 0) {
+    throw new Error('fit distance must be positive');
+  }
+  if (!Number.isFinite(maxZoomPercent) || maxZoomPercent <= 0) {
+    throw new Error('max zoom percent must be positive');
+  }
+  return fitDistance / (maxZoomPercent / 100);
+}
+
+/** Freeze layout extents so the next Fit does not measure screen-scaled size. */
+export function stampLayoutFitExtents(userData) {
+  if (!userData || typeof userData !== 'object') {
+    throw new Error('userData is required');
+  }
+  const halfWidth = Number(userData.layoutFitHalfWidth ?? userData.fitHalfWidth);
+  const halfHeight = Number(userData.layoutFitHalfHeight ?? userData.fitHalfHeight);
+  if (
+    !Number.isFinite(halfWidth)
+    || halfWidth <= 0
+    || !Number.isFinite(halfHeight)
+    || halfHeight <= 0
+  ) {
+    throw new Error('layout fit extents must be positive');
+  }
+  if (!Number.isFinite(userData.layoutFitHalfWidth)) {
+    userData.layoutFitHalfWidth = halfWidth;
+  }
+  if (!Number.isFinite(userData.layoutFitHalfHeight)) {
+    userData.layoutFitHalfHeight = halfHeight;
+  }
+  return userData;
+}
+
+export function fitExtentsForUserData(userData) {
+  if (!userData || typeof userData !== 'object') {
+    throw new Error('userData is required');
+  }
+  const halfWidth = Number(userData.layoutFitHalfWidth ?? userData.fitHalfWidth);
+  const halfHeight = Number(userData.layoutFitHalfHeight ?? userData.fitHalfHeight);
+  if (!Number.isFinite(halfWidth) || !Number.isFinite(halfHeight)) {
+    throw new Error('fit extents are required');
+  }
+  return { halfWidth, halfHeight };
+}
+
 export function cameraDistanceForZoom(
   fitDistance,
   percentage,
@@ -1174,6 +1412,18 @@ export function getControlPolicy(layout, autoRotate = false, options = {}) {
   assertSupported(layout, LAYOUTS, 'layout');
   const is3d = layout === '3d';
   const focusLocked = Boolean(options.focusLocked);
+  if (layout === 'analysis' || layout === 'empty') {
+    return {
+      showOrbit: false,
+      showFit: false,
+      enableRotate: false,
+      enablePan: false,
+      enableZoom: false,
+      screenSpacePanning: true,
+      primaryMouseAction: 'pan',
+      autoRotate: false,
+    };
+  }
   if (focusLocked) {
     return {
       showOrbit: false,
@@ -1215,22 +1465,56 @@ export function unitScaleForImageAspect(imageAspect, planeAspect = 256 / 455) {
   return { x: imageAspect / plane, y: 1, z: 1 };
 }
 
-export function focusScalePolicy(viewportScale = 1) {
-  const safeViewportScale = Number.isFinite(viewportScale) && viewportScale > 0
-    ? viewportScale
+export function focusScalePolicy(centerScale = 1, relatedScale = centerScale) {
+  const safeCenter = Number.isFinite(centerScale) && centerScale > 0
+    ? centerScale
     : 1;
+  const safeRelated = Number.isFinite(relatedScale) && relatedScale > 0
+    ? relatedScale
+    : safeCenter;
   return {
-    center: safeViewportScale,
-    related: safeViewportScale,
+    center: safeCenter,
+    related: safeRelated,
   };
+}
+
+export function focusRelatedHeaderCopy(representation, layout) {
+  if (
+    representation === 'label'
+    || (representation === 'beams' && layout === 'keyword')
+  ) {
+    return 'CLOSEST LABEL';
+  }
+  return 'CLOSEST VIDEO';
+}
+
+function clampFocusScale(rawScale) {
+  return Math.min(
+    FOCUS_PRESENTATION_SCREEN.maxScale,
+    Math.max(FOCUS_PRESENTATION_SCREEN.minScale, rawScale),
+  );
+}
+
+function viewportWorldHeight(distance, verticalFovRadians) {
+  if (
+    !Number.isFinite(distance)
+    || distance <= 0
+    || !Number.isFinite(verticalFovRadians)
+    || verticalFovRadians <= 0
+  ) {
+    return 0;
+  }
+  return 2 * distance * Math.tan(verticalFovRadians / 2);
 }
 
 export function focusPresentationForViewport({
   distance,
   verticalFovRadians,
   viewportHeight,
+  usableHeightPx,
   neighborCount = 0,
   baseHalfHeight,
+  relatedBaseHalfHeight,
 } = {}) {
   const count = Math.max(0, Math.floor(Number(neighborCount) || 0));
   const columnGap = worldHeightForScreenPixels(
@@ -1257,36 +1541,95 @@ export function focusPresentationForViewport({
     verticalFovRadians,
     viewportHeight,
   );
-  const visibleHeight = Number.isFinite(distance)
-    && distance > 0
-    && Number.isFinite(verticalFovRadians)
-    && verticalFovRadians > 0
-    ? 2 * distance * Math.tan(verticalFovRadians / 2)
-    : 0;
-  const fraction = count === 0
-    ? FOCUS_PRESENTATION_SCREEN.soloViewportFraction
-    : FOCUS_PRESENTATION_SCREEN.columnViewportFraction;
-  const available = visibleHeight * fraction;
-  const itemHeight = count === 0
-    ? available
-    : Math.max(0, (available - Math.max(0, count - 1) * rowGap) / count);
-  const settledHeight = Number.isFinite(baseHalfHeight) && baseHalfHeight > 0
+  const frustumHeight = viewportWorldHeight(distance, verticalFovRadians);
+  const usableRatio = Number.isFinite(usableHeightPx)
+    && usableHeightPx > 0
+    && Number.isFinite(viewportHeight)
+    && viewportHeight > 0
+    ? usableHeightPx / viewportHeight
+    : 1;
+  const visibleHeight = frustumHeight * usableRatio;
+  const centerHeight = visibleHeight * FOCUS_PRESENTATION_SCREEN.centerViewportFraction;
+  const relatedHeight = visibleHeight * FOCUS_PRESENTATION_SCREEN.relatedViewportFraction;
+  const settledCenter = Number.isFinite(baseHalfHeight) && baseHalfHeight > 0
     ? baseHalfHeight * 2
     : 0;
-  const rawScale = settledHeight > 0 && itemHeight > 0
-    ? itemHeight / settledHeight
+  const relatedBase = Number.isFinite(relatedBaseHalfHeight) && relatedBaseHalfHeight > 0
+    ? relatedBaseHalfHeight
+    : baseHalfHeight;
+  const settledRelated = Number.isFinite(relatedBase) && relatedBase > 0
+    ? relatedBase * 2
+    : 0;
+  const centerScale = settledCenter > 0 && centerHeight > 0
+    ? clampFocusScale(centerHeight / settledCenter)
     : 1;
-  const scale = Math.min(
-    FOCUS_PRESENTATION_SCREEN.maxScale,
-    Math.max(FOCUS_PRESENTATION_SCREEN.minScale, rawScale),
-  );
+  const relatedScale = count === 0
+    ? centerScale
+    : settledRelated > 0 && relatedHeight > 0
+      ? clampFocusScale(relatedHeight / settledRelated)
+      : centerScale;
   return {
-    scale,
+    scale: centerScale,
+    centerScale,
+    relatedScale,
     columnGap,
     rowGap,
     distanceSpan,
     badgePad,
   };
+}
+
+function screenRectsOverlap(left, right) {
+  if (!left || !right) return false;
+  return left.left < right.right
+    && left.right > right.left
+    && left.top < right.bottom
+    && left.bottom > right.top;
+}
+
+/**
+ * CSS `top` for #focus-related-header (transform translate(-50%, -100%)),
+ * so this value is the header's bottom edge.
+ */
+export function clampFocusRelatedHeaderTop({
+  desiredTop,
+  topbarBottom = 0,
+  hudTop = Number.POSITIVE_INFINITY,
+  headerHeight = 16,
+  headerWidth = 160,
+  headerLeft = 0,
+  heroRect = null,
+  relatedRect = null,
+  pad = FOCUS_PRESENTATION_SCREEN.headerPadPx,
+} = {}) {
+  const height = Number.isFinite(headerHeight) && headerHeight > 0 ? headerHeight : 16;
+  const width = Number.isFinite(headerWidth) && headerWidth > 0 ? headerWidth : 160;
+  const padPx = Number.isFinite(pad) ? pad : 8;
+  const minTop = (Number.isFinite(topbarBottom) ? topbarBottom : 0) + padPx + height;
+  const maxTop = (Number.isFinite(hudTop) ? hudTop : Number.POSITIVE_INFINITY) - padPx;
+  let top = Number.isFinite(desiredTop) ? desiredTop : minTop;
+  if (relatedRect && Number.isFinite(relatedRect.top)) {
+    top = Math.min(top, relatedRect.top);
+  }
+  if (Number.isFinite(minTop) && Number.isFinite(maxTop) && maxTop >= minTop) {
+    top = Math.min(maxTop, Math.max(minTop, top));
+  } else if (Number.isFinite(minTop)) {
+    top = Math.max(minTop, top);
+  }
+
+  const headerBox = () => ({
+    left: headerLeft - width / 2,
+    right: headerLeft + width / 2,
+    top: top - height,
+    bottom: top,
+  });
+  if (heroRect && screenRectsOverlap(headerBox(), heroRect)) {
+    top = Math.min(top, heroRect.top);
+    if (Number.isFinite(minTop) && Number.isFinite(maxTop) && maxTop >= minTop) {
+      top = Math.min(maxTop, Math.max(minTop, top));
+    }
+  }
+  return top;
 }
 
 export function focusBadgePosition(

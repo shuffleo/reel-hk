@@ -103,6 +103,7 @@ async function main() {
   });
   try {
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#guided-tour-button', { state: 'visible', timeout: 30000 });
     await page.click('#guided-tour-button');
     await page.waitForSelector('.driver-popover', { state: 'visible' });
     await page.waitForFunction(() => Boolean(document.body.dataset.tourStep), null, {

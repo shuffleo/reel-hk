@@ -1,0 +1,2 @@
+Same-origin copy of gai0001 (ai/gai0001e3ac2d34.webm) for UI Kit islands
+that sample video pixels (voxel drop, bloom, figma). Source remains the public R2 clip.

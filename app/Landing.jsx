@@ -1,0 +1,406 @@
+import React, { useLayoutEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { GlassButton, ProgressCircle, Tooltip } from "@lenso/ui";
+import map from "./map.webp";
+import { Recordings } from "./About";
+import journey from "./journey.json";
+import pins from "./map-stops.json";
+import journeyZh from "./locales/journey.zh-Hant.json";
+import { useI18n } from "./i18n";
+const snaps = [
+  "pev0001",
+  "phy0002",
+  "pev0006",
+  "pev0011",
+  "pev0017",
+  "pev0002",
+];
+const thumb = (id) => "assets/images/thumbnails/participants/" + id + ".jpg";
+const workshop = (id) => "assets/images/workshop/" + id + ".jpg";
+function smoothStep(start, end, value) {
+  const t = gsap.utils.clamp(0, 1, (value - start) / (end - start));
+  return t * t * (3 - 2 * t);
+}
+const floatPins = [0, 1, 2, 5, 6, 8];
+const points = journey.flatMap((beat) =>
+  [...beat.waypoints, beat.point].map(([x, y]) => [x * 16, y * 9]),
+);
+const pathD = points.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
+const arcLength = points.reduce((distances, [x, y], i) => {
+  const prev = points[i - 1];
+  return [
+    ...distances,
+    (distances[i - 1] || 0) + (prev ? Math.hypot(x - prev[0], y - prev[1]) : 0),
+  ];
+}, []);
+let pointIndex = -1;
+const marks = journey.map(
+  (beat) => arcLength[(pointIndex += beat.waypoints.length + 1)],
+);
+export default function Landing({
+  start,
+  about,
+  switchLanguage,
+  settings,
+  reduced,
+  busy,
+  progress = 0,
+  videos,
+}) {
+  const { language, t } = useI18n();
+  const root = useRef();
+  const [showRecaps, setShowRecaps] = useState(false);
+  const [preview, setPreview] = useState(null);
+  const [failed, setFailed] = useState(null);
+  useLayoutEffect(() => {
+    const scope = gsap.context(() => {
+
+      const floats = gsap.utils.toArray(".snapshot");
+      const clean = [];
+      if (settings.floaters && !reduced) floats.forEach((el, i) => {
+        const phase = i * 2.39996;
+        const duration = settings.floatSeconds * (.80 + .085 * i);
+        const pose = { life: 0 };
+        const place = gsap.quickSetter(el, "css");
+        const tween = gsap.to(pose, {
+          life: 1, duration, repeat: -1, repeatDelay: duration * .24, ease: "none",
+          onUpdate() {
+            const t = pose.life;
+            const buoyancy = 1 - Math.pow(1 - t, 1.35);
+            const sway = Math.sin(phase + t * 5.8) * (5 + t * 8)
+              + Math.sin(phase * .7 + t * 12.3) * 2.6 * t;
+            const visible = smoothStep(0, .18, t)
+              * (1 - smoothStep(.61, 1, t));
+            place({
+              x: sway, y: 9 - (38 + i % 3 * 8) * buoyancy,
+              rotation: Math.sin(t * 5.5 + phase) * 5 + Math.sin(t * 10 + phase) * 1.2,
+              scale: .68 + buoyancy * .37,
+              opacity: visible * .88,
+            });
+          },
+        });
+        tween.totalTime(duration * [.42, .77, .21, .57, 1.03, .32][i]);
+        const pause = () => tween.pause();
+        const resume = () => {
+          if (!el.matches(":hover, :focus-visible")) tween.resume();
+        };
+        el.addEventListener("pointerenter", pause);
+        el.addEventListener("pointerleave", resume);
+        el.addEventListener("focus", pause);
+        el.addEventListener("blur", resume);
+        clean.push(() => {
+          el.removeEventListener("pointerenter", pause);
+          el.removeEventListener("pointerleave", resume);
+          el.removeEventListener("focus", pause);
+          el.removeEventListener("blur", resume);
+        });
+      });
+      const dismiss = event => {
+        if (!event.target.closest(".snapshot")) setPreview(null);
+      };
+      root.current.addEventListener("pointerdown", dismiss);
+      const landing = root.current;
+      const path = root.current.querySelector("path.track");
+      const guide = root.current.querySelector(".route-guide");
+      const layer = root.current.querySelector(".plane");
+      const walker = root.current.querySelector(".walker");
+      const read = root.current.querySelector(".story");
+      const chapters = [...read.querySelectorAll("[data-route-beat]")];
+      const progress = { t: 0 };
+      const markers = root.current.querySelectorAll(".pin");
+      let activeMarker;
+      const home = { point: [50, 50], zoom: 1, bearing: 0, pitch: 0 };
+      function render() {
+        const t = progress.t;
+        const i = Math.min(Math.floor(t), journey.length - 1),
+          fraction = t - i;
+        const from = i ? journey[i - 1] : home,
+          to = journey[i];
+        const blend = (a, b) => gsap.utils.interpolate(a, b, fraction);
+        const hold = from.hold ?? 0;
+        const step = Math.max(0, (fraction - hold) / (1 - hold));
+        const distance = gsap.utils.interpolate(marks[i - 1] || 0, marks[i], step);
+        const p = guide.getPointAtLength(distance);
+        const target =
+          i === 0
+            ? [
+                blend(home.point[0], to.point[0]),
+                blend(home.point[1], to.point[1]),
+              ]
+            : [p.x / 16, p.y / 9];
+        // Draw in the same 16:9 coordinates as the walker. A non-scaling
+        // dashed stroke would measure the reveal in screen pixels at each zoom.
+        const visited = points.filter((_, index) => arcLength[index] <= distance);
+        path.setAttribute("d", "M" + visited.join(" L") + " L" + p.x + "," + p.y);
+        walker.setAttribute("cx", p.x);
+        walker.setAttribute("cy", p.y);
+        walker.style.opacity = Math.min(1, t * 3);
+        const nextMarker = markers[journey[Math.round(t) - 1]?.stop];
+        if (activeMarker !== nextMarker) {
+          activeMarker?.removeAttribute("aria-current");
+          nextMarker?.setAttribute("aria-current", "location");
+          activeMarker = nextMarker;
+        }
+        if (reduced) return;
+
+        // Clamp in the rotated map's local axes so the corners always cover
+        // the viewport. Only the camera writes a transform on this element.
+        const angle = blend(from.bearing, to.bearing);
+        const radians = angle * Math.PI / 180;
+        const cos = Math.abs(Math.cos(radians));
+        const sin = Math.abs(Math.sin(radians));
+        const pitch = Math.cos(blend(from.pitch, to.pitch) * Math.PI / 180);
+        const frame = layer.parentElement;
+        const w = frame.clientWidth, h = frame.clientHeight;
+        const width = layer.offsetWidth, height = layer.offsetHeight;
+        if (!width || !height) return;
+        const extentX = w * cos + h * sin;
+        const extentY = h * cos + w * sin;
+        const zoom = Math.max(
+          1 + (blend(from.zoom, to.zoom) - 1) * (settings.mapZoom - 1) / .55,
+          (extentX + 2) / width, (extentY + 2) / (height * pitch),
+        );
+        function shift(value, span, extent) {
+          const slack = Math.max(0, (span - extent) / 2 - 1);
+          return gsap.utils.clamp(-slack, slack, (.5 - value / 100) * span);
+        }
+        const x = shift(target[0], width * zoom, extentX);
+        const y = shift(target[1], height * zoom * pitch, extentY);
+        layer.style.transform = `rotate(${angle}deg) translate3d(${x}px,${y}px,0) scale(${zoom},${zoom * pitch})`;
+      }
+      const update = gsap.quickTo(progress, "t", {
+        duration: settings.mapEase,
+        ease: "power2.out",
+        onUpdate: render,
+      });
+      let offsets = [];
+      function measure() {
+        const top = read.getBoundingClientRect().top;
+        offsets = [
+          0,
+          ...chapters.map(
+            (el) =>
+              el.getBoundingClientRect().top -
+              top +
+              read.scrollTop -
+              read.clientHeight * 0.4,
+          ),
+        ];
+      }
+      function move() {
+        if (!offsets.length) measure();
+        const y = read.scrollTop;
+        setShowRecaps(y >= read.scrollHeight - read.clientHeight - Math.min(120, read.clientHeight * .2));
+        let i = offsets.findIndex((k) => k > y) - 1;
+        if (i < 0) i = offsets.length - 2;
+        const t =
+          i +
+          gsap.utils.clamp(
+            0,
+            1,
+            (y - offsets[i]) / Math.max(1, offsets[i + 1] - offsets[i]),
+          );
+        if (reduced) {
+          progress.t = t;
+          render();
+        } else update(t);
+      }
+      const resize = new ResizeObserver(() => {
+        measure();
+        move();
+      });
+      resize.observe(read);
+      resize.observe(layer.parentElement);
+      chapters.forEach((chapter) => resize.observe(chapter));
+      render();
+      read.addEventListener("scroll", move, { passive: true });
+      return () => {
+        clean.forEach(remove => remove());
+        landing.removeEventListener("pointerdown", dismiss);
+        activeMarker?.removeAttribute("aria-current");
+        resize.disconnect();
+        layer.style.removeProperty("transform");
+        floats.forEach(el => {
+          el.style.removeProperty("transform");
+          el.style.removeProperty("opacity");
+        });
+        read.removeEventListener("scroll", move);
+      };
+    }, root);
+    return () => scope.revert();
+  }, [
+    settings.floatSeconds,
+    settings.floaters,
+    settings.mapZoom,
+    settings.mapEase,
+    reduced,
+  ]);
+  return (
+    <main className="landing" ref={root}>
+      <div className="story" tabIndex={0} aria-label={t("landing.story")}>
+        <section className="opening">
+          <div className="mast micro">
+            <i className="mark" />
+            <span>
+              HONG KONG
+              <br />
+              香港
+            </span>
+            <time dateTime="2025-07-20">{t("landing.date")}</time>
+            <button className="landing-about" type="button" onClick={about}>
+              {t("panel.About")}
+            </button>
+            <button
+              className="landing-about landing-language"
+              type="button"
+              aria-label={t("action.language")}
+              onClick={switchLanguage}
+            >
+              {language === "en" ? "繁體中文" : "English"}
+            </button>
+          </div>
+          <div className="title">
+            <h1>
+              {t("brand.name")}<span lang="zh-Hant">{t("brand.region")}</span>
+            </h1>
+            <p>{t("landing.subtitle")}</p>
+            <p>{t("landing.intro")}</p>
+          </div>
+          <div className="contact-strip">
+            {snaps.map((id) => (
+              <img key={id} alt="" src={thumb(id)} />
+            ))}
+          </div>
+          <div className="intro-end">
+            <span className="micro">
+              {t("landing.walk")} <ArrowDown size={14} />
+            </span>
+          </div>
+        </section>
+        <div className="route-heading">
+          <h2>{t("landing.routeTitle")}</h2>
+          <p>{t("landing.routeNote")}</p>
+        </div>
+        {journey.map((beat, index) => (
+          <section className="chapter" key={beat.id} data-route-beat={beat.id}>
+            <div className="chapter-time micro">
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <time>{beat.time}</time>
+            </div>
+            <h2>
+              {language === "zh-Hant"
+                ? (journeyZh[beat.id]?.title ?? beat.title)
+                : beat.title}
+            </h2>
+            {(language === "zh-Hant"
+              ? (journeyZh[beat.id]?.paragraphs ?? beat.paragraphs)
+              : beat.paragraphs
+            ).map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+            <figure className="walk-photo">
+              <img src={workshop(beat.id)} alt={t("landing.workshopPhoto." + beat.id)}
+                loading="lazy" decoding="async" />
+            </figure>
+          </section>
+        ))}
+      </div>
+      <div className="cartography" role="region" aria-label={t("landing.map")}>
+        <div className="plane">
+          <img className="map" src={map} alt="" />
+          <svg
+            className="journey"
+            viewBox="0 0 1600 900"
+            preserveAspectRatio="none"
+          >
+            <path
+              d={pathD}
+              className="route-guide"
+              fill="none"
+              stroke="#eee"
+              strokeWidth={settings.routeWidth}
+              vectorEffect="non-scaling-stroke"
+              strokeDasharray="2 5"
+            />
+            <path
+              className="track"
+              d={pathD}
+              fill="none"
+              stroke="white"
+              strokeWidth={settings.routeWidth}
+              vectorEffect="non-scaling-stroke"
+              strokeLinecap="round"
+            />
+            <ellipse
+              className="walker"
+              rx="5"
+              ry="5"
+              fill="white"
+              opacity="0"
+            />
+          </svg>
+          {pins.map(({ point: [x, y], en, zh, color, side }, i) => {
+            const id = snaps[floatPins.indexOf(i)];
+            const clip = id && videos?.find(row => row.id === id);
+            const name = language === "zh-Hant" ? zh : en;
+            return (
+              <span className="pin" key={en} data-side={side} data-stop={i}
+                style={{ left: x + "%", top: y + "%", "--pin": color }}>
+                <span className="map-label">{name}</span>
+                {id && settings.floaters && (
+                  <button type="button" className="snapshot" aria-label={t("landing.preview", {name})}
+                    onPointerEnter={event => { if (event.pointerType !== "touch") setPreview(id); }}
+                    onPointerLeave={event => { if (event.pointerType !== "touch") setPreview(null); }}
+                    onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setPreview(id); }} onBlur={() => setPreview(null)}
+                    onClick={event => { if (event.nativeEvent.pointerType === "touch") setPreview(value => value === id ? null : id); else setPreview(id); }}
+                    data-preview={preview === id}>
+                    <img src={thumb(id)} alt="" />
+                    {preview === id && clip?.videoPath && failed !== id && (
+                      <video src={clip.videoPath} autoPlay muted playsInline loop
+                        aria-hidden="true" onError={() => setFailed(id)} />
+                    )}
+                  </button>
+                )}
+              </span>
+            );
+          })}
+        </div>
+        <div className="map-top micro">
+          <span>YAU MA TEI　/　油麻地</span>
+          <span>22°18′ N　114°10′ E</span>
+        </div>
+        {showRecaps && <div className="map-recaps"><Recordings /></div>}
+        <div className="map-bottom micro">
+          <span>{t("landing.archive")}</span>
+          <span className="north">↑ N</span>
+        </div>
+      </div>
+      <div className="start">
+        <a className="landing-lab" href="#/lab">
+          {t("lab.title")} <ArrowUpRight size={15} />
+        </a>
+        <Tooltip.Root toggleable disabled={!busy} delay={180}>
+          <Tooltip.Trigger
+            render={<GlassButton size="md" variant="default" />}
+            aria-label={t("landing.start")}
+            onClick={() => { if (!busy) start(); }}
+          >
+            {t(busy ? "landing.preparing" : "landing.start")}
+            {busy ? (
+              <ProgressCircle.Root value={progress} aria-label={t("landing.preparing")} size="sm">
+                <ProgressCircle.Track>
+                  <ProgressCircle.TrackCircle />
+                  <ProgressCircle.FillCircle />
+                </ProgressCircle.Track>
+              </ProgressCircle.Root>
+            ) : <ArrowUpRight size={22} />}
+          </Tooltip.Trigger>
+          <Tooltip.Content side="top" sideOffset={12} className="landing-progress-tip">
+            <strong>{progress}%</strong> {t("landing.progressHelp")}
+          </Tooltip.Content>
+        </Tooltip.Root>
+      </div>
+    </main>
+  );
+}

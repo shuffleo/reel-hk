@@ -30,3 +30,43 @@ jobs:
         run: npm test
       - name: Validate committed JSON
         run: python3 scripts/validate_committed_data.py
+
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Playwright Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run hover, analysis space-switch, and focus UI checks
+        run: npm run test:ci-ui
+      - name: Compile and check Lenso and the shared scene
+        run: npm run build && npm run test:lenso
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Verify folder analysis and publication
+        run: |
+          python -m pip install -r scripts/requirements-lab.txt Pillow==13.0.0
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm run test:datasets
+      - name: Verify archive search, preview HUD and label ink
+        run: npm run test:archive-search
+      - name: Verify Retina, metadata and pile interaction
+        run: node scripts/check_revision.mjs
+      - name: Exercise touch gestures and compact entry
+        run: node scripts/check_touch.mjs
+      - name: Verify the chart, locale, notes and record transitions
+        run: npm run test:release-ui
+      - name: Verify the workshop route and BEAMS folder
+        run: node scripts/check_workshop.mjs
+      - name: Verify loading, local dataset playback and animated filtering
+        run: node scripts/check_r7.mjs
+      - name: Verify embedding cloud transitions and BEAMS layouts
+        run: node scripts/check_r8.mjs

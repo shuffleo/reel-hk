@@ -5,6 +5,7 @@ import {
   edgesForThreshold,
   focusNeighborhood,
   mergeHighlightContexts,
+  highlightContainsObject,
   opacityForDimStrength,
   relatedNodeIds,
   validateSimilarityEdges,
@@ -86,6 +87,26 @@ test('dimming strength maps to configurable non-hovered opacity', () => {
   assert.equal(opacityForDimStrength(0.5), 0.5);
   assert.equal(opacityForDimStrength(1), 0);
   assert.equal(opacityForDimStrength(2), 0);
+});
+
+test('highlight matching prefers instance ids so duplicate videos can dim', () => {
+  const nodeIds = new Set(['b1', 'b1:v1']);
+  assert.equal(
+    highlightContainsObject(nodeIds, { userData: { id: 'b1', kind: 'label' } }),
+    true,
+  );
+  assert.equal(
+    highlightContainsObject(nodeIds, {
+      userData: { id: 'v1', instanceId: 'b1:v1', kind: 'video' },
+    }),
+    true,
+  );
+  assert.equal(
+    highlightContainsObject(nodeIds, {
+      userData: { id: 'v1', instanceId: 'b2:v1', kind: 'video' },
+    }),
+    false,
+  );
 });
 
 test('mergeHighlightContexts unions hover and tour highlight sets', () => {

@@ -9,12 +9,13 @@ plus the camera/nav constants documented below in `site/assets/js/main.js`.
 value in that conversation.** Update this file and the matching unit tests in
 the same change.
 
-Storage key: `ui.viewSettings.v2` (bumped from `v1` so allowlisted Text/Pixel
-defaults apply once for returning browsers).
+Storage key: `ui.viewSettings.v3` (bumped from `v2` so BEAMS Keyword/Video
+polish defaults apply once for returning browsers). Do not write `v2` again;
+returning browsers would keep the old BEAMS sizes.
 
 ## Allowlist provenance (2026-08-13)
 
-Changed in this iteration only:
+Changed in that iteration only:
 
 | Key | Value | Scope |
 |---|---|---|
@@ -27,7 +28,67 @@ Changed in this iteration only:
 | `video-pixel.thumbnailScale` | `0.5` | 2d-scatter |
 | `video-pixel.scatterScale` | `20` | 2d-scatter |
 
-Restated, already locked: `gridGap: 4`, `beamsWithinGridGap: 2`.
+Restated, already locked: `gridGap: 4`.
+
+## Polish provenance (2026-08-31)
+
+Changed in this iteration only (user-given values):
+
+| Key | Value | Scope |
+|---|---|---|
+| `MAX_ZOOM_PERCENT` | `1500` | all spaces/layouts |
+| `minDistance` | `fitDistance / 15` | Fit / zoom clamp |
+| `entranceStartScale` | removed | no first-visit shrink |
+| `FOCUS_PRESENTATION_SCREEN.centerViewportFraction` | `0.6` | focus hero |
+| `FOCUS_PRESENTATION_SCREEN.relatedViewportFraction` | `0.2` | 1–3 related tiles |
+| Colorize overlay opacity | `0.6` | exclusive source/category mesh plane |
+| Colorize Source fills | AI `#3d7eff`, Human `#f5d547` | overlay hexes |
+| Colorize Category fills | B `#ff6b6b`, E `#ffd166`, A `#c77dff`, M `#4dabf7`, S `#64dfdf` | overlay hexes |
+| `beams.keyword.labelSize` | `40` | Keyword |
+| `beams.keyword.beamsTitleSize` | `34` | Keyword |
+| `beams.keyword.beamsInterGridGap` | `16` | Keyword |
+| `beams.keyword.beamsWithinGridGap` | `4` | Keyword |
+| `beams.video.thumbnailScale` | `0.5` | Video |
+| `beams.video.labelSize` | `24` | Video |
+| `beams.video.beamsTitleSize` | `32` | Video |
+| `beams.video.beamsInterGridGap` | `24` | Video |
+| `beams.video.beamsWithinGridGap` | `2` | Video |
+
+## Usable-band focus (2026-09-01)
+
+Changed in this iteration only (user-given values):
+
+| Key | Value | Scope |
+|---|---|---|
+| `FOCUS_PRESENTATION_SCREEN.centerViewportFraction` | `0.8` of topbar–HUD usable band | focus hero |
+| `FOCUS_PRESENTATION_SCREEN.relatedViewportFraction` | `0.2` of the same band | 1–3 related tiles |
+| `beams.keyword.beamsHeaderGap` / `beams.video.beamsHeaderGap` | `12` | title-to-content only; within-grid stays `2` on Video |
+
+Hero and related fractions apply to the CSS band from `#view-controls` bottom to `#hover-detail` / `.hover-detail-gradient` top, not the full window. `CLOSEST VIDEO` / `CLOSEST LABEL` stays inside that band. `beamsHeaderGap` is the category-title-to-content gap; it does **not** replace `beamsWithinGridGap`.
+
+`analysis` is a layout of `video-pixel` only. It stores a complete
+`viewSettingsFor` object so the key stays uniform; those sliders are hidden
+and the WebGL canvas is not shown. `xy-axis` is also a layout of
+`video-pixel` only: thumbs default to `thumbnailScale` `0.2` (20% of the
+unit mesh), `scatterScale` `20`, and plots chosen `IP_*` features; packing
+and the in-canvas axis overlay are layout behavior, not new slider keys.
+Axis pair is stored in `ui.pixelXyAxes`, not `ui.viewSettings.v3`.
+UI Kit experiment choice is stored in `ui.uiKitExperiment` (also not
+`ui.viewSettings.v3`; that key is **not** bumped). The experiment bar lives
+inside `#view-controls` under an **Experiment** label so it sits with the
+Space radios instead of a separate overlay.
+Focus HUD picture scopes (Waveform / RGB Parade / Vectorscope / Histogram)
+persist in `ui.videoScope` (default `waveform`); that key is also **not**
+`ui.viewSettings.v3`. Scopes sample the already-playing focus preview only.
+
+## XY Axis 20% thumbs (2026-09-01)
+
+Changed in this iteration only (user-given values):
+
+| Key | Value | Scope |
+|---|---|---|
+| `video-pixel.xy-axis.thumbnailScale` | `0.2` | XY Axis thumbs are 20% of unit mesh size |
+| `VIEW_SETTING_RANGES.thumbnailScale.min` | `0.2` | so 0.2 persists; other layout defaults unchanged |
 
 ## Per-space / per-layout matrix
 
@@ -42,17 +103,20 @@ complete object. Video layout numbers are locked from the polish-controls pass.
 | video-pixel | 3d | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | 2d-grid | 1 | 56 | 4 | 20 | 45 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | 2d-scatter | 0.5 | 56 | 4 | 15 | 20 | 12 | 2 | — | 0.85 | 0.65 |
+| video-pixel | xy-axis | 0.2 | 56 | 4 | 15 | 20 | 12 | 2 | — | 0.85 | 0.65 |
+| video-pixel | analysis | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
+| ui-kit | empty | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
 | label | 3d | 1 | 24 | 4 | 10 | 45 | 12 | 2 | — | 0.61 | 0.65 |
 | label | 2d-grid | 1 | 32 | 4 | 10 | 45 | 12 | 2 | — | 0.61 | 0.65 |
 | label | 2d-scatter | 1 | 24 | 4 | 10 | 16 | 12 | 2 | — | 0.61 | 0.65 |
-| beams | keyword | 1 | 24 | 4 | 10 | 45 | 32 | 2 | 24 | 0.61 | 0.65 |
-| beams | video | 1 | 24 | 4 | 10 | 45 | 32 | 2 | 24 | 0.61 | 0.65 |
+| beams | keyword | 1 | 40 | 4 | 10 | 45 | 16 | 4 | 34 | 0.61 | 0.65 |
+| beams | video | 0.5 | 24 | 4 | 10 | 45 | 24 | 2 | 32 | 0.61 | 0.65 |
 
 ## Ranges
 
 | Setting | min | max | step |
 |---|---|---|---|
-| thumbnailScale | 0.5 | 2.5 | 0.05 |
+| thumbnailScale | 0.2 | 2.5 | 0.05 |
 | labelSize | 6 | 96 | 1 |
 | gridGap | 4 | 96 | 1 |
 | gridColumns | 1 | 100 | 1 |
@@ -72,15 +136,16 @@ From `main.js` unless a later user value replaces them:
 - Shared 3D `layoutOptionsFor` scale `2.5` (Pixel 3D uses Video’s t-SNE reducer; no Pixel-only layout scale)
 - Initial `camera.position.z = 280`
 - Initial `controls.maxDistance = 1400`
-- Initial `controls.minDistance = 70` (Fit then sets `max(5, fitDistance * 0.2)`)
-- Shared focus presentation (`FOCUS_PRESENTATION_SCREEN`): solo viewport fraction `0.52`, column `0.72`; gaps from screen pixels (`columnGapPx` 24, `rowGapPx` 12, `distanceSpanPx` 32, `badgePadPx` 8)
+- Initial `controls.minDistance = 70` (Fit then sets `minDistanceForMaxZoom(fitDistance)` = `fitDistance / 15` so 1500% is reachable)
+- Shared focus presentation (`FOCUS_PRESENTATION_SCREEN`): center viewport fraction `0.8` and related `0.2` of the usable band from the topbar bottom to the HUD/gradient top; gaps from screen pixels (`columnGapPx` 24, `rowGapPx` 12, `distanceSpanPx` 32, `badgePadPx` 8). `CLOSEST VIDEO` / `CLOSEST LABEL` is clamped into that band, above the related column, and off the hero.
 - Focus scale policy: one multiplier for center and related (solo vs column, not Pixel vs Video)
-- Overlay dismiss: `MOTION.overlayMs = 160`
+- Overlay dismiss: `MOTION.overlayMs = 160` (badge fade; connector ribbons are not drawn)
 
-Pixel 3D Fit/zoom uses dynamic `minDistance` from `fitDistance` plus an optional
-second Fit after screen-relative sizing. Do **not** invent a Pixel-only 3D
-layout scale default. Focus presentation stays screen-space even after the
-Pixel 3D cloud is large.
+Pixel 3D Fit/zoom uses dynamic `minDistance` from `fitDistance / 15`. Repeat
+Fit is a no-op: camera distance is measured from frozen `layoutFitHalf*`
+extents, not post-scale visual `fitHalf*`. There is no Pixel-only second Fit.
+The zoom HTML `max` is a lie unless `minDistance` tracks
+`fitDistance / (maxZoom/100)`.
 
 ## Motion tokens
 
@@ -89,13 +154,10 @@ JavaScript (`MOTION` in `visualization-utils.js`):
 | Token | Value | Use |
 |---|---|---|
 | `layoutMs` / `layoutEase` | 1500 / quadraticOut | Within-space layout `transformView` |
-| `entranceMs` / `entranceEase` | 1500 / quadraticOut | First-visit space entrance |
 | `focusMs` / `focusEase` | 720 / cubicOut | Focus enter/exit mesh and camera |
-| `overlayMs` / `overlayEase` | 160 / quadraticOut | Focus ribbon/badge dismiss |
-| `fadeMs` / `fadeEase` | 360 / quadraticOut | BEAMS title fade-in |
+| `overlayMs` / `overlayEase` | 160 / quadraticOut | Focus badge dismiss |
+| `fadeMs` / `fadeEase` | 360 / quadraticOut | BEAMS title fade-in (Keyword and Video) |
 | `panMs` | 280 | Keyboard/nav pan |
-| `entranceStartScale` | 10 | First-visit start vs settled `baseScale` |
-| `entranceMapTimeoutMs` | 8000 | Hold oversized pose until thumbnail maps attach |
 
 CSS (`:root` in `styles.css`):
 
@@ -108,12 +170,11 @@ CSS (`:root` in `styles.css`):
 | `--motion-ease-out` | cubic-bezier(0.22, 1, 0.36, 1) |
 | `--motion-ease-standard` | ease |
 
-Entrance (not settled defaults): first visit to a space starts at **10×**
-settled size (video/pixel meshes and label sprite height), holds until current
-space thumbnail maps are on the meshes or 8s timeout, then eases with
-`entranceMs`. Welcome starts `ensureExplorerData()` (JSON + JPG preload). Once
-per space per session; layout changes do not replay. Mixed BEAMS Video scenes
-scale by object kind.
+Scene objects start at settled `baseScale`. There is no first-visit shrink
+(`entranceStartScale` removed). Welcome gates Free explore / Guided tour on
+JSON + full stills + 8×8 placeholders, then prefetches WebMs into the HTTP
+cache. Layout changes tween with `layoutMs`. Mixed BEAMS Video scenes scale by
+object kind.
 
 HUD is always two columns. Label HUD: copy in column 1, all matching thumbs in
 a horizontally scrollable column 2 (no 6-thumb cap). Video/Pixel HUD: metadata
@@ -122,10 +183,14 @@ grid only.
 Scene labels are category-colored glyphs plus a drop shadow (no gray plate).
 Contrast is measured against scene dark `#121212`.
 
-Spaces: `video`, `video-pixel`, `label`, `beams`. Embedding spaces use `3d` /
-`2d-grid` / `2d-scatter`. BEAMS uses `keyword` (former Text BEAMS taxonomy) and
-`video` (thumbs under keywords, solo focus). Stored `label/beams` migrates to
-`beams/keyword`.
+Spaces: `video`, `video-pixel`, `label`, `beams`, `ui-kit`. Embedding spaces use `3d` /
+`2d-grid` / `2d-scatter`. Pixel Information also uses `xy-axis` (chosen `IP_*`
+scatter; defaults X=`IP_SatMed` Y=`IP_PctVer`) and `analysis` (no
+coordinates, canvas hidden). BEAMS uses `keyword` (taxonomy grid) and `video`
+(thumbs under keywords). `ui-kit` uses `empty` (experiment topbar; Floaters is
+an empty `#121212` canvas with no video meshes). Packing and axis overlays are
+xy-axis only; `2d-scatter` stays an unpacked min–max plot.
+Stored `label/beams` migrates to `beams/keyword`.
 
 ## Accessibility (WCAG 2.2 AA)
 
@@ -139,4 +204,22 @@ Spaces: `video`, `video-pixel`, `label`, `beams`. Embedding spaces use `3d` /
   B `#ff6b6b` ≈ 6.8, E `#ffd166` ≈ 13.0, A `#c77dff` ≈ 7.0,
   M `#4dabf7` ≈ 7.6, S `#64dfdf` ≈ 11.7. Category hues unchanged.
 - Focus similarity badges: white on near-black, on-screen height ≥22px.
-- Entrance dim (opacity 0.65) is temporary; settled opacity is 1.
+- Settled mesh/label opacity is 1 (no entrance dim).
+
+## Later-iteration traps (do not “fix”)
+
+- Fit must never measure screen-scaled `fitHalf*` for the next Fit.
+- Hover z-order needs `depthTest = false` on transparent billboards;
+  `renderOrder` alone is not enough.
+- Video prefetch is an HTTP-cache `fetch` pool, not N media elements; hover
+  and focus keep one `<video>`. UI Kit Bloom/Sort/Figma may mount a dedicated
+  element only while the lane is active, then dispose it (`src` cleared,
+  `load()`) before returning to hover/focus.
+- Colorize Source vs Colorize Category is exclusive; the overlay is a mesh
+  plane at opacity 0.6, not a baked texture.
+- BEAMS Keyword has no label-hover dim; group dim is Video-layout keyword
+  hover only.
+- Focus badges stay; ribbons stay gone; header copy is CLOSEST VIDEO vs
+  CLOSEST LABEL.
+- Analysis charts read published JSON + existing `IP_*` with pinned
+  Observable Plot 0.6.17. Do not mix CLIP/BGE edges into Pixel Analysis.

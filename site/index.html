@@ -14,16 +14,20 @@
         <h2>Réel 香港：油麻地 AI 遊</h2>
         <p id="description">
             以四個空間探索油麻地的生成影像：Video Embedding、Pixel Information、Text Embedding，以及 BEAMS。
-            Video / Pixel / Text 各有 3D、2D Grid 與 2D Scatter；BEAMS 另有 Keyword 與 Video 分類視圖。
-            <br><br>點選節點進入焦點模式：左側放大焦點影片，右側排列四個最相關影片。按 Esc 或點空白處離開。
+            Video / Pixel / Text 各有 3D、2D Grid 與 2D Scatter；BEAMS 另有 Keyword 與 Video 分類視圖。UI Kit 是空白畫布。
+            <br><br>點選節點進入焦點模式：中央放大焦點，右側列出最多三個最相關項目。按 Esc 或點空白處離開。
             <br><br>使用滑鼠探索，或切換 Orbit 自動旋轉模式。
         </p>
         <div id="preloader-interactive-area">
-            <div id="loading-bar-container" style="display: none;">
-                <div id="loading-bar-fill"></div>
+            <div id="loading-bar-container">
+                <div id="loading-bar-track">
+                    <div id="loading-bar-fill"></div>
+                </div>
+                <div id="loading-bar-percent">0%</div>
             </div>
-            <button id="start-button" type="button">Free explore</button>
-            <button id="guided-tour-button" type="button">Guided tour</button>
+            <button id="start-button" type="button" hidden>Free explore</button>
+            <button id="guided-tour-button" type="button" hidden>Guided tour</button>
+            <button id="ui-kit-button" type="button" hidden>UI Kit</button>
         </div>
     </div>
 
@@ -50,6 +54,8 @@
                         <label for="mode-label">Text Embedding</label>
                         <input type="radio" id="mode-beams" name="representation" value="beams">
                         <label for="mode-beams">BEAMS</label>
+                        <input type="radio" id="mode-ui-kit" name="representation" value="ui-kit">
+                        <label for="mode-ui-kit">UI Kit</label>
                     </div>
                 </div>
             </div>
@@ -66,12 +72,24 @@
                             <label for="viz-2d-grid">2D Grid</label>
                             <input type="radio" id="viz-2d-scatter" name="visualization" value="2d-scatter">
                             <label for="viz-2d-scatter">2D Scatter</label>
+                            <span id="pixel-xy-layout-option" hidden>
+                                <input type="radio" id="viz-xy-axis" name="visualization" value="xy-axis">
+                                <label for="viz-xy-axis">XY Axis</label>
+                            </span>
+                            <span id="pixel-analysis-layout-option" hidden>
+                                <input type="radio" id="viz-analysis" name="visualization" value="analysis">
+                                <label for="viz-analysis">Analysis</label>
+                            </span>
                         </span>
                         <span id="beams-layout-options" hidden>
                             <input type="radio" id="viz-keyword" name="visualization" value="keyword">
                             <label for="viz-keyword">Keyword</label>
                             <input type="radio" id="viz-video" name="visualization" value="video">
                             <label for="viz-video">Video</label>
+                        </span>
+                        <span id="ui-kit-layout-options" hidden>
+                            <input type="radio" id="viz-empty" name="visualization" value="empty">
+                            <label for="viz-empty">Empty</label>
                         </span>
                     </div>
                 </div>
@@ -98,7 +116,35 @@
                         <span class="ui-icon" data-icon="volume-mute" aria-hidden="true"></span>
                         <span id="focus-unmute-label">Unmute</span>
                     </button>
+                    <div class="control-cluster" id="analysis-locale-cluster" hidden>
+                        <div class="representation-toggle" role="radiogroup" aria-label="Analysis language">
+                            <input type="radio" id="analysis-locale-en" name="analysis-locale" value="en" checked>
+                            <label for="analysis-locale-en">EN</label>
+                            <input type="radio" id="analysis-locale-zh" name="analysis-locale" value="zh">
+                            <label for="analysis-locale-zh">繁中</label>
+                        </div>
+                    </div>
                 </div>
+            </div>
+        </div>
+        <div id="ui-kit-experiment-bar" hidden>
+            <span class="control-cluster-label">Experiment</span>
+            <div class="ui-kit-lane-row" role="toolbar" aria-label="UI Kit experiments">
+                <button type="button" id="ui-kit-lane-floaters" data-ui-kit-lane="floaters" aria-pressed="true">Floaters</button>
+                <button type="button" id="ui-kit-lane-infinite" data-ui-kit-lane="infinite" aria-pressed="false">Infinite</button>
+                <button type="button" id="ui-kit-lane-chrome" data-ui-kit-lane="chrome" aria-pressed="false">Chrome</button>
+                <button type="button" id="ui-kit-lane-voxels" data-ui-kit-lane="voxels" aria-pressed="false">Voxels</button>
+                <button type="button" id="ui-kit-lane-waves" data-ui-kit-lane="waves" aria-pressed="false">Waves</button>
+                <button type="button" id="ui-kit-lane-kinetic" data-ui-kit-lane="kinetic" aria-pressed="false">Kinetic</button>
+                <button type="button" id="ui-kit-lane-bloom" data-ui-kit-lane="bloom" aria-pressed="false">Bloom</button>
+                <button type="button" id="ui-kit-lane-sort" data-ui-kit-lane="sort" aria-pressed="false">Sort</button>
+                <button type="button" id="ui-kit-lane-figma" data-ui-kit-lane="figma" aria-pressed="false">Figma</button>
+            </div>
+            <div id="ui-kit-stress-actions" hidden>
+                <button type="button" id="ui-kit-stress-morph-3d" data-ui-kit-stress="morph-3d">Morph 3D</button>
+                <button type="button" id="ui-kit-stress-morph-scatter" data-ui-kit-stress="morph-scatter">Morph Scatter</button>
+                <button type="button" id="ui-kit-stress-fade-3d" data-ui-kit-stress="fade-3d">Fade 3D</button>
+                <button type="button" id="ui-kit-stress-fade-scatter" data-ui-kit-stress="fade-scatter">Fade Scatter</button>
             </div>
         </div>
     </div>
@@ -124,6 +170,12 @@
             <label for="category-filter">Category:</label>
             <select id="category-filter" multiple></select>
         </div>
+        <div class="filter-group" id="colorize-category-group">
+            <label class="checkbox-label" for="colorize-category-toggle">
+                <input type="checkbox" id="colorize-category-toggle">
+                Colorize category
+            </label>
+        </div>
         <div class="filter-group" id="label-filter-group">
             <label for="label-filter">Label:</label>
             <select id="label-filter" multiple></select>
@@ -132,6 +184,12 @@
             <label for="source-filter">Source:</label>
             <select id="source-filter" multiple></select>
         </div>
+        <div class="filter-group" id="colorize-source-group">
+            <label class="checkbox-label" for="colorize-source-toggle">
+                <input type="checkbox" id="colorize-source-toggle">
+                Colorize source
+            </label>
+        </div>
         <div class="filter-group" id="pipeline-filter-group">
             <label for="pipeline-filter">Pipeline:</label>
             <select id="pipeline-filter" multiple></select>
@@ -139,6 +197,19 @@
         <div class="stats">
             <span id="video-count">0 videos</span>
             <span id="filtered-count">0 visible</span>
+        </div>
+            </div>
+        </details>
+        <details id="xy-axis-settings" class="sidebar-accordion" hidden>
+            <summary>XY Axis</summary>
+            <div class="sidebar-accordion-content">
+        <div class="filter-group">
+            <label for="xy-axis-x">X axis</label>
+            <select id="xy-axis-x"></select>
+        </div>
+        <div class="filter-group">
+            <label for="xy-axis-y">Y axis</label>
+            <select id="xy-axis-y"></select>
         </div>
             </div>
         </details>
@@ -153,7 +224,7 @@
             <input
                 id="thumbnail-scale-slider"
                 type="range"
-                min="0.5"
+                min="0.2"
                 max="2.5"
                 step="0.05"
                 value="1"
@@ -217,7 +288,7 @@
         <div class="filter-group" id="beams-settings-group" hidden>
             <label for="beams-title-size-slider">
                 BEAMS title size:
-                <output id="beams-title-size-value" for="beams-title-size-slider">22px</output>
+                <output id="beams-title-size-value" for="beams-title-size-slider">34px</output>
             </label>
             <input
                 id="beams-title-size-slider"
@@ -225,11 +296,11 @@
                 min="12"
                 max="64"
                 step="1"
-                value="22"
+                value="34"
             >
             <label for="beams-inter-gap-slider">
                 BEAMS inter-grid gap:
-                <output id="beams-inter-gap-value" for="beams-inter-gap-slider">12</output>
+                <output id="beams-inter-gap-value" for="beams-inter-gap-slider">16</output>
             </label>
             <input
                 id="beams-inter-gap-slider"
@@ -237,11 +308,11 @@
                 min="4"
                 max="96"
                 step="1"
-                value="12"
+                value="16"
             >
             <label for="beams-within-gap-slider">
                 BEAMS within-grid gap:
-                <output id="beams-within-gap-value" for="beams-within-gap-slider">2</output>
+                <output id="beams-within-gap-value" for="beams-within-gap-slider">4</output>
             </label>
             <input
                 id="beams-within-gap-slider"
@@ -249,8 +320,22 @@
                 min="2"
                 max="96"
                 step="1"
-                value="2"
+                value="4"
             >
+            <div id="beams-header-gap-control" hidden>
+                <label for="beams-header-gap-slider">
+                    BEAMS header gap:
+                    <output id="beams-header-gap-value" for="beams-header-gap-slider">12</output>
+                </label>
+                <input
+                    id="beams-header-gap-slider"
+                    type="range"
+                    min="0"
+                    max="96"
+                    step="1"
+                    value="12"
+                >
+            </div>
         </div>
         <div class="filter-group" id="similarity-settings-group" hidden>
             <label for="similarity-threshold-slider">
@@ -294,11 +379,11 @@
                 <p><strong>Pixel Information</strong> — clips are positioned from ten standardized still-frame ImagePlot features. Nearby clips share visual surface properties such as brightness, saturation, hue, edges, and contrast; this is not CLIP similarity.</p>
                 <p><strong>Text Embedding</strong> — keywords live in a separate BGE text-embedding space. Matching-video thumbnails stay in the HUD.</p>
                 <p><strong>BEAMS</strong> — Belief, Everyday life, Arts, Memories, Subjective experience. Keyword is the five-category taxonomy grid; Video places matching thumbs under each keyword.</p>
-                <p><strong>Layouts</strong> — 3D preserves the selected 3D coordinates; 2D Grid packs items into readable cells using the selected space’s 2D projection; 2D Scatter shows that projection directly. Embedding spaces use 3D / Grid / Scatter; BEAMS uses Keyword / Video.</p>
+                <p><strong>Layouts</strong> — 3D preserves the selected 3D coordinates; 2D Grid packs items into readable cells using the selected space’s 2D projection; 2D Scatter shows that projection directly. Embedding spaces use 3D / Grid / Scatter; BEAMS uses Keyword / Video. Pixel Information also has XY Axis (scatter of chosen <code>IP_*</code> features) and Analysis: a 12-card Observable Plot grid (canvas hidden; not a fifth space). UI Kit is a blank canvas space for rebuilding chrome later.</p>
                 <p><strong>77 ImagePlot dimensions</strong> — the full feature sidecar is an analysis artifact. Pixel HUD shows only five readable fields: brightness median, saturation median, mean hue, edge density, and local contrast.</p>
                 <p><strong>Similarity</strong> — white links use the active space’s similarity graph above the Related threshold. Pixel links are feature-space similarity, not semantic similarity.</p>
                 <p><strong>Provenance</strong> — Source is AI or Human. Pipeline is the AI image→video chain when present.</p>
-                <p><strong>Focus</strong> — tap a node to center a HUD-aware hero and show three related nodes from top to bottom on the right. Connector length and white similarity numbers communicate closeness. Tap the center, empty space, or Escape to leave; tap a neighbor to transfer focus.</p>
+                <p><strong>Focus</strong> — tap a node to center a HUD-aware hero (about 80% of the band between the topbar and the HUD) and show one to three related nodes at 20% of that band on the right, under CLOSEST VIDEO or CLOSEST LABEL. White similarity numbers stay on the related tiles. Tap the center, empty space, or Escape to leave; tap a neighbor to transfer focus.</p>
             </div>
         </details>
         <button id="replay-tour-button" type="button">Replay guided tour</button>
@@ -337,7 +422,7 @@
                     id="zoom-percentage-input"
                     type="number"
                     min="10"
-                    max="800"
+                    max="1500"
                     step="1"
                     value="100"
                     inputmode="decimal"
@@ -363,15 +448,23 @@
                 inputmode="decimal"
             >
         </label>
-        <label class="camera-pose-field" for="camera-pose-input">View pose
-            <input
-                id="camera-pose-input"
-                type="text"
-                spellcheck="false"
-                autocomplete="off"
-                aria-label="Camera view pose"
-                placeholder="p:x,y,z t:x,y,z z:100"
-            >
+        <label class="camera-pose-field">View pose
+            <span class="camera-pose-chip">
+                <input
+                    id="camera-pose-input"
+                    type="text"
+                    readonly
+                    tabindex="0"
+                    spellcheck="false"
+                    autocomplete="off"
+                    inputmode="none"
+                    aria-label="Camera view pose"
+                    aria-readonly="true"
+                    title="Copy to clipboard"
+                    placeholder="p:x,y,z t:x,y,z z:100"
+                >
+                <span id="camera-pose-hint" class="camera-pose-hint" hidden>Copy to clipboard</span>
+            </span>
         </label>
         <button id="navigation-fit-button" type="button"><span class="ui-icon" data-icon="fit" aria-hidden="true"></span><span>Fit / Reset</span></button>
         </div>
@@ -379,11 +472,17 @@
     
     <!-- WebGL canvas will be inserted here by Three.js -->
     <div id="canvas-container"></div>
+    <div id="ui-kit-stage" class="ui-kit-stage" hidden></div>
+    <details id="ui-kit-notes" hidden>
+        <summary>Notes</summary>
+        <div id="ui-kit-notes-body"></div>
+    </details>
+    <section id="analysis-panel" hidden aria-label="Pixel Information analysis"></section>
     <div id="crosshair-overlay" aria-hidden="true" hidden>
         <div id="crosshair-horizontal"></div>
         <div id="crosshair-vertical"></div>
     </div>
-    <div id="tour-anchor" aria-hidden="true"></div>
+    <div id="focus-related-header" hidden>CLOSEST VIDEO</div>
 
     <aside id="hover-detail" aria-live="polite" aria-hidden="true">
         <div class="hover-detail-gradient" aria-hidden="true"></div>
@@ -392,15 +491,34 @@
                 <h2 id="hover-detail-title"></h2>
                 <div id="hover-detail-lines"></div>
             </div>
+            <div id="video-scope-panel" hidden>
+                <canvas id="video-scope-canvas" width="200" height="150" aria-label="Video scope"></canvas>
+                <div class="video-scope-buttons" role="toolbar" aria-label="Video scopes">
+                    <button type="button" data-scope="waveform" class="is-active" aria-pressed="true">Waveform</button>
+                    <button type="button" data-scope="parade" aria-pressed="false">RGB Parade</button>
+                    <button type="button" data-scope="vectorscope" aria-pressed="false">Vectorscope</button>
+                    <button type="button" data-scope="histogram" aria-pressed="false">Histogram</button>
+                </div>
+            </div>
         </div>
     </aside>
 
     <!-- JS Libraries and main script -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.min.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
+            "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+            "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/index.js"
+        }
+    }
+    </script>
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js">
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js">
     <script src="assets/vendor/stats.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/driver.js@1.8.0/dist/driver.js.iife.js"></script>
+    <script type="module" src="assets/js/vendor-globals.js"></script>
     <script type="module" src="assets/js/main.js"></script>
 </body>
 </html>

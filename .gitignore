@@ -5,7 +5,8 @@ __pycache__/
 node_modules/
 
 # Media is indexed in JSON and delivered from R2, never Git.
-media/
+# Anchor to the repo root so Next.js `_next/static/media` font files stay tracked.
+/media/
 Participant videos/
 public/video/
 
@@ -18,3 +19,13 @@ public/video/
 # Generated validation output.
 reports/
 tmp/
+/dist/
+
+/.models/
+/.ml/
+/machine-output/
+/portable/
+/dist-sites/
+
+# Persistent Dataset Lab workspace.
+/reel-library/

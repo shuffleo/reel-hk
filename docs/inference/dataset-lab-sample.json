@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "modelFiles": {
+    "ram.zip": "d576b201ab22f2b0feb805911e7a95766ac4651faa26374356198e5f9d556e9e",
+    "ram.pth": "497c178836ba66698ca226c7895317e6e800034be986452dbd2593298d50e87d",
+    "places.pth": "46529c86902bd0cfb0ea562a30b2850c28d2620d96282b3db9c318e1d774f6c5",
+    "categories.txt": "2affba635eb657e7ca95f4e6cc69bd9fac29ef4c32aeb83cafdfcd06ec6a1ea6",
+    "bert/config.json": "7160e1553ad2ca51d8c1cb066be533db31826e12d173824c1bb0cb1a4f187d20",
+    "bert/tokenizer_config.json": "a025160ef0431f1a392f6f050c1310f4c5d9fb6f275932dbccba73c4d214bf10",
+    "bert/vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+    "dino/added_tokens.json": "909e96cb32d92ce728a01bc99850cbba26196d74115c17ebeb019275412588f2",
+    "dino/config.json": "eec82c5ab66e16df12a9a212e68ac011779927c2536cf9078658e35d85f0c67a",
+    "dino/model.safetensors": "1a2412ef99bd74bcd3c2a246fa1e48581f8889a1300c9051974741314fc042f3",
+    "dino/preprocessor_config.json": "8454179ba95e2ad22947835aad7b45862a601fc0055ab88bf1ee70892d3aea60",
+    "dino/special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+    "dino/tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "dino/tokenizer_config.json": "d40ab645b68211910b9170d22433d43186a6ec8ee6fd10ba170524b25bf4fb56",
+    "dino/vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+  },
+  "device": "cpu",
+  "settings": {
+    "sample": true,
+    "models": [
+      "places",
+      "dino",
+      "ram"
+    ],
+    "frames": 1,
+    "terms": [
+      "building",
+      "statue"
+    ],
+    "threshold": 0.35,
+    "text_threshold": 0.25
+  },
+  "files": [
+    {
+      "name": "gai0001.webm",
+      "sha256": "3f2b48387da0e21b534ed398a398b1e0b1ee0440766c201c4403c1c9817eb001",
+      "frames": [
+        {
+          "seekSeconds": 5.0315,
+          "width": 721,
+          "height": 1280,
+          "pixelSha256": "b0bf56fd5ed21b0f5719f7583fc1d05dcc644a32469bc70d3a618a515a674041",
+          "ram": {
+            "tags": [
+              "bronze statue",
+              "building",
+              "bust",
+              "pillar",
+              "footstall",
+              "person",
+              "man",
+              "sculpture",
+              "stand",
+              "statue"
+            ],
+            "zh": [
+              "青铜雕像",
+              "建筑",
+              "半身像",
+              "柱子",
+              "台座",
+              "人",
+              "男人",
+              "雕塑",
+              "站/矗立/摊位",
+              "雕像"
+            ]
+          },
+          "grounding": [
+            {
+              "phrase": "person",
+              "score": 0.55737,
+              "box": [
+                0.189303,
+                0.459412,
+                0.22775,
+                0.655073
+              ]
+            },
+            {
+              "phrase": "building",
+              "score": 0.502649,
+              "box": [
+                0.002923,
+                0.105543,
+                0.997932,
+                0.634908
+              ]
+            },
+            {
+              "phrase": "pillar",
+              "score": 0.512105,
+              "box": [
+                0.217065,
+                0.264877,
+                0.320606,
+                0.660606
+              ]
+            },
+            {
+              "phrase": "bronze statue",
+              "score": 0.439229,
+              "box": [
+                0.420168,
+                0.267226,
+                0.683497,
+                0.702633
+              ]
+            },
+            {
+              "phrase": "stand",
+              "score": 0.36168,
+              "box": [
+                0.344407,
+                0.667306,
+                0.786649,
+                0.76188
+              ]
+            },
+            {
+              "phrase": "man",
+              "score": 0.378168,
+              "box": [
+                0.188453,
+                0.459025,
+                0.228455,
+                0.654923
+              ]
+            },
+            {
+              "phrase": "man",
+              "score": 0.362775,
+              "box": [
+                0.189192,
+                0.45942,
+                0.227978,
+                0.654956
+              ]
+            },
+            {
+              "phrase": "bronze statue",
+              "score": 0.363721,
+              "box": [
+                0.350888,
+                0.261596,
+                0.78299,
+                0.759638
+              ]
+            }
+          ],
+          "places": [
+            {
+              "scene": "museum/outdoor",
+              "probability": 0.3562196
+            },
+            {
+              "scene": "library/outdoor",
+              "probability": 0.0867888
+            },
+            {
+              "scene": "temple/asia",
+              "probability": 0.0746941
+            },
+            {
+              "scene": "building_facade",
+              "probability": 0.0617995
+            },
+            {
+              "scene": "doorway/outdoor",
+              "probability": 0.0310137
+            }
+          ]
+        }
+      ],
+      "detectedObjects": [
+        "bronze statue",
+        "building",
+        "man",
+        "person",
+        "pillar",
+        "stand"
+      ],
+      "tags": [
+        {
+          "text": "bronze statue",
+          "frames": 1,
+          "groundedFrames": 1
+        },
+        {
+          "text": "building",
+          "frames": 1,
+          "groundedFrames": 1
+        },
+        {
+          "text": "man",
+          "frames": 1,
+          "groundedFrames": 1
+        },
+        {
+          "text": "person",
+          "frames": 1,
+          "groundedFrames": 1
+        },
+        {
+          "text": "pillar",
+          "frames": 1,
+          "groundedFrames": 1
+        },
+        {
+          "text": "stand",
+          "frames": 1,
+          "groundedFrames": 1
+        },
+        {
+          "text": "bust",
+          "frames": 1,
+          "groundedFrames": 0
+        },
+        {
+          "text": "footstall",
+          "frames": 1,
+          "groundedFrames": 0
+        },
+        {
+          "text": "sculpture",
+          "frames": 1,
+          "groundedFrames": 0
+        },
+        {
+          "text": "statue",
+          "frames": 1,
+          "groundedFrames": 0
+        }
+      ],
+      "scenes": [
+        {
+          "text": "museum/outdoor",
+          "meanTop5Contribution": 0.35622
+        },
+        {
+          "text": "library/outdoor",
+          "meanTop5Contribution": 0.086789
+        },
+        {
+          "text": "temple/asia",
+          "meanTop5Contribution": 0.074694
+        },
+        {
+          "text": "building_facade",
+          "meanTop5Contribution": 0.0618
+        },
+        {
+          "text": "doorway/outdoor",
+          "meanTop5Contribution": 0.031014
+        }
+      ]
+    },
+    {
+      "name": "pev0001.jpg",
+      "sha256": "e356609c60e90db483635307d3765d158f442e10a179f68e506783cd5e9d7f60",
+      "frames": [
+        {
+          "seekSeconds": null,
+          "width": 256,
+          "height": 452,
+          "pixelSha256": "5f6db5f5a68c3877f0516ec8c202ba714ee8f60361d02b0a2814e9ba80735a79",
+          "ram": {
+            "tags": [
+              "apartment",
+              "building",
+              "curtain",
+              "green",
+              "yellow"
+            ],
+            "zh": [
+              "公寓",
+              "建筑",
+              "窗帘",
+              "绿色",
+              "黄色"
+            ]
+          },
+          "grounding": [
+            {
+              "phrase": "curtain",
+              "score": 0.680624,
+              "box": [
+                0.270959,
+                0.751502,
+                0.930761,
+                0.999593
+              ]
+            },
+            {
+              "phrase": "building apartment",
+              "score": 0.411617,
+              "box": [
+                0.140683,
+                0.0,
+                0.999357,
+                0.999928
+              ]
+            }
+          ],
+          "places": [
+            {
+              "scene": "apartment_building/outdoor",
+              "probability": 0.3040098
+            },
+            {
+              "scene": "balcony/exterior",
+              "probability": 0.2666966
+            },
+            {
+              "scene": "building_facade",
+              "probability": 0.1957839
+            },
+            {
+              "scene": "embassy",
+              "probability": 0.1189619
+            },
+            {
+              "scene": "hotel/outdoor",
+              "probability": 0.0300413
+            }
+          ]
+        }
+      ],
+      "detectedObjects": [
+        "building apartment",
+        "curtain"
+      ],
+      "tags": [
+        {
+          "text": "curtain",
+          "frames": 1,
+          "groundedFrames": 1
+        },
+        {
+          "text": "apartment",
+          "frames": 1,
+          "groundedFrames": 0
+        },
+        {
+          "text": "building",
+          "frames": 1,
+          "groundedFrames": 0
+        },
+        {
+          "text": "green",
+          "frames": 1,
+          "groundedFrames": 0
+        },
+        {
+          "text": "yellow",
+          "frames": 1,
+          "groundedFrames": 0
+        }
+      ],
+      "scenes": [
+        {
+          "text": "apartment_building/outdoor",
+          "meanTop5Contribution": 0.30401
+        },
+        {
+          "text": "balcony/exterior",
+          "meanTop5Contribution": 0.266697
+        },
+        {
+          "text": "building_facade",
+          "meanTop5Contribution": 0.195784
+        },
+        {
+          "text": "embassy",
+          "meanTop5Contribution": 0.118962
+        },
+        {
+          "text": "hotel/outdoor",
+          "meanTop5Contribution": 0.030041
+        }
+      ]
+    }
+  ]
+}

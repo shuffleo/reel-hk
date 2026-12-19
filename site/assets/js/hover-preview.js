@@ -47,11 +47,26 @@ export function shouldRestoreThumbnail({ leaving, attached }) {
 }
 
 /**
- * Hover maps the video onto the mesh already sized from the thumbnail.
- * Re-measure from the <video> only when the still has not loaded yet.
+ * Ignore media errors from a reset (`removeAttribute('src'); load()`) that
+ * fire after a new preview has already bound handlers on a reused element.
  */
-export function shouldApplyHoverSourceAspect({ hasThumbnailTexture } = {}) {
-  return !hasThumbnailTexture;
+export function shouldHandlePreviewMediaError({
+  requestId,
+  activeRequestId,
+  src,
+} = {}) {
+  return requestId === activeRequestId && Boolean(src);
+}
+
+/**
+ * Playing WebM uses its pixel aspect. Stills size the rest state; locking
+ * the still silhouette stretches any clip whose DAR does not match the JPEG.
+ */
+export function shouldApplyHoverSourceAspect({ videoWidth, videoHeight } = {}) {
+  return Number.isFinite(videoWidth)
+    && videoWidth > 0
+    && Number.isFinite(videoHeight)
+    && videoHeight > 0;
 }
 
 export function shouldAttachHtmlVideoPreview({

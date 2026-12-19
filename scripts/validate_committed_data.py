@@ -693,7 +693,9 @@ def validate_index_manifest(
         "videoEdges": "assets/data/video-similarity-edges.v1.json",
         "beamsTaxonomy": "assets/data/beams-taxonomy.v1.json",
         "imageplotFeatures": "assets/data/imageplot-features.v1.json",
+        "thumbnailPlaceholders": "assets/data/thumbnail-placeholders.v1.json",
         "videoPixelEdges": "assets/data/video-pixel-similarity-edges.v1.json",
+        "pixelAnalysis": "assets/data/pixel-analysis.v1.json",
     }
     artifacts = manifest.get("artifacts")
     if not isinstance(artifacts, dict):
@@ -746,7 +748,7 @@ def validate_index_manifest(
             expected_source = source_manifests.get("video")
         elif name == "videoPixelEdges":
             expected_source = source_manifests.get("videoPixel")
-        if name not in {"beamsTaxonomy", "imageplotFeatures"} and artifact.get(
+        if name not in {"beamsTaxonomy", "imageplotFeatures", "thumbnailPlaceholders", "pixelAnalysis"} and artifact.get(
             "sourceManifestSha256"
         ) != expected_source:
             errors.append(
@@ -894,8 +896,17 @@ def validate_first_frame_manifest(
             errors.append(f"{prefix}: frameIndex must be zero")
         if item.get("timestampSeconds") != 0:
             errors.append(f"{prefix}: timestampSeconds must be zero")
-        if item.get("width") != 256 or item.get("height") != 455:
-            errors.append(f"{prefix}: first-frame dimensions must be 256x455")
+        width = item.get("width")
+        height = item.get("height")
+        if (
+            not isinstance(width, int)
+            or not isinstance(height, int)
+            or width < 1
+            or height < 1
+            or width > 256
+            or height > 455
+        ):
+            errors.append(f"{prefix}: first-frame dimensions must fit within 256x455")
         if item.get("format") != "JPEG":
             errors.append(f"{prefix}: first-frame format must be JPEG")
         if not isinstance(item.get("imageHash"), str) or not re.fullmatch(
@@ -1200,6 +1211,25 @@ def collect_errors(root: Path = ROOT) -> list[str]:
             validate_public_sidecar(
                 load("site/assets/data/imageplot-features.v1.json", root),
                 expected_ids,
+            )
+        )
+    placeholder_path = root / "site/assets/data/thumbnail-placeholders.v1.json"
+    if placeholder_path.exists():
+        try:
+            from build_thumbnail_placeholders import validate_placeholder_sidecar
+        except ModuleNotFoundError:
+            from scripts.build_thumbnail_placeholders import validate_placeholder_sidecar
+
+        imageplot = (
+            load("site/assets/data/imageplot-features.v1.json", root)
+            if imageplot_path.exists()
+            else None
+        )
+        errors.extend(
+            validate_placeholder_sidecar(
+                load("site/assets/data/thumbnail-placeholders.v1.json", root),
+                expected_ids,
+                imageplot,
             )
         )
     pixel_projection_path = root / "site/assets/data/projections/video-pixel-2d-v1.json"
