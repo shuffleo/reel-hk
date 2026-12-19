@@ -1,4 +1,0 @@
-Vendored from a Codrops MIT tutorial.
-Source, LICENSE, and attribution stay with the original authors.
-Réel Yau Ma Tei only swapped media URLs and darkened the stage to #121212.
-Upstream: https://github.com/edoardolunardi/infinite-canvas

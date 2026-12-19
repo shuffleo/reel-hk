@@ -1,0 +1,92 @@
+[
+  {
+    "point": [
+      55.36,
+      23.65
+    ],
+    "en": "Lok Dei Culture",
+    "zh": "樂地文化",
+    "color": "#c46b89",
+    "side": "right"
+  },
+  {
+    "point": [
+      41.28,
+      31.42
+    ],
+    "en": "Fruit Market",
+    "zh": "果欄",
+    "color": "#9298cd",
+    "side": "left"
+  },
+  {
+    "point": [
+      51.01,
+      31.44
+    ],
+    "en": "Red Brick Building",
+    "zh": "紅磚屋",
+    "color": "#d8889f",
+    "side": "right"
+  },
+  {
+    "point": [
+      54.24,
+      37.72
+    ],
+    "en": "Portland Street · Man Ming Lane",
+    "zh": "砵蘭街／文明里休憩處",
+    "color": "#d19470",
+    "side": "right"
+  },
+  {
+    "point": [
+      47.73,
+      44.03
+    ],
+    "en": "Sze Cheung Ho",
+    "zh": "泗祥號",
+    "color": "#d5c984",
+    "side": "right"
+  },
+  {
+    "point": [
+      44.37,
+      58.57
+    ],
+    "en": "Broadway Cinematheque",
+    "zh": "百老匯電影中心",
+    "color": "#c0aa79",
+    "side": "left"
+  },
+  {
+    "point": [
+      37.89,
+      64.9
+    ],
+    "en": "Prosperous Garden",
+    "zh": "駿發花園",
+    "color": "#73a99b",
+    "side": "left"
+  },
+  {
+    "point": [
+      56.43,
+      66.99
+    ],
+    "en": "Mido Café",
+    "zh": "美都餐室",
+    "color": "#a49aca",
+    "side": "right"
+  },
+  {
+    "point": [
+      58.57,
+      71.16
+    ],
+    "en": "Tin Hau Temple",
+    "zh": "天后廟",
+    "color": "#c78c69",
+    "side": "right"
+  }
+]

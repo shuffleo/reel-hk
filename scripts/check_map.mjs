@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { chromium } from 'playwright';
+import { readFile } from 'node:fs/promises';
+
+const server = spawn('python3', ['-m','http.server','4395','-b','127.0.0.1','-d',process.argv[2] || 'dist-sites/client'], {stdio:'ignore'});
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args:['--enable-unsafe-swiftshader'] });
+try {
+  const sample = await readFile('site/assets/experiments/clips/gai0001.webm');
+  for (const [width,height,reducedMotion] of [[1440,900,'reduce'],[1440,900,'no-preference'],[390,844,'no-preference'],[390,844,'reduce'],[800,1000,'no-preference']]) {
+    const page = await browser.newPage({viewport:{width,height},reducedMotion,hasTouch:width===390});
+    await page.route('**/*.webm',route=>route.fulfill({body:sample,contentType:'video/webm'}));
+    await page.goto('http://127.0.0.1:4395/');
+    await page.locator('.pin').first().waitFor();
+    await page.waitForTimeout(500);
+    const visible = await page.evaluate(()=>{
+      const frame=document.querySelector('.cartography').getBoundingClientRect();
+      const inside=node=>{
+        const r=node.getBoundingClientRect();
+        return r.x>=frame.x && r.y>=frame.y && r.right<=frame.right && r.bottom<=frame.bottom;
+      };
+      return [...document.querySelectorAll('.pin')].filter(inside).length;
+    });
+    console.log({width,reducedMotion,visible});
+    assert.equal(visible,9);
+    const snapshot = page.locator('.snapshot').first();
+    if (process.env.REEL_SNAP) await page.screenshot({path:'/tmp/map-'+width+'-'+reducedMotion+'.jpg'});
+    const pose=await snapshot.evaluate(node=>getComputedStyle(node).transform);
+    await page.waitForTimeout(180);
+    const moved=await snapshot.evaluate((node,pose)=>getComputedStyle(node).transform!==pose,pose);
+    assert.equal(moved,reducedMotion!=='reduce');
+    const box=await snapshot.boundingBox();
+    assert.ok(box.width < 40);
+    if (width===390) await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+    else await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await page.waitForFunction(()=>document.querySelector('.snapshot video')?.currentTime>.1,null,{timeout:5000});
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.snapshot img')).filter==='none');
+    assert.equal(await snapshot.evaluate(el=>getComputedStyle(el).borderWidth),'0px');
+    await page.mouse.move(1,1);
+    if (width===1440 && reducedMotion==='reduce') {
+      const beats=JSON.parse(await readFile('app/journey.json','utf8'));
+      for (const beat of [...beats,...beats.slice().reverse()]) {
+        const chapter=page.locator('[data-route-beat="'+beat.id+'"]');
+        await chapter.evaluate(node=>{
+          const story=document.querySelector('.story');
+          story.scrollTop+=node.getBoundingClientRect().top-story.getBoundingClientRect().top-story.clientHeight*.4;
+        });
+        await chapter.locator('img').evaluate(img=>img.decode());
+        await page.waitForFunction(({point,stop})=>{
+          const active=document.querySelector('.pin[aria-current]');
+          const w=document.querySelector('.walker');
+          return (active ? Number(active.dataset.stop) : null)===stop &&
+            Math.hypot(w.cx.baseVal.value-point[0]*16,w.cy.baseVal.value-point[1]*9)<1;
+        },beat,{timeout:3000}).catch(()=>assert.fail('Route mismatch at '+beat.id));
+      }
+    }
+    for (const fraction of [.35,.66,1,0]) {
+      await page.evaluate(value=>{
+        const story=document.querySelector('.story');
+        story.scrollTop=value*(story.scrollHeight-story.clientHeight);
+      },fraction);
+      await page.waitForTimeout(750);
+      const state=await page.evaluate(()=>{
+        const track=document.querySelector('.track');
+        const walker=document.querySelector('.walker');
+        const frame=document.querySelector('.cartography').getBoundingClientRect();
+        const dot=walker.getBoundingClientRect();
+        const len=track.getTotalLength();
+        const end=track.getPointAtLength(len);
+        return {
+          fraction:len/document.querySelector('.route-guide').getTotalLength(),
+          error: Math.hypot(end.x-walker.cx.baseVal.value,end.y-walker.cy.baseVal.value),
+          visible:dot.x>frame.x && dot.y>frame.y && dot.right<frame.right && dot.bottom<frame.bottom,
+        };
+      });
+      assert.ok(state.visible && state.error<.1,JSON.stringify(state));
+      if(fraction===1 || fraction===0) assert.ok(Math.abs(state.fraction-fraction)<.01, JSON.stringify(state));
+      else assert.ok(state.fraction>0 && state.fraction<1);
+    }
+    await page.locator('.story').evaluate(el=>el.scrollTop=el.scrollHeight);
+    await page.locator('.map-recaps button').first().waitFor({timeout:3000});
+    assert.equal(await page.locator('.map-recaps button').count(),2);
+    if(width===1440) {
+      const photo=page.locator('.walk-photo img').last();
+      await photo.hover();
+      await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-route-beat="return"] img')).filter==='none',null,{timeout:3000});
+    }
+    await page.locator('.map-recaps img').evaluateAll(images=>Promise.all(images.map(img=>img.decode().catch(()=>{}))));
+    await page.waitForFunction(()=>[...document.querySelectorAll('.map-recaps img')].every(img=>img.naturalWidth>0),null,{timeout:5000});
+    if(process.env.REEL_SNAP) await page.screenshot({path:'/tmp/end-'+width+'.jpg'});
+    await page.locator('.map-recaps button').first().click();
+    assert.match(await page.locator('.map-recaps iframe').getAttribute('src'),/youtube-nocookie.com\/embed/);
+    await page.close();
+  }
+} finally {
+  await browser.close();
+  server.kill();
+}

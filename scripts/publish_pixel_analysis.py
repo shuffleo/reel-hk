@@ -100,12 +100,12 @@ FINDINGS: list[dict[str, str]] = [
         "titleZh": "垂直結構",
         "finding": (
             "Human stills contain a larger share of vertical edges; AI stills, "
-            "horizontal. Both collections are vertical-format clips, so this is "
-            "structure inside the frame."
+            "horizontal. Framing and the shapes inside the frame can both "
+            "contribute to this difference."
         ),
         "findingZh": (
             "街坊定格有更多垂直邊緣；AI 定格傾向水平。"
-            "兩批都係直幅片，所以呢個係畫面入面嘅結構。"
+            "構圖同畫面入面嘅形狀都可能影響呢個差異。"
         ),
         "meaning": (
             "Vertical edges are one cheap index of street posture: signage, "

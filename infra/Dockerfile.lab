@@ -1,0 +1,22 @@
+FROM node:22-bookworm-slim AS web
+WORKDIR /reel
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 HF_HUB_OFFLINE=1 REEL_MODELS=/models OMP_NUM_THREADS=2 MKL_NUM_THREADS=2
+WORKDIR /reel
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+COPY scripts/requirements-lab.txt scripts/requirements-machine-labels.txt ./scripts/
+RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchvision==0.21.0 \
+ && python -m pip install --no-cache-dir -r scripts/requirements-machine-labels.txt -r scripts/requirements-lab.txt
+COPY scripts/analysis_lab.py scripts/lab_media.py scripts/dataset_library.py scripts/machine_labels.py scripts/prepare_models.py scripts/weights.lock.json ./scripts/
+COPY --from=web /reel/dist ./dist
+COPY site/assets/experiments/clips/gai0001.webm ./site/assets/experiments/clips/
+COPY site/assets/images/thumbnails/participants/pev0001.jpg ./site/assets/images/thumbnails/participants/
+RUN useradd --system --uid 10001 reel && mkdir /models /reel/reel-library && chown reel /models /reel/reel-library
+USER reel
+EXPOSE 8000
+CMD ["python", "-m", "uvicorn", "analysis_lab:app", "--app-dir", "scripts", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,4 +1,6 @@
-# JSON data model
+# Archive JSON data model
+
+These formats describe the precomputed archive. Use the [Dataset Lab guide](dataset-lab.md#api-for-other-tools-and-agents) for uploaded files and saved collections.
 
 All JSON is UTF-8, two-space indented, and validated before deployment.
 
@@ -186,6 +188,19 @@ Human first-frame stills are scaled with ffmpeg
 AI stills are native `720×1280` (plus one `720×1276`) and are not
 padded.
 
+The r18 import crops 47 participant thumbnails. ImagePlot, Pixel projections,
+Pixel similarity edges, and placeholders describe the cropped stills. The
+published CLIP `video-v2` embeddings, projections, and edges retain the
+pre-crop input frames; the embedding manifest records their original hashes.
+CLIP–Pixel overlap therefore compares the frozen CLIP space with the refreshed
+Pixel space by video ID. BGE-M3 label data is unchanged.
+
+When thumbnails change, rebuild ImagePlot first, then run
+`python scripts/build_pixel_projection.py` to refresh Pixel coordinates, edges
+and their runtime hashes. Regenerate the EDA and embedding-pattern tables,
+review the findings, then run `npm run publish:pixel-analysis` and
+`npm run build:placeholders` before validating the complete bundle.
+
 ## Pixel Information Analysis sidecar
 
 `site/assets/data/pixel-analysis.v1.json` feeds the Pixel **Analysis** layout
@@ -244,14 +259,9 @@ Design settings are stored per canonical space/layout view under
 `1.00×` in 3D, `0.70×` in Grid, and `0.85×` in Scatter; Pixel defaults are
 `1.00×` in 3D, `1.00×` in Grid, and `0.50×` in Scatter (scatter spread `20×`);
 Pixel XY Axis thumbs default to `0.20×`. Axis pair is `ui.pixelXyAxes`.
-UI Kit last experiment is `ui.uiKitExperiment`. Focus HUD video-scope choice
-is `ui.videoScope` (Waveform / RGB Parade / Vectorscope / Histogram; default
-waveform). Named UI Kit lanes (except Floaters) load vendored static islands
-from `site/assets/experiments/` in an iframe. Infinite / Waves / Kinetic /
-Chrome / Voxels are Codrops tutorial builds (MIT or Codrops-MIT); Bloom /
-Sort / Figma vendor `@vfx-js/core` + `@vfx-js/effects`. Rapier WASM ships
-inside the Voxels island only. Taste Labs footer is recreated from observation
-and is not their bundle.
+When UI Kit opens, it stores `floaters` in `ui.uiKitExperiment`, replacing any
+previously saved demo lane. Focus HUD video-scope choice is `ui.videoScope`
+(Waveform / RGB Parade / Vectorscope / Histogram; default waveform).
 Text uses label size `6–96px`, default `24px` in 3D/Scatter and `32px` in
 Grid. Grid gap is `4–96` (default `4`). BEAMS Keyword defaults are label `40`,
 title `34`, inter-grid `16`, within-grid `4`; BEAMS Video defaults are thumb

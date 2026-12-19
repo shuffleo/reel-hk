@@ -1,4 +1,4 @@
-import { packXyPositions } from './pixel-xy-axis.js';
+import { packXyPositions, arrangeRankedXy } from './pixel-xy-axis.js';
 
 export const REPRESENTATIONS = Object.freeze(['video', 'video-pixel', 'label', 'beams', 'ui-kit']);
 export const LAYOUTS = Object.freeze([
@@ -769,7 +769,8 @@ export function layoutBeams(nodes, options = {}) {
     ? options.headerGap
     : verticalSpacing;
 
-  const gridPlans = BEAMS_CODES.map((code) => {
+  const gridPlans = (options.codes?.length ? options.codes : BEAMS_CODES).map((code) => {
+    const groupColumns = options.columnsByCode?.[code] ?? columns;
     const group = nodes
       .filter((node) => node.categoryCode === code)
       .sort((left, right) => {
@@ -779,16 +780,16 @@ export function layoutBeams(nodes, options = {}) {
           || leftOrder[1].localeCompare(rightOrder[1])
           || leftOrder[2].localeCompare(rightOrder[2]);
       });
-    const rows = Math.max(1, Math.ceil(Math.max(group.length, 1) / columns));
-    const columnWidths = Array.from({ length: columns }, () => 0);
+    const rows = Math.max(1, Math.ceil(Math.max(group.length, 1) / groupColumns));
+    const columnWidths = Array.from({ length: groupColumns }, () => 0);
     const rowHeights = Array.from({ length: rows }, () => 0);
     const cellPlans = group.map((node, index) => {
-      const column = index % columns;
-      const row = Math.floor(index / columns);
+      const column = index % groupColumns;
+      const row = Math.floor(index / groupColumns);
       const labelSize = sizeFor(node, options.itemSizes);
       const stack = wrapStack(
         stackItemsFor(node.id, options.stacks),
-        columns,
+        groupColumns,
         horizontalSpacing,
         verticalSpacing,
       );
@@ -808,7 +809,7 @@ export function layoutBeams(nodes, options = {}) {
       };
     });
     const width = columnWidths.reduce((total, value) => total + value, 0)
-      + Math.max(0, columns - 1) * horizontalSpacing;
+      + Math.max(0, groupColumns - 1) * horizontalSpacing;
     const contentHeight = rowHeights.reduce((total, value) => total + value, 0)
       + Math.max(0, rows - 1) * verticalSpacing;
     const height = headerHeight + headerGap + contentHeight;
@@ -918,6 +919,28 @@ export function layoutBeams(nodes, options = {}) {
   return { items, headers, stackItems };
 }
 
+/** Center and uniformly scale an embedding projection without changing distance ratios. */
+function fitEmbeddingCloud(projected, scale) {
+  if (!projected.length) return [];
+  const axes = ['x', 'y', 'z'];
+  const center = Object.fromEntries(axes.map(axis => [
+    axis, projected.reduce((sum, {position}) => sum + position[axis], 0) / projected.length,
+  ]));
+  const radius = Math.max(...projected.map(({position}) =>
+    Math.hypot(...axes.map(axis => position[axis] - center[axis])),
+  ));
+  // Bound the magnification so near-identical points do not become a sparse shell.
+  const normalization = radius > 1e-6
+    ? Math.max(.45, Math.min(2.5, (38 + Math.sqrt(projected.length) * 15) / radius))
+    : 1;
+  return projected.map(({id, position}) => ({
+    id,
+    position: Object.fromEntries(axes.map(axis => [
+      axis, (position[axis] - center[axis]) * normalization * scale,
+    ])),
+  }));
+}
+
 export function layoutNodes(nodes, layout, options = {}) {
   const representation = options.representation ?? 'video';
   assertSupported(representation, REPRESENTATIONS, 'representation');
@@ -932,22 +955,20 @@ export function layoutNodes(nodes, layout, options = {}) {
 
   if (layout === '3d') {
     const coordinateKey = coordinateKeyForRepresentation(representation, layout);
-    return nodes.map((node) => {
+    const projected = nodes.map((node) => {
       const coordinates = coordinateFor(node, coordinateKey);
       if (!coordinates) {
         throw new Error(
           `${representation} 3D layout requires a validated ${coordinateKey} projection`,
         );
       }
-      return {
-        id: node.id,
-        position: {
-          x: coordinates.x * settings.scale,
-          y: coordinates.y * settings.scale,
-          z: coordinates.z * settings.scale,
-        },
-      };
+      return {id: node.id, position: coordinates};
     });
+    return settings.fitEmbeddingCloud
+      ? fitEmbeddingCloud(projected, settings.scale)
+      : projected.map(({id, position: {x, y, z}}) => ({
+        id, position: {x: x * settings.scale, y: y * settings.scale, z: z * settings.scale},
+      }));
   }
 
   if (layout === '2d-scatter' || layout === 'xy-axis') {
@@ -977,6 +998,7 @@ export function layoutNodes(nodes, layout, options = {}) {
     if (layout !== 'xy-axis') {
       return mapped;
     }
+    if (settings.xyFrame) return arrangeRankedXy(mapped, { ...settings, ...settings.xyFrame });
     return packXyPositions(mapped, {
       halfWidth: settings.halfWidth,
       halfHeight: settings.halfHeight,
@@ -1022,6 +1044,12 @@ export function layoutNodes(nodes, layout, options = {}) {
     );
   });
 
+  if (settings.uniformGrid) {
+    const tileHeight = Math.max(...rowHeights);
+    const tileWidth = Math.max(...columnWidths);
+    rowHeights.fill(tileHeight);
+    columnWidths.fill(tileWidth);
+  }
   const totalWidth = columnWidths.reduce((total, width) => total + width, 0)
     + Math.max(0, columns - 1) * settings.horizontalSpacing;
   const totalHeight = rowHeights.reduce((total, height) => total + height, 0)
@@ -1045,7 +1073,7 @@ export function layoutNodes(nodes, layout, options = {}) {
     positionsById.set(node.id, {
       x: columnOffsets[assignment.column] + columnWidths[assignment.column] / 2,
       y: rowCenters[assignment.row],
-      z: (assignment.row * columns + assignment.column) === 0
+      z: settings.uniformGrid || (assignment.row * columns + assignment.column) === 0
         ? 0
         : -(assignment.row * columns + assignment.column) * 0.01,
       width: size.width,

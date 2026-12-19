@@ -1222,3 +1222,23 @@ test('similarity distance is monotonic and bounded by cosine similarity', () => 
   assert.equal(similarityDistance(4), 0);
   assert.equal(similarityDistance(-4), 2);
 });
+
+test('filtered 3D clouds keep projected distance ratios and depth', () => {
+  const nodes = [
+    {id:'m', coordinates:[10, 40, 2]},
+    {id:'n', coordinates:[20, 41, 8]},
+    {id:'p', coordinates:[-12, 12, 22]},
+    {id:'q', coordinates:[23, -7, -4]},
+  ];
+  const fit = layoutNodes(nodes, '3d', {representation:'video', fitEmbeddingCloud:true, scale:1});
+  const dist = (a,b) => Math.hypot(...a.map((v,i)=>v-b[i]));
+  const ratios = fit.slice(1).map(({position}, index) =>
+    dist(Object.values(fit[0].position), Object.values(position)) /
+    dist(nodes[0].coordinates, nodes[index+1].coordinates));
+  assert.ok(ratios.every(value => Math.abs(value-ratios[0]) < 1e-10));
+  assert.ok(Math.abs(fit.reduce((sum,item) => sum + item.position.x, 0)) < 1e-10);
+  assert.notEqual(fit[0].position.z, fit[2].position.z);
+  assert.deepEqual(layoutNodes(nodes.slice(0,1),'3d',{fitEmbeddingCloud:true}), [
+    {id:'m',position:{x:0,y:0,z:0}},
+  ]);
+});

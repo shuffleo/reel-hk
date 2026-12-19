@@ -10,6 +10,11 @@
 export const MOTION_EASE_GSAP = Object.freeze({
   quadraticOut: 'power1.out',
   cubicOut: 'power2.out',
+  cubicInOut: 'power2.inOut',
+  glide: 'power4.inOut',
+  spring: 'back.out(1.06)',
+  gather: 'expo.inOut',
+  retire: 'back.in(1.35)',
 });
 
 export function createMotion(gsap) {
@@ -65,5 +70,5 @@ export function createMotion(gsap) {
     [...live].forEach((handle) => handle.stop());
   }
 
-  return { tween, update, killAll };
+  return { tween, update, killAll, resetClock: () => { lastNow = null; } };
 }

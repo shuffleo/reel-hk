@@ -19,3 +19,13 @@ public/video/
 # Generated validation output.
 reports/
 tmp/
+/dist/
+
+/.models/
+/.ml/
+/machine-output/
+/portable/
+/dist-sites/
+
+# Persistent Dataset Lab workspace.
+/reel-library/

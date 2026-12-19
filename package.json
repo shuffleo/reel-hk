@@ -40,15 +40,44 @@
     "benchmark:text-embeddings": "python3 scripts/build_label_index.py",
     "build:label-index": "python3 scripts/build_label_index.py",
     "convert": "python3 scripts/media_pipeline.py convert",
-    "smoke": "python3 scripts/media_pipeline.py smoke"
+    "smoke": "python3 scripts/media_pipeline.py smoke",
+    "build": "vite build && node scripts/package_site.mjs",
+    "build:sites": "node scripts/build_sites.mjs",
+    "test:lenso": "node scripts/check_lenso.mjs",
+    "test:release-ui": "node scripts/check_r3.mjs && node scripts/check_record_return.mjs",
+    "preview": "vite preview",
+    "analyze:labels": "bash scripts/analyze.sh",
+    "portable": "node scripts/portable.mjs",
+    "test:media": "node scripts/check_media.mjs",
+    "test:datasets": "node scripts/check_dataset_library.mjs",
+    "test:archive-search": "node scripts/check_archive_search.mjs"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
+    "@stylexjs/unplugin": "0.19.1",
+    "@vitejs/plugin-react": "6.3.1",
     "gsap": "3.15.1",
     "playwright": "^1.55.0",
+    "prettier": "3.6.2",
     "three": "0.187.0",
+    "vite": "8.4.4",
     "wrangler": "^4.120.0"
+  },
+  "dependencies": {
+    "@ai-sdk/react": "4.0.201",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource/instrument-serif": "5.3.1",
+    "@lenso/tokens": "0.12.1",
+    "@lenso/ui": "0.12.1",
+    "@stylexjs/stylex": "0.19.1",
+    "ai": "7.1.5",
+    "lucide-react": "1.92.0",
+    "motion": "12.43.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tweakpane": "4.0.5",
+    "zod": "4.6.7"
   }
 }

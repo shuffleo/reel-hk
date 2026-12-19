@@ -1,6 +1,8 @@
-# Deployment runbook
+# Deploy the Yau Ma Tei archive
 
-This repository publishes the static explorer from `site/` through Cloudflare
+For a new self-hosted Dataset Lab, use the [Lab deployment guide](dataset-lab.md#deploy-a-single-server-instance).
+
+This repository publishes the compiled explorer from `dist/` through Cloudflare
 Pages and serves only generated WebM derivatives from the public R2 bucket
 `reel-yau-ma-tei-media`.
 
@@ -170,21 +172,32 @@ The current Pages project is `reel-yau-ma-tei` and the current media base URL
 is recorded in `.env.example` and `site/assets/js/site-config.js`.
 
 The repository-level `wrangler.toml` pins
-`pages_build_output_dir = "./site"`. Keep this setting in source control:
-without it, a Git-integrated deployment can publish the repository root and
-leave `/assets/css` and `/assets/js` unavailable.
+`pages_build_output_dir = "./dist"`. The Pages build command is
+`npm run build`. The repository root and the legacy `site/` directory are
+source inputs, so publish the generated output directory.
+The build exposes the legacy explorer at `/legacy.html` for the guided tour,
+debug UI, and Colour → Analysis cards.
+
+For a branch preview without changing the live project's build settings
+first, build locally and deploy `dist` with `--branch import-production-r18`
+instead of `--branch main`. Verify the branch alias and its R2 playback
+before configuring the production build and merging. Keep the last working
+production deployment available for rollback.
 
 For a direct deployment:
 
 ```bash
-npx wrangler pages deploy site \
+npm ci
+npm run build
+npm run test:lenso
+npx wrangler pages deploy dist \
   --project-name reel-yau-ma-tei \
   --branch main
 ```
 
 Cloudflare Pages is connected to the private GitHub repository. Its production
 branch is `main`, and the repository-level `wrangler.toml` keeps the output
-directory set to `./site`. The native Pages integration performs the production
+directory set to `./dist` with the Pages build command `npm run build`. The native Pages integration performs the production
 deployment; no Cloudflare API token is stored in GitHub Actions.
 
 ## Public verification
@@ -196,7 +209,7 @@ set +a
 npm run smoke
 ```
 
-The smoke test checks the Pages entry point, JSON index, all 140 thumbnails,
+The smoke test checks the Pages entry point, JSON index, all 200 thumbnails,
 and all 200 R2 objects for `video/webm` range responses. Manual browser
 checks are recorded in
 [`planning/browser-playback-checklist.md`](../planning/browser-playback-checklist.md).

@@ -80,12 +80,12 @@
     "knnOverlapWithClip": {
       "5": {
         "k": 5,
-        "mean_overlap": 0.09,
+        "mean_overlap": 0.08900000000000001,
         "chance": 0.02512562814070352
       },
       "10": {
         "k": 10,
-        "mean_overlap": 0.126,
+        "mean_overlap": 0.1325,
         "chance": 0.05025125628140704
       }
     }

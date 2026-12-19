@@ -1,0 +1,593 @@
+[
+  {
+    "id": "start",
+    "time": "16:30",
+    "stop": 0,
+    "title": "Lok Dei Culture · 38 Pitt Street",
+    "paragraphs": [
+      "The organisers met at Yau Ma Tei Station Exit C at 16:10. At 16:30, the group gathered at 38 Pitt Street. Hogan introduced the area, the BEAM cultural framework and the filming brief.",
+      "Pick a few words. Make vertical, ten-second clips that feel lived-in, surprising or poetic. Think about framing and avoid filming people without their knowledge."
+    ],
+    "point": [
+      55.3711,
+      21.9618
+    ],
+    "zoom": 1.14,
+    "bearing": 0,
+    "pitch": 0,
+    "waypoints": []
+  },
+  {
+    "id": "red-brick",
+    "time": "16:45",
+    "stop": 2,
+    "title": "Red Brick Building",
+    "paragraphs": [
+      "The first stop looked at conservation and commerce around Shanghai Street. The building offered a place to ask what changes when parts of a working neighbourhood are preserved."
+    ],
+    "point": [
+      49.6094,
+      32.2049
+    ],
+    "zoom": 1.31,
+    "bearing": -2,
+    "pitch": 0,
+    "waypoints": [
+      [
+        49.2676,
+        24.1319
+      ],
+      [
+        48.9258,
+        24.3924
+      ],
+      [
+        48.8281,
+        24.9132
+      ]
+    ]
+  },
+  {
+    "id": "portland",
+    "time": "16:45–16:55",
+    "stop": 3,
+    "title": "Portland Street · Man Ming Lane Rest Garden",
+    "paragraphs": [
+      "Just east of the walk, a rest garden interrupts the shopfronts. What would ten seconds of waiting here look like? Try keeping the camera still and letting the street move through the frame."
+    ],
+    "point": [
+      50.2441,
+      38.6285
+    ],
+    "zoom": 1.25,
+    "bearing": -1,
+    "pitch": 0,
+    "waypoints": []
+  },
+  {
+    "id": "shop",
+    "time": "16:55",
+    "stop": 4,
+    "title": "Sze Cheung Ho · conversation with the owner",
+    "paragraphs": [
+      "The group paused at the old shop for a conversation with the owner. Listening was part of the walk. A place that reads as a shopfront from outside can carry a different history for someone who works there."
+    ],
+    "point": [
+      46.8262,
+      44.7917
+    ],
+    "zoom": 1.43,
+    "bearing": -1,
+    "pitch": 0,
+    "waypoints": [
+      [
+        50.5371,
+        41.4062
+      ],
+      [
+        50.3906,
+        41.8403
+      ],
+      [
+        46.8262,
+        42.8819
+      ],
+      [
+        46.582,
+        43.2292
+      ]
+    ]
+  },
+  {
+    "id": "mido",
+    "time": "17:10–17:25",
+    "stop": 7,
+    "title": "Mido Café",
+    "paragraphs": [
+      "Another filming prompt lay just off the route near the temple. Frame a café window. For ten seconds, watch the street reflected in the glass overlap with the tables inside."
+    ],
+    "point": [
+      53.0273,
+      68.75
+    ],
+    "zoom": 1.19,
+    "bearing": 2,
+    "pitch": 0,
+    "waypoints": [
+      [
+        47.3633,
+        50.7812
+      ],
+      [
+        48.1934,
+        59.375
+      ],
+      [
+        48.8281,
+        65.1042
+      ],
+      [
+        49.1211,
+        66.8403
+      ],
+      [
+        49.4629,
+        67.7951
+      ],
+      [
+        50.1465,
+        68.4896
+      ],
+      [
+        51.2207,
+        68.75
+      ]
+    ]
+  },
+  {
+    "id": "temple",
+    "time": "17:25",
+    "stop": 8,
+    "title": "Tin Hau Temple",
+    "paragraphs": [
+      "We went inside Tin Hau Temple and stayed a while. The conversation turned to everyday life and popular entertainment, before we set off for Prosperous Garden."
+    ],
+    "point": [
+      58.1299,
+      69.9604
+    ],
+    "zoom": 1.35,
+    "bearing": 2,
+    "pitch": 0,
+    "waypoints": [
+      [
+        54.8828,
+        68.4896
+      ],
+      [
+        56.25,
+        68.4896
+      ],
+      [
+        57.0801,
+        68.9236
+      ],
+      [
+        58.1299,
+        69.9604
+      ],
+      [
+        58.3419,
+        69.8216
+      ],
+      [
+        58.5693,
+        69.7743
+      ],
+      [
+        58.7968,
+        69.8216
+      ],
+      [
+        59.0088,
+        69.9604
+      ],
+      [
+        59.1908,
+        70.1811
+      ],
+      [
+        59.3305,
+        70.4688
+      ],
+      [
+        59.4183,
+        70.8037
+      ],
+      [
+        59.4482,
+        71.1632
+      ],
+      [
+        59.4183,
+        71.5227
+      ],
+      [
+        59.3305,
+        71.8576
+      ],
+      [
+        59.1908,
+        72.1453
+      ],
+      [
+        59.0088,
+        72.366
+      ],
+      [
+        58.7968,
+        72.5048
+      ],
+      [
+        58.5693,
+        72.5521
+      ],
+      [
+        58.3419,
+        72.5048
+      ],
+      [
+        58.1299,
+        72.366
+      ],
+      [
+        57.9479,
+        72.1453
+      ],
+      [
+        57.8082,
+        71.8576
+      ],
+      [
+        57.7204,
+        71.5227
+      ],
+      [
+        57.6904,
+        71.1632
+      ],
+      [
+        57.7204,
+        70.8037
+      ],
+      [
+        57.8082,
+        70.4688
+      ],
+      [
+        57.9479,
+        70.1811
+      ]
+    ],
+    "hold": 0.2
+  },
+  {
+    "id": "garden",
+    "time": "17:35–17:55",
+    "stop": 6,
+    "title": "Prosperous Garden",
+    "paragraphs": [
+      "We turned west from the temple and walked into Prosperous Garden. The path through the estate took us to the cinema. How did the rhythm of the street change once we stepped inside?"
+    ],
+    "point": [
+      37.8906,
+      65.191
+    ],
+    "zoom": 1.27,
+    "bearing": -2,
+    "pitch": 0,
+    "waypoints": [
+      [
+        56.543,
+        70.6597
+      ],
+      [
+        54.3945,
+        70.6597
+      ],
+      [
+        50.0488,
+        70.8333
+      ],
+      [
+        48.0469,
+        71.5278
+      ],
+      [
+        44.7266,
+        71.9618
+      ],
+      [
+        39.7949,
+        73.4375
+      ],
+      [
+        36.7188,
+        73.9583
+      ],
+      [
+        36.084,
+        73.9583
+      ],
+      [
+        35.8398,
+        73.5243
+      ],
+      [
+        35.6934,
+        72.3958
+      ],
+      [
+        35.6934,
+        67.4479
+      ],
+      [
+        35.8887,
+        66.4062
+      ],
+      [
+        36.3281,
+        65.8854
+      ],
+      [
+        37.1582,
+        65.4514
+      ]
+    ]
+  },
+  {
+    "id": "cinema",
+    "time": "17:35–17:55",
+    "stop": 5,
+    "title": "Broadway Cinematheque",
+    "paragraphs": [
+      "At the edge of the garden, the cinema offers a different kind of screen. Choose a frame outside the building. Who enters, who leaves, and what happens just beyond the edge?"
+    ],
+    "point": [
+      44.3848,
+      58.941
+    ],
+    "zoom": 1.38,
+    "bearing": -2,
+    "pitch": 0,
+    "waypoints": [
+      [
+        39.2578,
+        65.1042
+      ],
+      [
+        40.5762,
+        64.6701
+      ],
+      [
+        41.748,
+        63.9757
+      ],
+      [
+        42.8223,
+        62.5868
+      ],
+      [
+        43.8965,
+        60.6771
+      ]
+    ]
+  },
+  {
+    "id": "bridge",
+    "time": "17:55",
+    "stop": null,
+    "title": "Ferry Street footbridge",
+    "paragraphs": [
+      "At 17:55 the group met at the footbridge entrance. From above, watch the flow of people and goods towards the market. Pick one movement to follow on the way down."
+    ],
+    "point": [
+      32.8125,
+      45.0521
+    ],
+    "zoom": 1.21,
+    "bearing": -1,
+    "pitch": 0,
+    "waypoints": [
+      [
+        44.1895,
+        58.0729
+      ],
+      [
+        43.75,
+        57.2917
+      ],
+      [
+        43.7012,
+        56.5104
+      ],
+      [
+        43.8965,
+        55.816
+      ],
+      [
+        44.6777,
+        54.2535
+      ],
+      [
+        45.0195,
+        53.3854
+      ],
+      [
+        45.0195,
+        52.5174
+      ],
+      [
+        44.8242,
+        52.1701
+      ],
+      [
+        43.457,
+        52.1701
+      ],
+      [
+        41.2109,
+        52.6042
+      ],
+      [
+        38.5742,
+        53.2986
+      ],
+      [
+        36.4746,
+        53.9931
+      ],
+      [
+        34.375,
+        54.6007
+      ],
+      [
+        33.7891,
+        54.5139
+      ],
+      [
+        33.6426,
+        53.6458
+      ],
+      [
+        33.4473,
+        49.6528
+      ],
+      [
+        33.0078,
+        46.0938
+      ]
+    ]
+  },
+  {
+    "id": "market",
+    "time": "18:00–18:15",
+    "stop": 1,
+    "title": "Fruit Market",
+    "paragraphs": [
+      "At 18:10 the group walked through the Fruit Market. At street level, a stack of crates can fill the entire frame. What disappeared from view between the bridge and here?"
+    ],
+    "point": [
+      41.2598,
+      31.5104
+    ],
+    "zoom": 1.34,
+    "bearing": -3,
+    "pitch": 0,
+    "waypoints": [
+      [
+        32.8125,
+        44.0104
+      ],
+      [
+        32.4219,
+        43.2292
+      ],
+      [
+        32.3242,
+        40.191
+      ],
+      [
+        32.2266,
+        37.3264
+      ],
+      [
+        32.2754,
+        36.1979
+      ],
+      [
+        32.666,
+        35.6771
+      ],
+      [
+        33.8867,
+        35.0694
+      ],
+      [
+        36.7188,
+        34.2014
+      ],
+      [
+        39.0137,
+        32.7257
+      ]
+    ]
+  },
+  {
+    "id": "return",
+    "time": "18:20–19:10",
+    "stop": 0,
+    "title": "Back at Lok Dei Culture",
+    "paragraphs": [
+      "Back indoors at 18:20, the group revisited visual culture, simulation and image training data. Participants had sent clips and BEAM words through the workshop WhatsApp group. At 18:30, those recordings were projected alongside generated work.",
+      "The discussion asked what feels like Yau Ma Tei, who gets to decide, and whether hybridity or nostalgia changes that feeling. The session ended with questions and conversation at 19:10."
+    ],
+    "point": [
+      55.3711,
+      21.9618
+    ],
+    "zoom": 1.07,
+    "bearing": 0,
+    "pitch": 0,
+    "waypoints": [
+      [
+        43.1152,
+        31.5104
+      ],
+      [
+        43.9941,
+        31.1632
+      ],
+      [
+        44.7266,
+        30.5556
+      ],
+      [
+        45.0684,
+        29.7743
+      ],
+      [
+        45.1172,
+        28.6458
+      ],
+      [
+        45.0684,
+        27.2569
+      ],
+      [
+        45.3125,
+        26.3889
+      ],
+      [
+        45.8008,
+        25.6944
+      ],
+      [
+        46.7773,
+        25.0
+      ],
+      [
+        48.7793,
+        24.1319
+      ],
+      [
+        50.6348,
+        23.0903
+      ],
+      [
+        53.2715,
+        22.5694
+      ]
+    ]
+  }
+]

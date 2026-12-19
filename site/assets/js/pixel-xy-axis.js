@@ -127,7 +127,9 @@ function featureBag(node) {
 }
 
 function featureNumber(node, featureId) {
-    const value = Number(featureBag(node)[featureId]);
+    const raw = featureBag(node)[featureId];
+    if (raw == null || raw === '') return null;
+    const value = Number(raw);
     return Number.isFinite(value) ? value : null;
 }
 
@@ -432,4 +434,66 @@ export function xyAxisOverlayGeometry(positions, {
             },
         ],
     };
+}
+
+// A ranked axis has uneven numeric increments. Label each rank grid line
+// with its interpolated measurement so the extremes and spacing are explicit.
+export function rankedFeatureTicks(nodes, featureId) {
+    const sorted = nodes.map(node => featureNumber(node, featureId))
+        .filter(value => value !== null)
+        .sort((a, b) => a - b);
+    return [0, .25, .5, .75, 1].map(rank => {
+        if (!sorted.length) return null;
+        const index = rank * (sorted.length - 1);
+        const low = Math.floor(index);
+        const high = Math.ceil(index);
+        return sorted[low] + (sorted[high] - sorted[low]) * (index - low);
+    });
+}
+
+// Percentiles limit the leverage of outliers. A unique, stable ordering for
+// equal measurements lets the small, symmetric collision search separate them.
+export function applyRankedXyCoordinates(nodes, axes) {
+    const ranks = new Map(nodes.map(node => [node.id, [0, 0]]));
+    for (const [axis, feature] of [axes.x, axes.y].entries()) {
+        const measured = nodes.map(node => ({id: node.id, value: featureNumber(node, feature)}))
+            .filter(row => row.value !== null)
+            .sort((a,b) => a.value-b.value || hashId(a.id+axis)-hashId(b.id+axis));
+        const allEqual = measured[0]?.value === measured.at(-1)?.value;
+        measured.forEach((row,index) => {
+            if (!allEqual) ranks.get(row.id)[axis] = index / (measured.length - 1) - .5;
+        });
+    }
+    for (const node of nodes) node.coordinatesXy = ranks.get(node.id);
+}
+
+export function arrangeRankedXy(positions, { width, height, halfWidth, halfHeight, itemHalves }) {
+    const bounds = [];
+    const ordered = [...positions].sort((a,b)=>hashId(a.id)-hashId(b.id));
+    const step = Math.min(halfWidth, halfHeight) * .86;
+    return ordered.map(({id,position}) => {
+        const hw = itemHalves?.get(id)?.halfWidth ?? halfWidth;
+        const hh = itemHalves?.get(id)?.halfHeight ?? halfHeight;
+        const x = position.x * width, y = position.y * height;
+        const shift = hashId(id) % 12;
+        let best = null, leastOverlap = Infinity;
+        for (let ring = 0; ring <= 8; ring += 1) {
+            const samples = ring === 0 ? 1 : 12;
+            for (let i = 0; i < samples; i += 1) {
+                const angle = (i + shift) * Math.PI / 6;
+                const px = Math.max(-width/2, Math.min(width/2, x + ring*step*Math.cos(angle)));
+                const py = Math.max(-height/2, Math.min(height/2, y + ring*step*Math.sin(angle)));
+                const area = bounds.reduce((sum, b) =>
+                    sum + Math.max(0, hw+b.hw-Math.abs(px-b.x)) * Math.max(0, hh+b.hh-Math.abs(py-b.y)), 0);
+                if (area < leastOverlap) {
+                    leastOverlap = area;
+                    best = {x:px,y:py,hw,hh};
+                }
+                if (area <= 4*hw*hh*.22) break;
+            }
+            if (leastOverlap <= 4*hw*hh*.22) break;
+        }
+        bounds.push(best);
+        return {id,position:{x:best.x,y:best.y,z:position.z}};
+    });
 }
