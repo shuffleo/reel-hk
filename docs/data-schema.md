@@ -188,6 +188,19 @@ Human first-frame stills are scaled with ffmpeg
 AI stills are native `720×1280` (plus one `720×1276`) and are not
 padded.
 
+The r18 import crops 47 participant thumbnails. ImagePlot, Pixel projections,
+Pixel similarity edges, and placeholders describe the cropped stills. The
+published CLIP `video-v2` embeddings, projections, and edges retain the
+pre-crop input frames; the embedding manifest records their original hashes.
+CLIP–Pixel overlap therefore compares the frozen CLIP space with the refreshed
+Pixel space by video ID. BGE-M3 label data is unchanged.
+
+When thumbnails change, rebuild ImagePlot first, then run
+`python scripts/build_pixel_projection.py` to refresh Pixel coordinates, edges
+and their runtime hashes. Regenerate the EDA and embedding-pattern tables,
+review the findings, then run `npm run publish:pixel-analysis` and
+`npm run build:placeholders` before validating the complete bundle.
+
 ## Pixel Information Analysis sidecar
 
 `site/assets/data/pixel-analysis.v1.json` feeds the Pixel **Analysis** layout

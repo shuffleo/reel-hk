@@ -1,4 +1,5 @@
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -116,6 +117,16 @@ class RuntimeBundlePublishTests(unittest.TestCase):
         label_index = active / "label-index.v1.json"
         video_index.write_text("video", encoding="utf-8")
         label_index.write_text("label", encoding="utf-8")
+        pixel_source = hashlib.sha256(b"pixel features").hexdigest()
+        pixel_projections = {}
+        for key, name in (("videoPixel2d", "video-pixel-2d-v1"), ("videoPixel3d", "video-pixel-3d-v1")):
+            path = active / "projections" / f"{name}.json"
+            write_json(path, {"sourceManifestSha256": pixel_source})
+            pixel_projections[key] = {
+                "path": path.relative_to(root / "site").as_posix(),
+                "sha256": digest(path),
+                "sourceManifestSha256": pixel_source,
+            }
         write_json(
             active / "index-manifest.json",
             {
@@ -125,6 +136,8 @@ class RuntimeBundlePublishTests(unittest.TestCase):
                 "videoVectorSpaceVersion": "video-v2",
                 "labelVectorSpaceVersion": "label-v1",
                 "selectedTextModel": "bge-m3",
+                "sourceManifests": {"videoPixel": pixel_source},
+                "projections": pixel_projections,
                 "artifacts": {
                     "video": {
                         "path": "assets/data/video-index.v2.json",
@@ -144,17 +157,21 @@ class RuntimeBundlePublishTests(unittest.TestCase):
         try:
             selection, selected_paths = build_selection(root, "PCA", "PCA")
             self.assertEqual(selection["review"]["videoMethod"], "PCA")
-            self.assertFalse((root / "site/assets/data/projections").exists())
+            active = root / "site/assets/data"
+            original = json.loads((active / "index-manifest.json").read_text())
+            self.assertFalse((active / "projections/video-2d-v1.json").exists())
 
             promote_selection(root, selection, selected_paths)
 
             self.assertTrue(
                 (root / "site/assets/data/projections/video-2d-v1.json").is_file()
             )
-            manifest = __import__("json").loads(
-                (root / "site/assets/data/index-manifest.json").read_text()
+            manifest = json.loads((active / "index-manifest.json").read_text())
+            self.assertEqual(
+                manifest["sourceManifests"]["videoPixel"], original["sourceManifests"]["videoPixel"]
             )
-            self.assertIn("projections", manifest)
+            for key, spec in original["projections"].items():
+                self.assertEqual(manifest["projections"][key], spec)
             self.assertEqual(
                 manifest["projections"]["label2d"]["path"],
                 "assets/data/projections/label-2d-v1.json",
