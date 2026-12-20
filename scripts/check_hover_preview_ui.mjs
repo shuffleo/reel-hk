@@ -237,6 +237,7 @@ async function hoverVideoUntilPlaying(page, {
 
   await page.evaluate(() => {
     const video = window.__hoverPreviewVideo;
+    if (video.loop) throw new Error('Hover previews must use explicit replay');
     video.currentTime = video.duration - 0.2;
   });
   await page.waitForFunction(() => {

@@ -119,7 +119,7 @@ try {
   });
   assert.deepEqual(await finish(more), await finish(close));
   await p.waitForFunction(() => document.querySelector('.hero video')?.currentTime > 0.1);
-  assert(await video.evaluate((el) => Number.isFinite(el.duration) && el.duration > 2));
+  assert.equal(await video.evaluate((el) => el.loop), false, 'Use explicit replay to avoid the WebKit native-loop stall');
   for (let replay = 0; replay < 2; replay++) {
     await video.evaluate((el) => {
       el.currentTime = el.duration - 0.2;
