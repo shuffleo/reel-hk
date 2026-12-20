@@ -175,8 +175,8 @@ dt,
   gap: 15px;
   line-height: 1.35;
 }
-.mast time {
-  margin-left: auto;
+.mast .landing-about:first-child {
+  margin-inline-start: auto;
 }
 .mark {
   width: 32px;
@@ -328,6 +328,7 @@ dt,
 }
 .map-top {
   top: var(--top);
+  justify-content: flex-end;
 }
 .map-bottom {
   bottom: var(--bottom);
@@ -1170,8 +1171,8 @@ dt {
     font-size: 12px;
     padding: 0 10px;
   }
-  .map-top span:last-child {
-    display: none;
+  .map-top .map-coords {
+    font-size: 9px;
   }
   .sheet-content {
     padding: 0 2px 16px;
@@ -1461,11 +1462,46 @@ dt {
     mask-image: linear-gradient(#000 55%, #0000);
   }
 }
-.route-guide {
-  opacity: 0.22;
-}
+.route-guide,
 .track {
-  filter: drop-shadow(0 0 4px #ffffff85);
+  opacity: 0;
+}
+.footsteps {
+  pointer-events: none;
+}
+.footstep {
+  opacity: 0;
+}
+.footstep path {
+  fill: #f4f0e6;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(calc(0.72 + var(--print, 2.7) * 0.12));
+}
+.footstep[data-shown="true"] {
+  opacity: 0.9;
+}
+.footstep[data-shown="false"] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .footstep {
+    transition: opacity 0.16s ease;
+  }
+  .footsteps[data-gait="walk"] .footstep[data-lead="true"] path {
+    animation: foot-stamp 0.28s ease-out;
+  }
+  .footsteps[data-gait="back"] .footstep[data-lead="true"] path {
+    animation: foot-lift 0.24s ease-in;
+  }
+}
+@keyframes foot-stamp {
+  from { opacity: 0.2; transform: scale(calc(0.5 + var(--print, 2.7) * 0.12)); }
+  to { opacity: 1; transform: scale(calc(0.72 + var(--print, 2.7) * 0.12)); }
+}
+@keyframes foot-lift {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
 }
 .chapter[data-route-beat] {
   padding-top: clamp(65px, 13vh, 150px);
@@ -1863,7 +1899,7 @@ dt {
 @media (max-width: 720px) {
   .mast { display: flex; gap: 11px; }
   .mast .mark, .mast > span { display: none; }
-  .mast time { margin-inline-start: 0; }
+  .mast .landing-about:first-child { margin-inline-start: auto; }
   .mast .landing-about { min-height: 32px; }
 }
 
@@ -2109,7 +2145,8 @@ dt {
   padding: 0; display: block; opacity: .68; border: 0; overflow: hidden; border-radius: 3px;
   box-shadow: 0 2px 9px #0008; background: #151515;
 }
-#root .snapshot:is([data-preview='true'],:focus-visible) { opacity: 1 !important; z-index: 6; }
+#root .snapshot[data-near='false'] { opacity: 0 !important; pointer-events: none; }
+#root .snapshot[data-near='true']:is([data-preview='true'],:focus-visible) { opacity: 1 !important; z-index: 6; }
 .pin:has(.snapshot[data-preview="true"]) { z-index: 4; }
 #root .snapshot[data-preview="true"] { box-shadow: 0 5px 18px #000b; }
 .snapshot img { display: block; transition: filter .2s ease; }
@@ -2233,6 +2270,81 @@ dt {
 }
 @media (prefers-reduced-motion: no-preference) {
   .cartography .pin::before { transition: opacity .25s, transform .38s cubic-bezier(.2,.7,.25,1); }
+}
+
+.cartography[data-pin-style="crosshair"] .pin,
+.cartography[data-pin-style="sprout"] .pin,
+.cartography[data-pin-style="register"] .pin {
+  width: clamp(16px, 1.55%, 24px);
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.cartography[data-pin-style="crosshair"] .pin:after,
+.cartography[data-pin-style="sprout"] .pin:after,
+.cartography[data-pin-style="register"] .pin:after,
+.cartography[data-pin-style="crosshair"] .pin::before,
+.cartography[data-pin-style="sprout"] .pin::before,
+.cartography[data-pin-style="register"] .pin::before {
+  display: none;
+}
+
+.cartography[data-pin-style="crosshair"] .pin {
+  background:
+    linear-gradient(var(--pin), var(--pin)) center / 1px 58% no-repeat,
+    linear-gradient(var(--pin), var(--pin)) center / 58% 1px no-repeat;
+}
+.cartography[data-pin-style="crosshair"] .pin[aria-current="location"] {
+  background:
+    linear-gradient(#f7f1e4, #f7f1e4) center / 1px 100% no-repeat,
+    linear-gradient(#f7f1e4, #f7f1e4) center / 100% 1px no-repeat,
+    radial-gradient(circle, transparent 42%, var(--pin) 43% 48%, transparent 49%);
+}
+
+.cartography[data-pin-style="sprout"] .pin {
+  width: clamp(14px, 1.35%, 20px);
+  opacity: .82;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse 46% 58% at 50% 62%, var(--pin) 0 68%, transparent 70%),
+    linear-gradient(var(--pin), var(--pin)) 50% 88% / 1.5px 28% no-repeat;
+}
+.cartography[data-pin-style="sprout"] .pin[aria-current="location"] {
+  width: clamp(16px, 1.55%, 24px);
+  opacity: 1;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 50% 62%, var(--pin) 0 18%, transparent 19%),
+    linear-gradient(var(--pin), var(--pin)) 50% 78% / 1.5px 42% no-repeat,
+    radial-gradient(ellipse 42% 28% at 28% 42%, var(--pin) 0 70%, transparent 72%),
+    radial-gradient(ellipse 42% 28% at 72% 38%, #f4f0e6 0 70%, transparent 72%);
+}
+
+.cartography[data-pin-style="register"] .pin {
+  background:
+    linear-gradient(var(--pin), var(--pin)) 0 0 / 38% 1px no-repeat,
+    linear-gradient(var(--pin), var(--pin)) 0 0 / 1px 38% no-repeat,
+    linear-gradient(var(--pin), var(--pin)) 100% 0 / 38% 1px no-repeat,
+    linear-gradient(var(--pin), var(--pin)) 100% 0 / 1px 38% no-repeat,
+    linear-gradient(var(--pin), var(--pin)) 0 100% / 38% 1px no-repeat,
+    linear-gradient(var(--pin), var(--pin)) 0 100% / 1px 38% no-repeat,
+    linear-gradient(var(--pin), var(--pin)) 100% 100% / 38% 1px no-repeat,
+    linear-gradient(var(--pin), var(--pin)) 100% 100% / 1px 38% no-repeat;
+  opacity: .7;
+}
+.cartography[data-pin-style="register"] .pin[aria-current="location"] {
+  opacity: 1;
+  background:
+    linear-gradient(#f7f1e4, #f7f1e4) 0 0 / 42% 1.5px no-repeat,
+    linear-gradient(#f7f1e4, #f7f1e4) 0 0 / 1.5px 42% no-repeat,
+    linear-gradient(#f7f1e4, #f7f1e4) 100% 0 / 42% 1.5px no-repeat,
+    linear-gradient(#f7f1e4, #f7f1e4) 100% 0 / 1.5px 42% no-repeat,
+    linear-gradient(#f7f1e4, #f7f1e4) 0 100% / 42% 1.5px no-repeat,
+    linear-gradient(#f7f1e4, #f7f1e4) 0 100% / 1.5px 42% no-repeat,
+    linear-gradient(#f7f1e4, #f7f1e4) 100% 100% / 42% 1.5px no-repeat,
+    linear-gradient(#f7f1e4, #f7f1e4) 100% 100% / 1.5px 42% no-repeat,
+    linear-gradient(var(--pin), var(--pin)) center / 1px 34% no-repeat,
+    linear-gradient(var(--pin), var(--pin)) center / 34% 1px no-repeat;
 }
 
 .chapter .walk-photo img { transition: filter .42s ease-out; }

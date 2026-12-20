@@ -68,7 +68,7 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 920 });
   await progress.waitFor({ state: "detached" });
-  assert.equal(await page.locator(".walk-photo img").count(), 11);
+  assert.equal(await page.locator(".walk-photo img").count(), 12);
   await page.locator(".walk-photo img").first().scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelector(".walk-photo img").naturalWidth > 0);
   await page.evaluate(() => document.querySelector(".story").scrollTop = 0);

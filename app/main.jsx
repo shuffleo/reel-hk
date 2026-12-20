@@ -139,6 +139,7 @@ const defaults = {
   mapZoom: 1.55,
   mapEase: 0.44,
   routeWidth: 2.7,
+  pinStyle: "glow",
   floaters: true,
   floatSeconds: 7,
   orbitSpeed: 0.55,

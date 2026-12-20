@@ -116,6 +116,14 @@ export default function Tuning({
     add(map, "floaters");
     add(map, "floatSeconds", range(3, 16, 0.1));
     add(map, "routeWidth", range(1, 5, 0.1));
+    add(map, "pinStyle", {
+      options: {
+        [t("tune.pinGlow")]: "glow",
+        [t("tune.pinCrosshair")]: "crosshair",
+        [t("tune.pinSprout")]: "sprout",
+        [t("tune.pinRegister")]: "register",
+      },
+    });
 
     const pending = new Map();
     let frame;

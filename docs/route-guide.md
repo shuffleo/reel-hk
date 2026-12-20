@@ -15,6 +15,7 @@ The production route follows the supplied workshop itinerary from Lok Dei Cultur
 | 17:55 | `bridge` | Ferry Street footbridge |
 | 18:00–18:15 | `market` | Fruit Market |
 | 18:20–19:10 | `return` | Back at Lok Dei Culture |
+| after | `archive` | After the event |
 
 The line follows the workshop sketch and the dark streets of the supplied artwork. It is a hand trace, without GPS measurements. The hand-drawn crossings take precedence over the street shading. Keep the loop inside Tin Hau Temple, the path through Prosperous Garden to Broadway Cinematheque and the crossing inside the Fruit Market. The temple hold of 0.20 keeps the walker in place for the first fifth of the following scroll interval. The outbound path resumes on the west side of the loop.
 
@@ -22,14 +23,14 @@ Each passage references a zero-based `stop` in map-stops.json. The ring identifi
 
 ## Content and map editing
 
-- [app/journey.json](../app/journey.json) stores passage IDs, time, English content, destination points and incoming waypoints. Edit [journey.zh-Hant.json](../app/locales/journey.zh-Hant.json) under the same IDs for the Traditional Chinese text.
+- [app/journey.json](../app/journey.json) stores passage IDs, time, English content, destination points, incoming waypoints and WGS84 `geo` pairs. Edit [journey.zh-Hant.json](../app/locales/journey.zh-Hant.json) under the same IDs for the Traditional Chinese text. The map readout interpolates those coordinates as the walk moves.
 - [app/map-stops.json](../app/map-stops.json) contains the nine marker positions measured from the annotated map. [app/map.webp](../app/map.webp) uses the supplied clean background so both languages stay typeset in the browser.
 - Coordinates are percentages of the full image from its upper-left corner. A waypoint belongs to the destination passage. Add `waypoints` to steer between one stop and the next. The first passage uses an empty list.
 - `zoom` is relative to resting size. `bearing` rotates in screen degrees, clockwise positive. `pitch` tilts around the horizontal axis. The map reaches a stop as the matching passage moves through the story pane. Reduced Motion shows the route without the moving camera.
 - About copy and reading titles are in [archive.json](../app/locales/archive.json). [About.jsx](../app/About.jsx) owns the external links and reads the 35 initial keywords from the curated BEAMS taxonomy.
 - The opening contact strip and floating stills come from the archive. They are editorial images, without verified geotags assigned to individual map stops.
 
-Adjust zoom, catch-up speed, line width and floating image timing in Tweakpane's landing map group. Update the JSON to change the defaults for everyone.
+Adjust zoom, catch-up speed, footstep size, stop-marker style and floating image timing in Tweakpane's landing map group. Update the JSON to change the defaults for everyone. Footsteps follow the same hand-traced path as the hidden geometry line.
 
 ## Route checks
 

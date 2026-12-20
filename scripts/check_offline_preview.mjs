@@ -16,14 +16,14 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(url);
   await page.locator('.cartography .map').waitFor();
-  assert.equal(await page.locator('[data-route-beat]').count(), 11);
+  assert.equal(await page.locator('[data-route-beat]').count(), 12);
   assert.ok(await page.locator('.cartography .map').evaluate((img) => img.complete && img.naturalWidth > 0));
   await page.locator('.story').evaluate(el=>el.scrollTop=el.scrollHeight);
   await page.locator('.map-recaps img').first().waitFor();
   await page.locator('.map-recaps img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
   await page.locator('.story').evaluate(el=>el.scrollTop=0);
   await page.getByRole('button', { name: 'About', exact: true }).click();
-  await page.getByText('Workshop recordings').waitFor();
+  await page.getByRole('heading', { name: 'Workshop recordings' }).waitFor();
   await page.getByRole('button', { name: 'Close panel' }).click();
   await page.getByRole('button', { name: 'Start explore' }).click();
   await page.locator('canvas[data-nodes="200"]').waitFor();
