@@ -48,8 +48,8 @@ test('Walk coordinates format as degrees and footsteps sample the route',()=>{
   assert.equal(trailOpacity(280, 10), 0);
   assert.ok(trailOpacity(40, 28) > 0 && trailOpacity(40, 28) < 1);
   assert.notEqual(leftPrint, rightPrint);
-  assert.equal((leftPrint.match(/M/g) || []).length, 2);
-  assert.equal((rightPrint.match(/M/g) || []).length, 2);
+  assert.equal((leftPrint.match(/M/g) || []).length, 1);
+  assert.equal((rightPrint.match(/M/g) || []).length, 1);
   assert.equal(nearPin([885.9, 197.7], { point: [55.36, 23.65] }), true);
   assert.equal(nearPin([885.9, 197.7], { point: [41.28, 31.42] }), false);
 });

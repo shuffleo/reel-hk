@@ -406,7 +406,7 @@ export default function Landing({
                   data-shown="false"
                   data-lead="false"
                   data-side={step.side > 0 ? "right" : "left"}
-                  transform={`translate(${step.x} ${step.y}) rotate(${step.angle}) scale(1.18)`}
+                  transform={`translate(${step.x} ${step.y}) rotate(${step.angle}) scale(2.35)`}
                 >
                   <path d={step.side > 0 ? rightPrint : leftPrint} />
                 </g>
