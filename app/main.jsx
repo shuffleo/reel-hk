@@ -932,7 +932,8 @@ function App() {
                     </div>
                   )}
                   {(!panel || (!mobile && panel === "Filter")) && (
-                    <div className="edge bottom controls stage-controls">
+                    <div className="edge bottom controls stage-controls"
+                      data-wide-picker={mobile && !compactModes && layouts[type].length > 3 || undefined}>
                       {orbitButton}
                       {dirty && !alternate && (
                         <Action
@@ -1051,13 +1052,11 @@ function App() {
                     />
                   </div>
                   {!panel && (
-                    <div className="tool-anchor">
+                    <div className="tool-anchor detail-tools">
                       {mobile ? (
-                        <Selector side="right" glassSurface label={t("action.more")}
+                        <Selector side="right" triggerIcon={icons.more} label={t("action.more")}
                           items={[...mobileMenuActions, ["About", t("panel.About"), Info]]}
-                          onChange={selectMobileAction}>
-                          <icons.more size={20} />
-                        </Selector>
+                          onChange={selectMobileAction} />
                       ) : <Action aria-label={t("panel.About")} icon={Info} onClick={() => setPanel("About")} />}
                     </div>
                   )}

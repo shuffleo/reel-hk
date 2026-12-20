@@ -8,6 +8,7 @@ import journey from "./journey.json";
 import pins from "./map-stops.json";
 import journeyZh from "./locales/journey.zh-Hant.json";
 import { useI18n } from "./i18n";
+import { replayVideo } from "../site/assets/js/video-playback";
 const snaps = [
   "pev0001",
   "phy0002",
@@ -357,8 +358,14 @@ export default function Landing({
                     data-preview={preview === id}>
                     <img src={thumb(id)} alt="" />
                     {preview === id && clip?.videoPath && failed !== id && (
-                      <video src={clip.videoPath} autoPlay muted playsInline loop
-                        aria-hidden="true" onError={() => setFailed(id)} />
+                      <video src={clip.videoPath} autoPlay muted playsInline
+                        aria-hidden="true" onError={() => setFailed(id)}
+                        onEnded={event => {
+                          const video = event.currentTarget;
+                          replayVideo(video).catch(() => {
+                            if (video.isConnected) setFailed(id);
+                          });
+                        }} />
                     )}
                   </button>
                 )}

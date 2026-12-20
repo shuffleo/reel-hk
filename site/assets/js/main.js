@@ -4,6 +4,7 @@ import { folderCardPose, pileLookDefaults, scenePixelRatio, spreadGrid, stableUn
 import { drawPocket } from './folder-art.js';
 import { letterMotionDefaults, letterProfile, sampleLetter } from './letter-motion.js';
 import { makeLabelInk } from './label-ink.js';
+import { replayVideo } from './video-playback.js';
 import {
     buildMediaUrl,
     cacheBustedThumbnailPath,
@@ -617,6 +618,7 @@ export function mountExplorer(shell = null) {
     function disposeHoverPreviewVideo() {
         if (!hoverPreviewVideo) return;
         hoverPreviewVideo.onloadeddata = null;
+        hoverPreviewVideo.onended = null;
         hoverPreviewVideo.onerror = null;
         hoverPreviewVideo.pause();
         hoverPreviewVideo.removeAttribute('src');
@@ -631,7 +633,6 @@ export function mountExplorer(shell = null) {
         const video = document.createElement('video');
         video.muted = true;
         video.defaultMuted = true;
-        video.loop = true;
         video.playsInline = true;
         video.setAttribute('playsinline', '');
         video.setAttribute('webkit-playsinline', '');
@@ -677,6 +678,7 @@ export function mountExplorer(shell = null) {
     function clearHoverDetailTilePreview() {
         hoverDetailPreviewSession.invalidate();
         if (hoverDetailPreviewVideo) {
+            hoverDetailPreviewVideo.onended = null;
             hoverDetailPreviewVideo.pause();
             hoverDetailPreviewVideo.removeAttribute('src');
             hoverDetailPreviewVideo.load();
@@ -695,7 +697,6 @@ export function mountExplorer(shell = null) {
         video.className = 'hover-detail-thumbnail-video';
         video.muted = true;
         video.defaultMuted = true;
-        video.loop = true;
         video.playsInline = true;
         video.preload = 'metadata';
         video.crossOrigin = 'anonymous';
@@ -716,6 +717,9 @@ export function mountExplorer(shell = null) {
             }
         };
         tile.addEventListener('pointerleave', clearIfCurrent, { once: true });
+        video.onended = () => {
+            if (hoverDetailPreviewVideo === video) replayVideo(video).catch(clearIfCurrent);
+        };
         video.addEventListener('loadeddata', () => {
             if (!shouldAttachHtmlVideoPreview({
                 requestId,
@@ -835,6 +839,12 @@ export function mountExplorer(shell = null) {
 
         video.onloadeddata = tryAttach;
         video.onplaying = tryAttach;
+        video.onended = () => {
+            if (hoverPreviewVideo !== video) return;
+            replayVideo(video).catch(() => {
+                if (hoverPreviewVideo === video) clearHoverVideoPreview();
+            });
+        };
         video.onerror = () => {
             if (!shouldHandlePreviewMediaError({
                 requestId,

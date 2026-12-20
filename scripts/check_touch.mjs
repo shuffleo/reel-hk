@@ -21,7 +21,15 @@ try {
   p.setDefaultTimeout(18000);
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
-  await p.route('https://*.r2.dev/**', (r) => r.abort());
+  await p.route('https://*.r2.dev/**', (r) =>
+    r.request().url().includes('/ai/gai0001')
+      ? r.fulfill({
+        path: 'site/assets/experiments/clips/gai0001.webm',
+        contentType: 'video/webm',
+        headers: { 'Access-Control-Allow-Origin': '*' },
+      })
+      : r.abort(),
+  );
   await p.goto('http://127.0.0.1:4314/');
   const tap = (name) => p.getByRole('button', { name, exact: true }).tap();
   await p.locator('.story').evaluate((el) => (el.scrollTop = el.scrollHeight));
@@ -33,11 +41,23 @@ try {
     .tap();
   await p.waitForURL('**/#/explore');
   await p.waitForSelector('[data-nodes="200"]');
+  const contentType = p.getByRole('button', { name: 'Content type', exact: true });
+  const archiveTools = p.locator('.tool-anchor .toolstrip');
+  for (const width of [320, 375]) {
+    await p.setViewportSize({ width, height: 812 });
+    const left = await contentType.boundingBox();
+    const right = await archiveTools.boundingBox();
+    assert.equal(Math.round(left.height), 54);
+    assert.equal(Math.round(right.height), 54);
+    assert(left.x + left.width <= right.x);
+  }
   await tap('Content type');
   await tap('Content type');
   await p.locator('.menu').waitFor({ state: 'detached' });
   await tap('Filter');
   await p.waitForSelector('[role="dialog"]');
+  const sheet = p.locator('[data-mobile-sheet] [data-lenso-slot="sheet-surface"]');
+  assert.match(await sheet.evaluate((el) => getComputedStyle(el).backgroundImage), /rgb\(48, 49, 56\)/);
   await p.waitForTimeout(550);
   const rect = await p
     .getByRole('button', { name: 'Resize sheet' })
@@ -64,13 +84,56 @@ try {
   await tap('Save note');
   await p.setViewportSize({ width: 375, height: 812 });
   await tap('Close panel');
+  await tap('Content type');
+  await tap('Colour data');
+  await p.getByRole('radio', { name: 'XY axis', exact: true }).tap();
+  const axis = p.getByRole('combobox').first();
+  const previousAxis = await axis.textContent();
+  await axis.tap();
+  const popup = p.locator('[data-axis-popup]');
+  await popup.getByRole('option').first().waitFor();
+  assert.equal(await popup.evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(32, 33, 38)');
+  assert(await popup.getByRole('option').evaluateAll((options) =>
+    options.length > 10 && options.every((option) =>
+      option.querySelector('.axis-description')?.textContent.trim()
+        && option.getAttribute('aria-description'))));
+  assert(await popup.evaluate((el) => getComputedStyle(el).overflowY === 'auto' &&
+    el.scrollHeight > el.clientHeight));
+  await popup.getByRole('option').last().tap();
+  await popup.waitFor({ state: 'hidden' });
+  assert.notEqual(await axis.textContent(), previousAxis);
+  await tap('Close panel');
   await p.goto('http://127.0.0.1:4314/#/video/sculpture--gai0001');
-  await p.waitForSelector('.hero video');
+  const video = p.locator('.hero video');
+  await video.waitFor();
+  const close = p.getByRole('button', { name: 'Close detail', exact: true });
+  const more = p.getByRole('button', { name: 'More', exact: true });
+  for (const button of [close, more]) {
+    const { width, height } = await button.boundingBox();
+    assert.deepEqual([Math.round(width), Math.round(height)], [46, 46]);
+    assert.equal(await button.getAttribute('data-lenso-slot'), 'glass-button');
+  }
+  const finish = (button) => button.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return [style.background, style.boxShadow, style.backdropFilter];
+  });
+  assert.deepEqual(await finish(more), await finish(close));
+  await p.waitForFunction(() => document.querySelector('.hero video')?.currentTime > 0.1);
+  assert.equal(await video.evaluate((el) => el.loop), false, 'Use explicit replay to avoid the WebKit native-loop stall');
+  for (let replay = 0; replay < 2; replay++) {
+    await video.evaluate((el) => {
+      el.currentTime = el.duration - 0.2;
+    });
+    await p.waitForFunction(() => {
+      const el = document.querySelector('.hero video');
+      return !el.paused && el.currentTime > 0.05 && el.currentTime < 1;
+    });
+  }
   if (process.argv[2]) await p.waitForSelector('.machine');
   assert.equal(await p.locator('.fatal').count(), 0);
   assert.deepEqual(errors, []);
   console.log(
-    'Route scroll, skip, menu reversal, swipe, compact editor, detail and sidecar passed',
+    'Touch navigation, HUD sizing, sheet and axis styling, detail looping and sidecar passed',
   );
 } finally {
   await browser.close();

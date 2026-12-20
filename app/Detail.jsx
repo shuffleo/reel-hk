@@ -27,6 +27,7 @@ import {
 } from "../site/assets/js/label-utils";
 import { focusNeighborhood } from "../site/assets/js/similarity-utils";
 import { waveformColumnDensity } from "../site/assets/js/video-scopes";
+import { replayVideo } from "../site/assets/js/video-playback";
 
 function WaveformBackdrop({ row, player, opacity }) {
   const bg = useRef(null);
@@ -255,8 +256,13 @@ export function Preview({ row, title, muted, tilt = 6, onOpen }) {
           playsInline
           muted={muted}
           autoPlay
-          loop
           src={row.videoPath}
+          onEnded={event => {
+            const video = event.currentTarget;
+            replayVideo(video).catch(() => {
+              if (video.isConnected) setActive(false);
+            });
+          }}
           onError={() => setActive(false)}
         />
       )}
@@ -420,12 +426,18 @@ export default function Detail({
               poster={item.thumbnailPath}
               autoPlay={Boolean(item.videoPath) && arrived}
               playsInline
-              loop
               muted={muted || !present}
               onLoadedMetadata={event => {
                 const video = event.currentTarget;
                 if (flight?.playbackTime > 0 && flight.playbackTime < video.duration)
                   video.currentTime = flight.playbackTime;
+              }}
+              onEnded={event => {
+                if (!present) return;
+                const video = event.currentTarget;
+                replayVideo(video).catch(() => {
+                  if (video.isConnected && video.src) setBlocked(true);
+                });
               }}
               onPlaying={() => setBlocked(false)}
               onError={() => setFailed(true)}

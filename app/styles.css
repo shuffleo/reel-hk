@@ -638,10 +638,9 @@ dt,
   font: 14px/1.5 var(--font);
   padding: 0 12px 24px;
 }
-.mobile-sheet {
+[data-mobile-sheet] {
   color: white;
   color-scheme: dark;
-  background-color: #181818;
 }
 .filters,
 .notes {
@@ -1162,7 +1161,7 @@ dt {
   .composer {
     padding: 9px;
   }
-  .mobile-sheet input {
+  [data-mobile-sheet] input {
     font-size: 16px;
   }
 }
@@ -1553,8 +1552,6 @@ dt {
     inset 0 1px 1px #ffffff35, inset 0 -1px 0 #ffffff11, 0 4px 22px #0006;
 }
 #root .material,
-#root .mobile-sheet,
-.axis-popup,
 #root .tuning {
   background: var(--surface);
   backdrop-filter: blur(var(--blur)) saturate(calc(1 - var(--frost) * 0.57));
@@ -1564,7 +1561,7 @@ dt {
 #root .selector > button,
 #root .view-picker [role='radiogroup'],
 #root .beam-picker [role='radiogroup'],
-#root .axis-trigger,
+#root [data-axis-trigger],
 #root .start > button,
 #root [data-stage-action] {
   color: #fafafa;
@@ -1622,25 +1619,26 @@ dt {
   color: #dedee3;
   font-size: 12px;
 }
-.axis-popup {
+[data-axis-popup] {
   z-index: 140 !important;
   min-width: min(18rem, 92vw);
   max-width: min(21rem, 92vw);
   border-radius: 16px;
   border: 1px solid #fff3;
-  overflow: hidden;
-  background-color: #202126;
+  background: #202126 !important;
+  box-shadow: var(--glass-shadow);
+  overflow: auto !important;
+  overscroll-behavior: contain;
 }
-.axis-popup [role='listbox'] {
-  max-height: min(390px, 50dvh);
-  overflow: auto;
-}
-.axis-popup [role='option'] {
+[data-axis-popup] [role='option'] {
   min-height: 45px;
   gap: 7px;
   padding-block: 6px;
 }
-.axis-popup .axis-description {
+[data-axis-popup] [data-lenso-slot='select-group-label'] {
+  color: #cccdd2;
+}
+[data-axis-popup] .axis-description {
   margin: 3px 0 0;
   font-size: 11px;
   line-height: 1.3;
@@ -1706,20 +1704,6 @@ dt {
 }
 #root .axis-controls [data-lenso-slot='select-indicator'] {
   color: inherit;
-}
-[data-lenso-slot='select-popover'] {
-  background: var(--surface) !important;
-  backdrop-filter: blur(var(--blur)) saturate(0.75);
-  box-shadow: var(--glass-shadow);
-}
-[data-lenso-slot='select-list'] .axis-description {
-  font-size: 11px;
-  margin: 3px 0 0;
-  line-height: 1.28;
-  color: #c7c7cd;
-}
-[data-lenso-slot='select-list'] [role='option'] {
-  padding-block: 6px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .preview {
@@ -2144,11 +2128,20 @@ dt {
 #root .header .selector-surface > button, #root .header .view-picker [role='radiogroup'] {
   background: transparent; box-shadow: none; backdrop-filter: none;
 }
+@media (min-width: 721px) {
+  #root .header .selector-surface > .morph-glass {
+    background: linear-gradient(150deg, rgb(238 246 255 / calc(var(--glass-tint, .5) * .18)), transparent 68%), var(--surface);
+  }
+}
 #root .navigation-strip .toolbar-contents { overflow: clip; border-radius: 22px; }
 
-#root .axis-popup, .axis-popup[data-lenso-slot='select-popover'] {
-  background: var(--surface) !important; backdrop-filter: none;
-  box-shadow: var(--glass-shadow); contain: layout paint;
+[data-mobile-sheet] > [data-lenso-slot='sheet-surface'] {
+  background: linear-gradient(180deg, #303138, #17181d 100px) !important;
+  --sheet-base-solid-background: #17181d !important;
+}
+[data-mobile-sheet] > [data-lenso-slot='sheet-surface'] > [data-material-lens],
+[data-axis-popup] > [data-lenso-slot='select-surface'] {
+  display: none;
 }
 .record-stats { margin-block: 25px; }
 .record-stats h3 { margin-bottom: 5px; }
@@ -2179,9 +2172,6 @@ dt {
 .match .similarity-rank b { position: absolute; top: 50%; translate: -50% -50%; border-radius: 50%; width: 5px; height: 5px; background: #eee; }
 @media(max-width:400px) { .record-stat-grid { grid-template-columns: 1fr; } }
 
-#root .header .selector-surface > .morph-glass {
-  background: linear-gradient(150deg, rgb(238 246 255 / calc(var(--glass-tint, .5) * .18)), transparent 68%), var(--surface);
-}
 .match .similarity-rank { position: relative; }
 
 /* Constrain the reading column independently of the fixed artwork. */
@@ -2472,12 +2462,56 @@ dt {
 .brand span { margin-inline-start: .22em; }
 
 @media (max-width: 720px) {
+  #root .shell { --mobile-hud-height: 54px; --mobile-detail-action-size: 46px; }
   .stage-controls { bottom: var(--bottom); }
   .beam-open-record { gap: 5px; align-items: center; }
   .beam-open-record > button { pointer-events: auto; }
   .tool-anchor { right: var(--edge); }
-  #root .tool-anchor .toolstrip button:not(.menu button) { min-width: 34px; min-height: 40px; }
+  #root .header .selector-surface,
+  #root .detail-tools .selector { background: transparent; }
+  #root .header .selector-surface > button {
+    min-height: var(--mobile-hud-height);
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  #root .tool-anchor .toolstrip { height: var(--mobile-hud-height); }
+  #root .tool-anchor .toolstrip {
+    display: flex;
+    align-items: center;
+  }
+  #root .tool-anchor .toolstrip button:not(.menu button) { min-width: 34px; min-height: 44px; }
+  #root .close-detail > button,
+  #root .detail-tools .selector > button {
+    width: var(--mobile-detail-action-size) !important;
+    height: var(--mobile-detail-action-size) !important;
+    min-width: var(--mobile-detail-action-size);
+    min-height: var(--mobile-detail-action-size);
+    padding: 0;
+  }
+  #root .view-picker > .morph-glass {
+    background: var(--surface);
+    box-shadow: var(--glass-shadow);
+  }
+  #root .close-detail > button,
+  #root .detail-tools .selector > button,
+  #root [data-stage-action] {
+    background: var(--surface) !important;
+    box-shadow: var(--glass-shadow) !important;
+    backdrop-filter: blur(var(--blur)) saturate(calc(1 - var(--frost) * 0.57)) !important;
+  }
+  #root [data-stage-action] {
+    border-color: #fff3;
+    filter: none;
+  }
+  #root :is(.header, .tool-anchor, .close-detail, .stage-controls, .view-picker)
+    button:not(.menu button) > [data-material-lens] {
+    display: none;
+  }
   .facts h2.label-sentence { font-size: clamp(21px, 4.9vw, 30px); }
+}
+@media (max-width: 540px) {
+  .stage-controls[data-wide-picker] { bottom: calc(var(--bottom) + 64px); }
 }
 .content-type-caption { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 365px) {

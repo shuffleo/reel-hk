@@ -235,6 +235,16 @@ async function hoverVideoUntilPlaying(page, {
     throw new Error(`Hover preview did not play (${label}): ${JSON.stringify(debug)}`);
   }
 
+  await page.evaluate(() => {
+    const video = window.__hoverPreviewVideo;
+    if (video.loop) throw new Error('Hover previews must use explicit replay');
+    video.currentTime = video.duration - 0.2;
+  });
+  await page.waitForFunction(() => {
+    const video = window.__hoverPreviewVideo;
+    return video && !video.paused && video.currentTime > 0.05 && video.currentTime < 1;
+  });
+
   const scaleAfter = await page.evaluate((id) => {
     const mesh = window.__hoverMeshes?.get(id);
     const video = window.__hoverPreviewVideo;
