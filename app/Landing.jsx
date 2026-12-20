@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { GlassButton, ProgressCircle, Tooltip } from "@lenso/ui";
 import map from "./map.webp";
 import { Recordings } from "./About";
@@ -9,6 +9,13 @@ import pins from "./map-stops.json";
 import journeyZh from "./locales/journey.zh-Hant.json";
 import { useI18n } from "./i18n";
 import { replayVideo } from "../site/assets/js/video-playback";
+import {
+  blendGeo,
+  formatCoord,
+  leftPrint,
+  rightPrint,
+  sampleSteps,
+} from "./walk-map";
 const snaps = [
   "pev0001",
   "phy0002",
@@ -28,6 +35,7 @@ const points = journey.flatMap((beat) =>
   [...beat.waypoints, beat.point].map(([x, y]) => [x * 16, y * 9]),
 );
 const pathD = points.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
+const footsteps = sampleSteps(journey);
 const arcLength = points.reduce((distances, [x, y], i) => {
   const prev = points[i - 1];
   return [
@@ -39,6 +47,7 @@ let pointIndex = -1;
 const marks = journey.map(
   (beat) => arcLength[(pointIndex += beat.waypoints.length + 1)],
 );
+const recapFrom = journey.findIndex((beat) => beat.id === "return") + 1;
 export default function Landing({
   start,
   about,
@@ -54,6 +63,7 @@ export default function Landing({
   const [showRecaps, setShowRecaps] = useState(false);
   const [preview, setPreview] = useState(null);
   const [failed, setFailed] = useState(null);
+  const pinStyle = settings.pinStyle || "glow";
   useLayoutEffect(() => {
     const scope = gsap.context(() => {
 
@@ -106,11 +116,19 @@ export default function Landing({
       const guide = root.current.querySelector(".route-guide");
       const layer = root.current.querySelector(".plane");
       const walker = root.current.querySelector(".walker");
+      const coords = root.current.querySelector(".map-coords");
+      const prints = [...root.current.querySelectorAll(".footstep")];
+      const gait = root.current.querySelector(".footsteps");
       const read = root.current.querySelector(".story");
       const chapters = [...read.querySelectorAll("[data-route-beat]")];
       const progress = { t: 0 };
       const markers = root.current.querySelectorAll(".pin");
       let activeMarker;
+      let lastT = 0;
+      let lastMove = 0;
+      let direction = 1;
+      let recapsOn = false;
+      let gaitTimer;
       const home = { point: [50, 50], zoom: 1, bearing: 0, pitch: 0 };
       function render() {
         const t = progress.t;
@@ -137,6 +155,39 @@ export default function Landing({
         walker.setAttribute("cx", p.x);
         walker.setAttribute("cy", p.y);
         walker.style.opacity = Math.min(1, t * 3);
+        const geoTo = to.geo;
+        const geoFrom = i ? from.geo : geoTo;
+        const [lat, lng] = blendGeo(geoFrom, geoTo, i ? step : 1);
+        if (coords) coords.textContent = formatCoord(lat, lng);
+        let lead = -1;
+        prints.forEach((print, index) => {
+          const shown = footsteps[index].d <= distance + 0.4;
+          print.dataset.shown = shown ? "true" : "false";
+          if (shown) lead = index;
+        });
+        prints.forEach((print, index) => {
+          print.dataset.lead = index === lead ? "true" : "false";
+        });
+        const now = performance.now();
+        const delta = t - lastT;
+        if (Math.abs(delta) > 0.0008) {
+          lastMove = now;
+          direction = delta > 0 ? 1 : -1;
+        }
+        lastT = t;
+        if (gait) {
+          const moving = !reduced && now - lastMove < 160;
+          gait.dataset.gait = moving ? (direction > 0 ? "walk" : "back") : "still";
+          clearTimeout(gaitTimer);
+          if (moving) gaitTimer = setTimeout(() => {
+            if (gait) gait.dataset.gait = "still";
+          }, 180);
+        }
+        const nextRecaps = t >= recapFrom - 0.35;
+        if (nextRecaps !== recapsOn) {
+          recapsOn = nextRecaps;
+          setShowRecaps(nextRecaps);
+        }
         const nextMarker = markers[journey[Math.round(t) - 1]?.stop];
         if (activeMarker !== nextMarker) {
           activeMarker?.removeAttribute("aria-current");
@@ -192,7 +243,6 @@ export default function Landing({
       function move() {
         if (!offsets.length) measure();
         const y = read.scrollTop;
-        setShowRecaps(y >= read.scrollHeight - read.clientHeight - Math.min(120, read.clientHeight * .2));
         let i = offsets.findIndex((k) => k > y) - 1;
         if (i < 0) i = offsets.length - 2;
         const t =
@@ -227,6 +277,7 @@ export default function Landing({
           el.style.removeProperty("opacity");
         });
         read.removeEventListener("scroll", move);
+        clearTimeout(gaitTimer);
       };
     }, root);
     return () => scope.revert();
@@ -242,13 +293,6 @@ export default function Landing({
       <div className="story" tabIndex={0} aria-label={t("landing.story")}>
         <section className="opening">
           <div className="mast micro">
-            <i className="mark" />
-            <span>
-              HONG KONG
-              <br />
-              香港
-            </span>
-            <time dateTime="2025-07-20">{t("landing.date")}</time>
             <button className="landing-about" type="button" onClick={about}>
               {t("panel.About")}
             </button>
@@ -273,11 +317,6 @@ export default function Landing({
               <img key={id} alt="" src={thumb(id)} />
             ))}
           </div>
-          <div className="intro-end">
-            <span className="micro">
-              {t("landing.walk")} <ArrowDown size={14} />
-            </span>
-          </div>
         </section>
         <div className="route-heading">
           <h2>{t("landing.routeTitle")}</h2>
@@ -287,7 +326,7 @@ export default function Landing({
           <section className="chapter" key={beat.id} data-route-beat={beat.id}>
             <div className="chapter-time micro">
               <span>{String(index + 1).padStart(2, "0")}</span>
-              <time>{beat.time}</time>
+              <time>{language === "zh-Hant" && beat.id === "archive" ? "之後" : beat.time}</time>
             </div>
             <h2>
               {language === "zh-Hant"
@@ -307,7 +346,7 @@ export default function Landing({
           </section>
         ))}
       </div>
-      <div className="cartography" role="region" aria-label={t("landing.map")}>
+      <div className="cartography" role="region" aria-label={t("landing.map")} data-pin-style={pinStyle}>
         <div className="plane">
           <img className="map" src={map} alt="" />
           <svg
@@ -333,6 +372,19 @@ export default function Landing({
               vectorEffect="non-scaling-stroke"
               strokeLinecap="round"
             />
+            <g className="footsteps" data-gait="still" style={{ "--print": settings.routeWidth }}>
+              {footsteps.map((step, index) => (
+                <g
+                  className="footstep"
+                  key={index}
+                  data-shown="false"
+                  data-lead="false"
+                  transform={`translate(${step.x} ${step.y}) rotate(${step.angle})`}
+                >
+                  <path d={step.side > 0 ? rightPrint : leftPrint} />
+                </g>
+              ))}
+            </g>
             <ellipse
               className="walker"
               rx="5"
@@ -374,19 +426,13 @@ export default function Landing({
           })}
         </div>
         <div className="map-top micro">
-          <span>YAU MA TEI　/　油麻地</span>
-          <span>22°18′ N　114°10′ E</span>
+          <span className="map-coords" aria-label={t("landing.coords")}>
+            {formatCoord(journey[0].geo[0], journey[0].geo[1])}
+          </span>
         </div>
         {showRecaps && <div className="map-recaps"><Recordings /></div>}
-        <div className="map-bottom micro">
-          <span>{t("landing.archive")}</span>
-          <span className="north">↑ N</span>
-        </div>
       </div>
       <div className="start">
-        <a className="landing-lab" href="#/lab">
-          {t("lab.title")} <ArrowUpRight size={15} />
-        </a>
         <Tooltip.Root toggleable disabled={!busy} delay={180}>
           <Tooltip.Trigger
             render={<GlassButton size="md" variant="default" />}

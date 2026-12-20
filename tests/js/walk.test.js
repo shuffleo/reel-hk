@@ -4,12 +4,17 @@ import {readFileSync,existsSync} from 'node:fs';
 const read = path => JSON.parse(readFileSync('app/'+path+'.json','utf8'));
 test('Every marked place has its own bilingual photo chapter along the walk',()=>{
   const walk=read('journey'), pins=read('map-stops'), zh=read('locales/journey.zh-Hant');
-  assert.deepEqual(walk.map(b=>b.stop),[0,2,3,4,7,8,6,5,null,1,0]);
+  assert.deepEqual(walk.map(b=>b.stop),[0,2,3,4,7,8,6,5,null,1,0,0]);
   assert.equal(new Set(walk.map(b=>b.stop).filter(i=>i!=null)).size,pins.length);
   assert.deepEqual(walk.at(-1).point,walk[0].point);
-  for(const {id} of walk){
+  assert.equal(walk.at(-1).id,'archive');
+  for(const beat of walk){
+    const {id, geo} = beat;
     assert.ok(zh[id].title && zh[id].paragraphs.length);
     assert.ok(existsSync('site/assets/images/workshop/'+id+'.jpg'));
+    assert.equal(geo.length, 2);
+    assert.ok(geo[0] > 22.30 && geo[0] < 22.32);
+    assert.ok(geo[1] > 114.16 && geo[1] < 114.18);
     for(const locale of ['en','zh-Hant']) assert.ok(read('locales/'+locale)['landing.workshopPhoto.'+id]);
   }
 });
@@ -25,6 +30,14 @@ test('Temple loop surrounds its pin and the interior stops follow the hand trace
    const b=at(id), [x,y]=pins[b.stop].point;
    assert.ok(Math.hypot(x-b.point[0],y-b.point[1])<1);
  }
+});
+
+import { formatCoord, sampleSteps } from '../../app/walk-map.js';
+test('Walk coordinates format as degrees and footsteps sample the route',()=>{
+  assert.equal(formatCoord(22.3136371, 114.1696996), '22°18′49″ N　114°10′11″ E');
+  const steps = sampleSteps(read('journey'));
+  assert.ok(steps.length > 40);
+  assert.ok(steps[0].d < steps.at(-1).d);
 });
 
 import { layouts, zoomBounds, zoomDefaults } from '../../app/state.js';

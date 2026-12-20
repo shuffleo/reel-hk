@@ -43,7 +43,7 @@ try {
   });
   await page.goto(base);
   const story = page.locator(".story");
-  assert.equal(await story.locator("[data-route-beat]").count(), 11);
+  assert.equal(await story.locator("[data-route-beat]").count(), 12);
   assert.equal(await page.locator(".map-label").count(), 9);
   const before = await page
     .locator(".track")
@@ -62,7 +62,7 @@ try {
   });
   await page.getByRole("button", { name: "About", exact: true }).click();
   const about = page.locator(".archive-about");
-  await about.getByText("Workshop recordings").waitFor();
+  await about.getByRole("heading", { name: "Workshop recordings" }).waitFor();
   assert.equal(await about.locator(".archive-taxonomy").count(), 0);
   const questions = about.locator(".archive-faq").getByRole("button");
   assert.equal(await questions.count(), 5);
@@ -157,7 +157,7 @@ try {
   });
   await mobile.goto(base);
   await mobile.getByRole("button", { name: "About", exact: true }).click();
-  await mobile.getByText("Workshop recordings").waitFor();
+  await mobile.getByRole("heading", { name: "Workshop recordings" }).waitFor();
   await mobile.getByRole("button", { name: "Close panel" }).click();
   assert.equal(await mobile.locator(".map-label").count(), 9);
   assert.equal(
