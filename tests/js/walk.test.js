@@ -32,12 +32,26 @@ test('Temple loop surrounds its pin and the interior stops follow the hand trace
  }
 });
 
-import { formatCoord, sampleSteps } from '../../app/walk-map.js';
+import { formatCoord, leftPrint, nearPin, rightPrint, sampleSteps, trailOpacity } from '../../app/walk-map.js';
 test('Walk coordinates format as degrees and footsteps sample the route',()=>{
   assert.equal(formatCoord(22.3136371, 114.1696996), '22°18′49″ N　114°10′11″ E');
   const steps = sampleSteps(read('journey'));
   assert.ok(steps.length > 40);
   assert.ok(steps[0].d < steps.at(-1).d);
+  assert.equal(steps[0].side, -1);
+  assert.equal(steps[1].side, 1);
+  assert.notEqual(steps[0].side, steps[1].side);
+  const east = sampleSteps([{ waypoints: [], point: [10, 10] }, { waypoints: [], point: [20, 10] }]);
+  assert.ok(east.length >= 2);
+  assert.ok(Math.abs(east[0].angle - 90) < 1);
+  assert.equal(trailOpacity(40, 40), 1);
+  assert.equal(trailOpacity(280, 10), 0);
+  assert.ok(trailOpacity(40, 28) > 0 && trailOpacity(40, 28) < 1);
+  assert.notEqual(leftPrint, rightPrint);
+  assert.equal((leftPrint.match(/M/g) || []).length, 2);
+  assert.equal((rightPrint.match(/M/g) || []).length, 2);
+  assert.equal(nearPin([885.9, 197.7], { point: [55.36, 23.65] }), true);
+  assert.equal(nearPin([885.9, 197.7], { point: [41.28, 31.42] }), false);
 });
 
 import { layouts, zoomBounds, zoomDefaults } from '../../app/state.js';

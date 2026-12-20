@@ -24,6 +24,8 @@ try {
     console.log({width,reducedMotion,visible});
     assert.equal(visible,9);
     const snapshot = page.locator('.snapshot').first();
+    assert.equal(await snapshot.getAttribute('data-near'), 'true');
+    assert.equal(await page.locator('.snapshot[data-near="true"]').count(), 1);
     if (process.env.REEL_SNAP) await page.screenshot({path:'/tmp/map-'+width+'-'+reducedMotion+'.jpg'});
     const pose=await snapshot.evaluate(node=>getComputedStyle(node).transform);
     await page.waitForTimeout(180);

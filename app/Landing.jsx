@@ -13,8 +13,10 @@ import {
   blendGeo,
   formatCoord,
   leftPrint,
+  nearPin,
   rightPrint,
   sampleSteps,
+  trailOpacity,
 } from "./walk-map";
 const snaps = [
   "pev0001",
@@ -69,6 +71,11 @@ export default function Landing({
 
       const floats = gsap.utils.toArray(".snapshot");
       const clean = [];
+      const floatTweens = [];
+      floats.forEach((el) => {
+        el.dataset.near = "false";
+        el.style.opacity = "0";
+      });
       if (settings.floaters && !reduced) floats.forEach((el, i) => {
         const phase = i * 2.39996;
         const duration = settings.floatSeconds * (.80 + .085 * i);
@@ -77,6 +84,7 @@ export default function Landing({
         const tween = gsap.to(pose, {
           life: 1, duration, repeat: -1, repeatDelay: duration * .24, ease: "none",
           onUpdate() {
+            if (el.dataset.near !== "true") return;
             const t = pose.life;
             const buoyancy = 1 - Math.pow(1 - t, 1.35);
             const sway = Math.sin(phase + t * 5.8) * (5 + t * 8)
@@ -92,9 +100,11 @@ export default function Landing({
           },
         });
         tween.totalTime(duration * [.42, .77, .21, .57, 1.03, .32][i]);
+        tween.pause();
+        floatTweens[i] = tween;
         const pause = () => tween.pause();
         const resume = () => {
-          if (!el.matches(":hover, :focus-visible")) tween.resume();
+          if (el.dataset.near === "true" && !el.matches(":hover, :focus-visible")) tween.resume();
         };
         el.addEventListener("pointerenter", pause);
         el.addEventListener("pointerleave", resume);
@@ -161,12 +171,28 @@ export default function Landing({
         if (coords) coords.textContent = formatCoord(lat, lng);
         let lead = -1;
         prints.forEach((print, index) => {
-          const shown = footsteps[index].d <= distance + 0.4;
-          print.dataset.shown = shown ? "true" : "false";
-          if (shown) lead = index;
+          const fade = trailOpacity(distance, footsteps[index].d);
+          print.style.opacity = String(fade * 0.9);
+          print.dataset.shown = fade > 0.02 ? "true" : "false";
+          if (fade > 0.02) lead = index;
         });
         prints.forEach((print, index) => {
           print.dataset.lead = index === lead ? "true" : "false";
+        });
+        floats.forEach((el, index) => {
+          const near = nearPin([p.x, p.y], pins[floatPins[index]]);
+          const wasNear = el.dataset.near === "true";
+          el.dataset.near = near ? "true" : "false";
+          const tween = floatTweens[index];
+          if (near) {
+            if (reduced || !tween) el.style.opacity = "0.68";
+            else if (!wasNear && !el.matches(":hover, :focus-visible")) tween.resume();
+          } else {
+            tween?.pause();
+            el.style.opacity = "0";
+            el.style.removeProperty("transform");
+            if (wasNear) setPreview((current) => (current === snaps[index] ? null : current));
+          }
         });
         const now = performance.now();
         const delta = t - lastT;
@@ -379,7 +405,8 @@ export default function Landing({
                   key={index}
                   data-shown="false"
                   data-lead="false"
-                  transform={`translate(${step.x} ${step.y}) rotate(${step.angle})`}
+                  data-side={step.side > 0 ? "right" : "left"}
+                  transform={`translate(${step.x} ${step.y}) rotate(${step.angle}) scale(1.18)`}
                 >
                   <path d={step.side > 0 ? rightPrint : leftPrint} />
                 </g>
@@ -407,7 +434,8 @@ export default function Landing({
                     onPointerLeave={event => { if (event.pointerType !== "touch") setPreview(null); }}
                     onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setPreview(id); }} onBlur={() => setPreview(null)}
                     onClick={event => { if (event.nativeEvent.pointerType === "touch") setPreview(value => value === id ? null : id); else setPreview(id); }}
-                    data-preview={preview === id}>
+                    data-preview={preview === id}
+                    data-near={floatPins.indexOf(i) === 0 ? "true" : "false"}>
                     <img src={thumb(id)} alt="" />
                     {preview === id && clip?.videoPath && failed !== id && (
                       <video src={clip.videoPath} autoPlay muted playsInline

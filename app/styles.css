@@ -1479,7 +1479,10 @@ dt {
   transform: scale(calc(0.72 + var(--print, 2.7) * 0.12));
 }
 .footstep[data-shown="true"] {
-  opacity: 0.88;
+  opacity: 0.9;
+}
+.footstep[data-shown="false"] {
+  opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
   .footstep {
@@ -2142,7 +2145,8 @@ dt {
   padding: 0; display: block; opacity: .68; border: 0; overflow: hidden; border-radius: 3px;
   box-shadow: 0 2px 9px #0008; background: #151515;
 }
-#root .snapshot:is([data-preview='true'],:focus-visible) { opacity: 1 !important; z-index: 6; }
+#root .snapshot[data-near='false'] { opacity: 0 !important; pointer-events: none; }
+#root .snapshot[data-near='true']:is([data-preview='true'],:focus-visible) { opacity: 1 !important; z-index: 6; }
 .pin:has(.snapshot[data-preview="true"]) { z-index: 4; }
 #root .snapshot[data-preview="true"] { box-shadow: 0 5px 18px #000b; }
 .snapshot img { display: block; transition: filter .2s ease; }
