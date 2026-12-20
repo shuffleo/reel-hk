@@ -641,7 +641,6 @@ dt,
 [data-mobile-sheet] {
   color: white;
   color-scheme: dark;
-  background-color: #181818;
 }
 .filters,
 .notes {
@@ -1635,6 +1634,9 @@ dt {
   min-height: 45px;
   gap: 7px;
   padding-block: 6px;
+}
+[data-axis-popup] [data-lenso-slot='select-group-label'] {
+  color: #cccdd2;
 }
 [data-axis-popup] .axis-description {
   margin: 3px 0 0;
