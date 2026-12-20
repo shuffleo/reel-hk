@@ -35,7 +35,7 @@ export default function AxisControls({ axes, features, onChange }) {
                 });
               }}
             >
-              <Select.Trigger aria-label={label} className="axis-trigger">
+              <Select.Trigger aria-label={label} data-axis-trigger="">
                 <Select.Value>{selected?.label}</Select.Value>
                 <Select.Indicator>
                   <ChevronsUpDown size={15} />
@@ -44,7 +44,7 @@ export default function AxisControls({ axes, features, onChange }) {
               <Select.Content
                 alignItemWithTrigger={false}
                 sideOffset={8}
-                className="axis-popup"
+                data-axis-popup=""
               >
                 <Select.List>
                   {['overall', 'regions', 'histogram'].map((group) => (
@@ -59,6 +59,7 @@ export default function AxisControls({ axes, features, onChange }) {
                             key={option.value}
                             value={option.value}
                             label={option.label}
+                            aria-description={option.description}
                           >
                             <Select.ItemIndicator>
                               <Check size={14} />

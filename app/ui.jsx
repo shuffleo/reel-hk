@@ -78,6 +78,7 @@ export function Selector({
   plain = false,
   toolbar = false,
   glassSurface = false,
+  triggerIcon,
 }) {
   const [open, setOpen] = useState(false),
     ref = useRef();
@@ -111,7 +112,7 @@ export function Selector({
     >
       {glassSurface && <GlassMorph id="content-type-glass" />}
       <Trigger
-        icon={icons[choice]}
+        icon={triggerIcon ?? icons[choice]}
         variant={toolbar ? 'plain' : 'default'}
         elastic={false}
         aria-label={label}
@@ -205,7 +206,7 @@ export function Panel({ compact, name, close, closeLabel, children, fromToolbar,
         edgeAttachedSnapPoints={chart ? [0.53, 0.9] : [0.76, 1]}
       >
         <Sheet.Backdrop />
-        <Sheet.Content className="mobile-sheet" style={{ zIndex: 45 }}>
+        <Sheet.Content data-mobile-sheet="" style={{ zIndex: 45 }}>
           <Sheet.Handle />
           <Sheet.Header>
             <Sheet.Title>{name}</Sheet.Title>
