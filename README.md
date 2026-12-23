@@ -1,12 +1,12 @@
 # Réel 香港 油麻地
 
-> **What makes an image feel like a place? When people and AI models look at the same neighbourhood, what does each notice, repeat, or leave out?** 
+As generative AI becomes an everyday creative tool, its portrayals of Hong Kong often feel hollow and stereotypical because its training datasets lack genuine local memories and cultural context. At the same time, real-world Hong Kong culture is increasingly reduced to commodified, nostalgic tropes, like neon signs, junk boats, and red-white-blue bags, driven by consumer branding, social media filters, and tourism. This creates a cycle where both AI and people rely on distilled clichés rather than lived reality to define the city.
+
+Without intervention, authentic and ordinary facets of Hong Kong risk being erased from public discourse, cultural memory, and future AI datasets, leaving behind only hyperreal, nostalgic symbols. By walking through Yau Ma Tei, engaging with local shop owners, and documenting everyday moments, this initiative seeks to reclaim the city's narrative. Building a grassroots, personal "Yau Ma Tei Imagery" dataset preserves the fragmented, authentic experiences that truly define Hong Kong for both human memory and future AI systems.
 
 
 
-Réel HK is a video dataset born from a critical AI literacy workshop and walking tour in Yau Ma Tei (one of Hong Kong’s most culturally dense districts) hosted by Mixed Initiative in July 2025.
-
-The visualised archive pairs 60 vertical video reels filmed during the walk with 140 videos generated using Recraft and Kling.
+**Réel HK** is a video dataset born from a critical AI literacy workshop and walking tour in Yau Ma Tei (one of Hong Kong’s most culturally dense districts) hosted by Mixed Initiative in July 2025. The visualised archive pairs 60 vertical video reels filmed during the walk with 140 videos generated using Recraft and Kling.
 
 To guide what they filmed, participants used BEAMS (an extension of Louis Yu’s BEAM framework from *《城市如何文化》*) to read the city through Beliefs and values, Everyday life, Arts and creation, Memories, and Subjective experience. Each person shot ten-second clips searching for moments that felt everyday, unexpected, or poetic.
 
@@ -22,7 +22,7 @@ Trace the day’s walking route, then browse the dataset across three views:
 
 Similarity is powered by CLIP, and the word graph by BGE-M3. Use the filter panel to contrast Human and AI reels, or open **Search** in the toolbar to browse clips organised by BEAMS keywords. Click any clip or label to dig into details and find patterns.
 
-### **Workshop recordings on YouTube**
+# **Workshop recordings on YouTube**
 
 ++[Part 1 · BEAM and how cities become culture](https://www.youtube.com/watch?v=sWVHOj37WVY)++
 
