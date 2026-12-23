@@ -1,72 +1,57 @@
 # Réel 香港 油麻地
 
-**What makes an image feel like a place? When people and image models look at the same neighbourhood, what does each notice, repeat, or leave out? Can something feel unmistakably like Yau Ma Tei even if it was never filmed there?**
+> **What makes an image feel like a place? When people and AI models look at the same neighbourhood, what does each notice, repeat, or leave out?** 
 
-Réel is an interactive artwork and a tool for comparing collections of images and videos. It grew out of a walk and workshop in Hong Kong’s Yau Ma Tei on 20 July 2025. The archive places 60 recordings made during the walk alongside 140 short videos generated using Recraft and Kling. Participants used BEAMS, a framework for looking at a city through beliefs and values, everyday life, arts and creation, memories, and subjective experience, to decide what to film.
 
-[Open the private preview](https://reel-yau-ma-tei.goodnotes.chatgpt.site/) · [Preview downloads and entry points](docs/preview-formats.md)
 
-## Explore the artwork
+Réel HK is a video dataset born from a critical AI literacy workshop and walking tour in Yau Ma Tei (one of Hong Kong’s most culturally dense districts) hosted by Mixed Initiative in July 2025.
 
-Follow the walk on the landing map, then start exploring. Use the **Video embeddings** view to find clips a vision model places near each other, **Colour data** to compare visible properties such as brightness and hue, and **Labels** to trace words through the archive. Try comparing Human and AI in the filter panel. Open **Search videos** in the upper-right toolbar to browse the BEAMS groups, scan each label’s filmstrip, or search for a clip. A grouping in one view is a cue to look again in another.
+The visualised archive pairs 60 vertical video reels filmed during the walk with 140 videos generated using Recraft and Kling.
 
-The archive uses CLIP for video similarity and BGE-M3 for its word graph. Projections compress many dimensions into a view you can navigate. The detail pages place individual observations within the collection so you can inspect the clips behind a pattern. The interface is available in English and Traditional Chinese, and labels can use Unicode, including mixed scripts. See [multilingual labels and human word associations](docs/multilingual-labels.md) for the research behind the word graph.
+To guide what they filmed, participants used BEAMS (an extension of Louis Yu’s BEAM framework from *《城市如何文化》*) to read the city through Beliefs and values, Everyday life, Arts and creation, Memories, and Subjective experience. Each person shot ten-second clips searching for moments that felt everyday, unexpected, or poetic.
 
-## Run the viewer locally
+View the dataset explorer here: [https://reel-hk.leolau.hk/](https://reel-hk.leolau.hk/)
 
-Install Node.js 22.12+ and run these commands from the extracted production source.
+# Explore the data
 
-```bash
-npm ci
-npm run build
-npm run preview -- --host 127.0.0.1
-```
+Trace the day’s walking route, then browse the dataset across three views:
 
-Open [http://127.0.0.1:4173](http://127.0.0.1:4173). For the static preview ZIP, run `python3 -m http.server 8000` in the folder with `index.html` and open [http://localhost:8000](http://localhost:8000). Archive video playback depends on the configured media host and its allowed browser origins. The double-click offline preview includes the interactive archive, stills, and one playable clip. The [preview guide](docs/preview-formats.md) explains the three formats.
+- **Video embeddings view:** build an intuition for how a vision model clusters similar clips
+- **Colour data view:** compare surface traits like brightness, saturation, and hue
+- **Labels view:** navigate the words people used to tag the footage
 
-## Analyze your own collection
+Similarity is powered by CLIP, and the word graph by BGE-M3. Use the filter panel to contrast Human and AI reels, or open **Search** in the toolbar to browse clips organised by BEAMS keywords. Click any clip or label to dig into details and find patterns.
 
-**Try the browser first.** Open **Dataset Lab** from the landing page. Add a batch of images or videos, mark each as human-made or generated, and add labels in your own language. Choose **Open in Réel explorer** to browse files Chrome can decode. Local collections use decoded stills and tags for their similarity views. The archive uses precomputed embeddings.
+### **Workshop recordings on YouTube**
 
-**Run the models.** Start the [Dataset Lab server](docs/dataset-lab.md), then go to [http://127.0.0.1:8000/#/lab](http://127.0.0.1:8000/#/lab). Select **Run the two-file sample** to check inference. Upload your files, choose the models, run **Analyze dataset**, then download JSON evidence and a CSV summary. RAM++ proposes image tags, Grounding DINO finds objects matching short English prompts, and Places365 suggests scene classes. Review the outputs alongside the images before drawing conclusions.
+++[Part 1 · BEAM and how cities become culture](https://www.youtube.com/watch?v=sWVHOj37WVY)++
 
-| Input | Requirements |
-| --- | --- |
-| Stills | JPEG, PNG or WebP, up to 30 megapixels |
-| Video | MP4, MOV, M4V, MKV or WebM, up to 10 minutes per clip. H.264 MP4 or WebM works well for Chrome previews. |
-| Batch | Up to 40 files, 100 MiB per file and 300 MiB total. Analysis can sample up to 12 times per video. |
+++[Part 2 · Simulacra and Simulation](https://www.youtube.com/watch?v=DZWtmCuVL5Y)++
 
-**Analyze a folder from the terminal.** With the server running, use Python 3.12 to run the shipped CLI.
+---
 
-```bash
-python scripts/reel_lab.py analyze ./my-media \
-  --models ram,dino,places --terms "building,sign" --out ./results/street-study
-```
+# Call for collaboration
 
-The output directory contains `report.json`, `report.csv`, and `inputs.json` linking report entries back to paths. Add `--recursive` for nested folders. The terminal and the browser use the same API and model settings.
+This data project is still taking shape. We plan to expand into other Hong Kong neighbourhoods and translate the work into new artistic formats. Researchers, artists, and residents across Hong Kong are welcome to contribute footage or adapt the tool for their own projects.
 
-**Save, reopen, or publish.** On a server with the library enabled, unlock Dataset Lab with the owner's access token. Choose **Save dataset** before analysis to retain originals, metadata and the latest completed report. Return to the library and choose **Reopen**, then open the collection in the explorer. To share it, choose **Prepare publication**, select the files, and review their public titles and labels. The link opens a read-only collection in the same explorer. Published videos use silent preview copies. Use **Unpublish** to remove that snapshot from your server. From the CLI, add `--save-as "Street study"` to save before analysis.
+Want to collaborate? Reach out to Leo Lau at ++[shuffleo@gmail.com](mailto:shuffleo@gmail.com)++
 
-## Deploy on your server
+---
 
-Use Node.js to build the frontend and Python 3.12 with FFmpeg and FFprobe to run analysis. The [installation and deployment tutorial](docs/dataset-lab.md) gives copyable commands for macOS, Windows and a Linux CPU container. It covers `scripts/prepare_models.py`, which downloads and verifies about 3.7 GB of checkpoints, and how to start Uvicorn. For a hosted library, mount persistent local storage for the SQLite catalog, originals, reports and publication copies. Put the service behind HTTPS, keep the owner token in your server configuration, and back up the storage volume. A separate volume stores model weights.
+# **Further reading and viewing**
 
-A static host can serve `dist/` for viewing the archive and opening local media. Model inference, saving, reopening and public collection links use the Python service. For a custom archive that requires rebuilding the published video and text indexes, use the [archive processing guide](docs/analysis-runbook.md) and [data schema](docs/data-schema.md).
+#### Visual culture
 
-## Edit the wording
+- 《城市如何文化》 — 茹國烈
+- 《香港．文化．研究》 — 吳俊雄、馬傑偉、呂大樂
+- Ways of Seeing — John Berger
+- Simulacra and Simulation — Jean Baudrillard
+- Hong Kong Visual Culture: The M+ Guide — Tina Pang
+- Mean Images — Hito Steyerl
 
-Edit [English](app/locales/en.json) and [Traditional Chinese](app/locales/zh-Hant.json) directly, or export a review spreadsheet with `python scripts/export_translation_review.py Reel_UI_Copy.csv`. The [copy guide](docs/ui-copy.md) explains how to check and import the edited CSV, which also covers the bilingual About panel, walking route and map markers.
+#### Generative images
 
-## Project structure
-
-| Path | What it contains |
-| --- | --- |
-| `app/` | Bilingual React site, landing, explorer controls, detail screens and Dataset Lab |
-| `site/assets/js/` | Shared Three.js scene, layouts, camera and media interactions |
-| `site/assets/data/` | Archive indexes, projections, connections and measurements |
-| `scripts/` | Python model setup, inference, API, folder CLI and build tools |
-| `infra/` and `docs/` | Hosting files, user guides and project research |
-
-Run `npm run test:js` for frontend tests. Use `npm run test:py` after installing the [server and test dependencies](docs/dataset-lab.md#verification). The [documentation index](docs/index.md) links the current guides and historical project reports.
-
-Made by Leo Lau and Mixed Initiative. The project welcomes researchers, artists and communities who want to explore a collection of their own. [Contact Leo Lau](mailto:shuffleo@gmail.com).
+- [Total Pixel Space — Jacob Adler](https://www.youtube.com/watch?v=zpAeygE4d1A)
+- ++[Visualizing High-Dimensional Space — Google](https://experiments.withgoogle.com/visualizing-high-dimensional-space)++
+- [The Breakthrough Behind Modern AI Image Generators — Depth First](https://www.youtube.com/watch?v=1pgiu--4W3I)
+- Critical Topics: AI Images — Eryk Salvaggio (classes [4](https://www.cyberneticforests.com/ai-images-4-birds), [8](https://www.cyberneticforests.com/ai-images-class-8), [13](https://www.cyberneticforests.com/ai-images-13) and [16](https://www.cyberneticforests.com/ai-images-16))
