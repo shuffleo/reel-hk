@@ -172,11 +172,11 @@ test('data-schema documents placeholder and analysis sidecars', () => {
   assert.equal(PLOT_VERSION, '0.6.17');
 });
 
-test('public README leads to Dataset Lab, the CLI, and copy editing', () => {
-  assert.match(readme, /docs\/dataset-lab\.md/);
-  assert.match(readme, /scripts\/reel_lab\.py analyze/);
-  assert.match(readme, /npm run build/);
-  assert.match(readme, /docs\/ui-copy\.md/);
+test('public README leads to the live explorer and the three archive views', () => {
+  assert.match(readme, /https:\/\/reel-hk\.leolau\.hk/);
+  assert.match(readme, /Video embeddings view/);
+  assert.match(readme, /Colour data view/);
+  assert.match(readme, /Labels view/);
 });
 
 test('legacy guide, runbook and boot contracts cover A–H invariants', () => {

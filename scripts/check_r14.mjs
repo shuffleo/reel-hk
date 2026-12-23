@@ -40,7 +40,7 @@ try {
   await button('About').click();
   const about = page.locator('.archive-about');
   await about.getByText('v.01 · Beta', {exact:true}).waitFor();
-  assert.equal(await about.getByRole('link', {name:'GitHub repository'}).getAttribute('href'), 'https://github.com/shuffleo/hk-maxxing');
+  assert.equal(await about.getByRole('link', {name:'GitHub repository'}).getAttribute('href'), 'https://github.com/shuffleo/reel-hk');
   assert.equal(await about.getByRole('link', {name:'shuffleo@gmail.com'}).getAttribute('href'), 'mailto:shuffleo@gmail.com');
   await page.goto(root + '?devmode=true#/video/record--gai0078');
   await button('Tune').waitFor();

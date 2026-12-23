@@ -143,7 +143,7 @@ export default function About({ landing = false }) {
         {!landing && <a href="#/">{t("about.return")}</a>}
       </footer>
       <div className="about-credits">
-        <a href="https://github.com/shuffleo/hk-maxxing" target="_blank" rel="noreferrer" aria-label={t("about.sourceCode")} title={t("about.sourceCode")}>
+        <a href="https://github.com/shuffleo/reel-hk" target="_blank" rel="noreferrer" aria-label={t("about.sourceCode")} title={t("about.sourceCode")}>
           <GitFork size={19} aria-hidden="true" />
         </a>
         <small>{t("about.credits")}</small>
