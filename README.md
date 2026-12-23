@@ -24,9 +24,9 @@ Similarity is powered by CLIP, and the word graph by BGE-M3. Use the filter pane
 
 # **Workshop recordings on YouTube**
 
-++[Part 1 · BEAM and how cities become culture](https://www.youtube.com/watch?v=sWVHOj37WVY)++
+[Part 1 · BEAM and how cities become culture](https://www.youtube.com/watch?v=sWVHOj37WVY)
 
-++[Part 2 · Simulacra and Simulation](https://www.youtube.com/watch?v=DZWtmCuVL5Y)++
+[Part 2 · Simulacra and Simulation](https://www.youtube.com/watch?v=DZWtmCuVL5Y)
 
 ---
 
@@ -34,7 +34,7 @@ Similarity is powered by CLIP, and the word graph by BGE-M3. Use the filter pane
 
 This data project is still taking shape. We plan to expand into other Hong Kong neighbourhoods and translate the work into new artistic formats. Researchers, artists, and residents across Hong Kong are welcome to contribute footage or adapt the tool for their own projects.
 
-Want to collaborate? Reach out to Leo Lau at ++[shuffleo@gmail.com](mailto:shuffleo@gmail.com)++
+Want to collaborate? Reach out to Leo Lau at [shuffleo@gmail.com](mailto:shuffleo@gmail.com)
 
 ---
 
@@ -52,6 +52,6 @@ Want to collaborate? Reach out to Leo Lau at ++[shuffleo@gmail.com](mailto:shuff
 #### Generative images
 
 - [Total Pixel Space — Jacob Adler](https://www.youtube.com/watch?v=zpAeygE4d1A)
-- ++[Visualizing High-Dimensional Space — Google](https://experiments.withgoogle.com/visualizing-high-dimensional-space)++
+- [Visualizing High-Dimensional Space — Google](https://experiments.withgoogle.com/visualizing-high-dimensional-space)
 - [The Breakthrough Behind Modern AI Image Generators — Depth First](https://www.youtube.com/watch?v=1pgiu--4W3I)
 - Critical Topics: AI Images — Eryk Salvaggio (classes [4](https://www.cyberneticforests.com/ai-images-4-birds), [8](https://www.cyberneticforests.com/ai-images-class-8), [13](https://www.cyberneticforests.com/ai-images-13) and [16](https://www.cyberneticforests.com/ai-images-16))
