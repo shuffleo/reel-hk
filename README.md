@@ -12,6 +12,8 @@ To guide what they filmed, participants used BEAMS (an extension of Louis Yu’s
 
 View the dataset explorer here: [https://reel-hk.leolau.hk/](https://reel-hk.leolau.hk/)
 
+**TODO:** Restore the in-app Notes toolbar button once there are more research notes to share. The panel still exists in the code; it is hidden from the UI for now.
+
 # Explore the data
 
 Trace the day’s walking route, then browse the dataset across three views:

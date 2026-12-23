@@ -244,7 +244,8 @@ function App() {
       }),
     }));
   const icons = useMemo(() => resolveIcons(settings), [settings]);
-  const panels = ["Filter","Notes","About"].map(key => [key,key,icons[key]]);
+  // Notes stays implemented; hide the toolbar entry until more notes exist (README todo).
+  const panels = ["Filter","About"].map(key => [key,key,icons[key]]);
   const { min: minZoom, max: maxZoom } = zoomBounds(settings, view);
   const [machine, setMachine] = useState();
   const [loadProgress, setLoadProgress] = useState(0);

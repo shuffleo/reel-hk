@@ -157,12 +157,10 @@ try {
     await button("Close panel").click();
     await page.locator('canvas[data-layout="xy-axis"]').waitFor();
     assert.equal(await axis.count(), 0);
-    if (!desktop) await button("More").click();
-    await button("Notes").click();
-    await button("Colour · Grid").click();
+    await button("Content type").click();
+    await button("Colour data").click();
+    await radio("Grid").click();
     await page.locator('canvas[data-layout="2d-grid"]').waitFor();
-    assert.equal(await button("Colour · Grid").count(), 1);
-    await button("Close panel").click();
     if (desktop) {
       await button("Navigation").click();
       await page.waitForTimeout(650);

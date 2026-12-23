@@ -76,14 +76,6 @@ try {
   await p
     .locator('[role="dialog"]')
     .waitFor({ state: 'detached', timeout: 4500 });
-  await tap('More');
-  await tap('Notes');
-  await tap('Add');
-  await p.getByLabel('Research note').fill('油麻地');
-  await p.setViewportSize({ width: 375, height: 490 });
-  await tap('Save note');
-  await p.setViewportSize({ width: 375, height: 812 });
-  await tap('Close panel');
   await tap('Content type');
   await tap('Colour data');
   await p.getByRole('radio', { name: 'XY axis', exact: true }).tap();

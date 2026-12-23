@@ -159,29 +159,11 @@ try {
         assert.equal(await b('Fit').count(), 0);
       } else {
         assert.equal(await b('Navigation').count(), 0);
-        await click('More');
       }
-      await click('Notes');
-      await click('Add');
-      await page.getByLabel('Research note').fill('油麻地 🖤\nSecond line');
-      await click('Save note');
-      await page.locator('.notes li[data-id]').waitFor();
-
-      const saved = await page.evaluate(
-        () => JSON.parse(localStorage.getItem('reel.notes.v2'))[0],
-      );
-      assert.equal(saved.body, '油麻地 🖤\nSecond line');
-      assert.deepEqual(Object.keys(saved.camera.position), ['x', 'y', 'z']);
-      assert(Number.isFinite(saved.camera.position.z));
-      assert.equal(saved.view.mode, 'grid');
-      await click('Close panel');
       await radio('Globe');
-      if (width === 390) await click('More');
-      await click('Notes');
-      await click('Embeddings · Grid');
+      await radio('Grid');
       await canvasState('2d-grid');
-      console.log(width, 'notes');
-      await click('Close panel');
+      console.log(width, 'layout');
       await page.evaluate(() => { location.hash = '/video/record--gai0001'; });
       await page.locator('.hero video').waitFor();
       assert(page.url().includes('#/video/'));
