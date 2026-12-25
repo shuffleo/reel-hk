@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
+import { waitForTestServer } from "./wait-for-test-server.mjs";
 
 const base = "http://127.0.0.1:4357/";
 const server = spawn(
-  "python3",
+  process.env.PYTHON || "python3",
   ["-m", "http.server", "4357", "-b", "127.0.0.1", "-d", "dist"],
   { stdio: "ignore" },
 );
@@ -13,6 +14,7 @@ const browser = await chromium.launch({
   args: ["--enable-unsafe-swiftshader"],
 });
 try {
+  await waitForTestServer(base, server);
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
     reducedMotion: "no-preference",

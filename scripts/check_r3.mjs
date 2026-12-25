@@ -3,13 +3,14 @@ import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
+import { waitForTestServer } from "./wait-for-test-server.mjs";
 
 const portable = process.argv[2];
 const port = 4328;
 const server = portable
   ? null
   : spawn(
-      "python3",
+      process.env.PYTHON || "python3",
       ["-m", "http.server", String(port), "-b", "127.0.0.1", "-d", "dist"],
       { stdio: "ignore" },
     );
@@ -21,6 +22,7 @@ const root = portable
   ? pathToFileURL(portable).href
   : "http://127.0.0.1:" + port + "/";
 try {
+  if (server) await waitForTestServer(root, server);
   for (const viewport of [
     { width: 1366, height: 850 },
     { width: 390, height: 844 },

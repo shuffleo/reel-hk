@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
+import { waitForTestServer } from './wait-for-test-server.mjs';
 const server = spawn(
-  'python3',
+  process.env.PYTHON || 'python3',
   ['-m', 'http.server', '4325', '-b', '127.0.0.1', '-d', 'dist'],
   { stdio: 'ignore' },
 );
@@ -13,6 +14,7 @@ const browser = await chromium.launch({
 });
 const origin = 'http://127.0.0.1:4325/';
 try {
+  await waitForTestServer(origin, server);
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 2,
@@ -144,13 +146,15 @@ try {
       window.drawnScene?.scene.children.some((node) => node.userData.id === id),
     sculpture,
   );
-  const settledCamera = () => page.waitForFunction(async () => {
+  const settledCamera = () => page.waitForFunction(() => {
     const frame = window.drawnScene;
-    const position = frame.camera.position.clone();
-    for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
-    return frame !== window.drawnScene
-      && position.distanceToSquared(window.drawnScene.camera.position) < 1e-8
-      && position.toArray();
+    const position = frame.camera.position.toArray();
+    const previous = window.cameraSample;
+    if (previous?.frame === frame) return false;
+    const steady = previous && position.every((value, i) => Math.abs(value - previous.position[i]) < 1e-5)
+      ? previous.steady + 1 : 0;
+    window.cameraSample = { frame, position, steady };
+    return steady >= 4 ? position : false;
   });
   const before = await (await settledCamera()).jsonValue();
   const stack = await point(sculpture);
@@ -163,7 +167,8 @@ try {
   assert(after.every((value, i) => Math.abs(value - before[i]) < 0.05),
     `Closing a pile should restore camera ${before}, got ${after}`);
   await button('Tune').click();
-  await page.getByText('Thumbnail size', { exact: true }).waitFor();
+  await page.locator('.tp-fldv-expanded > .tp-fldv_c > .tp-lblv')
+    .getByText('Thumbnail size', { exact: true }).waitFor();
   await button('Tune').click();
   await page.goto(origin + '?devmode=true#/video/record--gai0001');
   const player = page.locator('.hero video');
