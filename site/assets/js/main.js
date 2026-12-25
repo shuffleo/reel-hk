@@ -135,6 +135,7 @@ import {
     migrateViewSizeDefaults,
     responsiveGridColumns,
     responsiveGridGap,
+    responsiveGlobeThumbnailFactor,
     responsiveSimilarityDensity,
     embeddingThumbnailHoverScale,
     panDeltaForDirection,
@@ -4309,8 +4310,10 @@ export function mountExplorer(shell = null) {
         const settings = settingsForView();
         const xyScale = shell && viewState.layout === 'xy-axis' ? (shell.xyBottom ? 1.24 : 1.85) : 1;
         const scatter = similarityDensity(viewState.layout, settings);
+        const globeFactor = shell && viewState.layout === '3d' && viewState.representation !== 'label'
+            ? responsiveGlobeThumbnailFactor(innerWidth) : 1;
         const thumbnailHeight = worldHeightForScreenPixels(
-            thumbnailBaseScreenPixels * settings.thumbnailScale * xyScale * (scatter?.thumbnailFactor ?? 1),
+            thumbnailBaseScreenPixels * settings.thumbnailScale * xyScale * globeFactor * (scatter?.thumbnailFactor ?? 1),
             distance,
             fov,
             viewportHeight,
@@ -6029,8 +6032,9 @@ export function mountExplorer(shell = null) {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         resizeRenderer();
-        if (shell && viewState.layout === '2d-grid'
-            && transformView('2d-grid', { animate: false, preserveZoom: true })) return;
+        const layout = viewState.layout;
+        if (shell && (layout === '2d-grid' || similarityDensity(layout, settingsForView()))
+            && transformView(layout, { animate: false, preserveZoom: true })) return;
         fitView({ animate: false, preserveZoom: true });
     }
 

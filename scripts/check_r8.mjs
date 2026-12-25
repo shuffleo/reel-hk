@@ -42,7 +42,7 @@ try {
   }));
   const button = (name) => page.getByRole("button",{name,exact:true});
   const radio = (name) => page.getByRole("radio",{name,exact:true});
-  await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
+  await page.addInitScript(() => { if (!localStorage.getItem('reel.language.preference')) localStorage.setItem('reel.language.preference', JSON.stringify('en')); });
   await page.goto(origin + "?devmode=true#/explore");
   await page.locator('canvas[data-nodes="200"]').waitFor();
   await page.waitForFunction(() => window.beamTest?.scene.children.some(node=>node.userData.kind==="video"));

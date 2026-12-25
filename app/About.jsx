@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { ArrowUpRight, Play } from "lucide-react";
+import { ArrowUpRight, Footprints, Play } from "lucide-react";
 import { Accordion } from "@lenso/ui";
 import briefing from "../site/assets/images/workshop/start.jpg?inline";
 import discussion from "../site/assets/images/workshop/return.jpg?inline";
@@ -49,10 +49,11 @@ const resources = {
 const classes = { 4: "ai-images-4-birds", 8: "ai-images-class-8", 13: "ai-images-13", 16: "ai-images-16" };
 const trained = "Have I Been Trained?";
 function External({ href, children }) {
+  const tail = children.match(/[A-Za-z0-9’'?!.,-]+$|.$/u)?.[0] ?? children;
   return (
     <a href={href} target="_blank" rel="noreferrer">
-      {children}
-      <ArrowUpRight size={13} aria-hidden="true" />
+      {children.slice(0, -tail.length)}
+      <span className="external-link-tail">{tail}<ArrowUpRight size={13} aria-hidden="true" /></span>
     </a>
   );
 }
@@ -135,7 +136,7 @@ export default function About({ landing = false }) {
           </li>)}</ul>
         </div>)}
       </section>
-      {!landing && <footer><a href="#/">{t("about.return")}</a></footer>}
+      {!landing && <footer><a className="return-walk" href="#/"><Footprints size={18} aria-hidden="true" />{t("about.return")}</a></footer>}
       <div className="about-credits">
         <small><OrganiserLinks text={t("about.credits")} /></small>
       </div>

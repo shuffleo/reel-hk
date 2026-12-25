@@ -46,7 +46,7 @@ try {
     });
   });
   await page.route("https://www.youtube-nocookie.com/**", (route) => route.fulfill({ body: "", contentType: "text/html" }));
-  await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
+  await page.addInitScript(() => { if (!localStorage.getItem('reel.language.preference')) localStorage.setItem('reel.language.preference', JSON.stringify('en')); });
   await page.goto(base);
   await page.locator('.opening').evaluate(el => el.closest('.story').scrollTop = el.offsetHeight);
   const start = page.locator(".start button");

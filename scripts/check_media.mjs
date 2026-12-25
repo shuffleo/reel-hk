@@ -35,7 +35,7 @@ try {
     });
   });
   const url = 'http://127.0.0.1:4311/';
-  await p.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
+  await p.addInitScript(() => { if (!localStorage.getItem('reel.language.preference')) localStorage.setItem('reel.language.preference', JSON.stringify('en')); });
   await p.goto(url + '#/explore');
   await p.locator('canvas[data-nodes="200"]').waitFor();
   const canvas = await p.locator('#canvas-container canvas').elementHandle();

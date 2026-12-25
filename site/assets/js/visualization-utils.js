@@ -530,9 +530,16 @@ export function embeddingThumbnailHoverScale(representation, layout) {
     && (layout === '3d' || layout === '2d-grid' || layout === '2d-scatter') ? 2.5 : null;
 }
 
+function narrowEmbeddingViewport(width) {
+  return Math.min(1, Math.max(0, (900 - width) / (900 - 320)));
+}
+
+export function responsiveGlobeThumbnailFactor(width) {
+  return 1 / (1 + .45 * narrowEmbeddingViewport(width));
+}
+
 export function responsiveSimilarityDensity(width, scale) {
-  const narrow = Math.min(1, Math.max(0, (900 - width) / (900 - 320)));
-  const spread = 1 + .35 * narrow;
+  const spread = 1 + .7 * narrowEmbeddingViewport(width);
   return {
     scale: scale * spread,
     // Fit zooms back out as the cloud grows. Keep the extra room between

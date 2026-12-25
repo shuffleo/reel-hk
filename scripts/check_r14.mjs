@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
+import { waitForTestServer } from './wait-for-test-server.mjs';
 
 const server = spawn(process.env.PYTHON || 'python3', ['-m','http.server','4404','-b','127.0.0.1','-d',process.argv[2] || 'dist-sites/client'], {stdio: 'ignore'});
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
 const root = 'http://127.0.0.1:4404/';
 try {
+  await waitForTestServer(root, server);
   const page = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'});
   page.setDefaultTimeout(15000);
   const errors = [];
@@ -14,6 +16,7 @@ try {
     path: 'site/assets/experiments/clips/gai0001.webm', contentType: 'video/webm',
   }));
   const button = name => page.getByRole('button', {name, exact: true});
+  await page.addInitScript(() => localStorage.setItem('reel.language', JSON.stringify('en')));
   await page.goto(root + '#/explore');
   await page.locator('canvas[data-nodes="200"]').waitFor();
   assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant');
@@ -23,7 +26,7 @@ try {
   await chineseAbout.getByText(/工作坊另外加上 S/).waitFor();
   assert.equal(await chineseAbout.locator('.archive-reading li:not(:has(a))').count(), 0);
   assert.equal(await chineseAbout.getByText('活動怎樣進行？').count(), 0);
-  await page.evaluate(() => localStorage.setItem('reel.language', JSON.stringify('en')));
+  await page.evaluate(() => localStorage.setItem('reel.language.preference', JSON.stringify('en')));
   await page.reload();
   assert.equal(await button('Tune').count(), 0);
   await button('Start orbit').click();
@@ -64,6 +67,16 @@ try {
   const video = await about.locator('.recap-frame').first().boundingBox();
   assert.ok(prose.width > 450 && video.width <= 352);
   assert.equal(await about.getByRole('link', {name:'shuffleo@gmail.com'}).getAttribute('href'), 'mailto:shuffleo@gmail.com');
+  await about.getByRole('link', {name:'Return to the walk'}).locator('svg.lucide-footprints').waitFor();
+  await button('Close panel').click();
+  await page.setViewportSize({width: 390, height: 844});
+  await button('More').click();
+  await button('About').click();
+  await about.locator('header > p').waitFor();
+  assert.ok(await about.locator('header > p').evaluate(p =>
+    p.clientWidth === p.parentElement.clientWidth && getComputedStyle(p).textWrap === 'wrap'));
+  assert.ok(await about.locator('.external-link-tail').evaluateAll(tails =>
+    tails.length > 0 && tails.every(tail => getComputedStyle(tail).whiteSpace === 'nowrap')));
   await page.setViewportSize({width: 1440, height: 900});
   await page.goto(root + '?devmode=true#/video/record--gai0078');
   await button('Tune').waitFor();
@@ -80,9 +93,7 @@ try {
   await checkTip('Local contrast', 'average those differences');
   await checkTip('Cosine similarity', 'Closer to 1');
 
-  const localeKey = await page.evaluate(() => Object.keys(localStorage).find(key => key.includes('language')));
-  assert.ok(localeKey);
-  await page.evaluate(key => localStorage.setItem(key, JSON.stringify('zh-Hant')), localeKey);
+  await page.evaluate(() => localStorage.setItem('reel.language.preference', JSON.stringify('zh-Hant')));
   await page.reload();
   await page.locator('.label-sentence').getByText('最油麻地的', {exact:true}).waitFor();
   await checkTip('邊緣密度', '邊緣像素的比例');

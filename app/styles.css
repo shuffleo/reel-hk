@@ -210,13 +210,11 @@ dt,
 .title p + p,
 .chapter p,
 .about p {
-  max-width: 35ch;
   font-size: clamp(15px, 1.24vw, 22px);
   line-height: 1.52;
   color: #aaa;
   letter-spacing: -0.022em;
   margin-top: 14px;
-  text-wrap: pretty;
 }
 .landing-event {
   display: inline-flex;
@@ -1815,6 +1813,9 @@ dt {
 .archive-about h3 { font-size: 16px; margin: 0 0 9px; }
 .archive-about blockquote { margin: 16px 0 0; border-left: 2px solid #aaa; padding: 8px 12px; color: #eee; }
 .archive-about a svg { margin-inline-start: .25em; vertical-align: middle; }
+.external-link-tail { white-space: nowrap; }
+.archive-about .return-walk { display: inline-flex; align-items: center; gap: .45em; }
+.archive-about .return-walk svg { margin: 0; flex: none; }
 .archive-about details { border-block-start: 1px solid #ffffff24; padding-top: 12px; }
 .archive-about summary, .lab-results summary, .lab-advanced summary { cursor: pointer; font-weight: 550; }
 .archive-about dl, .archive-about dd { margin: 0; }
@@ -1938,7 +1939,9 @@ dt {
 .archive-about h2 span { font: 500 .47em/1.25 var(--font); margin-top: .45rem; letter-spacing: -.015em; }
 .archive-about h3 { font-size: 1.19rem; line-height: 1.25; margin: 0 0 .9rem; letter-spacing: -.025em; }
 .archive-about :is(p,li,[data-lenso-slot='accordion-body']) { font-size: .9rem; line-height: 1.65; }
-.archive-about p { margin: 0 0 .8rem; max-width: none; overflow-wrap: break-word; }
+.archive-about p { margin: 0 0 .8rem; }
+.archive-about :is(p, li, blockquote, [data-lenso-slot='accordion-body']),
+.landing :is(.title p, .chapter p) { text-wrap: wrap; word-break: normal; overflow-wrap: break-word; }
 .archive-about a { margin-top: 0; text-underline-offset: .2em; }
 .archive-about blockquote { color: #eee; margin-top: 1.15rem; font-size: .98rem; line-height: 1.6; }
 .archive-about .archive-counts { margin: .4rem 0 1.05rem; }
@@ -2417,6 +2420,8 @@ dt {
 .chapter .walk-photo:is(:hover, [data-in-color]) img { filter: none; }
 .match-video { gap: 10px; }
 .match-video i { width: min(30%, 116px); }
+.facts .match-heading { display: block; }
+.match-heading small { font-weight: 400; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   .chapter .walk-photo img { transition: none; }
 }

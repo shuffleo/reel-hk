@@ -116,7 +116,7 @@ async function checkSimilarityDensity(page, space) {
 
 try {
   const desktop = await observe({ width: 1366, height: 850 });
-  await desktop.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
+  await desktop.addInitScript(() => { if (!localStorage.getItem('reel.language.preference')) localStorage.setItem('reel.language.preference', JSON.stringify('en')); });
   await desktop.goto(root);
   await desktop.locator('.story').evaluate(el => { el.scrollTop = el.scrollHeight; });
   await desktop.getByRole('button', { name: /^(Dataset|Explore Dataset|Start explore)$/i }).last().click();
@@ -153,9 +153,21 @@ try {
   await desktop.close();
 
   const mobile = await observe({ width: 390, height: 844 }, true);
-  await mobile.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
+  await mobile.addInitScript(() => { if (!localStorage.getItem('reel.language.preference')) localStorage.setItem('reel.language.preference', JSON.stringify('en')); });
   await mobile.goto(new URL('#/explore', root).href);
   await mobile.locator('canvas[data-nodes="200"]').waitFor();
+  const globeHeights = [];
+  for (const width of [900, 600, 390]) {
+    await mobile.setViewportSize({ width, height: 844 });
+    await mobile.waitForFunction(width => window.sceneProbe?.width === width &&
+      window.sceneProbe.layout === '3d', width);
+    globeHeights.push(await mobile.evaluate(() => {
+      const heights = window.sceneProbe.projectTiles().map(tile => tile.bottom - tile.top).sort((a, b) => a - b);
+      return heights[Math.floor(heights.length / 2)];
+    }));
+  }
+  assert.ok(globeHeights[1] < globeHeights[0] && globeHeights[2] < globeHeights[1],
+    `Globe thumbnail footprint decreases smoothly: ${globeHeights.join(', ')}`);
   await mobile.getByRole('radio', { name: 'Grid', exact: true }).click();
   for (const space of ['video', 'video-pixel']) {
     if (space === 'video-pixel') {
