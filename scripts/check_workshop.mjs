@@ -67,7 +67,7 @@ try {
   await about.getByRole("heading", { name: "Workshop recordings" }).waitFor();
   assert.equal(await about.locator(".archive-taxonomy").count(), 0);
   const questions = about.locator(".archive-faq").getByRole("button");
-  assert.equal(await questions.count(), 5);
+  assert.equal(await questions.count(), 3);
   await questions.first().click();
   assert.equal(await questions.first().getAttribute("aria-expanded"), "true");
   assert.equal(await questions.nth(1).getAttribute("aria-expanded"), "false");

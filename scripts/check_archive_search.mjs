@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { waitForTestServer } from './wait-for-test-server.mjs';
 
 const home = 'http://127.0.0.1:4418/#/explore';
 const browser = await chromium.launch({
@@ -77,6 +78,7 @@ async function checkInk(page, id) {
 }
 
 try {
+  await waitForTestServer(home, server);
   if (screenshots) await mkdir(screenshots, { recursive: true });
   const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   desktop.on('pageerror', error => errors.push(error.message));

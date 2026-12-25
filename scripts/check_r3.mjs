@@ -186,6 +186,10 @@ try {
       assert.equal(data.appearance.letterVariety, 0.9);
       assert(data.views && data.axes && data.camera);
       await button("Reset settings").click();
+      await page.getByText("Zoom limits by view", { exact: true }).click();
+      const beams = page.locator(".tp-lblv").filter({ hasText: "Show BEAMS view" });
+      assert.equal(await beams.getByRole("checkbox").isChecked(), false);
+      await beams.locator(".tp-ckbv_l").click();
       await button("Tune").click();
     }
     await button("Content type").click();

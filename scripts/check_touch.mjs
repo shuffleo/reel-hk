@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
+import { waitForTestServer } from './wait-for-test-server.mjs';
 const root = process.argv[2] || 'dist';
 const server = spawn(
   process.env.PYTHON || 'python3',
@@ -32,6 +33,7 @@ try {
       : r.abort(),
   );
   await p.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
+  await waitForTestServer('http://127.0.0.1:4314/', server);
   await p.goto('http://127.0.0.1:4314/');
   await p.locator('.cartography').waitFor();
   const tap = (name) => p.getByRole('button', { name, exact: true }).tap();
