@@ -529,14 +529,14 @@ export default function Detail({
           </p>
         )}
         {entries.length > 0 && (
-          <h3>
+          <h3 className="match-heading">
             {t(word ? "detail.closestLabels" : "detail.closestVideos")}{" "}
             <small>
-              {db.local
+              ({db.local
                 ? t(word ? "lab.sharedFiles" : space === "pixel" ? "detail.colourSimilarity" : "lab.colourTags")
                 : space === "pixel" && !word
                   ? t("detail.colourSimilarity")
-                  : <MetricTerm metric="cosineSimilarity">{t("detail.cosineSimilarity")}</MetricTerm>}
+                  : <MetricTerm metric="cosineSimilarity">{t("detail.cosineSimilarity")}</MetricTerm>})
             </small>
           </h3>
         )}

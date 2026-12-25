@@ -12,7 +12,7 @@ try{
  const origin='http://127.0.0.1:4403/';
  const btn=name=>page.getByRole('button',{name,exact:true});
  await page.addInitScript(()=>localStorage.setItem("reel.settings.v4",JSON.stringify({min_video_globe:65,max_video_globe:115})));
- await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
+ await page.addInitScript(() => { if (!localStorage.getItem('reel.language.preference')) localStorage.setItem('reel.language.preference', JSON.stringify('en')); });
  await page.goto(origin+'?devmode=true#/explore');
  await page.locator('canvas[data-nodes="200"]').waitFor();
  const limits=()=>page.locator('#zoom-percentage-input').evaluate(e=>[+e.min,+e.max]);

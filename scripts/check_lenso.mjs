@@ -32,7 +32,7 @@ try {
     });
     page.setDefaultTimeout(20000);
     await page.route('https://*.r2.dev/**', (r) => r.abort());
-    await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
+    await page.addInitScript(() => { if (!localStorage.getItem('reel.language.preference')) localStorage.setItem('reel.language.preference', JSON.stringify('en')); });
     await page.goto(url + "?devmode=true");
     await page.waitForSelector('button');
     assert.equal(

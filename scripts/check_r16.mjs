@@ -43,7 +43,7 @@ try {
       viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
       hasTouch: mobile, isMobile: mobile, reducedMotion: 'reduce',
     });
-    await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
+    await page.addInitScript(() => { if (!localStorage.getItem('reel.language.preference')) localStorage.setItem('reel.language.preference', JSON.stringify('en')); });
     await page.goto(url);
     await page.locator('canvas[data-nodes="200"]').waitFor();
     if (!mobile) {

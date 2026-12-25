@@ -14,7 +14,7 @@ try {
     await page.addInitScript(() => localStorage.setItem('reel.settings.v4', JSON.stringify({floaters:true})));
     await page.route('**/*.webm',route=>route.fulfill({body:sample,contentType:'video/webm'}));
     await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ body: '', contentType: 'text/html' }));
-    await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
+    await page.addInitScript(() => { if (!localStorage.getItem('reel.language.preference')) localStorage.setItem('reel.language.preference', JSON.stringify('en')); });
     await page.goto('http://127.0.0.1:4395/');
     await page.locator('.pin').first().waitFor();
     await page.waitForTimeout(500);
@@ -64,6 +64,9 @@ try {
     const padding = await page.locator('.opening').evaluate(el=>parseFloat(getComputedStyle(el).paddingRight));
     assert.ok(Math.abs(compact.x + compact.width - (story.x + story.width - padding)) < 2);
     const firstPhoto = page.locator('.walk-photo').first();
+    assert.ok(await page.locator('.title p, .chapter p').evaluateAll(paragraphs =>
+      paragraphs.every(p => getComputedStyle(p).maxWidth === 'none' &&
+        getComputedStyle(p).textWrap === 'wrap' && p.scrollWidth <= p.clientWidth + 1)));
     const photo = await firstPhoto.boundingBox();
     assert.ok(photo.x > 0 && photo.x + photo.width < story.x + story.width, 'photo keeps a gutter');
     assert.ok(photo.width <= 34 * 16 + 1, 'photo width is capped');

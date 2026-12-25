@@ -33,6 +33,7 @@ import {
   responsiveGridColumns,
   responsiveGridGap,
   embeddingThumbnailHoverScale,
+  responsiveGlobeThumbnailFactor,
   responsiveSimilarityDensity,
   migrateViewSizeDefaults,
   getControlPolicy,
@@ -256,8 +257,19 @@ test('Similarity gets progressively more room on narrow viewports after Fit', ()
   assert.deepEqual(desktop, { scale: 66, thumbnailFactor: 1 });
   assert.ok(desktop.scale < tablet.scale && tablet.scale < phone.scale);
   assert.ok(desktop.thumbnailFactor > tablet.thumbnailFactor && tablet.thumbnailFactor > phone.thumbnailFactor);
+  assert.ok(phone.thumbnailFactor < .65);
   assert.ok(responsiveSimilarityDensity(390, 80).thumbnailFactor < phone.thumbnailFactor);
   assert.ok(responsiveSimilarityDensity(390, 0.5).thumbnailFactor <= 1.6);
+});
+
+test('Globe thumbnails leave progressively more space as the viewport narrows', () => {
+  const widths = [1440, 900, 820, 720, 600, 390, 320, 280];
+  const factors = widths.map(responsiveGlobeThumbnailFactor);
+  assert.equal(factors[0], 1);
+  assert.equal(factors[1], 1);
+  for (let i = 2; i < factors.length - 1; i++) assert.ok(factors[i] < factors[i - 1]);
+  assert.ok(factors[5] < .75);
+  assert.equal(factors.at(-1), factors.at(-2));
 });
 
 test('v4 migration updates only the old Similarity defaults and preserves custom values', () => {

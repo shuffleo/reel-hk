@@ -32,7 +32,7 @@ try {
       })
       : r.abort(),
   );
-  await p.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
+  await p.addInitScript(() => { if (!localStorage.getItem('reel.language.preference')) localStorage.setItem('reel.language.preference', JSON.stringify('en')); });
   await waitForTestServer('http://127.0.0.1:4314/', server);
   await p.goto('http://127.0.0.1:4314/');
   await p.locator('.cartography').waitFor();

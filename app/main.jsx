@@ -215,16 +215,19 @@ function holdBeamsRecord(root, kind, id) {
 
 function App() {
   const devMode = new URLSearchParams(window.location.search).get("devmode") === "true";
-  const [language, setLanguage] = useState(() => {
-    const saved = read("reel.language", "zh-Hant");
+  const [language, updateLanguage] = useState(() => {
+    const saved = read("reel.language.preference", "zh-Hant");
     return Object.hasOwn(languages, saved) ? saved : "zh-Hant";
   });
   const t = useMemo(() => translator(language), [language]);
+  function setLanguage(next) {
+    updateLanguage(next);
+    try {
+      localStorage.setItem("reel.language.preference", JSON.stringify(next));
+    } catch {}
+  }
   useEffect(() => {
     document.documentElement.lang = language;
-    try {
-      localStorage.setItem("reel.language", JSON.stringify(language));
-    } catch {}
   }, [language]);
 
   const reduced = useReducedMotion(),

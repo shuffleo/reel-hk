@@ -107,7 +107,7 @@ try {
   const fixture = await readFile('site/assets/experiments/clips/gai0001.webm');
   await desktop.route('https://*.r2.dev/**', route =>
     route.fulfill({ body: fixture, contentType: 'video/webm', headers: { 'access-control-allow-origin': '*' } }));
-  await desktop.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
+  await desktop.addInitScript(() => { if (!localStorage.getItem('reel.language.preference')) localStorage.setItem('reel.language.preference', JSON.stringify('en')); });
   await desktop.goto(home);
   await desktop.locator('canvas[data-nodes="200"]').waitFor();
   assert.equal(await desktop.locator('.brand').count(), 1, 'Wordmark uses one layer of font text');
@@ -191,7 +191,7 @@ try {
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 },
     hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   mobile.on('pageerror', error => errors.push(error.message));
-  await mobile.addInitScript(() => localStorage.setItem('reel.language', JSON.stringify('zh-Hant')));
+  await mobile.addInitScript(() => localStorage.setItem('reel.language.preference', JSON.stringify('zh-Hant')));
   await mobile.goto(home);
   await mobile.locator('canvas[data-nodes="200"]').waitFor();
   await mobile.getByRole('button', { name: '搜尋短片', exact: true }).tap();
