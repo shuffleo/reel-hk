@@ -481,12 +481,21 @@ export function mountExplorer(shell = null) {
         }
     }
 
+    function initialViewSettings(representation, layout) {
+        const settings = viewSettingsFor(representation, layout);
+        // The standalone XY plot uses raw coordinate units, unlike the shell's framed plot.
+        if (!shell && isXyAxisLayout(layout)) {
+            return { ...settings, scatterScale: 20, thumbnailScale: 0.2 };
+        }
+        return settings;
+    }
+
     function initializeViewSettings() {
         const defaults = {};
         REPRESENTATIONS.forEach((representation) => {
             LAYOUTS.forEach((layout) => {
                 if (!isLayoutCompatibleWithRepresentation(layout, representation)) return;
-                defaults[viewSettingsKey(representation, layout)] = viewSettingsFor(
+                defaults[viewSettingsKey(representation, layout)] = initialViewSettings(
                     representation,
                     layout,
                 );
@@ -497,11 +506,14 @@ export function mountExplorer(shell = null) {
         try {
             const current = storage?.getItem(VIEW_SETTINGS_STORAGE_KEY);
             const v4 = current == null ? storage?.getItem('ui.viewSettings.v4') : null;
+            const raw = JSON.parse(current ?? v4 ?? storage?.getItem('ui.viewSettings.v3') ?? '{}');
             stored = current != null
-                ? migrateStoredViewSettings(JSON.parse(current))
-                : v4 != null
-                    ? migrateViewSizeDefaults(JSON.parse(v4), 4)
-                    : migrateViewSizeDefaults(JSON.parse(storage?.getItem('ui.viewSettings.v3') ?? '{}'));
+                ? migrateStoredViewSettings(raw)
+                : migrateViewSizeDefaults(raw, v4 != null ? 4 : 3);
+            if (!shell) {
+                const xyKey = viewSettingsKey('video-pixel', 'xy-axis');
+                stored[xyKey] = migrateStoredViewSettings(raw)[xyKey];
+            }
         } catch {
             stored = {};
         }
@@ -531,7 +543,7 @@ export function mountExplorer(shell = null) {
     function settingsForView(representation = viewState.representation, layout = viewState.layout) {
         const key = viewSettingsKey(representation, layout);
         if (!viewSettingsByKey[key]) {
-            viewSettingsByKey[key] = viewSettingsFor(representation, layout);
+            viewSettingsByKey[key] = initialViewSettings(representation, layout);
         }
         return viewSettingsByKey[key];
     }
