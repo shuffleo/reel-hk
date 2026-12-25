@@ -31,6 +31,8 @@ import {
   unitScaleForImageAspect,
   gridCellAssignments,
   responsiveGridColumns,
+  responsiveGridGap,
+  embeddingThumbnailHoverScale,
   migrateViewSizeDefaults,
   getControlPolicy,
   isLayoutCompatibleWithRepresentation,
@@ -193,13 +195,57 @@ test('grids follow viewport aspect and width within the configured column cap', 
   const cards = new Map(Array.from({ length: 200 }, (_, i) => [i, { width: 22, height: 39 }]));
   const labels = new Map(Array.from({ length: 80 }, (_, i) => [i, { width: 90, height: 32 }]));
   for (const [sizes, gap, cap] of [[cards, 10, 15], [cards, 10, 20], [labels, 4, 10]]) {
-    const desktop = responsiveGridColumns(1440, 900, sizes, gap, cap);
-    const mobile = responsiveGridColumns(390, 844, sizes, gap, cap);
-    assert.ok(desktop > mobile && desktop <= cap);
-    assert.ok(mobile >= 3 && mobile <= 7);
+    const widths = [1440, 720, 600, 480, 390, 320];
+    const gaps = widths.map(width => responsiveGridGap(width, gap));
+    const columns = widths.map((width, i) => responsiveGridColumns(width, 844, sizes, gaps[i], cap));
+    assert.equal(gaps[0], gap);
+    assert.ok(gaps.slice(2).every((value, i) => value < gaps[i + 1] && value > 0));
+    assert.ok(columns[0] <= cap && columns[0] > columns.at(-1));
+    assert.ok(columns.slice(1).every((value, i) => value <= columns[i]));
+    if (sizes === cards) {
+      assert.ok(columns[4] >= 10, 'a full portrait grid keeps useful columns instead of becoming a narrow strip');
+      assert.ok(columns.slice(3).every((value, i) => columns[i + 2] - value <= 2));
+    }
   }
   assert.equal(responsiveGridColumns(1440, 900, cards, 10, 4), 4);
   assert.equal(responsiveGridColumns(1440, 900, new Map([[0, cards.get(0)]]), 10, 15), 1);
+});
+
+test('public planar grid fits the same mixed-aspect extents it uses for packing', () => {
+  const nodes = Array.from({ length: 25 }, (_, id) => ({ id }));
+  const itemSizes = new Map(nodes.map(({ id }) => [id, { width: [22, 38, 64][id % 3], height: 40 }]));
+  const gap = responsiveGridGap(390, 10);
+  for (const uniformGrid of [false, true]) {
+    const layout = layoutNodes(nodes, '2d-grid', {
+      columns: responsiveGridColumns(390, 844, itemSizes, gap, 15),
+      horizontalSpacing: gap,
+      verticalSpacing: gap,
+      planarGrid: true,
+      uniformGrid,
+      itemSizes,
+    });
+    for (const [index, { id, position }] of layout.entries()) {
+      assert.equal(position.z, 0);
+      for (const other of layout.slice(index + 1)) {
+        const xGap = Math.abs(position.x - other.position.x)
+          - (itemSizes.get(id).width + itemSizes.get(other.id).width) / 2;
+        const yGap = Math.abs(position.y - other.position.y)
+          - (itemSizes.get(id).height + itemSizes.get(other.id).height) / 2;
+        assert.ok(Math.max(xGap, yGap) >= gap - 1e-8);
+      }
+    }
+  }
+});
+
+test('only video and Colour Data globe and grid enlarge hover to 140%', () => {
+  for (const space of ['video', 'video-pixel']) {
+    assert.equal(embeddingThumbnailHoverScale(space, '3d'), 1.4);
+    assert.equal(embeddingThumbnailHoverScale(space, '2d-grid'), 1.4);
+    assert.equal(embeddingThumbnailHoverScale(space, '2d-scatter'), null);
+    assert.equal(embeddingThumbnailHoverScale(space, 'xy-axis'), null);
+  }
+  assert.equal(embeddingThumbnailHoverScale('label', '3d'), null);
+  assert.equal(embeddingThumbnailHoverScale('beams', 'video'), null);
 });
 
 test('v3 migration updates old defaults without losing custom view settings', () => {

@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
-const server = spawn("python3", ["-m", "http.server", "4359", "-b", "127.0.0.1", "-d", "dist"], { stdio: "ignore" });
+const server = spawn(process.env.PYTHON || "python3", ["-m", "http.server", "4359", "-b", "127.0.0.1", "-d", "dist"], { stdio: "ignore" });
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
   args: ["--enable-unsafe-swiftshader"],
@@ -19,6 +19,7 @@ try {
     if (message.type() === "error" && /WebGLProgram|shader/.test(message.text())) errors.push(message.text());
   });
   await page.addInitScript(() => {
+    localStorage.setItem("reel.settings.v4", JSON.stringify({ floaters: true }));
     Object.defineProperty(window, "THREE", {
       configurable: true,
       set(namespace) {

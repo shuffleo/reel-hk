@@ -91,9 +91,11 @@ Changed in this iteration only (user-given values):
 
 Unused slider fields are still stored per layout so `viewSettingsFor` stays a
 complete object. In the explorer, `gridColumns` caps the automatic count for
-Video Embeddings, Color Data, and Labels grids. The layout uses the viewport
-aspect ratio, available width, and native tile dimensions to find the count,
-typically at least 3 when there are enough items, without stretching tiles.
+Video Embeddings, Colour Data, and Labels grids. The public explorer chooses
+columns from the viewport aspect and tile dimensions (typically at least 3 for
+a full grid). The rendered gap tightens progressively between 720px and 320px
+without changing the gap setting. Packing, rendering, and Fit use the same
+planar tile sizes so resting thumbnails keep their aspect and do not overlap.
 
 | Space | Layout | thumbnailScale | labelSize | gridGap | gridColumns | scatterScale | beamsInter | beamsWithin | beamsTitle | simThresh | simDim |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -170,8 +172,11 @@ CSS (`:root` in `styles.css`):
 | `--motion-ease-out` | cubic-bezier(0.22, 1, 0.36, 1) |
 | `--motion-ease-standard` | ease |
 
-Scene objects start at settled `baseScale`. There is no first-visit shrink
-(`entranceStartScale` removed). Welcome gates Free explore / Guided tour on
+The public explorer paints the first view at its fitted positions and settled
+`baseScale`, before any optional camera approach. There is no first-visit shrink
+(`entranceStartScale` removed). Video Embeddings and Colour Data thumbnails
+enlarge to `1.4×` on hover in Grid and Globe only.
+Welcome gates Free explore / Guided tour on
 JSON + full stills + 8×8 placeholders, then prefetches WebMs into the HTTP
 cache. Layout changes tween with `layoutMs`. Mixed BEAMS Video scenes scale by
 object kind.

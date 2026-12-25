@@ -510,9 +510,20 @@ export function responsiveGridColumns(width, height, itemSizes, gap, maxColumns)
     totalHeight += size.height;
   }
   const cellAspect = (totalWidth / count + gap) / (totalHeight / count + gap);
-  const target = Math.round(Math.sqrt(count * (width / Math.max(1, height)) / cellAspect));
-  const screenCap = Math.max(3, Math.floor(width / 52));
-  return Math.min(count, maxColumns, screenCap, Math.max(3, target));
+  // Fit scales the entire grid together, so a fixed CSS-pixel minimum cell
+  // width would make a full grid unnecessarily tall on portrait screens.
+  const target = Math.ceil(Math.sqrt(count * (width / Math.max(1, height)) / cellAspect));
+  return Math.min(count, maxColumns, Math.max(3, target));
+}
+
+export function responsiveGridGap(width, gap) {
+  const room = Math.min(1, Math.max(0, (width - 320) / (720 - 320)));
+  return gap * (0.6 + 0.4 * room);
+}
+
+export function embeddingThumbnailHoverScale(representation, layout) {
+  return (representation === 'video' || representation === 'video-pixel')
+    && (layout === '3d' || layout === '2d-grid') ? 1.4 : null;
 }
 
 export function createViewState(options = {}) {
@@ -1111,7 +1122,7 @@ export function layoutNodes(nodes, layout, options = {}) {
     positionsById.set(node.id, {
       x: columnOffsets[assignment.column] + columnWidths[assignment.column] / 2,
       y: rowCenters[assignment.row],
-      z: settings.uniformGrid || (assignment.row * columns + assignment.column) === 0
+      z: settings.planarGrid || settings.uniformGrid || (assignment.row * columns + assignment.column) === 0
         ? 0
         : -(assignment.row * columns + assignment.column) * 0.01,
       width: size.width,

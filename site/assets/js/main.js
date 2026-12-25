@@ -134,6 +134,8 @@ import {
     migrateStoredViewSettings,
     migrateViewSizeDefaults,
     responsiveGridColumns,
+    responsiveGridGap,
+    embeddingThumbnailHoverScale,
     panDeltaForDirection,
     planViewTransition,
     representationUsesLabelNodes,
@@ -220,7 +222,6 @@ export function mountExplorer(shell = null) {
     // Per-view sliders. v3 after BEAMS polish — see planning/explorer-design-defaults.md
     const VIEW_SETTINGS_STORAGE_KEY = 'ui.viewSettings.v4';
     let viewSettingsByKey = {};
-    let activeGridColumns;
     const navigationSettings = {
         fitDistance: null,
         zoomStep: 10,
@@ -3590,9 +3591,9 @@ export function mountExplorer(shell = null) {
     }
 
     function pointerHits() {
-        // Keep XY hit areas at their plotted size so an enlarged card does not
-        // trap the pointer over neighbouring cards.
-        const enlarged = shell && viewState.layout === 'xy-axis' ? highlightedMesh : null;
+        // An enlarged card should not capture the pointer over neighbouring cells.
+        const gridThumbnail = viewState.layout === '2d-grid' && highlightedMesh?.userData.kind === 'video';
+        const enlarged = shell && (viewState.layout === 'xy-axis' || gridThumbnail) ? highlightedMesh : null;
         const displayScale = enlarged?.scale.clone();
         if (enlarged) {
             enlarged.scale.copy(enlarged.userData.baseScale);
@@ -3721,8 +3722,9 @@ export function mountExplorer(shell = null) {
         }
         if (mesh === highlightedMesh) {
             const xyHover = shell && viewState.layout === 'xy-axis';
-            if (xyHover) mesh.userData.hoverBounce?.kill();
-            mesh.scale.copy(mesh.userData.baseScale).multiplyScalar(xyHover ? 2.5 : 1.2);
+            const embeddingScale = embeddingThumbnailHoverScale(viewState.representation, viewState.layout);
+            if (xyHover || embeddingScale) mesh.userData.hoverBounce?.kill();
+            mesh.scale.copy(mesh.userData.baseScale).multiplyScalar(xyHover ? 2.5 : embeddingScale ?? 1.2);
         }
     }
 
@@ -4276,6 +4278,9 @@ export function mountExplorer(shell = null) {
             ? camera.position.distanceTo(controls.target)
             : 0,
     ) {
+        // Public grid positions are packed and fitted using the final tile
+        // sizes. Resizing tiles independently after Fit can cross cell edges.
+        if (shell && viewState.layout === '2d-grid') return;
         if (
             focusActive
             || focusTransitioning
@@ -5005,14 +5010,18 @@ export function mountExplorer(shell = null) {
                 viewApproach = null;
             }
             const xyHover = shell && viewState.layout === 'xy-axis';
-            const hoverScale = xyHover ? 2.5 : isPileView() ? 1.035 : 1.2;
+            const embeddingScale = highlightedMesh.userData.kind === 'video'
+                ? embeddingThumbnailHoverScale(viewState.representation, viewState.layout)
+                : null;
+            const hoverScale = xyHover ? 2.5 : isPileView() ? 1.035 : embeddingScale ?? 1.2;
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale).multiplyScalar(hoverScale);
             if (shell && !shell.reduced && highlightedMesh.userData.kind === 'video') {
                 const node = highlightedMesh;
                 const scale = node.userData.baseScale;
+                const settledScale = xyHover ? 2.5 : embeddingScale ?? 1.10;
                 node.userData.hoverBounce = gsap.fromTo(node.scale,
                     {x:scale.x*.99,y:scale.y*.96},
-                    {x:scale.x*(xyHover ? 2.5 : 1.10), y:scale.y*(xyHover ? 2.5 : 1.10),
+                    {x:scale.x*settledScale, y:scale.y*settledScale,
                         duration:xyHover ? .24 : .48, ease:xyHover ? 'power3.out' : 'elastic.out(1,.52)', overwrite:'auto'});
             }
             if (shell?.wiggle && highlightedMesh.userData.kind === 'label') {
@@ -5127,9 +5136,11 @@ export function mountExplorer(shell = null) {
             );
         }
         if (layout === '2d-grid') {
+            options.planarGrid = Boolean(shell);
             options.uniformGrid = Boolean(shell && viewState.representation === 'video-pixel');
-            options.horizontalSpacing = settings.gridGap;
-            options.verticalSpacing = settings.gridGap;
+            const gap = shell ? responsiveGridGap(innerWidth, settings.gridGap) : settings.gridGap;
+            options.horizontalSpacing = gap;
+            options.verticalSpacing = gap;
             options.itemSizes = new Map(
                 activeObjects().map((object) => [
                     object.userData.id,
@@ -5137,7 +5148,7 @@ export function mountExplorer(shell = null) {
                 ]),
             );
             options.columns = shell
-                ? responsiveGridColumns(innerWidth, innerHeight, options.itemSizes, settings.gridGap, settings.gridColumns)
+                ? responsiveGridColumns(innerWidth, innerHeight, options.itemSizes, gap, settings.gridColumns)
                 : settings.gridColumns;
         }
         if (isTaxonomyLayout(layout)) {
@@ -5293,7 +5304,6 @@ export function mountExplorer(shell = null) {
         }
 
         viewState = transition.viewState;
-        activeGridColumns = layoutOptions.columns;
         syncActiveViewSettings();
         applyControlPolicy(viewState.layout);
         if (!shell) {
@@ -5997,9 +6007,8 @@ export function mountExplorer(shell = null) {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         resizeRenderer();
-        if (shell && viewState.layout === '2d-grid' && activeGridColumns !== layoutOptionsFor('2d-grid').columns) {
-            if (transformView('2d-grid', { animate: false, preserveZoom: true })) return;
-        }
+        if (shell && viewState.layout === '2d-grid'
+            && transformView('2d-grid', { animate: false, preserveZoom: true })) return;
         fitView({ animate: false, preserveZoom: true });
     }
 
@@ -6075,6 +6084,7 @@ export function mountExplorer(shell = null) {
                 }
             }
             if (shell) {
+                let gridSizeChanged = false;
                 for (const mesh of videoMeshes) {
                     const data = mesh.userData;
                     const texture = data.thumbnailTexture;
@@ -6083,7 +6093,14 @@ export function mountExplorer(shell = null) {
                     mesh.material.color.set(0xffffff);
                     mesh.material.needsUpdate = true;
                     data.textureReady = true;
+                    const previousWidth = data.layoutFitHalfWidth;
                     applyVideoMeshAspect(mesh, texture.image);
+                    gridSizeChanged ||= viewState.layout === '2d-grid'
+                        && Math.abs(data.layoutFitHalfWidth - previousWidth) > 1e-6;
+                }
+                if (gridSizeChanged) {
+                    setHighlightedMesh(null);
+                    transformView('2d-grid', { animate: false, preserveZoom: true });
                 }
             }
             renderer.render(scene, camera);
@@ -6648,8 +6665,10 @@ export function mountExplorer(shell = null) {
                     if (restore && !reduced && shell.active) fadeSavedView();
                     stopViewTweens();
                     setHighlightedMesh(null);
-                    const filterMotion = selectionKey && replace && shell.active && !reduced && !restore
-                        && representation === viewState.representation && layout === viewState.layout;
+                    // A missing selectionKey must yield false, not undefined:
+                    // transformView defaults undefined animation flags to true.
+                    const filterMotion = Boolean(selectionKey && replace && shell.active && !reduced && !restore
+                        && representation === viewState.representation && layout === viewState.layout);
                     const newView = representation !== viewState.representation || layout !== viewState.layout;
                     if (replace) {
                         const wanted = new Set(ids.videos), words = new Set(ids.labels);
@@ -6674,7 +6693,7 @@ export function mountExplorer(shell = null) {
                         syncActiveViewSettings();
                     }
                     selectionKey = key;
-                    shell.filterMotion = Boolean(filterMotion);
+                    shell.filterMotion = filterMotion;
                     if (filterMotion) shell.pickAfter = performance.now() + 480;
                     const animate = (!replace || filterMotion) && !reduced && !restore;
                     transformView(layout, {animate, fitAnimate: animate, duration: Math.max(filterMotion ? 480 : 0, seconds * 1000)});
