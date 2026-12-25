@@ -80,7 +80,6 @@ export default function AxisControls({ axes, features, onChange }) {
           </div>
         );
       })}
-      <p className="axis-note">{t('filter.rankHelp')}</p>
     </section>
   );
 }

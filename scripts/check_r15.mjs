@@ -14,6 +14,7 @@ async function setup(page) {
     path: "site/assets/experiments/clips/gai0001.webm", contentType: "video/webm",
   }));
   await page.addInitScript(() => {
+    localStorage.setItem("reel.settings.v4", JSON.stringify({ showBeamsView: true }));
     Object.defineProperty(window, "THREE", {
       configurable: true,
       set(value) {
@@ -45,6 +46,7 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
 try {
   const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   await setup(desktop);
+  await desktop.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await desktop.goto(origin + "#/explore");
   await desktop.locator('canvas[data-nodes="200"]').waitFor();
   assert.equal(await desktop.title(), "Réel 香港 油麻地");
@@ -123,6 +125,7 @@ try {
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
   await setup(mobile);
+  await mobile.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await mobile.goto(origin + "#/explore");
   await mobile.locator('canvas[data-nodes="200"]').waitFor();
   const orbit = await mobile.locator(".stage-controls").getByRole("button", { name: "Start orbit", exact: true }).boundingBox();

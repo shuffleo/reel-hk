@@ -14,9 +14,12 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(url);
+  await page.goto(url + '?devmode=true');
   await page.locator('.cartography .map').waitFor();
-  assert.equal(await page.locator('[data-route-beat]').count(), 12);
+  assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant');
+  await page.evaluate(() => localStorage.setItem('reel.language', JSON.stringify('en')));
+  await page.reload();
+  assert.equal(await page.locator('[data-route-beat]').count(), 11);
   assert.ok(await page.locator('.cartography .map').evaluate((img) => img.complete && img.naturalWidth > 0));
   await page.locator('.story').evaluate(el=>el.scrollTop=el.scrollHeight);
   await page.locator('.map-recaps img').first().waitFor();
@@ -25,10 +28,17 @@ try {
   await page.getByRole('button', { name: 'About', exact: true }).click();
   await page.getByRole('heading', { name: 'Workshop recordings' }).waitFor();
   await page.getByRole('button', { name: 'Close panel' }).click();
-  await page.getByRole('button', { name: 'Start explore' }).click();
+  await page.locator('.story').evaluate(el=>el.scrollTop=el.scrollHeight);
+  await page.getByRole('button', { name: 'Explore Dataset', exact: true }).click();
   await page.locator('canvas[data-nodes="200"]').waitFor();
   await page.getByRole('button', { name: 'Content type' }).click();
   await page.getByRole('button', { name: 'Labels', exact:true }).click();
+  assert.equal(await page.getByRole('radio', { name: 'BEAMS' }).count(), 0);
+  const tune = page.getByRole('button', { name: 'Tune', exact: true });
+  await tune.click();
+  await page.getByText('Zoom limits by view', { exact: true }).click();
+  await page.locator('.tp-lblv').filter({ hasText: 'Show BEAMS view' }).locator('.tp-ckbv_l').click();
+  await tune.click();
   await page.getByRole('radio', { name: 'BEAMS' }).click();
   await page.locator('canvas[data-piles]').waitFor();
 

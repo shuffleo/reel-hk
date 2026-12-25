@@ -112,8 +112,8 @@ test('explorer-design-defaults matrix matches VIEW_SETTING_DEFAULTS', () => {
   assert.deepEqual(Object.keys(documented).sort(), expectedKeys.sort());
 });
 
-test('explorer-design-defaults records v3 zoom focus overlays and Fit', () => {
-  assert.match(designDefaults, /ui\.viewSettings\.v3/);
+test('explorer-design-defaults records view settings, zoom, focus overlays and Fit', () => {
+  assert.match(designDefaults, /Storage key: `ui\.viewSettings\.v5`/);
   assert.doesNotMatch(
     designDefaults,
     /Storage key: `ui\.viewSettings\.v2`/,
@@ -160,7 +160,7 @@ test('data-schema documents placeholder and analysis sidecars', () => {
   assert.match(dataSchema, /0\.6\.17/);
   assert.match(dataSchema, /layout of `video-pixel`/);
   assert.match(dataSchema, /FOCUS_MAX_NEIGHBORS = 3/);
-  assert.match(dataSchema, /ui\.viewSettings\.v3/);
+  assert.match(dataSchema, /ui\.viewSettings\.v5/);
   assert.match(dataSchema, /without[\s\S]*`pad=`/);
   assert.match(dataSchema, /no black letterbox bands/);
   assert.doesNotMatch(dataSchema, /black letterbox bands in the JPEG/);
@@ -206,5 +206,5 @@ test('legacy guide, runbook and boot contracts cover A–H invariants', () => {
   assert.match(bootContracts, /never `#555555`/);
   assert.match(html, /Pixel Information also has XY Axis/);
   assert.match(main, /planning\/explorer-design-defaults\.md/);
-  assert.match(main, /ui\.viewSettings\.v3/);
+  assert.match(main, /VIEW_SETTINGS_STORAGE_KEY = 'ui\.viewSettings\.v5'/);
 });

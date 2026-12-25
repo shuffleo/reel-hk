@@ -3,9 +3,10 @@
     "id": "start",
     "time": "16:30",
     "stop": 0,
-    "title": "Lok Dei Culture · 38 Pitt Street",
+    "title": "LOKDAY",
+    "address": "38 Portland Street",
     "paragraphs": [
-      "At 16:30, the group gathered at LOKDAY @ 38 Pitt Street. After introducing the area, the BEAM cultural framework and the filming brief, participants picked a few words and made vertical, ten-second clips that feel lived-in, surprising or poetic."
+      "The group gathered at LOKDAY for an introduction to the neighbourhood, the BEAM cultural framework and the filming brief. Participants picked a few words and made vertical, ten-second clips that feel lived-in, surprising or poetic."
     ],
     "point": [
       55.3711,
@@ -25,6 +26,8 @@
     "time": "16:45",
     "stop": 2,
     "title": "Red Brick Building",
+    "address": "8 Waterloo Road",
+    "photo": "red-brick-building.webp",
     "paragraphs": [
       "The story starts by looking at conservation and commerce around Shanghai Street."
     ],
@@ -56,9 +59,11 @@
   },
   {
     "id": "portland",
-    "time": "16:45–16:55",
+    "time": "16:50",
     "stop": 3,
     "title": "Portland Street · Man Ming Lane Rest Garden",
+    "address": "1–5 Portland Street / Man Ming Lane",
+    "photo": "portland-man-ming-lane.jpg",
     "paragraphs": [
       "Just east of the walk, a rest garden interrupts the shopfronts."
     ],
@@ -80,6 +85,7 @@
     "time": "16:55",
     "stop": 4,
     "title": "Sze Cheung Ho · conversation with the owner",
+    "address": "196 Reclamation Street",
     "paragraphs": [
       "We pause at Sze Cheung Ho and a local snack store for a conversation with the owner."
     ],
@@ -115,9 +121,11 @@
   },
   {
     "id": "mido",
-    "time": "17:10–17:25",
+    "time": "17:18",
     "stop": 7,
     "title": "Mido Café",
+    "address": "63 Temple Street",
+    "photo": "mido-cafe.jpg",
     "paragraphs": [
       "Mido Café is one of the popular spots for tourists gaze on social media."
     ],
@@ -168,6 +176,7 @@
     "time": "17:25",
     "stop": 8,
     "title": "Tin Hau Temple Yung Shue Tau",
+    "address": "56–58 Temple Street",
     
     "paragraphs": [
       "Went inside the Bayan tree square and stayed a while. The conversation turned to everyday life, popular entertainment, and the signifiers in the murals."
@@ -297,9 +306,11 @@
   },
   {
     "id": "garden",
-    "time": "17:35–17:55",
+    "time": "17:45",
     "stop": 6,
     "title": "Prosperous Garden",
+    "address": "3 Public Square Street",
+    "photo": "prosperous-garden.jpg",
     "paragraphs": [
       "Turned west and walked into Prosperous Garden. The path through the estate took us to the cinema."
     ],
@@ -375,7 +386,8 @@
   },
   {
     "id": "cinema",
-    "time": "17:35–17:55",
+    "mapOnly": true,
+    "time": "17:45",
     "stop": 5,
     "title": "Broadway Cinematheque",
     "paragraphs": [
@@ -420,6 +432,7 @@
     "time": "17:55",
     "stop": null,
     "title": "Ferry Street footbridge",
+    "address": "Ferry Street",
     "paragraphs": [
       "From above, watch the flow of people and goods towards the market, and the history of the tin roofs."
     ],
@@ -507,9 +520,11 @@
   },
   {
     "id": "market",
-    "time": "18:00–18:15",
+    "time": "18:08",
     "stop": 1,
     "title": "Fruit Market",
+    "address": "Waterloo Road / Reclamation Street",
+    "photo": "fruit-market.jpg",
     "paragraphs": [
       "At street level, stacks of crates can fill the entire frame, and there might be small cats and dogs in the shadows."
     ],
@@ -565,9 +580,10 @@
   },
   {
     "id": "return",
-    "time": "18:20–19:10",
+    "time": "18:45",
     "stop": 0,
-    "title": "Back at Lok Dei Culture",
+    "title": "Back at LOKDAY",
+    "address": "38 Portland Street",
     "paragraphs": [
       "Back indoors, the group revisited visual culture, similacra and image training data. Discussed what feels like Yau Ma Tei, who gets to decide, and whether hybridity or nostalgia changes that feeling."
     ],
@@ -635,11 +651,12 @@
   },
   {
     "id": "archive",
+    "photo": null,
     "time": "after",
     "stop": 0,
     "title": "After the event",
     "paragraphs": [
-      "After the event, Leo organised the recordings and combined them with the AI videos. The archive is arranged so the two sets can be analysed, travelled through, and compared."
+      "Leo organised the recordings and combined them with the AI videos. The archive is arranged so the two sets can be analysed, travelled through, and compared."
     ],
     "point": [
       55.3711,

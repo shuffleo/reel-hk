@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { readFile, mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
+import { waitForTestServer } from "./wait-for-test-server.mjs";
 
-const server = spawn("python3", ["-m", "http.server", "4368", "-b", "127.0.0.1", "-d", "dist"], {stdio:"ignore"});
+const server = spawn(process.env.PYTHON || "python3", ["-m", "http.server", "4368", "-b", "127.0.0.1", "-d", "dist"], {stdio:"ignore"});
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH, args:["--enable-unsafe-swiftshader"]});
 const media = await readFile("site/assets/experiments/clips/gai0001.webm");
 const origin = "http://127.0.0.1:4368/";
 try {
+  await waitForTestServer(origin, server);
   if (process.env.REEL_RECORD) await mkdir(process.env.REEL_RECORD, {recursive:true});
   const page = await browser.newPage({
     viewport:{width:1440,height:900},
@@ -19,6 +21,7 @@ try {
     if (message.type()==="error" && /WebGLProgram|shader/.test(message.text())) errors.push(message.text());
   });
   await page.addInitScript(() => {
+    localStorage.setItem("reel.settings.v4", JSON.stringify({ showBeamsView: true }));
     Object.defineProperty(window,"THREE",{configurable:true,set(three) {
       const Native = three.WebGLRenderer;
       three.WebGLRenderer = class extends Native {
@@ -39,6 +42,7 @@ try {
   }));
   const button = (name) => page.getByRole("button",{name,exact:true});
   const radio = (name) => page.getByRole("radio",{name,exact:true});
+  await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await page.goto(origin + "?devmode=true#/explore");
   await page.locator('canvas[data-nodes="200"]').waitFor();
   await page.waitForFunction(() => window.beamTest?.scene.children.some(node=>node.userData.kind==="video"));
@@ -163,10 +167,22 @@ try {
       assert.ok(Math.abs(before.y+before.height/2-450)<2);
       await page.waitForFunction(()=>document.querySelector('video[data-record-hero]')?.currentTime>.1);
     }
-    await button("Close detail").click();
     const returning=page.locator('.record-flight[data-direction="return"]');
-    await returning.waitFor();
-    if (kind==="label") assert.equal(await returning.locator("canvas.scenic-glyph").count(),1);
+    await page.evaluate(() => {
+      window.returnEvidence = null;
+      const observer = new MutationObserver(records => {
+        for (const record of records) for (const node of record.addedNodes) {
+          if (!node.matches?.('.record-flight[data-direction="return"]')) continue;
+          window.returnEvidence = { scenicGlyph: Boolean(node.querySelector("canvas.scenic-glyph")) };
+          observer.disconnect();
+          return;
+        }
+      });
+      observer.observe(document.body, { childList: true });
+    });
+    await button("Close detail").click();
+    const evidence = await (await page.waitForFunction(() => window.returnEvidence)).jsonValue();
+    if (kind==="label") assert.equal(evidence.scenicGlyph,true);
     await returning.waitFor({state:"detached"});
   }
   console.log("Video frame and real GPU glyph travel above the backdrop, in both directions");

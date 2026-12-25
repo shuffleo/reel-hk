@@ -32,6 +32,7 @@ try {
     });
     page.setDefaultTimeout(20000);
     await page.route('https://*.r2.dev/**', (r) => r.abort());
+    await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
     await page.goto(url + "?devmode=true");
     await page.waitForSelector('button');
     assert.equal(
@@ -61,7 +62,8 @@ try {
     );
     await fit();
     await page.locator('.start [role=progressbar]').waitFor({state:'detached'});
-    await click('Start explore');
+    await page.locator('.story').evaluate(el=>el.scrollTop=el.scrollHeight);
+    await click('Explore Dataset');
     const stage = page.locator('#canvas-container canvas');
     await stage.waitFor({ timeout: 15000 });
     assert.equal(await page.evaluate(() => window.THREE.REVISION), '187');
@@ -120,9 +122,11 @@ try {
       await click('Close panel');
       await changeType('Labels');
       await canvasState('3d');
-      await radio('BEAMS');
-      await canvasState('video');
+      await radio('Similarity');
+      await canvasState('2d-scatter');
       await changeType('Video embeddings');
+      await canvasState('2d-scatter');
+      await radio('Globe');
       await canvasState('3d');
       await radio('Similarity');
       await canvasState('2d-scatter');

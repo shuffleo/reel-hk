@@ -110,10 +110,11 @@ function LiveWord({ word, code, settings, language }) {
     observe.observe(element);
     return () => observe.disconnect();
   }, []);
-  const gooBlur = Math.max(
-    1.4,
-    size * (settings.goo === "Soft merge" ? 0.071 : 0.046),
-  );
+  const gooStrength =
+    (settings.gooEnabled ? 1 : 0) *
+    (Number.isFinite(settings.gooAmount) ? settings.gooAmount : 1);
+  const gooBlur =
+    size * (settings.goo === "Soft merge" ? 0.071 : 0.046) * gooStrength;
   useLayoutEffect(() => {
     if (!active) return;
     const element = root.current;
@@ -166,7 +167,7 @@ function LiveWord({ word, code, settings, language }) {
       style={{ color, "--ink": active ? settings.inkEnergy : 0 }}
       data-ink={active ? settings.inkStyle : undefined}
     >
-      {settings.gooEnabled && active && (
+      {gooStrength > 0.01 && active && (
         <svg className="word-filter" width="0" height="0" aria-hidden="true">
           <filter
             id={id}
@@ -195,7 +196,7 @@ function LiveWord({ word, code, settings, language }) {
         className="glyphs"
         aria-hidden="true"
         style={
-          settings.gooEnabled && active
+          gooStrength > 0.01 && active
             ? { filter: "url(#" + id + ")" }
             : undefined
         }
@@ -503,7 +504,8 @@ export default function Detail({
           </h2>
         )}
         <dl>
-          {detail.lines.filter(line => !word || !line.startsWith("Matching videos:")).map((line) => {
+          {detail.lines.filter(line => !line.startsWith("ID:") &&
+            (!word || !line.startsWith("Matching videos:"))).map((line) => {
             const [name, value] = localizeMetadata(line, t);
             return (
               <div key={line}>
@@ -543,9 +545,11 @@ export default function Detail({
             entry.sourceId === id ? entry.targetId : entry.sourceId,
           );
           return (
-            <a key={r.id} className="match" href={link(kind, r)} onClick={(event) => onOpen(event, kind, r)}>
+            <a key={r.id} className={word ? "match" : "match match-video"} href={link(kind, r)}
+              aria-label={word ? undefined : r.title || r.id}
+              onClick={(event) => onOpen(event, kind, r)}>
               {!word && <img src={r.thumbnailPath} alt="" />}
-              {word ? <LiveWord word={r.text} code={r.categoryCode} language={r.language} settings={settings} /> : <span>{r.title}</span>}
+              {word && <LiveWord word={r.text} code={r.categoryCode} language={r.language} settings={settings} />}
               <i className="similarity-rank" aria-hidden="true">
                 <b style={{left: `${(entry.similarity + 1) * 50}%`}} />
               </i>

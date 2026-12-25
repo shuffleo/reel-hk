@@ -1,7 +1,6 @@
 {
   "en": {
     "description": "A walk and workshop about how Yau Ma Tei becomes recognisable in an image, through the people who film it and the AI models that generate it.",
-    "activityTitle": "The workshop",
     "activity": [
       "Walkers picked BEAM(S) words and made vertical, ten-second recordings while looking for moments that felt everyday, unexpected or poetic. Participants then sent clips to the organisers and discussed what makes an image feel local with the group."
     ],
@@ -22,7 +21,6 @@
       ]
     ],
     "archive": "Before the walk, BEAM(S) words were used to generate stills with Recraft AI and videos with KLING AI. The workshop also used Have I Been Trained? to look at what LAION-5B returned for 油麻地 and Yau Ma Tei. That search was a study of the dataset, separate from the production history of any one clip.",
-    "original": "Original AI video collection",
     "labels": "The 35 starting BEAM(S) words",
     "beams": "Culture critic Louis Yu proposed four dimensions for reading urban culture. The workshop added S so participants could bring in their own experiences and ideas.",
     "beamLink": "BEAM · How Cities Become Culture",
@@ -35,15 +33,7 @@
     "faq": [
       [
         "What is BEAM(S)?",
-        "Belief and Value, Everyday Lifestyle, Arts and Creation, Memories, and the workshop’s additional category, Subjective Experience and Ideas."
-      ],
-      [
-        "What is Recraft AI?",
-        "A generative design platform. The project used it to generate still images from the workshop vocabulary."
-      ],
-      [
-        "What is KLING AI?",
-        "Kuaishou’s generative video tool. The project used it to turn AI still images into short moving clips."
+        "BEAM comes from Louis Yu’s book How Cities Become Culture: Belief and Value, Everyday Lifestyle, Arts and Creation, and Memories. For the workshop, we added S for Subjective Experience and Ideas, giving participants room to describe what they noticed or felt on the walk in their own terms."
       ],
       [
         "What is LAION-5B?",
@@ -51,7 +41,7 @@
       ],
       [
         "What is Have I Been Trained?",
-        "Spawning’s public search tool for investigating whether images appear in indexed training datasets."
+        "Spawning’s public search tool lets you look for images in indexed training datasets. In the workshop, we searched for 油麻地 and Yau Ma Tei to see which images LAION-5B associated with the neighbourhood. A match in the index doesn’t prove that a particular model trained on that image."
       ]
     ],
     "readingTitle": "Further reading and viewing",
@@ -59,28 +49,57 @@
       [
         "Visual culture",
         [
-          "《香港．文化．研究》 — 吳俊雄、馬傑偉、呂大樂",
-          "城市如何文化 — 茹國烈",
-          "Ways of Seeing — John Berger",
-          "Simulacra and Simulation — Jean Baudrillard",
-          "Hong Kong Visual Culture: The M+ Guide — Tina Pang",
-          "In Defense of the Poor Image — Hito Steyerl"
+          [
+            "hkCulture",
+            "《香港．文化．研究》 — 吳俊雄、馬傑偉、呂大樂"
+          ],
+          [
+            "beam",
+            "城市如何文化 — 茹國烈"
+          ],
+          [
+            "berger",
+            "Ways of Seeing — John Berger"
+          ],
+          [
+            "baudrillard",
+            "Simulacra and Simulation — Jean Baudrillard"
+          ],
+          [
+            "mplus",
+            "Hong Kong Visual Culture: The M+ Guide — Tina Pang"
+          ],
+          [
+            "steyerl",
+            "Mean Images — Hito Steyerl"
+          ]
         ]
       ],
       [
         "Generative images",
         [
-          "Total Pixel Space — Jacob Adler",
-          "Visualizing High-Dimensional Space — Google",
-          "The Breakthrough Behind Modern AI Image Generators — Depth First",
-          "Critical Topics: AI Images — Eryk Salvaggio (classes 4, 8, 13 and 16)"
+          [
+            "adler",
+            "Total Pixel Space — Jacob Adler"
+          ],
+          [
+            "google",
+            "Visualizing High-Dimensional Space — Google"
+          ],
+          [
+            "depthFirst",
+            "The Breakthrough Behind Modern AI Image Generators — Depth First"
+          ],
+          [
+            "salvaggio",
+            "Critical Topics: AI Images — Eryk Salvaggio"
+          ]
         ]
       ]
     ]
   },
   "zh-Hant": {
     "description": "一次關於油麻地視覺文化的散步和 AI 工作坊。一行12人，我們共同創作一份真實而又個人的香港意象迷你數據集，並探討圖像如何成為城市文化。",
-    "activityTitle": "活動怎樣進行？",
     "activity": [
       "參加者選幾個 BEAM(S) 詞語，沿路拍攝十秒直式短片。畫面可以有生活感、帶來驚喜，甚至帶點詩意。大家再把影片傳給主辦方，再小組討論談何謂「在地」。"
     ],
@@ -101,7 +120,6 @@
       ]
     ],
     "archive": "活動前，我們以 BEAM(S) 詞語用 Recraft AI 生成靜態圖片，再用 KLING AI 生成短片。工作坊也透過 Have I Been Trained? 搜尋 LAION-5B 中與「油麻地」及「Yau Ma Tei」相關的圖像，藉此觀察數據集如何呈現這個地方。",
-    "original": "原來的 AI 影片庫",
     "labels": "最初的 35 個 BEAM(S) 關鍵詞",
     "beams": "文化評論家茹國烈提出 BEAM 文化光譜，由四個維度理解城市文化。工作坊加上 S，讓參加者以自己的經驗和想法出發。",
     "beamLink": "BEAM《城市如何文化》",
@@ -114,15 +132,7 @@
     "faq": [
       [
         "BEAM(S) 是甚麼？",
-        "B 信念與價值觀、E 日常生活風格、A 藝術與創造、M 記憶，以及工作坊加上的 S 主觀體驗概念。"
-      ],
-      [
-        "Recraft AI 是甚麼？",
-        "生成式設計平台。這個計劃用它把工作坊的詞語轉成靜態圖片。"
-      ],
-      [
-        "KLING AI 是甚麼？",
-        "快手推出的影片生成工具「可靈」。我們用它把 AI 圖片製成短片。"
+        "BEAM 源自茹國烈的《城市如何文化》，包括 B 信念與價值觀、E 日常生活風格、A 藝術與創造、M 記憶。工作坊另外加上 S，代表主觀體驗與想法，讓參加者用自己的方式描述沿途所見所感。"
       ],
       [
         "LAION-5B 是甚麼？",
@@ -130,7 +140,7 @@
       ],
       [
         "Have I Been Trained? 是甚麼？",
-        "Spawning 提供的公開搜尋工具，可查找圖像有沒有出現在已索引的訓練數據集裡。"
+        "這是 Spawning 的公開搜尋工具，可查找圖像有沒有出現在已索引的訓練數據集裡。工作坊搜尋了「油麻地」和「Yau Ma Tei」，看看 LAION-5B 將哪些圖像與這個社區聯繫起來。圖像出現在索引中，不代表某個模型一定曾用它來訓練。"
       ]
     ],
     "readingTitle": "延伸閱讀與觀看",
@@ -138,21 +148,51 @@
       [
         "關於視覺文化",
         [
-          "《城市如何文化》— 茹國烈",
-          "《香港．文化．研究》 — 吳俊雄、馬傑偉、呂大樂",
-          "Ways of seeing — John Berger",
-          "《仿物與擬像》— Jean Baudrillard",
-          "《香港視覺文化：M+ 指南》— Tina Pang",
-          "Mean Images— Hito Steyerl"
+          [
+            "beam",
+            "《城市如何文化》— 茹國烈"
+          ],
+          [
+            "hkCulture",
+            "《香港．文化．研究》 — 吳俊雄、馬傑偉、呂大樂"
+          ],
+          [
+            "berger",
+            "Ways of seeing — John Berger"
+          ],
+          [
+            "baudrillard",
+            "《仿物與擬像》— Jean Baudrillard"
+          ],
+          [
+            "mplus",
+            "《香港視覺文化：M+ 指南》— Tina Pang"
+          ],
+          [
+            "steyerl",
+            "Mean Images — Hito Steyerl"
+          ]
         ]
       ],
       [
         "關於生成式 AI 圖像",
         [
-          "Total Pixel Space — Jacob Adler",
-          "Visualizing High-Dimensional Space — Google",
-          "The Breakthrough Behind Modern AI Image Generators — Depth First",
-          "Critical Topics: AI Images — Eryk Salvaggio（第 4、8、13、16 課）"
+          [
+            "adler",
+            "Total Pixel Space — Jacob Adler"
+          ],
+          [
+            "google",
+            "Visualizing High-Dimensional Space — Google"
+          ],
+          [
+            "depthFirst",
+            "The Breakthrough Behind Modern AI Image Generators — Depth First"
+          ],
+          [
+            "salvaggio",
+            "Critical Topics: AI Images — Eryk Salvaggio"
+          ]
         ]
       ]
     ]

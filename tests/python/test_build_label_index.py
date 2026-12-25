@@ -1,11 +1,21 @@
+import hashlib
+import tempfile
 import unittest
+from pathlib import Path
 
 from scripts.build_label_index import (
+    PUBLIC_LABEL_PATH,
+    RUNTIME_MANIFEST_PATH,
+    TRANSLATIONS_PATH,
     build_label_records,
     build_label_embedding_manifest,
     build_label_similarity_edges,
     build_runtime_index_manifest,
+    publish_label_translations,
+    read_json,
     validate_text_embedding_rows,
+    with_label_translations,
+    write_json,
 )
 
 
@@ -52,6 +62,39 @@ VIDEO_RECORDS = [
 
 
 class LabelIndexBuilderTests(unittest.TestCase):
+    def test_translations_require_full_coverage(self):
+        labels = [{"id": "test", "text": "雕塑"}]
+        for translations in ({}, {"雕塑": " "}, {"雕塑": "雕塑"}, {"雕塑": "Sculpture", "多": "Extra"}):
+            with self.subTest(translations=translations), self.assertRaises(ValueError):
+                with_label_translations(labels, translations)
+        self.assertEqual(
+            with_label_translations(labels, {"雕塑": "Sculpture"}),
+            [{"id": "test", "text": "雕塑", "textEn": "Sculpture"}],
+        )
+
+    def test_publish_translations_only_preserves_other_runtime_metadata(self):
+        import_hash = "existing-source-hash"
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            label = {"id": "test", "text": "雕塑", "coordinates": [0, 1, 2]}
+            manifest = {
+                "artifacts": {
+                    "label": {"path": "assets/data/label-index.v1.json", "sha256": "old"},
+                    "labelEdges": {"sourceManifestSha256": import_hash},
+                },
+                "sourceManifests": {"label": import_hash},
+            }
+            write_json(root / TRANSLATIONS_PATH, {"雕塑": "Sculpture"})
+            write_json(root / PUBLIC_LABEL_PATH, [label])
+            write_json(root / RUNTIME_MANIFEST_PATH, manifest)
+            publish_label_translations(root)
+            self.assertEqual(read_json(root / PUBLIC_LABEL_PATH), [{**label, "textEn": "Sculpture"}])
+            actual = read_json(root / RUNTIME_MANIFEST_PATH)
+            sha = actual["artifacts"]["label"].pop("sha256")
+            self.assertEqual(sha, hashlib.sha256((root / PUBLIC_LABEL_PATH).read_bytes()).hexdigest())
+            del manifest["artifacts"]["label"]["sha256"]
+            self.assertEqual(actual, manifest)
+
     def test_label_records_merge_canonical_and_raw_duplicates(self):
         labels = build_label_records(TAXONOMY, PARTICIPANTS, VIDEO_RECORDS)
         by_text = {record["text"]: record for record in labels}

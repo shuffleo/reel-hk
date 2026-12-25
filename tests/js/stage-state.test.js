@@ -6,6 +6,9 @@ import {
   visible,
   engineMode,
   route,
+  visibleModes,
+  sizeKnobsFor,
+  zoomDefaults,
 } from '../../app/state.js';
 test('every content switch preserves compatible modes and defaults to globe', () => {
   for (let [type, modes] of Object.entries(layouts))
@@ -26,6 +29,38 @@ test('every content switch preserves compatible modes and defaults to globe', ()
     'video-pixel',
     'xy-axis',
   ]);
+});
+test('BEAMS stays implemented but hidden until Tweakpane shows it', () => {
+  assert.deepEqual(visibleModes('label'), ['grid', 'globe', 'similarity']);
+  assert.deepEqual(visibleModes('label', true), [
+    'grid',
+    'globe',
+    'similarity',
+    'beams',
+  ]);
+  assert.deepEqual(visibleModes('video'), ['grid', 'globe', 'similarity']);
+});
+test('every content type and view exposes size, and spacing where the layout uses it', () => {
+  assert.deepEqual(sizeKnobsFor('video', 'globe'), ['thumbnailScale']);
+  assert.deepEqual(sizeKnobsFor('video', 'grid'), [
+    'thumbnailScale',
+    'gridGap',
+    'gridColumns',
+  ]);
+  assert.deepEqual(sizeKnobsFor('label', 'similarity'), [
+    'labelSize',
+    'scatterScale',
+  ]);
+  assert.deepEqual(sizeKnobsFor('pixel', 'xy'), [
+    'thumbnailScale',
+    'scatterScale',
+  ]);
+  assert.ok(sizeKnobsFor('label', 'beams').includes('thumbnailScale'));
+  for (const [type, modes] of Object.entries(layouts))
+    for (const mode of modes) {
+      assert.equal(zoomDefaults['min_' + type + '_' + mode], 50);
+      assert.ok(sizeKnobsFor(type, mode).length > 0);
+    }
 });
 test('union across keywords, intersection across dimensions, labels follow clips', () => {
   const videos = [

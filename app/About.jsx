@@ -1,10 +1,11 @@
-import React, { useState } from "react";
-import { ArrowUpRight, FlaskConical, GitFork, Play } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { ArrowUpRight, Play } from "lucide-react";
 import { Accordion } from "@lenso/ui";
 import briefing from "../site/assets/images/workshop/start.jpg?inline";
 import discussion from "../site/assets/images/workshop/return.jpg?inline";
 import archiveCopy from "./locales/archive.json";
 import { useI18n } from "./i18n";
+import OrganiserLinks from "./OrganiserLinks";
 
 const recaps = ["sWVHOj37WVY", "DZWtmCuVL5Y"];
 
@@ -33,21 +34,20 @@ function Recap({ id, title }) {
   );
 }
 
-const resources = [
-  [
-    "https://www.cultureisbeam.com/",
-    null,
-    null,
-    "https://shop.mplus.org.hk/en/hong-kong-visual-culture%3A-the-mplus-guide-%28english-edition%29/9780500024966.html",
-    "https://www.e-flux.com/journal/10/61362/in-defense-of-the-poor-image/",
-  ],
-  [
-    null,
-    "https://experiments.withgoogle.com/visualizing-high-dimensional-space",
-    null,
-    null,
-  ],
-];
+const resources = {
+  hkCulture: "https://hkupress.hku.hk/Hong-Kong-Style-Cultural-Studies",
+  beam: "https://www.cultureisbeam.com/",
+  berger: "https://www.penguin.co.uk/books/56465/ways-of-seeing-by-berger-john/9780141035796",
+  baudrillard: "https://press.umich.edu/Books/S/Simulacra-and-Simulation",
+  mplus: "https://shop.mplus.org.hk/en/hong-kong-visual-culture%3A-the-mplus-guide-%28english-edition%29/9780500024966.html",
+  steyerl: "https://newleftreview.org/issues/ii140/articles/hito-steyerl-mean-images",
+  adler: "https://www.youtube.com/watch?v=zpAeygE4d1A",
+  google: "https://experiments.withgoogle.com/visualizing-high-dimensional-space",
+  depthFirst: "https://www.youtube.com/watch?v=1pgiu--4W3I",
+  salvaggio: "https://www.cyberneticforests.com/ai-images",
+};
+const classes = { 4: "ai-images-4-birds", 8: "ai-images-class-8", 13: "ai-images-13", 16: "ai-images-16" };
+const trained = "Have I Been Trained?";
 function External({ href, children }) {
   return (
     <a href={href} target="_blank" rel="noreferrer">
@@ -68,10 +68,19 @@ export function Recordings() {
 export default function About({ landing = false }) {
   const { language, t } = useI18n();
   const copy = archiveCopy[language] ?? archiveCopy.en;
+  const beamTrigger = useRef(null);
+  function showBeam(event) {
+    event.preventDefault();
+    const trigger = beamTrigger.current;
+    if (trigger.getAttribute("aria-expanded") !== "true") trigger.click();
+    trigger.focus({ preventScroll: true });
+    trigger.scrollIntoView({ block: "start" });
+  }
+  const [intro, activityEnd] = copy.activity[0].split("BEAM(S)");
+  const [archiveStart, archiveEnd] = copy.archive.split(trained);
   return (
     <div className="about archive-about">
       <header>
-        <p className="micro">20.07.2025 · Mixed Initiative</p>
         <h2>
           {t("brand.name")}<span>{t("brand.region")}</span>
         </h2>
@@ -80,15 +89,9 @@ export default function About({ landing = false }) {
           <p>{t("about.betaBody")}</p>
           <p>{t("about.contact")} <a href="mailto:shuffleo@gmail.com">shuffleo@gmail.com</a></p>
         </aside>
-        <p>{copy.description}</p>
-      </header>
-      <section>
-        <h3>{copy.activityTitle}</h3>
-        {copy.activity.map((p) => (
-          <p key={p}>{p}</p>
-        ))}
+        <p>{copy.description} {intro}<a href="#about-beam-faq" onClick={showBeam}>BEAM(S)</a>{activityEnd}</p>
         <blockquote>{copy.question}</blockquote>
-      </section>
+      </header>
       <section>
         <h3>{copy.archiveTitle}</h3>
         <dl className="archive-counts">
@@ -99,12 +102,7 @@ export default function About({ landing = false }) {
             </div>
           ))}
         </dl>
-        <p>{copy.archive}</p>
-        <p>
-          <External href="https://lustrous-lebkuchen-48c12a.netlify.app/">
-            {copy.original}
-          </External>
-        </p>
+        <p>{archiveStart}<External href="https://haveibeentrained.com/">{trained}</External>{archiveEnd}</p>
       </section>
       <section>
         <h3>{copy.recapTitle}</h3>
@@ -117,7 +115,7 @@ export default function About({ landing = false }) {
           {copy.faq.map(([question, answer], index) => (
             <Accordion.Item key={question} value={String(index)}>
               <Accordion.Heading>
-                <Accordion.Trigger>{question}<Accordion.Indicator /></Accordion.Trigger>
+                <Accordion.Trigger ref={index === 0 ? beamTrigger : undefined} id={index === 0 ? "about-beam-faq" : undefined}>{question}<Accordion.Indicator /></Accordion.Trigger>
               </Accordion.Heading>
               <Accordion.Panel><Accordion.Body>{answer}</Accordion.Body></Accordion.Panel>
             </Accordion.Item>
@@ -127,26 +125,19 @@ export default function About({ landing = false }) {
       </section>
       <section className="archive-reading">
         <h3>{copy.readingTitle}</h3>
-        {copy.reading.map(([title, items], group) => <div key={title}>
+        {copy.reading.map(([title, items]) => <div key={title}>
           <h4>{title}</h4>
-          <ul>{items.map((item, i) => <li key={item}>
-            {resources[group][i] ? <External href={resources[group][i]}>{item}</External> : item}
+          <ul>{items.map(([id, title]) => <li key={id}>
+            <External href={resources[id]}>{title}</External>
+            {id === "salvaggio" && <> · {Object.entries(classes).map(([number, slug]) =>
+              <React.Fragment key={number}> <External href={`https://www.cyberneticforests.com/${slug}`}>{number}</External></React.Fragment>
+            )}</>}
           </li>)}</ul>
         </div>)}
       </section>
-      <footer>
-        <a className="archive-lab-link" href="#/lab">
-          <FlaskConical size={16} />
-          {t("lab.title")}
-          <ArrowUpRight size={14} />
-        </a>
-        {!landing && <a href="#/">{t("about.return")}</a>}
-      </footer>
+      {!landing && <footer><a href="#/">{t("about.return")}</a></footer>}
       <div className="about-credits">
-        <a href="https://github.com/shuffleo/reel-hk" target="_blank" rel="noreferrer" aria-label={t("about.sourceCode")} title={t("about.sourceCode")}>
-          <GitFork size={19} aria-hidden="true" />
-        </a>
-        <small>{t("about.credits")}</small>
+        <small><OrganiserLinks text={t("about.credits")} /></small>
       </div>
     </div>
   );

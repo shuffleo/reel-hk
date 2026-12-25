@@ -22,6 +22,9 @@ except ModuleNotFoundError:
 
 ROOT = Path(__file__).resolve().parent.parent
 LABEL_VECTOR_SPACE_VERSION = "label-v1"
+TRANSLATIONS_PATH = Path("data/archive-label-translations.en.json")
+PUBLIC_LABEL_PATH = Path("site/assets/data/label-index.v1.json")
+RUNTIME_MANIFEST_PATH = Path("site/assets/data/index-manifest.json")
 MODEL_CANDIDATES = {
     "bge-m3": {
         "modelId": "BAAI/bge-m3",
@@ -82,6 +85,7 @@ def write_json(path: Path, value: Any) -> None:
     path.write_text(
         json.dumps(value, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
 
 
@@ -514,11 +518,45 @@ def choose_model(results: list[dict[str, Any]]) -> str:
     raise RuntimeError("no text embedding model passed the quality gate")
 
 
+def with_label_translations(
+    labels: list[dict[str, Any]], translations: dict[str, str],
+) -> list[dict[str, Any]]:
+    # Match the original indexed text, which also determines the stable label ID.
+    texts = {label["text"] for label in labels}
+    missing = texts - translations.keys()
+    extra = translations.keys() - texts
+    invalid = {
+        text for text, value in translations.items()
+        if not isinstance(value, str) or value != value.strip() or not re.search(r"[A-Za-z]", value)
+    }
+    if missing or extra or invalid:
+        raise ValueError(
+            "English label translations: "
+            f"missing={sorted(missing)}, unknown={sorted(extra)}, invalid={sorted(invalid)}"
+        )
+    return [{**label, "textEn": translations[label["text"]]} for label in labels]
+
+
+def publish_label_translations(root: Path) -> None:
+    """Republish label metadata without changing embedding or projection artifacts."""
+    label_path = root / PUBLIC_LABEL_PATH
+    manifest_path = root / RUNTIME_MANIFEST_PATH
+    manifest = read_json(manifest_path)
+    artifact = manifest["artifacts"]["label"]
+    if artifact["path"] != PUBLIC_LABEL_PATH.relative_to("site").as_posix():
+        raise ValueError("unexpected label index path in runtime manifest")
+    labels = with_label_translations(read_json(label_path), read_json(root / TRANSLATIONS_PATH))
+    write_json(label_path, labels)
+    artifact["sha256"] = _sha256_file(label_path)
+    write_json(manifest_path, manifest)
+
+
 def build_label_artifacts(root: Path) -> None:
     taxonomy = read_json(root / "data/beams-taxonomy.json")
     participants = read_json(root / "data/participant-media.json")
     video_records = read_json(root / "site/assets/data/video-index.v2.json")
     labels = build_label_records(taxonomy, participants, video_records)
+    translated_labels = with_label_translations(labels, read_json(root / TRANSLATIONS_PATH))
 
     benchmark_results: list[dict[str, Any]] = []
     encoded_by_model: dict[str, list[list[float]]] = {}
@@ -563,7 +601,7 @@ def build_label_artifacts(root: Path) -> None:
             for row in selected_rows
         ]
     )
-    public_labels = build_public_label_records(labels, coordinates)
+    public_labels = build_public_label_records(translated_labels, coordinates)
     benchmark_manifest = {
         "schemaVersion": 1,
         "labelCount": len(labels),
@@ -596,9 +634,9 @@ def build_label_artifacts(root: Path) -> None:
             _sha256_file(embedding_manifest_path),
         ),
     )
-    write_json(root / "site/assets/data/label-index.v1.json", public_labels)
+    write_json(root / PUBLIC_LABEL_PATH, public_labels)
     write_json(
-        root / "site/assets/data/index-manifest.json",
+        root / RUNTIME_MANIFEST_PATH,
         build_runtime_index_manifest(root, benchmark_manifest),
     )
     print(
@@ -609,8 +647,13 @@ def build_label_artifacts(root: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--publish-translations-only", action="store_true")
     args = parser.parse_args()
-    build_label_artifacts(args.root.resolve())
+    root = args.root.resolve()
+    if args.publish_translations_only:
+        publish_label_translations(root)
+    else:
+        build_label_artifacts(root)
 
 
 if __name__ == "__main__":

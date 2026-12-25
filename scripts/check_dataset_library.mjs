@@ -72,6 +72,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await page.goto(origin + "/#/lab");
   await page.getByLabel("Server owner token").fill(token);
   await page.getByRole("button", { name: "Unlock workspace" }).click();
@@ -118,6 +119,7 @@ try {
 
   const guest = await browser.newPage({ viewport: { width: 390, height: 844 } });
   guest.on("pageerror", error => errors.push(error.message));
+  await guest.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await guest.goto(origin + "/" + share);
   await guest.locator('canvas[data-nodes="2"]').first().waitFor({ state: "attached" });
   await guest.reload();

@@ -185,16 +185,16 @@ test('layoutNodes packs xy-axis when extents are provided and leaves scatter unp
   assert.ok(ratio <= XY_AXIS_MAX_OVERLAP + 1e-6, `layout overlap ${ratio}`);
 });
 
-test('xy-axis is Pixel-only and uses 20% thumbs with scatter spread', () => {
+test('xy-axis is Pixel-only and has its own thumbnail and scatter settings', () => {
   assert.equal(isXyAxisLayout('xy-axis'), true);
   assert.equal(isXyAxisLayout('2d-scatter'), false);
   assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'video-pixel'), true);
   assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'video'), false);
   assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'label'), false);
   assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'beams'), false);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale, 0.5);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.2);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 20);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale, 0.6);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.35);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 0.5);
 });
 
 test('XY Axis accordion and radio sit between Filter/Design and Scatter/Analysis', () => {
@@ -237,7 +237,9 @@ test('XY Axis accordion and radio sit between Filter/Design and Scatter/Analysis
 });
 
 test('xyAxisOverlayGeometry frames packed AABB with feature min/mid/max ticks', () => {
-  assert.equal(formatXyTick(12.34), '12.3');
+  assert.equal(formatXyTick(12.34), '12.34');
+  assert.equal(formatXyTick(120), '120.00');
+  assert.equal(formatXyTick(null), '—');
   assert.deepEqual(
     featureTickValues([
       { pixelFeatures: { IP_SatMed: 0 } },
@@ -260,7 +262,7 @@ test('xyAxisOverlayGeometry frames packed AABB with feature min/mid/max ticks', 
   assert.equal(overlay.xLine.start.y, -4);
   assert.equal(overlay.xLine.end.x, 10);
   assert.equal(overlay.yLine.end.y, 6);
-  assert.deepEqual(overlay.xTicks.map((tick) => tick.label), ['0.00', '5.00', '10.0']);
+  assert.deepEqual(overlay.xTicks.map((tick) => tick.label), ['0.00', '5.00', '10.00']);
   assert.equal(overlay.xCaption.label, 'IP_SatMed — saturation median');
   assert.equal(overlay.yCaption.label, 'IP_PctVer — pct vertical');
   assert.ok(overlay.fitItems.length >= 4);

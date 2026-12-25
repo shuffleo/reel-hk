@@ -8,6 +8,11 @@ const corrections = new Map([
 
 // IDs and indexed texts stay stable. These are editorial display aliases.
 export const displayArchiveLabel = (word) => corrections.get(word) ?? word;
+export function archiveLabelAliases(word) {
+  const display = displayArchiveLabel(word);
+  return [display, ...[...corrections].filter(([, alias]) => alias === display).map(([source]) => source)];
+}
+
 export function displayArchiveTitle(title) {
   for (const [original, replacement] of corrections) {
     title = title.replaceAll(original, replacement);

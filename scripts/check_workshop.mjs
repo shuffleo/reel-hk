@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
+import { waitForTestServer } from "./wait-for-test-server.mjs";
 
 const base = "http://127.0.0.1:4357/";
 const server = spawn(
-  "python3",
+  process.env.PYTHON || "python3",
   ["-m", "http.server", "4357", "-b", "127.0.0.1", "-d", "dist"],
   { stdio: "ignore" },
 );
@@ -13,6 +14,7 @@ const browser = await chromium.launch({
   args: ["--enable-unsafe-swiftshader"],
 });
 try {
+  await waitForTestServer(base, server);
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
     reducedMotion: "no-preference",
@@ -20,6 +22,7 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript(() => {
+    localStorage.setItem("reel.settings.v4", JSON.stringify({ showBeamsView: true }));
     Object.defineProperty(window, "THREE", {
       configurable: true,
       set(namespace) {
@@ -41,9 +44,10 @@ try {
       },
     });
   });
+  await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await page.goto(base);
   const story = page.locator(".story");
-  assert.equal(await story.locator("[data-route-beat]").count(), 12);
+  assert.equal(await story.locator("[data-route-beat]").count(), 11);
   assert.equal(await page.locator(".map-label").count(), 9);
   const before = await page
     .locator(".track")
@@ -65,7 +69,7 @@ try {
   await about.getByRole("heading", { name: "Workshop recordings" }).waitFor();
   assert.equal(await about.locator(".archive-taxonomy").count(), 0);
   const questions = about.locator(".archive-faq").getByRole("button");
-  assert.equal(await questions.count(), 5);
+  assert.equal(await questions.count(), 3);
   await questions.first().click();
   assert.equal(await questions.first().getAttribute("aria-expanded"), "true");
   assert.equal(await questions.nth(1).getAttribute("aria-expanded"), "false");
@@ -155,6 +159,7 @@ try {
     hasTouch: true,
     isMobile: true,
   });
+  await mobile.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await mobile.goto(base);
   await mobile.getByRole("button", { name: "About", exact: true }).click();
   await mobile.getByRole("heading", { name: "Workshop recordings" }).waitFor();

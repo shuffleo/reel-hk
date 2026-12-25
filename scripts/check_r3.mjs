@@ -3,13 +3,14 @@ import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
+import { waitForTestServer } from "./wait-for-test-server.mjs";
 
 const portable = process.argv[2];
 const port = 4328;
 const server = portable
   ? null
   : spawn(
-      "python3",
+      process.env.PYTHON || "python3",
       ["-m", "http.server", String(port), "-b", "127.0.0.1", "-d", "dist"],
       { stdio: "ignore" },
     );
@@ -21,6 +22,7 @@ const root = portable
   ? pathToFileURL(portable).href
   : "http://127.0.0.1:" + port + "/";
 try {
+  if (server) await waitForTestServer(root, server);
   for (const viewport of [
     { width: 1366, height: 850 },
     { width: 390, height: 844 },
@@ -45,6 +47,7 @@ try {
         errors.push(message.text());
     });
     await page.addInitScript(() => {
+      localStorage.setItem("reel.settings.v4", JSON.stringify({ showBeamsView: true }));
       Object.defineProperty(window, "THREE", {
         configurable: true,
         set(namespace) {
@@ -100,6 +103,7 @@ try {
     );
     const button = (name) => page.getByRole("button", { name, exact: true });
     const radio = (name) => page.getByRole("radio", { name, exact: true });
+    await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
     await page.goto(root + "?devmode=true#/explore");
     await page.locator('canvas[data-nodes="200"]').waitFor();
     assert.equal(await button("Browse records").count(), 0);
@@ -184,6 +188,10 @@ try {
       assert.equal(data.appearance.letterVariety, 0.9);
       assert(data.views && data.axes && data.camera);
       await button("Reset settings").click();
+      await page.getByText("Zoom limits by view", { exact: true }).click();
+      const beams = page.locator(".tp-lblv").filter({ hasText: "Show BEAMS view" });
+      assert.equal(await beams.getByRole("checkbox").isChecked(), false);
+      await beams.locator(".tp-ckbv_l").click();
       await button("Tune").click();
     }
     await button("Content type").click();

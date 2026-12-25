@@ -336,12 +336,8 @@ export function populatePixelXyAxisSelects(xSelect, ySelect, featureNames, axes)
 }
 
 export function formatXyTick(value) {
-    if (!Number.isFinite(Number(value))) return '—';
-    const numeric = Number(value);
-    const abs = Math.abs(numeric);
-    if (abs >= 100) return numeric.toFixed(0);
-    if (abs >= 10) return numeric.toFixed(1);
-    return numeric.toFixed(2);
+    if (value == null || !Number.isFinite(Number(value))) return '—';
+    return Number(value).toFixed(2);
 }
 
 export function featureTickValues(nodes, featureId) {

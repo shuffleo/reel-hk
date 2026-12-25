@@ -30,6 +30,11 @@ import {
     clampFocusRelatedHeaderTop,
   unitScaleForImageAspect,
   gridCellAssignments,
+  responsiveGridColumns,
+  responsiveGridGap,
+  embeddingThumbnailHoverScale,
+  responsiveSimilarityDensity,
+  migrateViewSizeDefaults,
   getControlPolicy,
   isLayoutCompatibleWithRepresentation,
   defaultLayoutForRepresentation,
@@ -187,24 +192,118 @@ test('space contract maps representations to layouts, coordinates, and edges', (
   assert.deepEqual(layoutNodes([], 'empty', { representation: 'ui-kit' }), []);
 });
 
+test('grids follow viewport aspect and width within the configured column cap', () => {
+  const cards = new Map(Array.from({ length: 200 }, (_, i) => [i, { width: 22, height: 39 }]));
+  const labels = new Map(Array.from({ length: 80 }, (_, i) => [i, { width: 90, height: 32 }]));
+  for (const [sizes, gap, cap] of [[cards, 10, 15], [cards, 10, 20], [labels, 4, 10]]) {
+    const widths = [1440, 720, 600, 480, 390, 320];
+    const gaps = widths.map(width => responsiveGridGap(width, gap));
+    const columns = widths.map((width, i) => responsiveGridColumns(width, 844, sizes, gaps[i], cap));
+    assert.equal(gaps[0], gap);
+    assert.ok(gaps.slice(2).every((value, i) => value < gaps[i + 1] && value > 0));
+    assert.ok(columns[0] <= cap && columns[0] > columns.at(-1));
+    assert.ok(columns.slice(1).every((value, i) => value <= columns[i]));
+    if (sizes === cards) {
+      assert.ok(columns[4] >= 10, 'a full portrait grid keeps useful columns instead of becoming a narrow strip');
+      assert.ok(columns.slice(3).every((value, i) => columns[i + 2] - value <= 2));
+    }
+  }
+  assert.equal(responsiveGridColumns(1440, 900, cards, 10, 4), 4);
+  assert.equal(responsiveGridColumns(1440, 900, new Map([[0, cards.get(0)]]), 10, 15), 1);
+});
+
+test('public planar grid fits the same mixed-aspect extents it uses for packing', () => {
+  const nodes = Array.from({ length: 25 }, (_, id) => ({ id }));
+  const itemSizes = new Map(nodes.map(({ id }) => [id, { width: [22, 38, 64][id % 3], height: 40 }]));
+  const gap = responsiveGridGap(390, 10);
+  for (const uniformGrid of [false, true]) {
+    const layout = layoutNodes(nodes, '2d-grid', {
+      columns: responsiveGridColumns(390, 844, itemSizes, gap, 15),
+      horizontalSpacing: gap,
+      verticalSpacing: gap,
+      planarGrid: true,
+      uniformGrid,
+      itemSizes,
+    });
+    for (const [index, { id, position }] of layout.entries()) {
+      assert.equal(position.z, 0);
+      for (const other of layout.slice(index + 1)) {
+        const xGap = Math.abs(position.x - other.position.x)
+          - (itemSizes.get(id).width + itemSizes.get(other.id).width) / 2;
+        const yGap = Math.abs(position.y - other.position.y)
+          - (itemSizes.get(id).height + itemSizes.get(other.id).height) / 2;
+        assert.ok(Math.max(xGap, yGap) >= gap - 1e-8);
+      }
+    }
+  }
+});
+
+test('Video and Colour Data use XY-sized hover in Globe, Grid, and Similarity', () => {
+  for (const space of ['video', 'video-pixel']) {
+    assert.equal(embeddingThumbnailHoverScale(space, '3d'), 2.5);
+    assert.equal(embeddingThumbnailHoverScale(space, '2d-grid'), 2.5);
+    assert.equal(embeddingThumbnailHoverScale(space, '2d-scatter'), 2.5);
+    assert.equal(embeddingThumbnailHoverScale(space, 'xy-axis'), null);
+  }
+  assert.equal(embeddingThumbnailHoverScale('label', '3d'), null);
+  assert.equal(embeddingThumbnailHoverScale('beams', 'video'), null);
+});
+
+test('Similarity gets progressively more room on narrow viewports after Fit', () => {
+  const desktop = responsiveSimilarityDensity(1440, 66);
+  const tablet = responsiveSimilarityDensity(700, 66);
+  const phone = responsiveSimilarityDensity(390, 66);
+  assert.deepEqual(desktop, { scale: 66, thumbnailFactor: 1 });
+  assert.ok(desktop.scale < tablet.scale && tablet.scale < phone.scale);
+  assert.ok(desktop.thumbnailFactor > tablet.thumbnailFactor && tablet.thumbnailFactor > phone.thumbnailFactor);
+  assert.ok(responsiveSimilarityDensity(390, 80).thumbnailFactor < phone.thumbnailFactor);
+  assert.ok(responsiveSimilarityDensity(390, 0.5).thumbnailFactor <= 1.6);
+});
+
+test('v4 migration updates only the old Similarity defaults and preserves custom values', () => {
+  const stored = {
+    'video/2d-scatter': { thumbnailScale: 0.7, scatterScale: 52 },
+    'video-pixel/2d-scatter': { thumbnailScale: 0.85, scatterScale: 60 },
+    'video/2d-grid': { gridGap: 4 },
+  };
+  assert.deepEqual(migrateViewSizeDefaults(stored, 4), {
+    'video/2d-scatter': { scatterScale: 52 },
+    'video-pixel/2d-scatter': { thumbnailScale: 0.85 },
+    'video/2d-grid': { gridGap: 4 },
+  });
+});
+
+test('v3 migration updates old defaults without losing custom view settings', () => {
+  const stored = {
+    'video/2d-grid': { thumbnailScale: 0.9, gridGap: 4, gridColumns: 12 },
+    'video-pixel/xy-axis': { thumbnailScale: 0.2, scatterScale: 5 },
+  };
+  const migrated = migrateViewSizeDefaults(stored);
+  assert.deepEqual(migrated['video/2d-grid'], { thumbnailScale: 0.9, gridColumns: 12 });
+  assert.deepEqual(migrated['video-pixel/xy-axis'], { scatterScale: 5 });
+  assert.equal(stored['video/2d-grid'].gridGap, 4);
+});
+
 test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.equal(VIEW_SETTING_RANGES.thumbnailScale.min, 0.2);
   assert.equal(VIEW_SETTING_RANGES.thumbnailScale.max, 2.5);
   assert.equal(VIEW_SETTING_RANGES.thumbnailScale.step, 0.05);
   assert.equal(VIEW_SETTING_RANGES.gridGap.min, 4);
-  assert.equal(VIEW_SETTING_RANGES.scatterScale.max, 60);
+  assert.equal(VIEW_SETTING_RANGES.scatterScale.max, 80);
   assert.equal(VIEW_SETTING_RANGES.beamsTitleSize.min, 12);
   assert.equal(VIEW_SETTING_RANGES.beamsTitleSize.max, 64);
-  assert.equal(VIEW_SETTING_DEFAULTS.video['3d'].thumbnailScale, 1);
+  assert.equal(VIEW_SETTING_DEFAULTS.video['3d'].thumbnailScale, 0.7);
   assert.equal(VIEW_SETTING_DEFAULTS.video['2d-grid'].thumbnailScale, 0.7);
-  assert.equal(VIEW_SETTING_DEFAULTS.video['2d-scatter'].thumbnailScale, 0.85);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['3d'].thumbnailScale, 1);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].thumbnailScale, 1);
+  assert.equal(VIEW_SETTING_DEFAULTS.video['2d-scatter'].thumbnailScale, 0.6);
+  assert.equal(VIEW_SETTING_DEFAULTS.video['2d-scatter'].scatterScale, 66);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['3d'].thumbnailScale, 0.7);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].thumbnailScale, 0.7);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].gridGap, 10);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].gridColumns, 20);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale, 0.5);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].scatterScale, 20);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.2);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 20);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale, 0.6);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].scatterScale, 66);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.35);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 0.5);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel'].analysis.thumbnailScale, 1);
   assert.equal(viewSettingsKey('video-pixel', 'analysis'), 'video-pixel/analysis');
   assert.equal(VIEW_SETTING_DEFAULTS.label['3d'].labelSize, 24);
@@ -229,7 +328,7 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.equal(viewSettingsKey('beams', 'keyword'), 'beams/keyword');
   assert.deepEqual(viewSettingsFor('video', '2d-grid'), {
     thumbnailScale: 0.7,
-    gridGap: 4,
+    gridGap: 10,
     gridColumns: 15,
     scatterScale: 45,
     beamsInterGridGap: 12,

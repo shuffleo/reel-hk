@@ -3,6 +3,25 @@ export const layouts = {
   pixel: ['grid', 'globe', 'similarity', 'xy'],
   label: ['grid', 'globe', 'similarity', 'beams'],
 };
+export function visibleModes(type, showBeams = false) {
+  return (layouts[type] ?? []).filter((mode) => mode !== 'beams' || showBeams);
+}
+export function sizeKnobsFor(type, mode) {
+  if (mode === 'beams') {
+    return [
+      'thumbnailScale',
+      'labelSize',
+      'beamsInterGridGap',
+      'beamsWithinGridGap',
+      'beamsHeaderGap',
+      'beamsTitleSize',
+    ];
+  }
+  const size = type === 'label' ? ['labelSize'] : ['thumbnailScale'];
+  if (mode === 'grid') return [...size, 'gridGap', 'gridColumns'];
+  if (mode === 'similarity' || mode === 'xy') return [...size, 'scatterScale'];
+  return size;
+}
 export const select = (view, type) => ({
   ...view,
   type,
@@ -78,14 +97,14 @@ export function nearest(edges, id) {
 
 export const zoomDefaults = Object.fromEntries(
   Object.entries(layouts).flatMap(([type, modes]) => modes.flatMap(mode => [
-    [`min_${type}_${mode}`, 10], [`max_${type}_${mode}`, 1500],
+    [`min_${type}_${mode}`, 50], [`max_${type}_${mode}`, 1500],
   ]))
 );
 export function zoomBounds(settings, {type, mode}) {
   const k = type + '_' + mode;
   const min = Number(settings['min_'+k]), max = Number(settings['max_'+k]);
   return {
-    min: Number.isFinite(min) ? Math.max(10, Math.min(100,min)) : 10,
+    min: Number.isFinite(min) ? Math.max(10, Math.min(100,min)) : 50,
     max: Number.isFinite(max) ? Math.min(1500, Math.max(100,max)) : 1500,
   };
 }

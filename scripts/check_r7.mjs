@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
-const server = spawn("python3", ["-m", "http.server", "4359", "-b", "127.0.0.1", "-d", "dist"], { stdio: "ignore" });
+const server = spawn(process.env.PYTHON || "python3", ["-m", "http.server", "4359", "-b", "127.0.0.1", "-d", "dist"], { stdio: "ignore" });
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
   args: ["--enable-unsafe-swiftshader"],
@@ -19,6 +19,7 @@ try {
     if (message.type() === "error" && /WebGLProgram|shader/.test(message.text())) errors.push(message.text());
   });
   await page.addInitScript(() => {
+    localStorage.setItem("reel.settings.v4", JSON.stringify({ floaters: true }));
     Object.defineProperty(window, "THREE", {
       configurable: true,
       set(namespace) {
@@ -45,8 +46,10 @@ try {
     });
   });
   await page.route("https://www.youtube-nocookie.com/**", (route) => route.fulfill({ body: "", contentType: "text/html" }));
+  await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await page.goto(base);
-  const start = page.getByRole("button", { name: "Start explore", exact: true });
+  await page.locator('.opening').evaluate(el => el.closest('.story').scrollTop = el.offsetHeight);
+  const start = page.locator(".start button");
   const progress = start.getByRole("progressbar");
   await progress.waitFor();
   await start.hover();
@@ -68,16 +71,14 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 920 });
   await progress.waitFor({ state: "detached" });
-  assert.equal(await page.locator(".walk-photo img").count(), 12);
+  assert.equal(await page.locator(".walk-photo img").count(), 10);
   await page.locator(".walk-photo img").first().scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelector(".walk-photo img").naturalWidth > 0);
   await page.evaluate(() => document.querySelector(".story").scrollTop = 0);
   const floater = page.locator(".snapshot").first();
   assert.ok((await floater.boundingBox())?.width < 40);
   await page.locator(".story").focus();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  for (let i = 0; i < 6; i++) await page.keyboard.press("Tab");
   assert.ok(await floater.evaluate(node => node === document.activeElement));
   await page.waitForFunction(() => document.querySelector(".snapshot video")?.currentTime > .15);
   await page.waitForFunction(() => getComputedStyle(document.querySelector('.snapshot[data-preview="true"] img')).filter === "none");
@@ -86,6 +87,7 @@ try {
   await page.locator(".recap iframe").first().waitFor();
   assert.match(await page.locator(".recap iframe").first().getAttribute("src"), /youtube-nocookie/);
   await page.getByRole("button", { name: "Close panel" }).click();
+  await page.locator('.opening').evaluate(el => el.closest('.story').scrollTop = el.offsetHeight);
   await start.click();
   await page.locator('canvas[data-nodes="200"]').waitFor();
   await page.getByRole("button", { name: "Filter", exact: true }).click();

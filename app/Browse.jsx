@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { IndexLayout, useGroups } from "./BeamsIndex";
 import { useI18n } from "./i18n";
+import { createArchiveSearch } from "./archive-search";
 import { archivePreviewTitle } from "../site/assets/js/archive-labels";
 
 export default function Browse({ db, filtered, muted, tilt, onOpen }) {
@@ -10,18 +11,8 @@ export default function Browse({ db, filtered, muted, tilt, onOpen }) {
   const groups = useGroups(db, filtered);
   const titles = useMemo(() => new Map(db.videos.map(clip =>
     [clip.id, archivePreviewTitle(clip, db.local)])), [db]);
-  const terms = query.normalize("NFKC").toLowerCase().split(/[\s,、，。]+/).filter(Boolean);
-  const results = terms.length ? groups.map(group => ({
-    ...group,
-    rows: group.rows.map(row => ({
-      ...row,
-      clips: row.clips.filter(clip => {
-        const searchable = [row.label.text, titles.get(clip.id), clip.title, clip.category, clip.source,
-          ...(clip.labels ?? [])].filter(Boolean).join(" ").normalize("NFKC").toLowerCase();
-        return terms.every(term => searchable.includes(term));
-      }),
-    })).filter(row => row.clips.length),
-  })).filter(group => group.rows.length) : groups;
+  const search = useMemo(() => createArchiveSearch(db.labels, clip => titles.get(clip.id)), [db.labels, titles]);
+  const results = useMemo(() => search(groups, query), [search, groups, query]);
   return (
     <div className="archive-search">
       <label className="browse-field">

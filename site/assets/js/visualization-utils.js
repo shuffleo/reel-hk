@@ -23,7 +23,7 @@ export const VIEW_SETTING_RANGES = Object.freeze({
   labelSize: Object.freeze({ min: 6, max: 96, step: 1 }),
   gridGap: Object.freeze({ min: 4, max: 96, step: 1 }),
   gridColumns: Object.freeze({ min: 1, max: 100, step: 1 }),
-  scatterScale: Object.freeze({ min: 0.5, max: 60, step: 0.5 }),
+  scatterScale: Object.freeze({ min: 0.5, max: 80, step: 0.5 }),
   beamsInterGridGap: Object.freeze({ min: 4, max: 96, step: 1 }),
   beamsWithinGridGap: Object.freeze({ min: 2, max: 96, step: 1 }),
   beamsHeaderGap: Object.freeze({ min: 0, max: 96, step: 1 }),
@@ -93,7 +93,7 @@ export function canvasPixelRatio(devicePixelRatio = 1, focusHeadroom = 2) {
 export const VIEW_SETTING_DEFAULTS = Object.freeze({
   video: Object.freeze({
     '3d': Object.freeze({
-      thumbnailScale: 1,
+      thumbnailScale: 0.7,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,
@@ -106,7 +106,7 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
     '2d-grid': Object.freeze({
       thumbnailScale: 0.7,
       labelSize: 56,
-      gridGap: 4,
+      gridGap: 10,
       gridColumns: 15,
       scatterScale: 45,
       beamsInterGridGap: 12,
@@ -115,11 +115,11 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
     '2d-scatter': Object.freeze({
-      thumbnailScale: 0.85,
+      thumbnailScale: 0.6,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,
-      scatterScale: 45,
+      scatterScale: 66,
       beamsInterGridGap: 12,
       beamsWithinGridGap: 2,
       similarityThreshold: 0.8,
@@ -128,7 +128,7 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
   }),
   'video-pixel': Object.freeze({
     '3d': Object.freeze({
-      thumbnailScale: 1,
+      thumbnailScale: 0.7,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,
@@ -139,9 +139,9 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
     '2d-grid': Object.freeze({
-      thumbnailScale: 1,
+      thumbnailScale: 0.7,
       labelSize: 56,
-      gridGap: 4,
+      gridGap: 10,
       gridColumns: 20,
       scatterScale: 45,
       beamsInterGridGap: 12,
@@ -150,22 +150,22 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
     '2d-scatter': Object.freeze({
-      thumbnailScale: 0.5,
+      thumbnailScale: 0.6,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,
-      scatterScale: 20,
+      scatterScale: 66,
       beamsInterGridGap: 12,
       beamsWithinGridGap: 2,
       similarityThreshold: 0.85,
       similarityDim: 0.65,
     }),
     'xy-axis': Object.freeze({
-      thumbnailScale: 0.2,
+      thumbnailScale: 0.35,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,
-      scatterScale: 20,
+      scatterScale: 0.5,
       beamsInterGridGap: 12,
       beamsWithinGridGap: 2,
       similarityThreshold: 0.85,
@@ -475,6 +475,70 @@ export function migrateStoredViewSettings(stored = {}) {
     delete next['label/beams'];
   }
   return next;
+}
+
+const previousSizeDefaults = {
+  'video/3d': { thumbnailScale: 1 },
+  'video/2d-grid': { gridGap: 4 },
+  'video/2d-scatter': { thumbnailScale: 0.85, scatterScale: 45 },
+  'video-pixel/3d': { thumbnailScale: 1 },
+  'video-pixel/2d-grid': { thumbnailScale: 1, gridGap: 4 },
+  'video-pixel/2d-scatter': { thumbnailScale: 0.5, scatterScale: 20 },
+  'video-pixel/xy-axis': { thumbnailScale: 0.2, scatterScale: 20 },
+};
+
+export function migrateViewSizeDefaults(stored, fromVersion = 3) {
+  const next = migrateStoredViewSettings(stored);
+  const defaultsToReplace = fromVersion === 4 ? {
+    'video/2d-scatter': { thumbnailScale: 0.7, scatterScale: 60 },
+    'video-pixel/2d-scatter': { thumbnailScale: 0.7, scatterScale: 60 },
+  } : previousSizeDefaults;
+  for (const [view, defaults] of Object.entries(defaultsToReplace)) {
+    if (!next[view] || typeof next[view] !== 'object') continue;
+    const settings = { ...next[view] };
+    for (const [name, oldValue] of Object.entries(defaults)) {
+      if (settings[name] === oldValue) delete settings[name];
+    }
+    next[view] = settings;
+  }
+  return next;
+}
+
+export function responsiveGridColumns(width, height, itemSizes, gap, maxColumns) {
+  const count = itemSizes.size;
+  if (!count) return 1;
+  let totalWidth = 0;
+  let totalHeight = 0;
+  for (const size of itemSizes.values()) {
+    totalWidth += size.width;
+    totalHeight += size.height;
+  }
+  const cellAspect = (totalWidth / count + gap) / (totalHeight / count + gap);
+  // Fit scales the entire grid together, so a fixed CSS-pixel minimum cell
+  // width would make a full grid unnecessarily tall on portrait screens.
+  const target = Math.ceil(Math.sqrt(count * (width / Math.max(1, height)) / cellAspect));
+  return Math.min(count, maxColumns, Math.max(3, target));
+}
+
+export function responsiveGridGap(width, gap) {
+  const room = Math.min(1, Math.max(0, (width - 320) / (720 - 320)));
+  return gap * (0.6 + 0.4 * room);
+}
+
+export function embeddingThumbnailHoverScale(representation, layout) {
+  return (representation === 'video' || representation === 'video-pixel')
+    && (layout === '3d' || layout === '2d-grid' || layout === '2d-scatter') ? 2.5 : null;
+}
+
+export function responsiveSimilarityDensity(width, scale) {
+  const narrow = Math.min(1, Math.max(0, (900 - width) / (900 - 320)));
+  const spread = 1 + .35 * narrow;
+  return {
+    scale: scale * spread,
+    // Fit zooms back out as the cloud grows. Keep the extra room between
+    // thumbnails by applying the inverse density change to their screen size.
+    thumbnailFactor: Math.min(1.6, VIEW_SETTING_DEFAULTS.video['2d-scatter'].scatterScale / scale) / spread,
+  };
 }
 
 export function createViewState(options = {}) {
@@ -1073,7 +1137,7 @@ export function layoutNodes(nodes, layout, options = {}) {
     positionsById.set(node.id, {
       x: columnOffsets[assignment.column] + columnWidths[assignment.column] / 2,
       y: rowCenters[assignment.row],
-      z: settings.uniformGrid || (assignment.row * columns + assignment.column) === 0
+      z: settings.planarGrid || settings.uniformGrid || (assignment.row * columns + assignment.column) === 0
         ? 0
         : -(assignment.row * columns + assignment.column) * 0.01,
       width: size.width,

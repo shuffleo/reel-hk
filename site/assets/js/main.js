@@ -132,6 +132,11 @@ import {
     layoutFocusColumn,
     layoutNodes,
     migrateStoredViewSettings,
+    migrateViewSizeDefaults,
+    responsiveGridColumns,
+    responsiveGridGap,
+    responsiveSimilarityDensity,
+    embeddingThumbnailHoverScale,
     panDeltaForDirection,
     planViewTransition,
     representationUsesLabelNodes,
@@ -216,7 +221,7 @@ export function mountExplorer(shell = null) {
     let cameraPositionTween = null;
     let targetTween = null;
     // Per-view sliders. v3 after BEAMS polish — see planning/explorer-design-defaults.md
-    const VIEW_SETTINGS_STORAGE_KEY = 'ui.viewSettings.v3';
+    const VIEW_SETTINGS_STORAGE_KEY = 'ui.viewSettings.v5';
     let viewSettingsByKey = {};
     const navigationSettings = {
         fitDistance: null,
@@ -476,12 +481,21 @@ export function mountExplorer(shell = null) {
         }
     }
 
+    function initialViewSettings(representation, layout) {
+        const settings = viewSettingsFor(representation, layout);
+        // The standalone XY plot uses raw coordinate units, unlike the shell's framed plot.
+        if (!shell && isXyAxisLayout(layout)) {
+            return { ...settings, scatterScale: 20, thumbnailScale: 0.2 };
+        }
+        return settings;
+    }
+
     function initializeViewSettings() {
         const defaults = {};
         REPRESENTATIONS.forEach((representation) => {
             LAYOUTS.forEach((layout) => {
                 if (!isLayoutCompatibleWithRepresentation(layout, representation)) return;
-                defaults[viewSettingsKey(representation, layout)] = viewSettingsFor(
+                defaults[viewSettingsKey(representation, layout)] = initialViewSettings(
                     representation,
                     layout,
                 );
@@ -490,9 +504,16 @@ export function mountExplorer(shell = null) {
         const storage = getBrowserStorage();
         let stored = {};
         try {
-            stored = migrateStoredViewSettings(
-                JSON.parse(storage?.getItem(VIEW_SETTINGS_STORAGE_KEY) ?? '{}'),
-            );
+            const current = storage?.getItem(VIEW_SETTINGS_STORAGE_KEY);
+            const v4 = current == null ? storage?.getItem('ui.viewSettings.v4') : null;
+            const raw = JSON.parse(current ?? v4 ?? storage?.getItem('ui.viewSettings.v3') ?? '{}');
+            stored = current != null
+                ? migrateStoredViewSettings(raw)
+                : migrateViewSizeDefaults(raw, v4 != null ? 4 : 3);
+            if (!shell) {
+                const xyKey = viewSettingsKey('video-pixel', 'xy-axis');
+                stored[xyKey] = migrateStoredViewSettings(raw)[xyKey];
+            }
         } catch {
             stored = {};
         }
@@ -522,7 +543,7 @@ export function mountExplorer(shell = null) {
     function settingsForView(representation = viewState.representation, layout = viewState.layout) {
         const key = viewSettingsKey(representation, layout);
         if (!viewSettingsByKey[key]) {
-            viewSettingsByKey[key] = viewSettingsFor(representation, layout);
+            viewSettingsByKey[key] = initialViewSettings(representation, layout);
         }
         return viewSettingsByKey[key];
     }
@@ -3586,9 +3607,9 @@ export function mountExplorer(shell = null) {
     }
 
     function pointerHits() {
-        // Keep XY hit areas at their plotted size so an enlarged card does not
-        // trap the pointer over neighbouring cards.
-        const enlarged = shell && viewState.layout === 'xy-axis' ? highlightedMesh : null;
+        // An enlarged card should not capture the pointer over neighbouring cells.
+        const gridThumbnail = viewState.layout === '2d-grid' && highlightedMesh?.userData.kind === 'video';
+        const enlarged = shell && (viewState.layout === 'xy-axis' || gridThumbnail) ? highlightedMesh : null;
         const displayScale = enlarged?.scale.clone();
         if (enlarged) {
             enlarged.scale.copy(enlarged.userData.baseScale);
@@ -3717,8 +3738,9 @@ export function mountExplorer(shell = null) {
         }
         if (mesh === highlightedMesh) {
             const xyHover = shell && viewState.layout === 'xy-axis';
-            if (xyHover) mesh.userData.hoverBounce?.kill();
-            mesh.scale.copy(mesh.userData.baseScale).multiplyScalar(xyHover ? 2.5 : 1.2);
+            const embeddingScale = embeddingThumbnailHoverScale(viewState.representation, viewState.layout);
+            if (xyHover || embeddingScale) mesh.userData.hoverBounce?.kill();
+            mesh.scale.copy(mesh.userData.baseScale).multiplyScalar(xyHover ? 2.5 : embeddingScale ?? 1.2);
         }
     }
 
@@ -4041,12 +4063,14 @@ export function mountExplorer(shell = null) {
         }
     }
 
-    function createXyOverlayTexture(text, { fontSize = 18, muted = false } = {}) {
+    const xyAxisFontSize = 13;
+
+    function createXyOverlayTexture(text, { fontSize, muted }) {
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
         const padding = 6;
         const ratio = sceneCanvasPixelRatio();
-        const font = `${muted ? '600' : '700'} ${fontSize}px ui-monospace, SFMono-Regular, Menlo, sans-serif`;
+        const font = `400 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, sans-serif`;
         context.font = font;
         const width = Math.ceil(context.measureText(text).width) + padding * 2;
         const height = fontSize + padding * 2;
@@ -4079,7 +4103,8 @@ export function mountExplorer(shell = null) {
         xyAxisOverlayItems.push(line);
     }
 
-    function addXyOverlaySprite(label, position, { fontSize = 16, muted = false, dx = 0, dy = 0 } = {}) {
+    function addXyOverlaySprite(label, position, { muted = false, dx = 0, dy = 0 } = {}) {
+        const fontSize = xyAxisFontSize;
         const texture = createXyOverlayTexture(label, { fontSize, muted });
         const material = new THREE.SpriteMaterial({
             map: texture,
@@ -4114,7 +4139,8 @@ export function mountExplorer(shell = null) {
             const xTicks = rankedFeatureTicks(nodes, axes.x);
             const yTicks = rankedFeatureTicks(nodes, axes.y);
             const metric = new Intl.NumberFormat(shell.language, {
-                maximumSignificantDigits: innerWidth <= 720 ? 4 : 6,
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
             });
             const caption = value => value === null ? '—' : metric.format(value);
             for (let i = 0; i <= 4; i += 1) {
@@ -4124,14 +4150,14 @@ export function mountExplorer(shell = null) {
                 addXyOverlayLine({ x: left, y }, { x: right, y }, i === 0 ? .64 : .19);
                 const endpoint = i === 0 || i === 4;
                 const xLabel = addXyOverlaySprite(caption(xTicks[i]), { x, y: bottom },
-                    { fontSize: 15, muted: !endpoint, dy: -20 });
+                    { muted: !endpoint, dy: -20 });
                 const yLabel = addXyOverlaySprite(caption(yTicks[i]), { x: left, y },
-                    { fontSize: 15, muted: !endpoint, dx: -5 });
+                    { muted: !endpoint, dx: -5 });
                 xLabel.center.x = .5;
                 yLabel.center.x = 1;
             }
-            addXyOverlaySprite(shell.xyLabels?.x || 'X', {x:0,y:bottom}, {fontSize:20,dx:0,dy:-43});
-            const yTitle=addXyOverlaySprite(shell.xyLabels?.y || 'Y', {x:left,y:top}, {fontSize:20,dx:0,dy:22});
+            addXyOverlaySprite(shell.xyLabels?.x || 'X', {x:0,y:bottom}, {dy:-43});
+            const yTitle=addXyOverlaySprite(shell.xyLabels?.y || 'Y', {x:left,y:top}, {dy:22});
             yTitle.center.x=0;
             return [
                 {x:left,y:top,z:0,halfWidth:Math.max(halfWidth * 2, 45),halfHeight:42},
@@ -4151,18 +4177,16 @@ export function mountExplorer(shell = null) {
         addXyOverlayLine(overlay.yLine.start, overlay.yLine.end);
         overlay.xTicks.forEach((tick) => {
             addXyOverlayLine(tick.start, tick.end);
-            addXyOverlaySprite(tick.label, tick.position, { fontSize: 14 });
+            addXyOverlaySprite(tick.label, tick.position);
         });
         overlay.yTicks.forEach((tick) => {
             addXyOverlayLine(tick.start, tick.end);
-            addXyOverlaySprite(tick.label, tick.position, { fontSize: 14 });
+            addXyOverlaySprite(tick.label, tick.position);
         });
         addXyOverlaySprite(overlay.xCaption.label, overlay.xCaption.position, {
-            fontSize: 16,
             muted: true,
         });
         addXyOverlaySprite(overlay.yCaption.label, overlay.yCaption.position, {
-            fontSize: 16,
             muted: true,
         });
         return overlay.fitItems;
@@ -4270,6 +4294,9 @@ export function mountExplorer(shell = null) {
             ? camera.position.distanceTo(controls.target)
             : 0,
     ) {
+        // Public grid positions are packed and fitted using the final tile
+        // sizes. Resizing tiles independently after Fit can cross cell edges.
+        if (shell && viewState.layout === '2d-grid') return;
         if (
             focusActive
             || focusTransitioning
@@ -4281,8 +4308,9 @@ export function mountExplorer(shell = null) {
         const fov = camera.fov * (Math.PI / 180);
         const settings = settingsForView();
         const xyScale = shell && viewState.layout === 'xy-axis' ? (shell.xyBottom ? 1.24 : 1.85) : 1;
+        const scatter = similarityDensity(viewState.layout, settings);
         const thumbnailHeight = worldHeightForScreenPixels(
-            thumbnailBaseScreenPixels * settings.thumbnailScale * xyScale,
+            thumbnailBaseScreenPixels * settings.thumbnailScale * xyScale * (scatter?.thumbnailFactor ?? 1),
             distance,
             fov,
             viewportHeight,
@@ -4999,14 +5027,18 @@ export function mountExplorer(shell = null) {
                 viewApproach = null;
             }
             const xyHover = shell && viewState.layout === 'xy-axis';
-            const hoverScale = xyHover ? 2.5 : isPileView() ? 1.035 : 1.2;
+            const embeddingScale = highlightedMesh.userData.kind === 'video'
+                ? embeddingThumbnailHoverScale(viewState.representation, viewState.layout)
+                : null;
+            const hoverScale = xyHover ? 2.5 : isPileView() ? 1.035 : embeddingScale ?? 1.2;
             highlightedMesh.scale.copy(highlightedMesh.userData.baseScale).multiplyScalar(hoverScale);
             if (shell && !shell.reduced && highlightedMesh.userData.kind === 'video') {
                 const node = highlightedMesh;
                 const scale = node.userData.baseScale;
+                const settledScale = xyHover ? 2.5 : embeddingScale ?? 1.10;
                 node.userData.hoverBounce = gsap.fromTo(node.scale,
                     {x:scale.x*.99,y:scale.y*.96},
-                    {x:scale.x*(xyHover ? 2.5 : 1.10), y:scale.y*(xyHover ? 2.5 : 1.10),
+                    {x:scale.x*settledScale, y:scale.y*settledScale,
                         duration:xyHover ? .24 : .48, ease:xyHover ? 'power3.out' : 'elastic.out(1,.52)', overwrite:'auto'});
             }
             if (shell?.wiggle && highlightedMesh.userData.kind === 'label') {
@@ -5079,6 +5111,12 @@ export function mountExplorer(shell = null) {
     }
 
     // --- VIEW TRANSFORMATIONS ---
+    function similarityDensity(layout, settings) {
+        return shell && layout === '2d-scatter' && viewState.representation !== 'label'
+            ? responsiveSimilarityDensity(innerWidth, settings.scatterScale)
+            : null;
+    }
+
     function layoutOptionsFor(layout, settings = settingsForView(
         viewState.representation,
         layout,
@@ -5086,9 +5124,8 @@ export function mountExplorer(shell = null) {
         const options = {
             representation: viewState.representation,
             fitEmbeddingCloud: Boolean(shell?.fitEmbeddingCloud),
-            scale: layout === '2d-scatter' || layout === 'xy-axis'
-                ? settings.scatterScale
-                : 2.5,
+            scale: similarityDensity(layout, settings)?.scale
+                ?? ((layout === '2d-scatter' || layout === 'xy-axis') ? settings.scatterScale : 2.5),
             horizontalSpacing: 40,
             verticalSpacing: 80,
         };
@@ -5121,16 +5158,20 @@ export function mountExplorer(shell = null) {
             );
         }
         if (layout === '2d-grid') {
+            options.planarGrid = Boolean(shell);
             options.uniformGrid = Boolean(shell && viewState.representation === 'video-pixel');
-            options.columns = settings.gridColumns;
-            options.horizontalSpacing = settings.gridGap;
-            options.verticalSpacing = settings.gridGap;
+            const gap = shell ? responsiveGridGap(innerWidth, settings.gridGap) : settings.gridGap;
+            options.horizontalSpacing = gap;
+            options.verticalSpacing = gap;
             options.itemSizes = new Map(
                 activeObjects().map((object) => [
                     object.userData.id,
                     layoutSizeForObject(object),
                 ]),
             );
+            options.columns = shell
+                ? responsiveGridColumns(innerWidth, innerHeight, options.itemSizes, gap, settings.gridColumns)
+                : settings.gridColumns;
         }
         if (isTaxonomyLayout(layout)) {
             options.columns = 3;
@@ -5208,7 +5249,7 @@ export function mountExplorer(shell = null) {
 
     function transformView(
         type,
-        { animate = true, fitAnimate = animate, duration = MOTION.layoutMs } = {},
+        { animate = true, fitAnimate = animate, duration = MOTION.layoutMs, preserveZoom = false } = {},
     ) {
         if (isPileView() && type === 'video') {
             resizeLabelSpritesToSize(settingsForView().labelSize);
@@ -5263,13 +5304,14 @@ export function mountExplorer(shell = null) {
         const objectsById = new Map(
             objects.map((object) => [objectLayoutId(object), object]),
         );
-        let transition;
+        let transition, layoutOptions;
         try {
+            layoutOptions = layoutOptionsFor(targetView.layout, targetSettings);
             transition = planViewTransition(
                 viewState,
                 targetView.layout,
                 nodes,
-                layoutOptionsFor(targetView.layout, targetSettings),
+                layoutOptions,
             );
         } catch (error) {
             debugLog('Unable to apply view transition', {
@@ -5345,7 +5387,7 @@ export function mountExplorer(shell = null) {
                 })),
                 xyAxisFitItems,
             ),
-            { animate: fitAnimate, duration, easing: layoutEase,
+            { animate: fitAnimate, duration, easing: layoutEase, preserveZoom,
                 preserveOrbitAngle: Boolean(shell?.filterMotion && viewState.layout === '3d') },
         );
         if (fitSucceeded) {
@@ -5918,7 +5960,7 @@ export function mountExplorer(shell = null) {
             fitOptions,
         );
         if (fitted) {
-            const distance = fitOptions.preserveZoom && camera && controls
+            const distance = fitOptions.preserveZoom && !similarityDensity(viewState.layout, settingsForView()) && camera && controls
                 ? camera.position.distanceTo(controls.target)
                 : navigationSettings.fitDistance;
             applyScreenRelativeObjectScales(distance);
@@ -5987,6 +6029,8 @@ export function mountExplorer(shell = null) {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         resizeRenderer();
+        if (shell && viewState.layout === '2d-grid'
+            && transformView('2d-grid', { animate: false, preserveZoom: true })) return;
         fitView({ animate: false, preserveZoom: true });
     }
 
@@ -6062,6 +6106,7 @@ export function mountExplorer(shell = null) {
                 }
             }
             if (shell) {
+                let gridSizeChanged = false;
                 for (const mesh of videoMeshes) {
                     const data = mesh.userData;
                     const texture = data.thumbnailTexture;
@@ -6070,7 +6115,14 @@ export function mountExplorer(shell = null) {
                     mesh.material.color.set(0xffffff);
                     mesh.material.needsUpdate = true;
                     data.textureReady = true;
+                    const previousWidth = data.layoutFitHalfWidth;
                     applyVideoMeshAspect(mesh, texture.image);
+                    gridSizeChanged ||= viewState.layout === '2d-grid'
+                        && Math.abs(data.layoutFitHalfWidth - previousWidth) > 1e-6;
+                }
+                if (gridSizeChanged) {
+                    setHighlightedMesh(null);
+                    transformView('2d-grid', { animate: false, preserveZoom: true });
                 }
             }
             renderer.render(scene, camera);
@@ -6174,10 +6226,13 @@ export function mountExplorer(shell = null) {
             uniforms.uLetterPoses.value[i].set(pose.x*.01,-pose.y*.01*emHeight,pose.rotation*Math.PI/180,pose.stretch);
         });
         uniforms.uWordTime.value = clock;
-        uniforms.uGoo.value = shell.goo && intensity ? Math.min(1, .43 + intensity*.72 + spring*.08) : 0;
+        const gooAmount = Number.isFinite(shell.gooAmount) ? shell.gooAmount : 1;
+        uniforms.uGoo.value = shell.goo && intensity && gooAmount
+            ? Math.min(1, (.43 + intensity*.72 + spring*.08) * gooAmount) : 0;
         uniforms.uSoftGoo.value = style.goo === 'Soft merge' ? 1 : .42;
-        uniforms.uInkStyle.value = shell.reduced ? 0 : ({echo:1, prism:2}[shell.motionStyle?.ink] ?? 0);
-        uniforms.uInkEnergy.value = shell.motionStyle?.energy ?? .5;
+        // Letter shaders stay on the detail page; stage labels keep a still silhouette.
+        uniforms.uInkStyle.value = 0;
+        uniforms.uInkEnergy.value = 0;
     }
 
     const tiltedCards = new Set();
@@ -6632,8 +6687,10 @@ export function mountExplorer(shell = null) {
                     if (restore && !reduced && shell.active) fadeSavedView();
                     stopViewTweens();
                     setHighlightedMesh(null);
-                    const filterMotion = selectionKey && replace && shell.active && !reduced && !restore
-                        && representation === viewState.representation && layout === viewState.layout;
+                    // A missing selectionKey must yield false, not undefined:
+                    // transformView defaults undefined animation flags to true.
+                    const filterMotion = Boolean(selectionKey && replace && shell.active && !reduced && !restore
+                        && representation === viewState.representation && layout === viewState.layout);
                     const newView = representation !== viewState.representation || layout !== viewState.layout;
                     if (replace) {
                         const wanted = new Set(ids.videos), words = new Set(ids.labels);
@@ -6658,7 +6715,7 @@ export function mountExplorer(shell = null) {
                         syncActiveViewSettings();
                     }
                     selectionKey = key;
-                    shell.filterMotion = Boolean(filterMotion);
+                    shell.filterMotion = filterMotion;
                     if (filterMotion) shell.pickAfter = performance.now() + 480;
                     const animate = (!replace || filterMotion) && !reduced && !restore;
                     transformView(layout, {animate, fitAnimate: animate, duration: Math.max(filterMotion ? 480 : 0, seconds * 1000)});
@@ -6676,6 +6733,19 @@ export function mountExplorer(shell = null) {
                 },
                 getKnobs() { return {...settingsForView(), panStep: Number(panStepInput.value),
                     zoom: Number(zoomPercentageInput.value), crosshair: crosshairEnabled}; },
+                getViewKnobs() { return structuredClone(viewSettingsByKey); },
+                tuneView(representation, layout, name, value) {
+                    const settings = settingsForView(representation, layout);
+                    settings[name] = normalizeViewSetting(name, value);
+                    persistViewSettings();
+                    if (representation === viewState.representation && layout === viewState.layout) {
+                        syncActiveViewSettings();
+                        if (name.startsWith('similarity')) {
+                            if (highlightedMesh) applyLabelHoverState(highlightedMesh);
+                        } else transformView(viewState.layout, {animate: false, fitAnimate: false});
+                    }
+                    return settings[name];
+                },
                 tune(name, value) {
                     if (name === 'panStep') return void (panStepInput.value = String(value));
                     if (name === 'zoom') { setZoomPercentage(value); shell.onDirty(true); return; }
@@ -6723,10 +6793,11 @@ export function mountExplorer(shell = null) {
                     };
                 },
 
-                playback(orbit, muted, speed, tint, wiggle, goo, spread, labelColors, letterMotion) {
+                playback(orbit, muted, speed, tint, wiggle, goo, spread, labelColors, letterMotion, gooAmount = 1) {
                     shell.letterMotion = letterMotion;
                     shell.pileSpread = spread;
                     shell.goo = goo;
+                    shell.gooAmount = gooAmount;
                     shell.wiggle = wiggle;
                     shell.muted = muted;
                     if (hoverPreviewVideo) hoverPreviewVideo.muted = muted;

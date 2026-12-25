@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 
-const server = spawn('python3', ['-m','http.server','4404','-b','127.0.0.1','-d','dist-sites/client'], {stdio: 'ignore'});
+const server = spawn(process.env.PYTHON || 'python3', ['-m','http.server','4404','-b','127.0.0.1','-d',process.argv[2] || 'dist-sites/client'], {stdio: 'ignore'});
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
 const root = 'http://127.0.0.1:4404/';
 try {
@@ -16,6 +16,15 @@ try {
   const button = name => page.getByRole('button', {name, exact: true});
   await page.goto(root + '#/explore');
   await page.locator('canvas[data-nodes="200"]').waitFor();
+  assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant');
+  await button('關於').click();
+  const chineseAbout = page.locator('.archive-about');
+  await chineseAbout.getByRole('link', {name:'BEAM(S)', exact:true}).click();
+  await chineseAbout.getByText(/工作坊另外加上 S/).waitFor();
+  assert.equal(await chineseAbout.locator('.archive-reading li:not(:has(a))').count(), 0);
+  assert.equal(await chineseAbout.getByText('活動怎樣進行？').count(), 0);
+  await page.evaluate(() => localStorage.setItem('reel.language', JSON.stringify('en')));
+  await page.reload();
   assert.equal(await button('Tune').count(), 0);
   await button('Start orbit').click();
   assert.ok(await button('Pause orbit').locator('svg.lucide-pause').count());
@@ -37,11 +46,25 @@ try {
   assert.equal(await human.getAttribute('aria-pressed'), 'true');
   assert.notEqual(await human.evaluate(n => getComputedStyle(n).boxShadow), shadow);
   await button('Close panel').click();
+  await page.setViewportSize({width: 820, height: 1180});
   await button('About').click();
   const about = page.locator('.archive-about');
   await about.getByText('v.01 · Beta', {exact:true}).waitFor();
-  assert.equal(await about.getByRole('link', {name:'GitHub repository'}).getAttribute('href'), 'https://github.com/shuffleo/reel-hk');
+  assert.equal(await about.locator('a[href*="github.com"], a[href="#/lab"]').count(), 0);
+  assert.equal(await about.getByRole('link', {name:'Mean Images — Hito Steyerl'}).getAttribute('href'),
+    'https://newleftreview.org/issues/ii140/articles/hito-steyerl-mean-images');
+  assert.equal(await about.getByRole('button', {name:/Recraft AI|KLING AI/}).count(), 0);
+  assert.equal(await about.locator('.archive-reading li:not(:has(a))').count(), 0);
+  assert.equal(await about.getByRole('link', {name:'Have I Been Trained?'}).getAttribute('href'), 'https://haveibeentrained.com/');
+  await about.getByRole('link', {name:'BEAM(S)', exact:true}).click();
+  await about.getByText(/Louis Yu’s book/).waitFor();
+  await about.getByRole('button', {name:'What is Have I Been Trained?'}).click();
+  await about.getByText(/doesn’t prove/).waitFor();
+  const prose = await about.locator('header > p').last().boundingBox();
+  const video = await about.locator('.recap-frame').first().boundingBox();
+  assert.ok(prose.width > 450 && video.width <= 352);
   assert.equal(await about.getByRole('link', {name:'shuffleo@gmail.com'}).getAttribute('href'), 'mailto:shuffleo@gmail.com');
+  await page.setViewportSize({width: 1440, height: 900});
   await page.goto(root + '?devmode=true#/video/record--gai0078');
   await button('Tune').waitFor();
   await page.locator('.label-sentence').getByText('The quintessential Yau Ma Tei', {exact:true}).waitFor();
