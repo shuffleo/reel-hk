@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Footprints, Globe } from "lucide-react";
 import { GlassButton, ProgressCircle, Tooltip } from "@lenso/ui";
 import map from "./map.webp";
 import { Recordings } from "./About";
@@ -27,7 +27,7 @@ const snaps = [
   "pev0002",
 ];
 const thumb = (id) => "assets/images/thumbnails/participants/" + id + ".jpg";
-const workshop = (id) => "assets/images/workshop/" + id + ".jpg";
+const workshop = (filename) => "assets/images/workshop/" + filename;
 function smoothStep(start, end, value) {
   const t = gsap.utils.clamp(0, 1, (value - start) / (end - start));
   return t * t * (3 - 2 * t);
@@ -131,6 +131,26 @@ export default function Landing({
       const gait = root.current.querySelector(".footsteps");
       const read = root.current.querySelector(".story");
       const chapters = [...read.querySelectorAll("[data-route-beat]")];
+      const startControl = root.current.querySelector(".start");
+      const startButton = startControl.querySelector("button");
+      const ctaSlot = read.querySelector(".closing-cta-slot");
+      const cta = { progress: 0 };
+      let startBox, endBox;
+      function renderCTA() {
+        const p = cta.progress;
+        const mix = (a, b) => gsap.utils.interpolate(a, b, p);
+        const x = (endBox.left - startBox.left) * p;
+        const y = (endBox.top - startBox.top) * p;
+        startControl.style.transform = `translate(${x}px, ${y}px)`;
+        startControl.style.setProperty("--cta-width", `${mix(startBox.width, endBox.width)}px`);
+        startControl.style.setProperty("--cta-height", `${mix(startBox.height, endBox.height)}px`);
+        startControl.style.setProperty("--cta-size", `${mix(startBox.fontSize, endBox.fontSize)}px`);
+      }
+      const updateCTA = gsap.quickTo(cta, "progress", {
+        duration: 0.65,
+        ease: "power2.out",
+        onUpdate: renderCTA,
+      });
       const progress = { t: 0 };
       const markers = root.current.querySelectorAll(".pin");
       let activeMarker;
@@ -255,20 +275,47 @@ export default function Landing({
       let offsets = [];
       function measure() {
         const top = read.getBoundingClientRect().top;
-        offsets = [
-          0,
-          ...chapters.map(
-            (el) =>
-              el.getBoundingClientRect().top -
-              top +
-              read.scrollTop -
-              read.clientHeight * 0.4,
-          ),
-        ];
+        const anchors = new Map(chapters.map((chapter) => [
+          chapter.dataset.routeBeat,
+          chapter.getBoundingClientRect().top - top + read.scrollTop - read.clientHeight * 0.4,
+        ]));
+        offsets = [0, ...journey.map(({ id }) => anchors.get(id))];
+        // A map-only stop still gets a scroll waypoint between its neighbours.
+        for (let i = 1; i < offsets.length; i++) {
+          if (offsets[i] !== undefined) continue;
+          let next = i + 1;
+          while (next < offsets.length && offsets[next] === undefined) next++;
+          const previousDistance = marks[i - 2] ?? 0;
+          const nextOffset = offsets[next] ?? read.scrollHeight - read.clientHeight;
+          const span = (marks[next - 1] ?? marks.at(-1)) - previousDistance;
+          const fraction = span > 0 ? (marks[i - 1] - previousDistance) / span : 0;
+          offsets[i] = gsap.utils.interpolate(offsets[i - 1], nextOffset, fraction);
+        }
+        gsap.set(startControl, { clearProps: "transform,width,height,--cta-width,--cta-height,--cta-size" });
+        const rect = startButton.getBoundingClientRect();
+        const slot = ctaSlot.getBoundingClientRect();
+        startBox = {
+          left: rect.left, top: rect.top, width: rect.width, height: rect.height,
+          fontSize: parseFloat(getComputedStyle(startButton).fontSize),
+        };
+        endBox = {
+          left: slot.left,
+          top: slot.top + read.scrollTop - (read.scrollHeight - read.clientHeight),
+          width: slot.width, height: slot.height,
+          fontSize: parseFloat(getComputedStyle(ctaSlot).fontSize),
+        };
+        gsap.set(startControl, { width: startBox.width, height: startBox.height });
+        renderCTA();
       }
       function move() {
         if (!offsets.length) measure();
         const y = read.scrollTop;
+        const remaining = read.scrollHeight - read.clientHeight - y;
+        const enlargement = 1 - smoothStep(0, read.clientHeight * 0.65, remaining);
+        if (reduced) {
+          cta.progress = Number(enlargement >= .95);
+          renderCTA();
+        } else updateCTA(enlargement);
         let i = offsets.findIndex((k) => k > y) - 1;
         if (i < 0) i = offsets.length - 2;
         const t =
@@ -303,6 +350,7 @@ export default function Landing({
           el.style.removeProperty("opacity");
         });
         read.removeEventListener("scroll", move);
+        gsap.set(startControl, { clearProps: "transform,width,height,--cta-width,--cta-height,--cta-size" });
         clearTimeout(gaitTimer);
       };
     }, root);
@@ -312,6 +360,8 @@ export default function Landing({
     settings.floaters,
     settings.mapZoom,
     settings.mapEase,
+    busy,
+    language,
     reduced,
   ]);
   return (
@@ -337,40 +387,37 @@ export default function Landing({
             </h1>
             <p>{t("landing.subtitle")}</p>
             <p>{t("landing.intro")}</p>
+            <a className="landing-event" href="https://luma.com/27f132bt">
+              <Globe size={16} aria-hidden="true" /> {t("landing.eventPage")}
+            </a>
           </div>
-          <div className="contact-strip">
-            {snaps.map((id) => (
-              <img key={id} alt="" src={thumb(id)} />
-            ))}
-          </div>
+          <h2 className="route-heading">
+            <Footprints size={22} aria-hidden="true" />
+            <span>{t("landing.routeTitle")}</span>
+            <ArrowDown size={18} aria-hidden="true" />
+          </h2>
         </section>
-        <div className="route-heading">
-          <h2>{t("landing.routeTitle")}</h2>
-          <p>{t("landing.routeNote")}</p>
-        </div>
-        {journey.map((beat, index) => (
-          <section className="chapter" key={beat.id} data-route-beat={beat.id}>
-            <div className="chapter-time micro">
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <time>{language === "zh-Hant" && beat.id === "archive" ? "之後" : beat.time}</time>
-            </div>
-            <h2>
-              {language === "zh-Hant"
-                ? (journeyZh[beat.id]?.title ?? beat.title)
-                : beat.title}
-            </h2>
-            {(language === "zh-Hant"
-              ? (journeyZh[beat.id]?.paragraphs ?? beat.paragraphs)
-              : beat.paragraphs
-            ).map((text) => (
-              <p key={text}>{text}</p>
-            ))}
-            <figure className="walk-photo">
-              <img src={workshop(beat.id)} alt={t("landing.workshopPhoto." + beat.id)}
-                loading="lazy" decoding="async" />
-            </figure>
-          </section>
-        ))}
+        {journey.filter((beat) => !beat.mapOnly).map((beat) => {
+          const copy = language === "zh-Hant" ? journeyZh[beat.id] : beat;
+          const photo = beat.photo === undefined ? beat.id + ".jpg" : beat.photo;
+          return (
+            <section className="chapter" key={beat.id} data-route-beat={beat.id}>
+              {beat.id !== "archive" && (
+                <div className="chapter-time micro">
+                  <time>{beat.time}</time>
+                  <span>{copy.address}</span>
+                </div>
+              )}
+              <h2>{copy.title}</h2>
+              {copy.paragraphs.map((text) => <p key={text}>{text}</p>)}
+              {photo && <figure className="walk-photo">
+                <img src={workshop(photo)} alt={t("landing.workshopPhoto." + beat.id)}
+                  loading="lazy" decoding="async" />
+              </figure>}
+              {beat.id === "archive" && <div className="closing-cta-slot" aria-hidden="true" />}
+            </section>
+          );
+        })}
       </div>
       <div className="cartography" role="region" aria-label={t("landing.map")} data-pin-style={pinStyle}>
         <div className="plane">

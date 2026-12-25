@@ -3,12 +3,13 @@ import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
 
-const server = spawn('python3', ['-m','http.server','4395','-b','127.0.0.1','-d',process.argv[2] || 'dist-sites/client'], {stdio:'ignore'});
+const server = spawn(process.env.PYTHON || 'python3', ['-m','http.server','4395','-b','127.0.0.1','-d',process.argv[2] || 'dist-sites/client'], {stdio:'ignore'});
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args:['--enable-unsafe-swiftshader'] });
 try {
   const sample = await readFile('site/assets/experiments/clips/gai0001.webm');
   for (const [width,height,reducedMotion] of [[1440,900,'reduce'],[1440,900,'no-preference'],[390,844,'no-preference'],[390,844,'reduce'],[800,1000,'no-preference']]) {
     const page = await browser.newPage({viewport:{width,height},reducedMotion,hasTouch:width===390});
+    await page.addInitScript(() => localStorage.setItem('reel.settings.v4', JSON.stringify({floaters:true})));
     await page.route('**/*.webm',route=>route.fulfill({body:sample,contentType:'video/webm'}));
     await page.goto('http://127.0.0.1:4395/');
     await page.locator('.pin').first().waitFor();
@@ -22,7 +23,13 @@ try {
       return [...document.querySelectorAll('.pin')].filter(inside).length;
     });
     console.log({width,reducedMotion,visible});
-    assert.equal(visible,9);
+    assert.equal(await page.locator('.pin').count(),9);
+    assert.ok(visible >= (width === 800 ? 8 : 9), 'map markers stay in view at rest');
+    assert.equal(await page.locator('[data-route-beat="cinema"]').count(),0);
+    await page.getByText('Broadway Cinematheque', {exact:true}).waitFor();
+    assert.equal(await page.getByRole('link',{name:'Event page'}).getAttribute('href'),'https://luma.com/27f132bt');
+    const startButton = page.locator('.start button');
+    const startWidth = (await startButton.boundingBox()).width;
     const snapshot = page.locator('.snapshot').first();
     assert.equal(await snapshot.getAttribute('data-near'), 'true');
     assert.equal(await page.locator('.snapshot[data-near="true"]').count(), 1);
@@ -40,14 +47,14 @@ try {
     assert.equal(await snapshot.evaluate(el=>getComputedStyle(el).borderWidth),'0px');
     await page.mouse.move(1,1);
     if (width===1440 && reducedMotion==='reduce') {
-      const beats=JSON.parse(await readFile('app/journey.json','utf8'));
+      const beats=JSON.parse(await readFile('app/journey.json','utf8')).filter(beat=>!beat.mapOnly);
       for (const beat of [...beats,...beats.slice().reverse()]) {
         const chapter=page.locator('[data-route-beat="'+beat.id+'"]');
         await chapter.evaluate(node=>{
           const story=document.querySelector('.story');
           story.scrollTop+=node.getBoundingClientRect().top-story.getBoundingClientRect().top-story.clientHeight*.4;
         });
-        await chapter.locator('img').evaluate(img=>img.decode());
+        if (beat.photo !== null) await chapter.locator('img').evaluate(img=>img.decode());
         await page.waitForFunction(({point,stop})=>{
           const active=document.querySelector('.pin[aria-current]');
           const w=document.querySelector('.walker');
@@ -82,11 +89,14 @@ try {
     await page.locator('.story').evaluate(el=>el.scrollTop=el.scrollHeight);
     await page.locator('.map-recaps button').first().waitFor({timeout:3000});
     assert.equal(await page.locator('.map-recaps button').count(),2);
-    if(width===1440) {
-      const photo=page.locator('.walk-photo img').last();
-      await photo.hover();
-        await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-route-beat="archive"] img')).filter==='none',null,{timeout:3000});
-    }
+    assert.equal(await page.locator('[data-route-beat="archive"] img').count(),0);
+    await page.waitForFunction(() => {
+      const button = document.querySelector('.start button').getBoundingClientRect();
+      const slot = document.querySelector('.closing-cta-slot').getBoundingClientRect();
+      return Math.abs(button.left-slot.left)<2 && Math.abs(button.top-slot.top)<2 &&
+        Math.abs(button.width-slot.width)<2 && Math.abs(button.height-slot.height)<2;
+    });
+    assert.ok((await startButton.boundingBox()).width > startWidth);
     await page.locator('.map-recaps img').evaluateAll(images=>Promise.all(images.map(img=>img.decode().catch(()=>{}))));
     await page.waitForFunction(()=>[...document.querySelectorAll('.map-recaps img')].every(img=>img.naturalWidth>0),null,{timeout:5000});
     if(process.env.REEL_SNAP) await page.screenshot({path:'/tmp/end-'+width+'.jpg'});

@@ -218,18 +218,13 @@ dt,
   margin-top: 14px;
   text-wrap: pretty;
 }
-.contact-strip {
-  display: flex;
-  gap: 4px;
-  height: min(17vh, 9.6vw);
-  overflow: hidden;
-}
-.contact-strip img {
-  min-width: 0;
-  width: 100%;
-  object-fit: cover;
-  filter: grayscale(1);
-  opacity: 0.86;
+.landing-event {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  color: #eee;
+  text-underline-offset: .22em;
 }
 .intro-end {
   height: 36px;
@@ -1034,9 +1029,6 @@ dt {
     margin-top: 10px;
     font-size: 15px;
   }
-  .contact-strip {
-    height: 11vh;
-  }
   .intro-end {
     display: none;
   }
@@ -1778,11 +1770,29 @@ dt {
 }
 .landing-about { margin-inline-start: auto; }
 .landing-lab { justify-self: end; margin-bottom: 10px; padding-inline: 10px; background: #171717d9; font-size: 13px; border-radius: 5px; }
-.route-heading { padding: 28px var(--pad) 0; }
-.route-heading h2 { font-size: clamp(27px, 3vw, 42px); margin: 0; font-weight: 500; }
-.route-heading p { color: #bbb; max-width: 39ch; margin-top: 10px; font-size: 13px; }
-.chapter-time { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-.chapter-time span { color: #acaaa5; border: 1px solid #ffffff3d; border-radius: 999px; padding: 4px 8px; }
+.route-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #ddd;
+  font-size: clamp(14px, 1.15vw, 18px);
+  font-weight: 500;
+}
+.route-heading svg { flex: none; }
+.chapter-time { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 14px; }
+.chapter-time span { color: #a4a4a4; font-size: .9em; letter-spacing: 0; }
+.chapter[data-route-beat='archive'] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: max(var(--bottom), 24px);
+}
+.closing-cta-slot {
+  margin-top: clamp(26px, 6dvh, 70px);
+  block-size: clamp(106px, 17dvh, 178px);
+  font-size: clamp(28px, 4vw, 58px);
+}
 .cartography .pin { background: var(--pin); z-index: 1; }
 .map-label {
   position: absolute;
@@ -1985,6 +1995,22 @@ dt {
   #root .start button {
     height: 54px !important;
   }
+}
+.landing .start {
+  z-index: 3;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+#root .landing .start button {
+  flex: none;
+  justify-content: center;
+}
+#root .landing .start[style*='--cta-width'] button {
+  inline-size: var(--cta-width) !important;
+}
+#root .landing .start[style*='--cta-height'] button {
+  height: var(--cta-height) !important;
+  font-size: var(--cta-size) !important;
 }
 
 /* The flight is composited outside the detail article and its dark backdrop. */

@@ -43,7 +43,7 @@ try {
   });
   await page.goto(base);
   const story = page.locator(".story");
-  assert.equal(await story.locator("[data-route-beat]").count(), 12);
+  assert.equal(await story.locator("[data-route-beat]").count(), 11);
   assert.equal(await page.locator(".map-label").count(), 9);
   const before = await page
     .locator(".track")

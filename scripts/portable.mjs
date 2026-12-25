@@ -40,11 +40,11 @@ await build({
         if (id.endsWith('/app/Landing.jsx')) {
           patches++;
           return source.replace(
-            "'assets/images/thumbnails/participants/' + id + '.jpg'",
-            "globalThis.reelAsset('assets/images/thumbnails/participants/' + id + '.jpg')",
+            '"assets/images/thumbnails/participants/" + id + ".jpg"',
+            'globalThis.reelAsset("assets/images/thumbnails/participants/" + id + ".jpg")',
           ).replace(
-            '"assets/images/workshop/" + id + ".jpg"',
-            'globalThis.reelAsset("assets/images/workshop/" + id + ".jpg")',
+            '"assets/images/workshop/" + filename',
+            'globalThis.reelAsset("assets/images/workshop/" + filename)',
           );
         }
       },
@@ -64,8 +64,9 @@ async function content(name) {
 let js = await content(files.find((n) => /^index-.*\.js$/.test(n)));
 const css = await content(files.find((n) => /^index-.*\.css$/.test(n)));
 const data = {};
-for (const file of await readdir('site/assets', { recursive: true })) {
-  if (/^(?:images|data)\/.*\.(jpg|json)$/.test(file))
+for (const entry of await readdir('site/assets', { recursive: true })) {
+  const file = entry.replaceAll('\\', '/');
+  if (/^(?:images|data)\/.*\.(jpg|webp|json)$/.test(file))
     data['assets/' + file] = (await readFile('site/assets/' + file)).toString(
       'base64',
     );
@@ -90,7 +91,7 @@ const urls=new Map();
 globalThis.reelAsset=(path,optional=false)=>{
  if(urls.has(path)) return urls.get(path);
  if(!embedded[path]){if(optional)return undefined;throw Error('Missing local asset '+path)}
- const type=path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webm')?'video/webm':'application/json';
+ const type=path.endsWith('.js')?'text/javascript':path.endsWith('.jpg')?'image/jpeg':path.endsWith('.webp')?'image/webp':path.endsWith('.webm')?'video/webm':'application/json';
  const bytes=Uint8Array.from(atob(embedded[path]),c=>c.charCodeAt(0));
  const url=URL.createObjectURL(new Blob([bytes],{type}));
  urls.set(path,url);delete embedded[path];return url
