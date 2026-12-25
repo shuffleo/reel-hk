@@ -125,6 +125,8 @@ try {
       await radio('Similarity');
       await canvasState('2d-scatter');
       await changeType('Video embeddings');
+      await canvasState('2d-scatter');
+      await radio('Globe');
       await canvasState('3d');
       await radio('Similarity');
       await canvasState('2d-scatter');
