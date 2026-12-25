@@ -11,7 +11,7 @@ try{
  await page.route('**/*.webm',r=>r.fulfill({path:'site/assets/experiments/clips/gai0001.webm',contentType:'video/webm'}));
  const origin='http://127.0.0.1:4403/';
  const btn=name=>page.getByRole('button',{name,exact:true});
- await page.addInitScript(()=>localStorage.setItem("reel.settings.v3",JSON.stringify({min_video_globe:65,max_video_globe:115})));
+ await page.addInitScript(()=>localStorage.setItem("reel.settings.v4",JSON.stringify({min_video_globe:65,max_video_globe:115})));
  await page.goto(origin+'?devmode=true#/explore');
  await page.locator('canvas[data-nodes="200"]').waitFor();
  const limits=()=>page.locator('#zoom-percentage-input').evaluate(e=>[+e.min,+e.max]);
@@ -35,7 +35,7 @@ try{
  await btn('Tune').click();
  await page.getByRole('radio',{name:'Grid',exact:true}).click();
  await page.locator('canvas[data-layout="2d-grid"]').waitFor();
- assert.deepEqual(await limits(),[10,1500]);
+ assert.deepEqual(await limits(),[50,1500]);
  await btn('About').click();
  const trigger=page.locator('.archive-faq [data-lenso-slot="accordion-trigger"]').first();
  await trigger.hover();

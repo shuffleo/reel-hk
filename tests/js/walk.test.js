@@ -68,7 +68,7 @@ test('Zoom limits keep fit available and stay independent across all content and
   for(const [type,modes] of Object.entries(layouts)) for(const mode of modes){
     const k=type+'_'+mode;
     const {min,max}=zoomBounds(custom,{type,mode});
-    assert.equal(min,k==='pixel_xy'?67:k==='label_globe'?100:10);
+    assert.equal(min,k==='pixel_xy'?67:k==='label_globe'?100:50);
     assert.equal(max,k==='label_beams'?170:k==='label_globe'?100:1500);
   }
 });

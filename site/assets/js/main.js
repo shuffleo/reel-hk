@@ -6174,10 +6174,13 @@ export function mountExplorer(shell = null) {
             uniforms.uLetterPoses.value[i].set(pose.x*.01,-pose.y*.01*emHeight,pose.rotation*Math.PI/180,pose.stretch);
         });
         uniforms.uWordTime.value = clock;
-        uniforms.uGoo.value = shell.goo && intensity ? Math.min(1, .43 + intensity*.72 + spring*.08) : 0;
+        const gooAmount = Number.isFinite(shell.gooAmount) ? shell.gooAmount : 1;
+        uniforms.uGoo.value = shell.goo && intensity && gooAmount
+            ? Math.min(1, (.43 + intensity*.72 + spring*.08) * gooAmount) : 0;
         uniforms.uSoftGoo.value = style.goo === 'Soft merge' ? 1 : .42;
-        uniforms.uInkStyle.value = shell.reduced ? 0 : ({echo:1, prism:2}[shell.motionStyle?.ink] ?? 0);
-        uniforms.uInkEnergy.value = shell.motionStyle?.energy ?? .5;
+        // Letter shaders stay on the detail page; stage labels keep a still silhouette.
+        uniforms.uInkStyle.value = 0;
+        uniforms.uInkEnergy.value = 0;
     }
 
     const tiltedCards = new Set();
@@ -6676,6 +6679,19 @@ export function mountExplorer(shell = null) {
                 },
                 getKnobs() { return {...settingsForView(), panStep: Number(panStepInput.value),
                     zoom: Number(zoomPercentageInput.value), crosshair: crosshairEnabled}; },
+                getViewKnobs() { return structuredClone(viewSettingsByKey); },
+                tuneView(representation, layout, name, value) {
+                    const settings = settingsForView(representation, layout);
+                    settings[name] = normalizeViewSetting(name, value);
+                    persistViewSettings();
+                    if (representation === viewState.representation && layout === viewState.layout) {
+                        syncActiveViewSettings();
+                        if (name.startsWith('similarity')) {
+                            if (highlightedMesh) applyLabelHoverState(highlightedMesh);
+                        } else transformView(viewState.layout, {animate: false, fitAnimate: false});
+                    }
+                    return settings[name];
+                },
                 tune(name, value) {
                     if (name === 'panStep') return void (panStepInput.value = String(value));
                     if (name === 'zoom') { setZoomPercentage(value); shell.onDirty(true); return; }
@@ -6723,10 +6739,11 @@ export function mountExplorer(shell = null) {
                     };
                 },
 
-                playback(orbit, muted, speed, tint, wiggle, goo, spread, labelColors, letterMotion) {
+                playback(orbit, muted, speed, tint, wiggle, goo, spread, labelColors, letterMotion, gooAmount = 1) {
                     shell.letterMotion = letterMotion;
                     shell.pileSpread = spread;
                     shell.goo = goo;
+                    shell.gooAmount = gooAmount;
                     shell.wiggle = wiggle;
                     shell.muted = muted;
                     if (hoverPreviewVideo) hoverPreviewVideo.muted = muted;

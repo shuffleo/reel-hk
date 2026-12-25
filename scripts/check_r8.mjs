@@ -19,6 +19,7 @@ try {
     if (message.type()==="error" && /WebGLProgram|shader/.test(message.text())) errors.push(message.text());
   });
   await page.addInitScript(() => {
+    localStorage.setItem("reel.settings.v4", JSON.stringify({ showBeams: true }));
     Object.defineProperty(window,"THREE",{configurable:true,set(three) {
       const Native = three.WebGLRenderer;
       three.WebGLRenderer = class extends Native {

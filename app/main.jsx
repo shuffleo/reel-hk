@@ -50,7 +50,7 @@ import {
   spring,
 } from "./ui";
 import { ToolbarIcons, iconDefaults, resolveIcons } from "./toolbar-icons";
-import { zoomBounds, zoomDefaults, select, layouts, engineMode, visible, route, link, publicationId } from "./state";
+import { zoomBounds, zoomDefaults, select, layouts, visibleModes, engineMode, visible, route, link, publicationId } from "./state";
 import Browse from "./Browse";
 import Landing from "./Landing";
 import About from "./About";
@@ -121,10 +121,12 @@ const defaults = {
   ...pileLookDefaults,
   motionCurve: "glide",
   retireSeconds: .42,
-  inkStyle: "goo",
-  inkEnergy: .48,
+  inkStyle: "prism",
+  inkEnergy: 1,
   labelColors: true,
   gooEnabled: true,
+  gooAmount: 1,
+  showBeams: false,
   fieldDetail: 36,
   fieldStyle: "etch",
   fieldDrift: 0.48,
@@ -132,15 +134,15 @@ const defaults = {
   opacity: 0.87,
   frost: 0.56,
   linkStyle: "slime",
-  linkWidth: 2.4,
+  linkWidth: 4,
   linkSpeed: 0.7,
-  linkOpacity: 0.48,
+  linkOpacity: 0.6,
   tint: 0.42,
   mapZoom: 1.55,
   mapEase: 0.44,
   routeWidth: 2.7,
-  pinStyle: "glow",
-  floaters: true,
+  pinStyle: "register",
+  floaters: false,
   floatSeconds: 7,
   orbitSpeed: 0.55,
   goo: "Wiggle",
@@ -156,6 +158,35 @@ function read(key, fallback) {
   } catch {
     return fallback;
   }
+}
+function readAppearance(defaults) {
+  const current = read("reel.settings.v4", null);
+  if (current && typeof current === "object") return { ...defaults, ...current };
+  const previous = {
+    ...read("reel.settings.v2", {}),
+    ...read("reel.settings.v3", {
+      blur: defaults.blur,
+      opacity: defaults.opacity,
+    }),
+  };
+  const next = {
+    ...defaults,
+    ...previous,
+    linkWidth: defaults.linkWidth,
+    linkOpacity: defaults.linkOpacity,
+    inkStyle: defaults.inkStyle,
+    inkEnergy: defaults.inkEnergy,
+    pinStyle: defaults.pinStyle,
+    floaters: defaults.floaters,
+    showBeams: defaults.showBeams,
+    gooAmount: Number.isFinite(previous.gooAmount)
+      ? previous.gooAmount
+      : defaults.gooAmount,
+  };
+  for (const key of Object.keys(zoomDefaults)) {
+    if (key.startsWith("min_")) next[key] = 50;
+  }
+  return next;
 }
 function useMedia(query) {
   const [matches, set] = useState(() => matchMedia(query).matches);
@@ -235,14 +266,11 @@ function App() {
         : [];
     }),
     [warning, warn] = useState(""),
-    [settings, setSettings] = useState(() => ({
-      ...defaults,
-      ...read("reel.settings.v3", {
-        ...read("reel.settings.v2", {}),
-        blur: defaults.blur,
-        opacity: defaults.opacity,
-      }),
-    }));
+    [settings, setSettings] = useState(() => readAppearance(defaults));
+  const modes = visibleModes(type, settings.showBeams);
+  useEffect(() => {
+    if (mode === "beams" && !settings.showBeams) patch({ mode: "globe" });
+  }, [mode, settings.showBeams, patch]);
   const icons = useMemo(() => resolveIcons(settings), [settings]);
   // Notes stays implemented; hide the toolbar entry until more notes exist (README todo).
   const panels = ["Filter","About"].map(key => [key,key,icons[key]]);
@@ -561,6 +589,7 @@ function App() {
         settings.pileSpread,
         settings.labelColors,
         letterMotion,
+        settings.gooAmount,
       );
     } catch (e) {
       onError(e);
@@ -591,6 +620,7 @@ function App() {
     settings.layoutSeconds,
     settings.pixelLimit,
     settings.gooEnabled,
+    settings.gooAmount,
     settings.pileSpread,
     settings.pileTheme,
     settings.folderColor,
@@ -677,7 +707,7 @@ function App() {
     }
   }
   useEffect(() => {
-    persist("reel.settings.v3", settings);
+    persist("reel.settings.v4", settings);
   }, [settings]);
   useLayoutEffect(() => {
     const root = document.documentElement.style;
@@ -693,7 +723,7 @@ function App() {
       views
       label={t("toolbar.viewMode")}
       value={mode}
-      options={layouts[type]}
+      options={modes}
       onChange={(mode) => patch({ mode })}
     />
   );
@@ -712,7 +742,7 @@ function App() {
             plain
             label={t("toolbar.viewMode")}
             side={mobile ? "up" : ""}
-            items={layouts[type].map((k) => [k, t("mode." + k), icons[k]])}
+            items={modes.map((k) => [k, t("mode." + k), icons[k]])}
             choice={mode}
             onChange={(mode) => patch({ mode })}
           >
@@ -935,7 +965,7 @@ function App() {
                   )}
                   {(!panel || (!mobile && panel === "Filter")) && (
                     <div className="edge bottom controls stage-controls"
-                      data-wide-picker={mobile && !compactModes && layouts[type].length > 3 || undefined}>
+                      data-wide-picker={mobile && !compactModes && modes.length > 3 || undefined}>
                       {orbitButton}
                       {dirty && !alternate && (
                         <Action

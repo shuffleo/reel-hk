@@ -120,8 +120,8 @@ try {
       await click('Close panel');
       await changeType('Labels');
       await canvasState('3d');
-      await radio('BEAMS');
-      await canvasState('video');
+      await radio('Similarity');
+      await canvasState('2d-scatter');
       await changeType('Video embeddings');
       await canvasState('3d');
       await radio('Similarity');

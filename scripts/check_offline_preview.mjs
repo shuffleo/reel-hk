@@ -14,6 +14,9 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    localStorage.setItem('reel.settings.v4', JSON.stringify({ showBeams: true }));
+  });
   await page.goto(url);
   await page.locator('.cartography .map').waitFor();
   assert.equal(await page.locator('[data-route-beat]').count(), 11);

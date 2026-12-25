@@ -110,10 +110,11 @@ function LiveWord({ word, code, settings, language }) {
     observe.observe(element);
     return () => observe.disconnect();
   }, []);
-  const gooBlur = Math.max(
-    1.4,
-    size * (settings.goo === "Soft merge" ? 0.071 : 0.046),
-  );
+  const gooStrength =
+    (settings.gooEnabled ? 1 : 0) *
+    (Number.isFinite(settings.gooAmount) ? settings.gooAmount : 1);
+  const gooBlur =
+    size * (settings.goo === "Soft merge" ? 0.071 : 0.046) * gooStrength;
   useLayoutEffect(() => {
     if (!active) return;
     const element = root.current;
@@ -166,7 +167,7 @@ function LiveWord({ word, code, settings, language }) {
       style={{ color, "--ink": active ? settings.inkEnergy : 0 }}
       data-ink={active ? settings.inkStyle : undefined}
     >
-      {settings.gooEnabled && active && (
+      {gooStrength > 0.01 && active && (
         <svg className="word-filter" width="0" height="0" aria-hidden="true">
           <filter
             id={id}
@@ -195,7 +196,7 @@ function LiveWord({ word, code, settings, language }) {
         className="glyphs"
         aria-hidden="true"
         style={
-          settings.gooEnabled && active
+          gooStrength > 0.01 && active
             ? { filter: "url(#" + id + ")" }
             : undefined
         }

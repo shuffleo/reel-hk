@@ -20,6 +20,7 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript(() => {
+    localStorage.setItem("reel.settings.v4", JSON.stringify({ showBeams: true }));
     Object.defineProperty(window, "THREE", {
       configurable: true,
       set(namespace) {

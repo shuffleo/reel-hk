@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { choices } from "./toolbar-icons";
-import { layouts, zoomBounds } from "./state";
+import { layouts, zoomBounds, engineMode, sizeKnobsFor } from "./state";
 import { Pane } from "tweakpane";
 import { VIEW_SETTING_RANGES } from "../site/assets/js/visualization-utils";
 import { useI18n } from "./i18n";
@@ -42,6 +42,7 @@ export default function Tuning({
     setIconHost(picker.element.lastElementChild);
     let refreshZoom;
     const limits = folder("zoomLimits");
+    add(limits, "showBeams");
     for (const [type, modes] of Object.entries(layouts)) {
       const group = limits.addFolder({ title: t("type."+type), expanded: type === view.type });
       for (const mode of modes) {
@@ -67,6 +68,7 @@ export default function Tuning({
 
     const labels = folder("labels");
     add(labels, "gooEnabled");
+    add(labels, "gooAmount", range(0, 1, 0.01));
     add(labels, "goo", {
       options: {
         [t("tune.wiggle")]: "Wiggle",
@@ -167,10 +169,41 @@ export default function Tuning({
           }
         });
 
+      const stored = engine.getViewKnobs?.() ?? {};
+      const sizes = pane.addFolder({ title: t("tune.sizeSpacing") });
+      for (const [type, modes] of Object.entries(layouts)) {
+        const group = sizes.addFolder({
+          title: t("type." + type),
+          expanded: type === view.type,
+        });
+        for (const mode of modes) {
+          const [representation, layoutName] = engineMode({ type, mode });
+          const key = representation + "/" + layoutName;
+          const viewKnobs = stored[key];
+          if (!viewKnobs) continue;
+          const viewFolder = group.addFolder({
+            title: t("mode." + mode),
+            expanded: type === view.type && mode === view.mode,
+          });
+          for (const name of sizeKnobsFor(type, mode)) {
+            if (!Number.isFinite(viewKnobs[name])) continue;
+            viewFolder
+              .addBinding(viewKnobs, name, {
+                label: t("tune." + name),
+                ...VIEW_SETTING_RANGES[name],
+              })
+              .on("change", ({ value }) =>
+                engine.tuneView(representation, layoutName, name, value),
+              );
+          }
+        }
+      }
       const layout = pane.addFolder({
         title: t("type." + view.type) + " · " + t("mode." + view.mode),
       });
+      const sized = new Set(sizeKnobsFor(view.type, view.mode));
       for (const [name, limits] of Object.entries(VIEW_SETTING_RANGES)) {
+        if (sized.has(name)) continue;
         if (Number.isFinite(knobs[name])) bind(layout, name, limits);
       }
     }
