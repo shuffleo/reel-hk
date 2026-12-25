@@ -1,0 +1,2 @@
+# The runtime manifest verifies the exact bytes of these JSON assets.
+site/assets/data/**/*.json text eol=lf
