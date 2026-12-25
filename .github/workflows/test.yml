@@ -76,6 +76,13 @@ jobs:
       - name: Exercise touch gestures and compact entry
         if: matrix.suite == 'scene'
         run: node scripts/check_touch.mjs
+      - name: Verify responsive grid geometry and thumbnail spacing
+        if: matrix.suite == 'scene'
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist &
+          trap 'kill "$!"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:4173/ -o /dev/null
+          node scripts/check_scene_geometry.mjs
       - name: Verify the chart, locale, notes and record transitions
         if: matrix.suite == 'release'
         run: npm run test:release-ui
