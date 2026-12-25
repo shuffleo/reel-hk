@@ -1003,12 +1003,15 @@ dt {
     --pad: 22px;
   }
   .cartography {
-    height: 43dvh;
+    height: calc(43dvh * (1 - var(--map-exit, 0)));
     flex: none;
     border: 0;
   }
   .story {
-    height: 57dvh;
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    overflow-anchor: none;
   }
   .opening {
     min-height: 57dvh;
@@ -2014,6 +2017,7 @@ dt {
   display: block;
   width: var(--cta-caption, max-content);
   white-space: nowrap;
+  line-height: 1.24;
 }
 .dataset-caption > span { display: block; width: max-content; }
 .dataset-caption > span:first-child { opacity: calc(1 - var(--cta-label, 0)); }
@@ -2021,7 +2025,7 @@ dt {
   position: absolute;
   inset: 0 auto auto 0;
   opacity: var(--cta-label, 0);
-  clip-path: inset(0 calc((1 - var(--cta-label, 0)) * 100%) 0 0);
+  clip-path: inset(-.2em calc((1 - var(--cta-label, 0)) * 100% - .1em) -.2em -.1em);
 }
 #root .landing .start .dataset-arrow {
   width: 1em;
@@ -2211,8 +2215,8 @@ dt {
 .snapshot img { display: block; transition: filter .2s ease; }
 .snapshot[data-preview='true'] img { filter: none; }
 .snapshot video { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; pointer-events: none; }
-.chapter .walk-photo { width: 100%; margin: 26px 0 0; }
-.chapter .walk-photo img { display: block; aspect-ratio: 3/2; width: 100%; height: auto; max-height: 45vh; object-fit: cover; border-radius: 6px; }
+.chapter .walk-photo { width: min(100%, 34rem, 67.5dvh); margin: 26px 0 0; }
+.chapter .walk-photo img { display: block; aspect-ratio: 3/2; width: 100%; height: auto; object-fit: contain; object-position: left center; border-radius: 6px; }
 .filters .cards button[data-filter-chip] {
   display: grid; grid-template-rows: 24px auto auto; justify-items: center; align-content: center;
   gap: 4px; min-width: 0; height: auto; min-height: 92px; line-height: 1.18; padding: 10px 6px;
@@ -2421,7 +2425,12 @@ dt {
   padding: 10px; background: #101010ec; border: 1px solid #ffffff24;
   border-radius: 16px; box-shadow: 0 12px 45px #0006;
 }
-.map-recaps .recap-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.landing-recaps .recap-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.closing-recaps { width: min(100%, 30rem); margin-top: 24px; }
+.chapter .closing-recaps .recap { display: block; margin: 0; }
+.closing-recaps .recap-frame img { width: 100%; filter: none; }
+.closing-recaps figcaption { font-size: .75rem; }
+.closing-recaps a { color: #eee; }
 .map-recaps figcaption { line-height: 1.35; font-size: clamp(11px,1.55cqw,14px); }
 .map-recaps a { color: #eee; text-decoration: none; }
 .map-recaps a svg { vertical-align: middle; margin-left: 3px; }

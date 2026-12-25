@@ -57,6 +57,7 @@ export default function Landing({
   switchLanguage,
   settings,
   reduced,
+  stacked,
   busy,
   progress = 0,
   videos,
@@ -169,6 +170,7 @@ export default function Landing({
       const startControl = root.current.querySelector(".start");
       const startButton = startControl.querySelector("button");
       const ctaSlot = read.querySelector(".closing-cta-slot");
+      const archive = ctaSlot.closest(".chapter");
       const caption = startButton.querySelector(".dataset-caption");
       const cta = { progress: 0 };
       const compactLabel = t("landing.dataset");
@@ -272,7 +274,7 @@ export default function Landing({
             if (gait) gait.dataset.gait = "still";
           }, 180);
         }
-        const nextRecaps = t >= recapFrom - 0.35;
+        const nextRecaps = !stacked && t >= recapFrom - 0.35;
         if (nextRecaps !== recapsOn) {
           recapsOn = nextRecaps;
           setShowRecaps(nextRecaps);
@@ -317,10 +319,12 @@ export default function Landing({
       });
       let offsets = [];
       let revealAt = 0;
+      let archiveTop = 0;
       let photoBands = [];
       function measure() {
         const top = read.getBoundingClientRect().top;
         revealAt = cue.getBoundingClientRect().bottom - top + read.scrollTop;
+        archiveTop = archive.getBoundingClientRect().top - top + read.scrollTop;
         photoBands = photos.map(photo => {
           const box = photo.getBoundingClientRect();
           return [photo, box.top + box.height * .5 - top + read.scrollTop];
@@ -362,6 +366,12 @@ export default function Landing({
       function move() {
         if (!offsets.length) measure();
         const y = read.scrollTop;
+        if (stacked) {
+          // Use the full landing height so collapsing the map cannot move its own scroll threshold.
+          const exit = smoothStep(archiveTop - landing.clientHeight * .28, archiveTop, y);
+          landing.style.setProperty("--map-exit", exit.toFixed(4));
+          layer.parentElement.inert = exit >= .9999;
+        }
         const reveal = y >= revealAt;
         startControl.inert = !reveal;
         startControl.dataset.visible = String(reveal);
@@ -415,6 +425,8 @@ export default function Landing({
         activeMarker?.removeAttribute("aria-current");
         resize.disconnect();
         layer.style.removeProperty("transform");
+        landing.style.removeProperty("--map-exit");
+        if (stacked) layer.parentElement.inert = false;
         floats.forEach(el => {
           el.style.removeProperty("transform");
           el.style.removeProperty("opacity");
@@ -437,6 +449,7 @@ export default function Landing({
     busy,
     language,
     reduced,
+    stacked,
   ]);
   return (
     <main className="landing" ref={root}>
@@ -488,7 +501,10 @@ export default function Landing({
                 <img src={workshop(photo)} alt={t("landing.workshopPhoto." + beat.id)}
                   loading="lazy" decoding="async" />
               </figure>}
-              {beat.id === "archive" && <div className="closing-cta-slot" aria-hidden="true" />}
+              {beat.id === "archive" && <>
+                {stacked && <div className="landing-recaps closing-recaps"><Recordings /></div>}
+                <div className="closing-cta-slot" aria-hidden="true" />
+              </>}
             </section>
           );
         })}
@@ -579,7 +595,7 @@ export default function Landing({
             {formatCoord(journey[0].geo[0], journey[0].geo[1])}
           </span>
         </div>
-        {showRecaps && <div className="map-recaps"><Recordings /></div>}
+        {!stacked && showRecaps && <div className="landing-recaps map-recaps"><Recordings /></div>}
       </div>
       <div className="start" data-visible="false" inert>
         <Tooltip.Root toggleable disabled={!busy} delay={180}>

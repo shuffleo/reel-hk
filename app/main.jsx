@@ -879,6 +879,7 @@ function App() {
                       }
                       settings={settings}
                       reduced={reduced}
+                      stacked={mobile}
                       busy={!db}
                       progress={loadProgress}
                       videos={db?.videos}

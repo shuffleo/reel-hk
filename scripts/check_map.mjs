@@ -8,6 +8,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 try {
   const sample = await readFile('site/assets/experiments/clips/gai0001.webm');
   for (const [width,height,reducedMotion] of [[1440,900,'reduce'],[1440,900,'no-preference'],[390,844,'no-preference'],[390,844,'reduce'],[800,1000,'no-preference']]) {
+    const stacked = width <= 720;
     const page = await browser.newPage({viewport:{width,height},reducedMotion,hasTouch:width===390});
     page.setDefaultTimeout(10000);
     await page.addInitScript(() => localStorage.setItem('reel.settings.v4', JSON.stringify({floaters:true})));
@@ -62,6 +63,9 @@ try {
     const padding = await page.locator('.opening').evaluate(el=>parseFloat(getComputedStyle(el).paddingRight));
     assert.ok(Math.abs(compact.x + compact.width - (story.x + story.width - padding)) < 2);
     const firstPhoto = page.locator('.walk-photo').first();
+    const photo = await firstPhoto.boundingBox();
+    assert.ok(photo.x > 0 && photo.x + photo.width < story.x + story.width, 'photo keeps a gutter');
+    assert.ok(photo.width <= 34 * 16 + 1, 'photo width is capped');
     await firstPhoto.evaluate(node=>{
       const story = node.closest('.story');
       const box = node.getBoundingClientRect();
@@ -105,14 +109,21 @@ try {
           visible:dot.x>frame.x && dot.y>frame.y && dot.right<frame.right && dot.bottom<frame.bottom,
         };
       });
-      assert.ok(state.visible && state.error<.1,JSON.stringify(state));
+      assert.equal(state.visible, !(stacked && fraction === 1), JSON.stringify(state));
+      assert.ok(state.error<.1,JSON.stringify(state));
       if(fraction===1 || fraction===0) assert.ok(Math.abs(state.fraction-fraction)<.01, JSON.stringify(state));
       else assert.ok(state.fraction>0 && state.fraction<1);
     }
     await page.locator('.story').evaluate(el=>el.scrollTop=el.scrollHeight);
-    await page.locator('.map-recaps button').first().waitFor({timeout:3000});
-    assert.equal(await page.locator('.map-recaps button').count(),2);
-    assert.equal(await page.locator('[data-route-beat="archive"] img').count(),0);
+    const recaps = page.locator(stacked ? '.closing-recaps' : '.map-recaps');
+    await recaps.locator('button').first().waitFor({timeout:3000});
+    assert.equal(await recaps.locator('button').count(),2);
+    assert.equal(await page.locator('[data-route-beat="archive"] .walk-photo').count(),0);
+    if (stacked) {
+      await page.waitForFunction(() => document.querySelector('.cartography').getBoundingClientRect().height < 1);
+      assert.ok(Math.abs((await page.locator('.story').boundingBox()).height - height) < 1);
+      assert.ok((await page.locator('[data-route-beat="archive"] h2').boundingBox()).y >= 0);
+    }
     await page.waitForFunction(() => {
       const button = document.querySelector('.start button').getBoundingClientRect();
       const slot = document.querySelector('.closing-cta-slot').getBoundingClientRect();
@@ -122,11 +133,17 @@ try {
     await page.getByRole('button',{name:'Explore Dataset',exact:true}).waitFor();
     assert.ok((await startButton.boundingBox()).width > compact.width);
     assert.ok((await startButton.locator('.dataset-arrow').boundingBox()).width > compactArrow.width);
-    await page.locator('.map-recaps img').evaluateAll(images=>Promise.all(images.map(img=>img.decode().catch(()=>{}))));
-    await page.waitForFunction(()=>[...document.querySelectorAll('.map-recaps img')].every(img=>img.naturalWidth>0),null,{timeout:5000});
+    assert.ok(await startButton.locator('.dataset-caption > span:nth-child(2)').evaluate(label => {
+      const box = label.getBoundingClientRect();
+      const button = label.closest('button').getBoundingClientRect();
+      const clip = getComputedStyle(label).clipPath;
+      return box.top > button.top && box.bottom < button.bottom &&
+        box.left > button.left && box.right < button.right && clip.startsWith('inset(-');
+    }), 'expanded label has room for descenders');
+    await recaps.locator('img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
     if(process.env.REEL_SNAP) await page.screenshot({path:'/tmp/end-'+width+'.jpg'});
-    await page.locator('.map-recaps button').first().click();
-    assert.match(await page.locator('.map-recaps iframe').getAttribute('src'),/youtube-nocookie.com\/embed/);
+    await recaps.locator('button').first().click();
+    assert.match(await recaps.locator('iframe').getAttribute('src'),/youtube-nocookie.com\/embed/);
     await page.close();
   }
 } finally {
