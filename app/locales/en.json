@@ -353,7 +353,7 @@
   "metric.localEdgeDensity": "The share of pixels that look like edges. Count pixels whose brightness differs sharply from the pixel above or to the left, then divide by the number checked.",
   "metric.localContrast": "How much brightness changes from one pixel to the next. Take the absolute brightness difference between neighbours horizontally and vertically, then average those differences.",
   "about.beta": "v.01 · Beta",
-  "about.betaBody": "This data project is still taking shape. We plan to explore more neighbourhoods across Hong Kong and bring the work into other artistic media. Researchers, artists and anyone in Hong Kong are welcome to contribute to the dataset or use the tool for their own projects.",
+  "about.betaBody": "This data project is still taking shape. Researchers, artists and anyone in Hong Kong are welcome to contribute to the dataset or use the tool for their own projects.",
   "about.contact": "Interested in collaborating? Contact Leo Lau.",
   "about.credits": "A Mixed Initiative X Kongcept project by Leo Lau, with contributions from the workshop participants.",
   "about.sourceCode": "GitHub repository",

@@ -101,6 +101,7 @@ try {
     );
     const button = (name) => page.getByRole("button", { name, exact: true });
     const radio = (name) => page.getByRole("radio", { name, exact: true });
+    await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
     await page.goto(root + "?devmode=true#/explore");
     await page.locator('canvas[data-nodes="200"]').waitFor();
     assert.equal(await button("Browse records").count(), 0);

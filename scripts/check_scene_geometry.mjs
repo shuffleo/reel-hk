@@ -116,6 +116,7 @@ async function checkSimilarityDensity(page, space) {
 
 try {
   const desktop = await observe({ width: 1366, height: 850 });
+  await desktop.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await desktop.goto(root);
   await desktop.locator('.story').evaluate(el => { el.scrollTop = el.scrollHeight; });
   await desktop.getByRole('button', { name: /^(Dataset|Explore Dataset|Start explore)$/i }).last().click();
@@ -152,6 +153,7 @@ try {
   await desktop.close();
 
   const mobile = await observe({ width: 390, height: 844 }, true);
+  await mobile.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await mobile.goto(new URL('#/explore', root).href);
   await mobile.locator('canvas[data-nodes="200"]').waitFor();
   await mobile.getByRole('radio', { name: 'Grid', exact: true }).click();

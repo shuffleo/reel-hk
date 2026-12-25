@@ -31,6 +31,7 @@ try {
       })
       : r.abort(),
   );
+  await p.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await p.goto('http://127.0.0.1:4314/');
   await p.locator('.cartography').waitFor();
   const tap = (name) => p.getByRole('button', { name, exact: true }).tap();

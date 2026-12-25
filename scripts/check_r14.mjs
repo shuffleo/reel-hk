@@ -16,6 +16,15 @@ try {
   const button = name => page.getByRole('button', {name, exact: true});
   await page.goto(root + '#/explore');
   await page.locator('canvas[data-nodes="200"]').waitFor();
+  assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant');
+  await button('關於').click();
+  const chineseAbout = page.locator('.archive-about');
+  await chineseAbout.getByRole('link', {name:'BEAM(S)', exact:true}).click();
+  await chineseAbout.getByText(/工作坊另外加上 S/).waitFor();
+  assert.equal(await chineseAbout.locator('.archive-reading li:not(:has(a))').count(), 0);
+  assert.equal(await chineseAbout.getByText('活動怎樣進行？').count(), 0);
+  await page.evaluate(() => localStorage.setItem('reel.language', JSON.stringify('en')));
+  await page.reload();
   assert.equal(await button('Tune').count(), 0);
   await button('Start orbit').click();
   assert.ok(await button('Pause orbit').locator('svg.lucide-pause').count());
@@ -45,7 +54,9 @@ try {
   assert.equal(await about.getByRole('link', {name:'Mean Images — Hito Steyerl'}).getAttribute('href'),
     'https://newleftreview.org/issues/ii140/articles/hito-steyerl-mean-images');
   assert.equal(await about.getByRole('button', {name:/Recraft AI|KLING AI/}).count(), 0);
-  await about.getByRole('button', {name:'What is BEAM(S)?'}).click();
+  assert.equal(await about.locator('.archive-reading li:not(:has(a))').count(), 0);
+  assert.equal(await about.getByRole('link', {name:'Have I Been Trained?'}).getAttribute('href'), 'https://haveibeentrained.com/');
+  await about.getByRole('link', {name:'BEAM(S)', exact:true}).click();
   await about.getByText(/Louis Yu’s book/).waitFor();
   await about.getByRole('button', {name:'What is Have I Been Trained?'}).click();
   await about.getByText(/doesn’t prove/).waitFor();

@@ -216,8 +216,8 @@ function holdBeamsRecord(root, kind, id) {
 function App() {
   const devMode = new URLSearchParams(window.location.search).get("devmode") === "true";
   const [language, setLanguage] = useState(() => {
-    const saved = read("reel.language", "en");
-    return Object.hasOwn(languages, saved) ? saved : "en";
+    const saved = read("reel.language", "zh-Hant");
+    return Object.hasOwn(languages, saved) ? saved : "zh-Hant";
   });
   const t = useMemo(() => translator(language), [language]);
   useEffect(() => {

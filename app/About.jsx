@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { ArrowUpRight, Play } from "lucide-react";
 import { Accordion } from "@lenso/ui";
 import briefing from "../site/assets/images/workshop/start.jpg?inline";
@@ -34,22 +34,20 @@ function Recap({ id, title }) {
   );
 }
 
-const resources = [
-  [
-    null,
-    null,
-    null,
-    null,
-    "https://shop.mplus.org.hk/en/hong-kong-visual-culture%3A-the-mplus-guide-%28english-edition%29/9780500024966.html",
-    "https://newleftreview.org/issues/ii140/articles/hito-steyerl-mean-images",
-  ],
-  [
-    null,
-    "https://experiments.withgoogle.com/visualizing-high-dimensional-space",
-    null,
-    null,
-  ],
-];
+const resources = {
+  hkCulture: "https://hkupress.hku.hk/Hong-Kong-Style-Cultural-Studies",
+  beam: "https://www.cultureisbeam.com/",
+  berger: "https://www.penguin.co.uk/books/56465/ways-of-seeing-by-berger-john/9780141035796",
+  baudrillard: "https://press.umich.edu/Books/S/Simulacra-and-Simulation",
+  mplus: "https://shop.mplus.org.hk/en/hong-kong-visual-culture%3A-the-mplus-guide-%28english-edition%29/9780500024966.html",
+  steyerl: "https://newleftreview.org/issues/ii140/articles/hito-steyerl-mean-images",
+  adler: "https://www.youtube.com/watch?v=zpAeygE4d1A",
+  google: "https://experiments.withgoogle.com/visualizing-high-dimensional-space",
+  depthFirst: "https://www.youtube.com/watch?v=1pgiu--4W3I",
+  salvaggio: "https://www.cyberneticforests.com/ai-images",
+};
+const classes = { 4: "ai-images-4-birds", 8: "ai-images-class-8", 13: "ai-images-13", 16: "ai-images-16" };
+const trained = "Have I Been Trained?";
 function External({ href, children }) {
   return (
     <a href={href} target="_blank" rel="noreferrer">
@@ -70,10 +68,19 @@ export function Recordings() {
 export default function About({ landing = false }) {
   const { language, t } = useI18n();
   const copy = archiveCopy[language] ?? archiveCopy.en;
+  const beamTrigger = useRef(null);
+  function showBeam(event) {
+    event.preventDefault();
+    const trigger = beamTrigger.current;
+    if (trigger.getAttribute("aria-expanded") !== "true") trigger.click();
+    trigger.focus({ preventScroll: true });
+    trigger.scrollIntoView({ block: "start" });
+  }
+  const [intro, activityEnd] = copy.activity[0].split("BEAM(S)");
+  const [archiveStart, archiveEnd] = copy.archive.split(trained);
   return (
     <div className="about archive-about">
       <header>
-        <p className="micro">20.07.2025 · <OrganiserLinks text="Mixed Initiative · Kongcept" /></p>
         <h2>
           {t("brand.name")}<span>{t("brand.region")}</span>
         </h2>
@@ -82,15 +89,9 @@ export default function About({ landing = false }) {
           <p>{t("about.betaBody")}</p>
           <p>{t("about.contact")} <a href="mailto:shuffleo@gmail.com">shuffleo@gmail.com</a></p>
         </aside>
-        <p>{copy.description}</p>
-      </header>
-      <section>
-        <h3>{copy.activityTitle}</h3>
-        {copy.activity.map((p) => (
-          <p key={p}>{p}</p>
-        ))}
+        <p>{copy.description} {intro}<a href="#about-beam-faq" onClick={showBeam}>BEAM(S)</a>{activityEnd}</p>
         <blockquote>{copy.question}</blockquote>
-      </section>
+      </header>
       <section>
         <h3>{copy.archiveTitle}</h3>
         <dl className="archive-counts">
@@ -101,12 +102,7 @@ export default function About({ landing = false }) {
             </div>
           ))}
         </dl>
-        <p>{copy.archive}</p>
-        <p>
-          <External href="https://lustrous-lebkuchen-48c12a.netlify.app/">
-            {copy.original}
-          </External>
-        </p>
+        <p>{archiveStart}<External href="https://haveibeentrained.com/">{trained}</External>{archiveEnd}</p>
       </section>
       <section>
         <h3>{copy.recapTitle}</h3>
@@ -119,7 +115,7 @@ export default function About({ landing = false }) {
           {copy.faq.map(([question, answer], index) => (
             <Accordion.Item key={question} value={String(index)}>
               <Accordion.Heading>
-                <Accordion.Trigger>{question}<Accordion.Indicator /></Accordion.Trigger>
+                <Accordion.Trigger ref={index === 0 ? beamTrigger : undefined} id={index === 0 ? "about-beam-faq" : undefined}>{question}<Accordion.Indicator /></Accordion.Trigger>
               </Accordion.Heading>
               <Accordion.Panel><Accordion.Body>{answer}</Accordion.Body></Accordion.Panel>
             </Accordion.Item>
@@ -129,14 +125,14 @@ export default function About({ landing = false }) {
       </section>
       <section className="archive-reading">
         <h3>{copy.readingTitle}</h3>
-        {copy.reading.map(([title, items], group) => <div key={title}>
+        {copy.reading.map(([title, items]) => <div key={title}>
           <h4>{title}</h4>
-          <ul>{items.map((item, i) => {
-            const href = group === 0 && i === (language === "zh-Hant" ? 0 : 1)
-              ? "https://www.cultureisbeam.com/"
-              : resources[group][i];
-            return <li key={item}>{href ? <External href={href}>{item}</External> : item}</li>;
-          })}</ul>
+          <ul>{items.map(([id, title]) => <li key={id}>
+            <External href={resources[id]}>{title}</External>
+            {id === "salvaggio" && <> · {Object.entries(classes).map(([number, slug]) =>
+              <React.Fragment key={number}> <External href={`https://www.cyberneticforests.com/${slug}`}>{number}</External></React.Fragment>
+            )}</>}
+          </li>)}</ul>
         </div>)}
       </section>
       {!landing && <footer><a href="#/">{t("about.return")}</a></footer>}

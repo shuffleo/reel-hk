@@ -16,6 +16,9 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(url + '?devmode=true');
   await page.locator('.cartography .map').waitFor();
+  assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant');
+  await page.evaluate(() => localStorage.setItem('reel.language', JSON.stringify('en')));
+  await page.reload();
   assert.equal(await page.locator('[data-route-beat]').count(), 11);
   assert.ok(await page.locator('.cartography .map').evaluate((img) => img.complete && img.naturalWidth > 0));
   await page.locator('.story').evaluate(el=>el.scrollTop=el.scrollHeight);

@@ -58,6 +58,7 @@ try {
 
   const button = (name) => page.getByRole("button", { name, exact: true });
   const radio = (name) => page.getByRole("radio", { name, exact: true });
+  await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await page.goto("http://127.0.0.1:4329/#/explore");
   await page.locator('canvas[data-nodes="200"]').waitFor();
   await radio("Grid").click();

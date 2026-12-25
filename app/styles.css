@@ -1933,7 +1933,7 @@ dt {
 .archive-about > * + * { margin-top: 0; }
 .archive-about > section { padding-top: 1.3rem; border-top: 1px solid #ffffff21; }
 .archive-about > header { padding: .45rem 0 .15rem; }
-.archive-about > header > p:last-child { font-size: 1rem; color: #e5e5e5; }
+.archive-about > header > p { font-size: 1rem; color: #e5e5e5; }
 .archive-about h2 { font-family: var(--display); font-size: clamp(2.35rem, 4vw, 3.35rem); line-height: 1; margin: .7rem 0 .9rem; }
 .archive-about h2 span { font: 500 .47em/1.25 var(--font); margin-top: .45rem; letter-spacing: -.015em; }
 .archive-about h3 { font-size: 1.19rem; line-height: 1.25; margin: 0 0 .9rem; letter-spacing: -.025em; }

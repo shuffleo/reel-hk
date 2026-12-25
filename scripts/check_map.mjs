@@ -14,6 +14,7 @@ try {
     await page.addInitScript(() => localStorage.setItem('reel.settings.v4', JSON.stringify({floaters:true})));
     await page.route('**/*.webm',route=>route.fulfill({body:sample,contentType:'video/webm'}));
     await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ body: '', contentType: 'text/html' }));
+    await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
     await page.goto('http://127.0.0.1:4395/');
     await page.locator('.pin').first().waitFor();
     await page.waitForTimeout(500);

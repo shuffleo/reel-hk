@@ -42,6 +42,7 @@ try {
       },
     });
   });
+  await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await page.goto(base);
   const story = page.locator(".story");
   assert.equal(await story.locator("[data-route-beat]").count(), 11);
@@ -156,6 +157,7 @@ try {
     hasTouch: true,
     isMobile: true,
   });
+  await mobile.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await mobile.goto(base);
   await mobile.getByRole("button", { name: "About", exact: true }).click();
   await mobile.getByRole("heading", { name: "Workshop recordings" }).waitFor();

@@ -76,6 +76,7 @@ try {
       });
     else await route.abort();
   });
+  await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await page.goto(origin + '?devmode=true#/explore');
   const canvas = page.locator('#canvas-container canvas');
   await canvas.waitFor();

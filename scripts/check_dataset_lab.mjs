@@ -16,6 +16,7 @@ try {
   });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await page.goto(origin + "/#/lab");
   const ram = page.getByRole("checkbox", { name: /^RAM/ });
   const dino = page.getByRole("checkbox", { name: /^Grounding DINO/ });

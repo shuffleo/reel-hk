@@ -105,6 +105,7 @@ try {
   const fixture = await readFile('site/assets/experiments/clips/gai0001.webm');
   await desktop.route('https://*.r2.dev/**', route =>
     route.fulfill({ body: fixture, contentType: 'video/webm', headers: { 'access-control-allow-origin': '*' } }));
+  await desktop.addInitScript(() => { if (!localStorage.getItem('reel.language')) localStorage.setItem('reel.language', JSON.stringify('en')); });
   await desktop.goto(home);
   await desktop.locator('canvas[data-nodes="200"]').waitFor();
   assert.equal(await desktop.locator('.brand').count(), 1, 'Wordmark uses one layer of font text');
