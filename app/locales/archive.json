@@ -35,15 +35,7 @@
     "faq": [
       [
         "What is BEAM(S)?",
-        "Belief and Value, Everyday Lifestyle, Arts and Creation, Memories, and the workshop’s additional category, Subjective Experience and Ideas."
-      ],
-      [
-        "What is Recraft AI?",
-        "A generative design platform. The project used it to generate still images from the workshop vocabulary."
-      ],
-      [
-        "What is KLING AI?",
-        "Kuaishou’s generative video tool. The project used it to turn AI still images into short moving clips."
+        "BEAM comes from Louis Yu’s book How Cities Become Culture: Belief and Value, Everyday Lifestyle, Arts and Creation, and Memories. For the workshop, we added S for Subjective Experience and Ideas, giving participants room to describe what they noticed or felt on the walk in their own terms."
       ],
       [
         "What is LAION-5B?",
@@ -51,7 +43,7 @@
       ],
       [
         "What is Have I Been Trained?",
-        "Spawning’s public search tool for investigating whether images appear in indexed training datasets."
+        "Spawning’s public search tool lets you look for images in indexed training datasets. In the workshop, we searched for 油麻地 and Yau Ma Tei to see which images LAION-5B associated with the neighbourhood. A match in the index doesn’t prove that a particular model trained on that image."
       ]
     ],
     "readingTitle": "Further reading and viewing",
@@ -64,7 +56,7 @@
           "Ways of Seeing — John Berger",
           "Simulacra and Simulation — Jean Baudrillard",
           "Hong Kong Visual Culture: The M+ Guide — Tina Pang",
-          "In Defense of the Poor Image — Hito Steyerl"
+          "Mean Images — Hito Steyerl"
         ]
       ],
       [
@@ -114,15 +106,7 @@
     "faq": [
       [
         "BEAM(S) 是甚麼？",
-        "B 信念與價值觀、E 日常生活風格、A 藝術與創造、M 記憶，以及工作坊加上的 S 主觀體驗概念。"
-      ],
-      [
-        "Recraft AI 是甚麼？",
-        "生成式設計平台。這個計劃用它把工作坊的詞語轉成靜態圖片。"
-      ],
-      [
-        "KLING AI 是甚麼？",
-        "快手推出的影片生成工具「可靈」。我們用它把 AI 圖片製成短片。"
+        "BEAM 源自茹國烈的《城市如何文化》，包括 B 信念與價值觀、E 日常生活風格、A 藝術與創造、M 記憶。工作坊另外加上 S，代表主觀體驗與想法，讓參加者用自己的方式描述沿途所見所感。"
       ],
       [
         "LAION-5B 是甚麼？",
@@ -130,7 +114,7 @@
       ],
       [
         "Have I Been Trained? 是甚麼？",
-        "Spawning 提供的公開搜尋工具，可查找圖像有沒有出現在已索引的訓練數據集裡。"
+        "這是 Spawning 的公開搜尋工具，可查找圖像有沒有出現在已索引的訓練數據集裡。工作坊搜尋了「油麻地」和「Yau Ma Tei」，看看 LAION-5B 將哪些圖像與這個社區聯繫起來。圖像出現在索引中，不代表某個模型一定曾用它來訓練。"
       ]
     ],
     "readingTitle": "延伸閱讀與觀看",
@@ -143,7 +127,7 @@
           "Ways of seeing — John Berger",
           "《仿物與擬像》— Jean Baudrillard",
           "《香港視覺文化：M+ 指南》— Tina Pang",
-          "Mean Images— Hito Steyerl"
+          "Mean Images — Hito Steyerl"
         ]
       ],
       [

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 
-const server = spawn('python3', ['-m','http.server','4404','-b','127.0.0.1','-d','dist-sites/client'], {stdio: 'ignore'});
+const server = spawn(process.env.PYTHON || 'python3', ['-m','http.server','4404','-b','127.0.0.1','-d',process.argv[2] || 'dist-sites/client'], {stdio: 'ignore'});
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
 const root = 'http://127.0.0.1:4404/';
 try {
@@ -37,11 +37,23 @@ try {
   assert.equal(await human.getAttribute('aria-pressed'), 'true');
   assert.notEqual(await human.evaluate(n => getComputedStyle(n).boxShadow), shadow);
   await button('Close panel').click();
+  await page.setViewportSize({width: 820, height: 1180});
   await button('About').click();
   const about = page.locator('.archive-about');
   await about.getByText('v.01 · Beta', {exact:true}).waitFor();
-  assert.equal(await about.getByRole('link', {name:'GitHub repository'}).getAttribute('href'), 'https://github.com/shuffleo/reel-hk');
+  assert.equal(await about.locator('a[href*="github.com"], a[href="#/lab"]').count(), 0);
+  assert.equal(await about.getByRole('link', {name:'Mean Images — Hito Steyerl'}).getAttribute('href'),
+    'https://newleftreview.org/issues/ii140/articles/hito-steyerl-mean-images');
+  assert.equal(await about.getByRole('button', {name:/Recraft AI|KLING AI/}).count(), 0);
+  await about.getByRole('button', {name:'What is BEAM(S)?'}).click();
+  await about.getByText(/Louis Yu’s book/).waitFor();
+  await about.getByRole('button', {name:'What is Have I Been Trained?'}).click();
+  await about.getByText(/doesn’t prove/).waitFor();
+  const prose = await about.locator('header > p').last().boundingBox();
+  const video = await about.locator('.recap-frame').first().boundingBox();
+  assert.ok(prose.width > 450 && video.width <= 352);
   assert.equal(await about.getByRole('link', {name:'shuffleo@gmail.com'}).getAttribute('href'), 'mailto:shuffleo@gmail.com');
+  await page.setViewportSize({width: 1440, height: 900});
   await page.goto(root + '?devmode=true#/video/record--gai0078');
   await button('Tune').waitFor();
   await page.locator('.label-sentence').getByText('The quintessential Yau Ma Tei', {exact:true}).waitFor();

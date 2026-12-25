@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowUpRight, FlaskConical, GitFork, Play } from "lucide-react";
+import { ArrowUpRight, Play } from "lucide-react";
 import { Accordion } from "@lenso/ui";
 import briefing from "../site/assets/images/workshop/start.jpg?inline";
 import discussion from "../site/assets/images/workshop/return.jpg?inline";
@@ -36,11 +36,12 @@ function Recap({ id, title }) {
 
 const resources = [
   [
-    "https://www.cultureisbeam.com/",
+    null,
+    null,
     null,
     null,
     "https://shop.mplus.org.hk/en/hong-kong-visual-culture%3A-the-mplus-guide-%28english-edition%29/9780500024966.html",
-    "https://www.e-flux.com/journal/10/61362/in-defense-of-the-poor-image/",
+    "https://newleftreview.org/issues/ii140/articles/hito-steyerl-mean-images",
   ],
   [
     null,
@@ -130,23 +131,16 @@ export default function About({ landing = false }) {
         <h3>{copy.readingTitle}</h3>
         {copy.reading.map(([title, items], group) => <div key={title}>
           <h4>{title}</h4>
-          <ul>{items.map((item, i) => <li key={item}>
-            {resources[group][i] ? <External href={resources[group][i]}>{item}</External> : item}
-          </li>)}</ul>
+          <ul>{items.map((item, i) => {
+            const href = group === 0 && i === (language === "zh-Hant" ? 0 : 1)
+              ? "https://www.cultureisbeam.com/"
+              : resources[group][i];
+            return <li key={item}>{href ? <External href={href}>{item}</External> : item}</li>;
+          })}</ul>
         </div>)}
       </section>
-      <footer>
-        <a className="archive-lab-link" href="#/lab">
-          <FlaskConical size={16} />
-          {t("lab.title")}
-          <ArrowUpRight size={14} />
-        </a>
-        {!landing && <a href="#/">{t("about.return")}</a>}
-      </footer>
+      {!landing && <footer><a href="#/">{t("about.return")}</a></footer>}
       <div className="about-credits">
-        <a href="https://github.com/shuffleo/reel-hk" target="_blank" rel="noreferrer" aria-label={t("about.sourceCode")} title={t("about.sourceCode")}>
-          <GitFork size={19} aria-hidden="true" />
-        </a>
         <small><OrganiserLinks text={t("about.credits")} /></small>
       </div>
     </div>
