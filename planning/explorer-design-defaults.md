@@ -9,9 +9,8 @@ plus the camera/nav constants documented below in `site/assets/js/main.js`.
 value in that conversation.** Update this file and the matching unit tests in
 the same change.
 
-Storage key: `ui.viewSettings.v3` (bumped from `v2` so BEAMS Keyword/Video
-polish defaults apply once for returning browsers). Do not write `v2` again;
-returning browsers would keep the old BEAMS sizes.
+Storage key: `ui.viewSettings.v4`. Migration from `v3` replaces values equal
+to the previous size defaults while retaining custom values and other settings.
 
 ## Allowlist provenance (2026-08-13)
 
@@ -69,17 +68,15 @@ Hero and related fractions apply to the CSS band from `#view-controls` bottom to
 `analysis` is a layout of `video-pixel` only. It stores a complete
 `viewSettingsFor` object so the key stays uniform; those sliders are hidden
 and the WebGL canvas is not shown. `xy-axis` is also a layout of
-`video-pixel` only: thumbs default to `thumbnailScale` `0.2` (20% of the
-unit mesh), `scatterScale` `20`, and plots chosen `IP_*` features; packing
+`video-pixel` only: thumbs default to `thumbnailScale` `0.35` (35% of the
+unit mesh), `scatterScale` `0.5`, and plots chosen `IP_*` features; packing
 and the in-canvas axis overlay are layout behavior, not new slider keys.
-Axis pair is stored in `ui.pixelXyAxes`, not `ui.viewSettings.v3`.
-UI Kit experiment choice is stored in `ui.uiKitExperiment` (also not
-`ui.viewSettings.v3`; that key is **not** bumped). The experiment bar lives
+Axis pair is stored in `ui.pixelXyAxes`, separate from view settings.
+UI Kit experiment choice is stored in `ui.uiKitExperiment`. The experiment bar lives
 inside `#view-controls` under an **Experiment** label so it sits with the
 Space radios instead of a separate overlay.
 Focus HUD picture scopes (Waveform / RGB Parade / Vectorscope / Histogram)
-persist in `ui.videoScope` (default `waveform`); that key is also **not**
-`ui.viewSettings.v3`. Scopes sample the already-playing focus preview only.
+persist in `ui.videoScope` (default `waveform`). Scopes sample the already-playing focus preview only.
 
 ## XY Axis 20% thumbs (2026-09-01)
 
@@ -93,17 +90,20 @@ Changed in this iteration only (user-given values):
 ## Per-space / per-layout matrix
 
 Unused slider fields are still stored per layout so `viewSettingsFor` stays a
-complete object. Video layout numbers are locked from the polish-controls pass.
+complete object. In the explorer, `gridColumns` caps the automatic count for
+Video Embeddings, Color Data, and Labels grids. The layout uses the viewport
+aspect ratio, available width, and native tile dimensions to find the count,
+typically at least 3 when there are enough items, without stretching tiles.
 
 | Space | Layout | thumbnailScale | labelSize | gridGap | gridColumns | scatterScale | beamsInter | beamsWithin | beamsTitle | simThresh | simDim |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| video | 3d | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
-| video | 2d-grid | 0.7 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
-| video | 2d-scatter | 0.85 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
-| video-pixel | 3d | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
-| video-pixel | 2d-grid | 1 | 56 | 4 | 20 | 45 | 12 | 2 | — | 0.85 | 0.65 |
-| video-pixel | 2d-scatter | 0.5 | 56 | 4 | 15 | 20 | 12 | 2 | — | 0.85 | 0.65 |
-| video-pixel | xy-axis | 0.2 | 56 | 4 | 15 | 20 | 12 | 2 | — | 0.85 | 0.65 |
+| video | 3d | 0.7 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
+| video | 2d-grid | 0.7 | 56 | 10 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
+| video | 2d-scatter | 0.7 | 56 | 4 | 15 | 60 | 12 | 2 | — | 0.80 | 0.65 |
+| video-pixel | 3d | 0.7 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
+| video-pixel | 2d-grid | 0.7 | 56 | 10 | 20 | 45 | 12 | 2 | — | 0.85 | 0.65 |
+| video-pixel | 2d-scatter | 0.7 | 56 | 4 | 15 | 60 | 12 | 2 | — | 0.85 | 0.65 |
+| video-pixel | xy-axis | 0.35 | 56 | 4 | 15 | 0.5 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | analysis | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
 | ui-kit | empty | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
 | label | 3d | 1 | 24 | 4 | 10 | 45 | 12 | 2 | — | 0.61 | 0.65 |

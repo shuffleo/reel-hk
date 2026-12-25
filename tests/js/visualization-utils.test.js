@@ -30,6 +30,8 @@ import {
     clampFocusRelatedHeaderTop,
   unitScaleForImageAspect,
   gridCellAssignments,
+  responsiveGridColumns,
+  migrateViewSizeDefaults,
   getControlPolicy,
   isLayoutCompatibleWithRepresentation,
   defaultLayoutForRepresentation,
@@ -187,6 +189,30 @@ test('space contract maps representations to layouts, coordinates, and edges', (
   assert.deepEqual(layoutNodes([], 'empty', { representation: 'ui-kit' }), []);
 });
 
+test('grids follow viewport aspect and width within the configured column cap', () => {
+  const cards = new Map(Array.from({ length: 200 }, (_, i) => [i, { width: 22, height: 39 }]));
+  const labels = new Map(Array.from({ length: 80 }, (_, i) => [i, { width: 90, height: 32 }]));
+  for (const [sizes, gap, cap] of [[cards, 10, 15], [cards, 10, 20], [labels, 4, 10]]) {
+    const desktop = responsiveGridColumns(1440, 900, sizes, gap, cap);
+    const mobile = responsiveGridColumns(390, 844, sizes, gap, cap);
+    assert.ok(desktop > mobile && desktop <= cap);
+    assert.ok(mobile >= 3 && mobile <= 7);
+  }
+  assert.equal(responsiveGridColumns(1440, 900, cards, 10, 4), 4);
+  assert.equal(responsiveGridColumns(1440, 900, new Map([[0, cards.get(0)]]), 10, 15), 1);
+});
+
+test('v3 migration updates old defaults without losing custom view settings', () => {
+  const stored = {
+    'video/2d-grid': { thumbnailScale: 0.9, gridGap: 4, gridColumns: 12 },
+    'video-pixel/xy-axis': { thumbnailScale: 0.2, scatterScale: 5 },
+  };
+  const migrated = migrateViewSizeDefaults(stored);
+  assert.deepEqual(migrated['video/2d-grid'], { thumbnailScale: 0.9, gridColumns: 12 });
+  assert.deepEqual(migrated['video-pixel/xy-axis'], { scatterScale: 5 });
+  assert.equal(stored['video/2d-grid'].gridGap, 4);
+});
+
 test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.equal(VIEW_SETTING_RANGES.thumbnailScale.min, 0.2);
   assert.equal(VIEW_SETTING_RANGES.thumbnailScale.max, 2.5);
@@ -195,16 +221,18 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.equal(VIEW_SETTING_RANGES.scatterScale.max, 60);
   assert.equal(VIEW_SETTING_RANGES.beamsTitleSize.min, 12);
   assert.equal(VIEW_SETTING_RANGES.beamsTitleSize.max, 64);
-  assert.equal(VIEW_SETTING_DEFAULTS.video['3d'].thumbnailScale, 1);
+  assert.equal(VIEW_SETTING_DEFAULTS.video['3d'].thumbnailScale, 0.7);
   assert.equal(VIEW_SETTING_DEFAULTS.video['2d-grid'].thumbnailScale, 0.7);
-  assert.equal(VIEW_SETTING_DEFAULTS.video['2d-scatter'].thumbnailScale, 0.85);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['3d'].thumbnailScale, 1);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].thumbnailScale, 1);
+  assert.equal(VIEW_SETTING_DEFAULTS.video['2d-scatter'].thumbnailScale, 0.7);
+  assert.equal(VIEW_SETTING_DEFAULTS.video['2d-scatter'].scatterScale, 60);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['3d'].thumbnailScale, 0.7);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].thumbnailScale, 0.7);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].gridGap, 10);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].gridColumns, 20);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale, 0.5);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].scatterScale, 20);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.2);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 20);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale, 0.7);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].scatterScale, 60);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.35);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 0.5);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel'].analysis.thumbnailScale, 1);
   assert.equal(viewSettingsKey('video-pixel', 'analysis'), 'video-pixel/analysis');
   assert.equal(VIEW_SETTING_DEFAULTS.label['3d'].labelSize, 24);
@@ -229,7 +257,7 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.equal(viewSettingsKey('beams', 'keyword'), 'beams/keyword');
   assert.deepEqual(viewSettingsFor('video', '2d-grid'), {
     thumbnailScale: 0.7,
-    gridGap: 4,
+    gridGap: 10,
     gridColumns: 15,
     scatterScale: 45,
     beamsInterGridGap: 12,

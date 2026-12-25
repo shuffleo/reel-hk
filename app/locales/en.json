@@ -158,7 +158,7 @@
   "tune.thumbnailScale": "Thumbnail size",
   "tune.labelSize": "Label size",
   "tune.gridGap": "Grid gap",
-  "tune.gridColumns": "Grid columns",
+  "tune.gridColumns": "Max grid columns",
   "tune.scatterScale": "Scatter scale",
   "tune.beamsInterGridGap": "BEAMS group gap",
   "tune.beamsWithinGridGap": "Pile spacing",

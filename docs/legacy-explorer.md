@@ -25,7 +25,7 @@ The Lenso shell in `app/` mounts the same Three scene, camera, data validators a
 - Video Embedding, Pixel Information, Text Embedding, BEAMS, and UI Kit spaces
 - 3D, 2D Grid, and 2D Scatter layouts for embedding spaces
 - Pixel Information also has **XY Axis** (scatter of chosen ImagePlot `IP_*`
-  features; defaults X=`IP_SatMed`, Y=`IP_PctVer`; thumbs are 20% of unit mesh
+  features; defaults X=`IP_SatMed`, Y=`IP_PctVer`; thumbs are 35% of unit mesh
   size, packed so AABB overlap is at most 40%, with in-canvas axis lines and
   animated dropdown changes) and **Analysis**: a 12-card
   Observable Plot grid
@@ -46,7 +46,7 @@ The Lenso shell in `app/` mounts the same Three scene, camera, data validators a
 - Numeric zoom up to 1500% (`minDistance = fitDistance / 15`) and screen-space pan steppers synchronized with Fit
 - View pose: readonly copy chip (hover “Copy to clipboard”; click copies; “Copied” then dismisses)
 - Same-space neighborhood links with configurable threshold and dimming
-- Per-space/layout visual settings persisted under `ui.viewSettings.v3`
+- Per-space/layout visual settings persisted under `ui.viewSettings.v4`
 - Explore sidebar Filter and Design accordions with a sticky header
 - Welcome stills-gate: the **0%** bar is visible before any download; buttons stay hidden until JSON + thumbnails + 8×8 placeholders load, then Free explore / Guided tour / UI Kit; WebMs prefetch in the background via a `fetch` pool (one hover `<video>`)
 - Hover HUD stable IDs for guided-tour anchoring
@@ -155,7 +155,7 @@ in after the labels settle (the same fade runs on Video layout). Hovering a
 Keyword label does **not** dim neighbors. Video layout stacks matching thumbs
 under each keyword; hovering a keyword there dims videos outside that cell.
 The Design sidebar controls title size, inter-grid gap, and within-grid gap
-(`ui.viewSettings.v3` defaults: Keyword label 40 / title 34 / inter 16 /
+(defaults: Keyword label 40 / title 34 / inter 16 /
 within 4; Video thumb 0.5× / label 24 / title 32 / inter 24 / within 2).
 Switching to Video Embedding or Text while BEAMS is active falls back to that
 space’s default layout.
@@ -193,7 +193,7 @@ Do not “fix” these as bugs:
   [interactions](https://observablehq.com/plot/features/interactions)). Do not
   mix CLIP/BGE edges into Pixel Analysis; do not copy ImagePlot UI; do not add
   Vega-Lite / Chart.js / ECharts without a new decision.
-- View settings key is `ui.viewSettings.v3`; do not silently reuse `v2`.
+- View settings key is `ui.viewSettings.v4`, with migration from `v3`; do not silently reuse `v2`.
 - Blur-up regenerate: thumbs change → `npm run build:placeholders` → manifest
   hashes → `validate:committed`. Means can stay ImagePlot RGB if thumbs are
   the same files.

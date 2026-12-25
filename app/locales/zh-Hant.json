@@ -158,7 +158,7 @@
   "tune.thumbnailScale": "縮圖大小",
   "tune.labelSize": "標籤大小",
   "tune.gridGap": "方格間距",
-  "tune.gridColumns": "方格欄數",
+  "tune.gridColumns": "最多方格欄數",
   "tune.scatterScale": "散佈圖比例",
   "tune.beamsInterGridGap": "BEAMS 組別間距",
   "tune.beamsWithinGridGap": "疊卡間距",

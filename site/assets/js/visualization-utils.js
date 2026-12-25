@@ -93,7 +93,7 @@ export function canvasPixelRatio(devicePixelRatio = 1, focusHeadroom = 2) {
 export const VIEW_SETTING_DEFAULTS = Object.freeze({
   video: Object.freeze({
     '3d': Object.freeze({
-      thumbnailScale: 1,
+      thumbnailScale: 0.7,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,
@@ -106,7 +106,7 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
     '2d-grid': Object.freeze({
       thumbnailScale: 0.7,
       labelSize: 56,
-      gridGap: 4,
+      gridGap: 10,
       gridColumns: 15,
       scatterScale: 45,
       beamsInterGridGap: 12,
@@ -115,11 +115,11 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
     '2d-scatter': Object.freeze({
-      thumbnailScale: 0.85,
+      thumbnailScale: 0.7,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,
-      scatterScale: 45,
+      scatterScale: 60,
       beamsInterGridGap: 12,
       beamsWithinGridGap: 2,
       similarityThreshold: 0.8,
@@ -128,7 +128,7 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
   }),
   'video-pixel': Object.freeze({
     '3d': Object.freeze({
-      thumbnailScale: 1,
+      thumbnailScale: 0.7,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,
@@ -139,9 +139,9 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
     '2d-grid': Object.freeze({
-      thumbnailScale: 1,
+      thumbnailScale: 0.7,
       labelSize: 56,
-      gridGap: 4,
+      gridGap: 10,
       gridColumns: 20,
       scatterScale: 45,
       beamsInterGridGap: 12,
@@ -150,22 +150,22 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
     '2d-scatter': Object.freeze({
-      thumbnailScale: 0.5,
+      thumbnailScale: 0.7,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,
-      scatterScale: 20,
+      scatterScale: 60,
       beamsInterGridGap: 12,
       beamsWithinGridGap: 2,
       similarityThreshold: 0.85,
       similarityDim: 0.65,
     }),
     'xy-axis': Object.freeze({
-      thumbnailScale: 0.2,
+      thumbnailScale: 0.35,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,
-      scatterScale: 20,
+      scatterScale: 0.5,
       beamsInterGridGap: 12,
       beamsWithinGridGap: 2,
       similarityThreshold: 0.85,
@@ -475,6 +475,44 @@ export function migrateStoredViewSettings(stored = {}) {
     delete next['label/beams'];
   }
   return next;
+}
+
+const previousSizeDefaults = {
+  'video/3d': { thumbnailScale: 1 },
+  'video/2d-grid': { gridGap: 4 },
+  'video/2d-scatter': { thumbnailScale: 0.85, scatterScale: 45 },
+  'video-pixel/3d': { thumbnailScale: 1 },
+  'video-pixel/2d-grid': { thumbnailScale: 1, gridGap: 4 },
+  'video-pixel/2d-scatter': { thumbnailScale: 0.5, scatterScale: 20 },
+  'video-pixel/xy-axis': { thumbnailScale: 0.2, scatterScale: 20 },
+};
+
+export function migrateViewSizeDefaults(stored) {
+  const next = migrateStoredViewSettings(stored);
+  for (const [view, defaults] of Object.entries(previousSizeDefaults)) {
+    if (!next[view] || typeof next[view] !== 'object') continue;
+    const settings = { ...next[view] };
+    for (const [name, oldValue] of Object.entries(defaults)) {
+      if (settings[name] === oldValue) delete settings[name];
+    }
+    next[view] = settings;
+  }
+  return next;
+}
+
+export function responsiveGridColumns(width, height, itemSizes, gap, maxColumns) {
+  const count = itemSizes.size;
+  if (!count) return 1;
+  let totalWidth = 0;
+  let totalHeight = 0;
+  for (const size of itemSizes.values()) {
+    totalWidth += size.width;
+    totalHeight += size.height;
+  }
+  const cellAspect = (totalWidth / count + gap) / (totalHeight / count + gap);
+  const target = Math.round(Math.sqrt(count * (width / Math.max(1, height)) / cellAspect));
+  const screenCap = Math.max(3, Math.floor(width / 52));
+  return Math.min(count, maxColumns, screenCap, Math.max(3, target));
 }
 
 export function createViewState(options = {}) {

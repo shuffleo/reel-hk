@@ -132,6 +132,8 @@ import {
     layoutFocusColumn,
     layoutNodes,
     migrateStoredViewSettings,
+    migrateViewSizeDefaults,
+    responsiveGridColumns,
     panDeltaForDirection,
     planViewTransition,
     representationUsesLabelNodes,
@@ -216,8 +218,9 @@ export function mountExplorer(shell = null) {
     let cameraPositionTween = null;
     let targetTween = null;
     // Per-view sliders. v3 after BEAMS polish — see planning/explorer-design-defaults.md
-    const VIEW_SETTINGS_STORAGE_KEY = 'ui.viewSettings.v3';
+    const VIEW_SETTINGS_STORAGE_KEY = 'ui.viewSettings.v4';
     let viewSettingsByKey = {};
+    let activeGridColumns;
     const navigationSettings = {
         fitDistance: null,
         zoomStep: 10,
@@ -490,9 +493,10 @@ export function mountExplorer(shell = null) {
         const storage = getBrowserStorage();
         let stored = {};
         try {
-            stored = migrateStoredViewSettings(
-                JSON.parse(storage?.getItem(VIEW_SETTINGS_STORAGE_KEY) ?? '{}'),
-            );
+            const current = storage?.getItem(VIEW_SETTINGS_STORAGE_KEY);
+            stored = current == null
+                ? migrateViewSizeDefaults(JSON.parse(storage?.getItem('ui.viewSettings.v3') ?? '{}'))
+                : migrateStoredViewSettings(JSON.parse(current));
         } catch {
             stored = {};
         }
@@ -4041,12 +4045,14 @@ export function mountExplorer(shell = null) {
         }
     }
 
-    function createXyOverlayTexture(text, { fontSize = 18, muted = false } = {}) {
+    const xyAxisFontSize = 13;
+
+    function createXyOverlayTexture(text, { fontSize, muted }) {
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
         const padding = 6;
         const ratio = sceneCanvasPixelRatio();
-        const font = `${muted ? '600' : '700'} ${fontSize}px ui-monospace, SFMono-Regular, Menlo, sans-serif`;
+        const font = `400 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, sans-serif`;
         context.font = font;
         const width = Math.ceil(context.measureText(text).width) + padding * 2;
         const height = fontSize + padding * 2;
@@ -4079,7 +4085,8 @@ export function mountExplorer(shell = null) {
         xyAxisOverlayItems.push(line);
     }
 
-    function addXyOverlaySprite(label, position, { fontSize = 16, muted = false, dx = 0, dy = 0 } = {}) {
+    function addXyOverlaySprite(label, position, { muted = false, dx = 0, dy = 0 } = {}) {
+        const fontSize = xyAxisFontSize;
         const texture = createXyOverlayTexture(label, { fontSize, muted });
         const material = new THREE.SpriteMaterial({
             map: texture,
@@ -4114,7 +4121,8 @@ export function mountExplorer(shell = null) {
             const xTicks = rankedFeatureTicks(nodes, axes.x);
             const yTicks = rankedFeatureTicks(nodes, axes.y);
             const metric = new Intl.NumberFormat(shell.language, {
-                maximumSignificantDigits: innerWidth <= 720 ? 4 : 6,
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
             });
             const caption = value => value === null ? '—' : metric.format(value);
             for (let i = 0; i <= 4; i += 1) {
@@ -4124,14 +4132,14 @@ export function mountExplorer(shell = null) {
                 addXyOverlayLine({ x: left, y }, { x: right, y }, i === 0 ? .64 : .19);
                 const endpoint = i === 0 || i === 4;
                 const xLabel = addXyOverlaySprite(caption(xTicks[i]), { x, y: bottom },
-                    { fontSize: 15, muted: !endpoint, dy: -20 });
+                    { muted: !endpoint, dy: -20 });
                 const yLabel = addXyOverlaySprite(caption(yTicks[i]), { x: left, y },
-                    { fontSize: 15, muted: !endpoint, dx: -5 });
+                    { muted: !endpoint, dx: -5 });
                 xLabel.center.x = .5;
                 yLabel.center.x = 1;
             }
-            addXyOverlaySprite(shell.xyLabels?.x || 'X', {x:0,y:bottom}, {fontSize:20,dx:0,dy:-43});
-            const yTitle=addXyOverlaySprite(shell.xyLabels?.y || 'Y', {x:left,y:top}, {fontSize:20,dx:0,dy:22});
+            addXyOverlaySprite(shell.xyLabels?.x || 'X', {x:0,y:bottom}, {dy:-43});
+            const yTitle=addXyOverlaySprite(shell.xyLabels?.y || 'Y', {x:left,y:top}, {dy:22});
             yTitle.center.x=0;
             return [
                 {x:left,y:top,z:0,halfWidth:Math.max(halfWidth * 2, 45),halfHeight:42},
@@ -4151,18 +4159,16 @@ export function mountExplorer(shell = null) {
         addXyOverlayLine(overlay.yLine.start, overlay.yLine.end);
         overlay.xTicks.forEach((tick) => {
             addXyOverlayLine(tick.start, tick.end);
-            addXyOverlaySprite(tick.label, tick.position, { fontSize: 14 });
+            addXyOverlaySprite(tick.label, tick.position);
         });
         overlay.yTicks.forEach((tick) => {
             addXyOverlayLine(tick.start, tick.end);
-            addXyOverlaySprite(tick.label, tick.position, { fontSize: 14 });
+            addXyOverlaySprite(tick.label, tick.position);
         });
         addXyOverlaySprite(overlay.xCaption.label, overlay.xCaption.position, {
-            fontSize: 16,
             muted: true,
         });
         addXyOverlaySprite(overlay.yCaption.label, overlay.yCaption.position, {
-            fontSize: 16,
             muted: true,
         });
         return overlay.fitItems;
@@ -5122,7 +5128,6 @@ export function mountExplorer(shell = null) {
         }
         if (layout === '2d-grid') {
             options.uniformGrid = Boolean(shell && viewState.representation === 'video-pixel');
-            options.columns = settings.gridColumns;
             options.horizontalSpacing = settings.gridGap;
             options.verticalSpacing = settings.gridGap;
             options.itemSizes = new Map(
@@ -5131,6 +5136,9 @@ export function mountExplorer(shell = null) {
                     layoutSizeForObject(object),
                 ]),
             );
+            options.columns = shell
+                ? responsiveGridColumns(innerWidth, innerHeight, options.itemSizes, settings.gridGap, settings.gridColumns)
+                : settings.gridColumns;
         }
         if (isTaxonomyLayout(layout)) {
             options.columns = 3;
@@ -5208,7 +5216,7 @@ export function mountExplorer(shell = null) {
 
     function transformView(
         type,
-        { animate = true, fitAnimate = animate, duration = MOTION.layoutMs } = {},
+        { animate = true, fitAnimate = animate, duration = MOTION.layoutMs, preserveZoom = false } = {},
     ) {
         if (isPileView() && type === 'video') {
             resizeLabelSpritesToSize(settingsForView().labelSize);
@@ -5263,13 +5271,14 @@ export function mountExplorer(shell = null) {
         const objectsById = new Map(
             objects.map((object) => [objectLayoutId(object), object]),
         );
-        let transition;
+        let transition, layoutOptions;
         try {
+            layoutOptions = layoutOptionsFor(targetView.layout, targetSettings);
             transition = planViewTransition(
                 viewState,
                 targetView.layout,
                 nodes,
-                layoutOptionsFor(targetView.layout, targetSettings),
+                layoutOptions,
             );
         } catch (error) {
             debugLog('Unable to apply view transition', {
@@ -5284,6 +5293,7 @@ export function mountExplorer(shell = null) {
         }
 
         viewState = transition.viewState;
+        activeGridColumns = layoutOptions.columns;
         syncActiveViewSettings();
         applyControlPolicy(viewState.layout);
         if (!shell) {
@@ -5345,7 +5355,7 @@ export function mountExplorer(shell = null) {
                 })),
                 xyAxisFitItems,
             ),
-            { animate: fitAnimate, duration, easing: layoutEase,
+            { animate: fitAnimate, duration, easing: layoutEase, preserveZoom,
                 preserveOrbitAngle: Boolean(shell?.filterMotion && viewState.layout === '3d') },
         );
         if (fitSucceeded) {
@@ -5987,6 +5997,9 @@ export function mountExplorer(shell = null) {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         resizeRenderer();
+        if (shell && viewState.layout === '2d-grid' && activeGridColumns !== layoutOptionsFor('2d-grid').columns) {
+            if (transformView('2d-grid', { animate: false, preserveZoom: true })) return;
+        }
         fitView({ animate: false, preserveZoom: true });
     }
 
