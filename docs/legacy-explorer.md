@@ -46,7 +46,7 @@ The Lenso shell in `app/` mounts the same Three scene, camera, data validators a
 - Numeric zoom up to 1500% (`minDistance = fitDistance / 15`) and screen-space pan steppers synchronized with Fit
 - View pose: readonly copy chip (hover “Copy to clipboard”; click copies; “Copied” then dismisses)
 - Same-space neighborhood links with configurable threshold and dimming
-- Per-space/layout visual settings persisted under `ui.viewSettings.v4`
+- Per-space/layout visual settings persisted under `ui.viewSettings.v5`
 - Explore sidebar Filter and Design accordions with a sticky header
 - Welcome stills-gate: the **0%** bar is visible before any download; buttons stay hidden until JSON + thumbnails + 8×8 placeholders load, then Free explore / Guided tour / UI Kit; WebMs prefetch in the background via a `fetch` pool (one hover `<video>`)
 - Hover HUD stable IDs for guided-tour anchoring
@@ -193,7 +193,7 @@ Do not “fix” these as bugs:
   [interactions](https://observablehq.com/plot/features/interactions)). Do not
   mix CLIP/BGE edges into Pixel Analysis; do not copy ImagePlot UI; do not add
   Vega-Lite / Chart.js / ECharts without a new decision.
-- View settings key is `ui.viewSettings.v4`, with migration from `v3`; do not silently reuse `v2`.
+- View settings key is `ui.viewSettings.v5`, with migration from `v3` and `v4`; do not silently reuse `v2`.
 - Blur-up regenerate: thumbs change → `npm run build:placeholders` → manifest
   hashes → `validate:committed`. Means can stay ImagePlot RGB if thumbs are
   the same files.

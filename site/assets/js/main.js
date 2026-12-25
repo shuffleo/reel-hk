@@ -135,6 +135,7 @@ import {
     migrateViewSizeDefaults,
     responsiveGridColumns,
     responsiveGridGap,
+    responsiveSimilarityDensity,
     embeddingThumbnailHoverScale,
     panDeltaForDirection,
     planViewTransition,
@@ -220,7 +221,7 @@ export function mountExplorer(shell = null) {
     let cameraPositionTween = null;
     let targetTween = null;
     // Per-view sliders. v3 after BEAMS polish — see planning/explorer-design-defaults.md
-    const VIEW_SETTINGS_STORAGE_KEY = 'ui.viewSettings.v4';
+    const VIEW_SETTINGS_STORAGE_KEY = 'ui.viewSettings.v5';
     let viewSettingsByKey = {};
     const navigationSettings = {
         fitDistance: null,
@@ -495,9 +496,12 @@ export function mountExplorer(shell = null) {
         let stored = {};
         try {
             const current = storage?.getItem(VIEW_SETTINGS_STORAGE_KEY);
-            stored = current == null
-                ? migrateViewSizeDefaults(JSON.parse(storage?.getItem('ui.viewSettings.v3') ?? '{}'))
-                : migrateStoredViewSettings(JSON.parse(current));
+            const v4 = current == null ? storage?.getItem('ui.viewSettings.v4') : null;
+            stored = current != null
+                ? migrateStoredViewSettings(JSON.parse(current))
+                : v4 != null
+                    ? migrateViewSizeDefaults(JSON.parse(v4), 4)
+                    : migrateViewSizeDefaults(JSON.parse(storage?.getItem('ui.viewSettings.v3') ?? '{}'));
         } catch {
             stored = {};
         }
@@ -4292,8 +4296,9 @@ export function mountExplorer(shell = null) {
         const fov = camera.fov * (Math.PI / 180);
         const settings = settingsForView();
         const xyScale = shell && viewState.layout === 'xy-axis' ? (shell.xyBottom ? 1.24 : 1.85) : 1;
+        const scatter = similarityDensity(viewState.layout, settings);
         const thumbnailHeight = worldHeightForScreenPixels(
-            thumbnailBaseScreenPixels * settings.thumbnailScale * xyScale,
+            thumbnailBaseScreenPixels * settings.thumbnailScale * xyScale * (scatter?.thumbnailFactor ?? 1),
             distance,
             fov,
             viewportHeight,
@@ -5094,6 +5099,12 @@ export function mountExplorer(shell = null) {
     }
 
     // --- VIEW TRANSFORMATIONS ---
+    function similarityDensity(layout, settings) {
+        return shell && layout === '2d-scatter' && viewState.representation !== 'label'
+            ? responsiveSimilarityDensity(innerWidth, settings.scatterScale)
+            : null;
+    }
+
     function layoutOptionsFor(layout, settings = settingsForView(
         viewState.representation,
         layout,
@@ -5101,9 +5112,8 @@ export function mountExplorer(shell = null) {
         const options = {
             representation: viewState.representation,
             fitEmbeddingCloud: Boolean(shell?.fitEmbeddingCloud),
-            scale: layout === '2d-scatter' || layout === 'xy-axis'
-                ? settings.scatterScale
-                : 2.5,
+            scale: similarityDensity(layout, settings)?.scale
+                ?? ((layout === '2d-scatter' || layout === 'xy-axis') ? settings.scatterScale : 2.5),
             horizontalSpacing: 40,
             verticalSpacing: 80,
         };
@@ -5938,7 +5948,7 @@ export function mountExplorer(shell = null) {
             fitOptions,
         );
         if (fitted) {
-            const distance = fitOptions.preserveZoom && camera && controls
+            const distance = fitOptions.preserveZoom && !similarityDensity(viewState.layout, settingsForView()) && camera && controls
                 ? camera.position.distanceTo(controls.target)
                 : navigationSettings.fitDistance;
             applyScreenRelativeObjectScales(distance);

@@ -2408,7 +2408,8 @@ dt {
 
 .chapter .walk-photo img { transition: filter .42s ease-out; }
 .chapter .walk-photo:is(:hover, [data-in-color]) img { filter: none; }
-.match-video i { margin-inline-start: auto; }
+.match-video { gap: 10px; }
+.match-video i { width: min(30%, 116px); }
 @media (prefers-reduced-motion: reduce) {
   .chapter .walk-photo img { transition: none; }
 }

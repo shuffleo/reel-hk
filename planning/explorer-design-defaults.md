@@ -9,8 +9,8 @@ plus the camera/nav constants documented below in `site/assets/js/main.js`.
 value in that conversation.** Update this file and the matching unit tests in
 the same change.
 
-Storage key: `ui.viewSettings.v4`. Migration from `v3` replaces values equal
-to the previous size defaults while retaining custom values and other settings.
+Storage key: `ui.viewSettings.v5`. Migration from `v3` or `v4` replaces values
+equal to the previous size defaults while retaining custom values and other settings.
 
 ## Allowlist provenance (2026-08-13)
 
@@ -96,15 +96,17 @@ columns from the viewport aspect and tile dimensions (typically at least 3 for
 a full grid). The rendered gap tightens progressively between 720px and 320px
 without changing the gap setting. Packing, rendering, and Fit use the same
 planar tile sizes so resting thumbnails keep their aspect and do not overlap.
+Video and Colour Data Similarity widen the scatter progressively below 900px
+and adjust tile size relative to the fitted scene to keep the extra spacing visible.
 
 | Space | Layout | thumbnailScale | labelSize | gridGap | gridColumns | scatterScale | beamsInter | beamsWithin | beamsTitle | simThresh | simDim |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | video | 3d | 0.7 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
 | video | 2d-grid | 0.7 | 56 | 10 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
-| video | 2d-scatter | 0.7 | 56 | 4 | 15 | 60 | 12 | 2 | — | 0.80 | 0.65 |
+| video | 2d-scatter | 0.6 | 56 | 4 | 15 | 66 | 12 | 2 | — | 0.80 | 0.65 |
 | video-pixel | 3d | 0.7 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | 2d-grid | 0.7 | 56 | 10 | 20 | 45 | 12 | 2 | — | 0.85 | 0.65 |
-| video-pixel | 2d-scatter | 0.7 | 56 | 4 | 15 | 60 | 12 | 2 | — | 0.85 | 0.65 |
+| video-pixel | 2d-scatter | 0.6 | 56 | 4 | 15 | 66 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | xy-axis | 0.35 | 56 | 4 | 15 | 0.5 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | analysis | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
 | ui-kit | empty | 1 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
@@ -122,7 +124,7 @@ planar tile sizes so resting thumbnails keep their aspect and do not overlap.
 | labelSize | 6 | 96 | 1 |
 | gridGap | 4 | 96 | 1 |
 | gridColumns | 1 | 100 | 1 |
-| scatterScale | 0.5 | 60 | 0.5 |
+| scatterScale | 0.5 | 80 | 0.5 |
 | beamsInterGridGap | 4 | 96 | 1 |
 | beamsWithinGridGap | 2 | 96 | 1 |
 | beamsTitleSize | 12 | 64 | 1 |
@@ -175,7 +177,7 @@ CSS (`:root` in `styles.css`):
 The public explorer paints the first view at its fitted positions and settled
 `baseScale`, before any optional camera approach. There is no first-visit shrink
 (`entranceStartScale` removed). Video Embeddings and Colour Data thumbnails
-enlarge to `1.4×` on hover in Grid and Globe only.
+enlarge to `2.5×` on hover in Grid, Globe, and Similarity, matching XY Axis.
 Welcome gates Free explore / Guided tour on
 JSON + full stills + 8×8 placeholders, then prefetches WebMs into the HTTP
 cache. Layout changes tween with `layoutMs`. Mixed BEAMS Video scenes scale by

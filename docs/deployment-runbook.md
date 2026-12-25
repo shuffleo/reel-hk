@@ -63,7 +63,7 @@ Before promoting a new semantic bundle:
 6. Serve the staged/active `site/` locally and check Video Embedding, Pixel
    Information, and Text Embedding in 3D, 2D Grid, and 2D Scatter; check BEAMS
    Keyword and Video; check Pixel → Analysis. Confirm per-space/layout Design
-   defaults (`ui.viewSettings.v4`), persisted slider changes, Filter/Design
+   defaults (`ui.viewSettings.v5`), persisted slider changes, Filter/Design
    accordions, compact topbar collapse without a duplicate Explore title,
    focus mode entry/exit (80%/20% of the topbar–HUD band, badges, CLOSEST VIDEO / CLOSEST LABEL),
    related hover playback, exclusive Colorize Source/Category overlays,

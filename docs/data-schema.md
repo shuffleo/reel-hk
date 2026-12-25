@@ -264,8 +264,8 @@ separate highlight context so clearing hover does not clear tour focus.
 ## Runtime navigation and display controls
 
 Design settings are stored per canonical space/layout view under
-`ui.viewSettings.v4`. Thumbnail scale is `0.2×–2.5×`; Video and Pixel
-default to `0.70×` in 3D, Grid, and Scatter. Pixel XY Axis defaults to
+`ui.viewSettings.v5`. Thumbnail scale is `0.2×–2.5×`; Video and Pixel
+default to `0.70×` in 3D and Grid and `0.60×` in Scatter. Pixel XY Axis defaults to
 `0.35×` thumbs and `0.5×` scatter spread. Axis pair is `ui.pixelXyAxes`.
 When UI Kit opens, it stores `floaters` in `ui.uiKitExperiment`, replacing any
 previously saved demo lane. Focus HUD video-scope choice is `ui.videoScope`
@@ -277,7 +277,8 @@ title `34`, inter-grid `16`, within-grid `4`; BEAMS Video defaults are thumb
 `0.5×`, label `24`, title `32`, inter-grid `24`, within-grid `2`. Explorer grids
 reflow with viewport dimensions up to the configured column caps (defaults:
 Video `15`, Pixel `20`, Label `10`). Similarity scatter spread defaults to
-`60×` for Video and Pixel and `16×` for Labels. Threshold, dimming, exclusive colorize mode (`ui.colorizeMode`),
+`66×` for Video and Pixel and `16×` for Labels. Video and Pixel Similarity
+have extra spacing at narrower viewport widths. Threshold, dimming, exclusive colorize mode (`ui.colorizeMode`),
 crosshair preference, numeric zoom (max 1500%), and pan step are display
 parameters and can change live. Grid assignment consumes the active space's
 selected 2D records through a deterministic recursive partition before

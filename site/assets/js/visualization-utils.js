@@ -23,7 +23,7 @@ export const VIEW_SETTING_RANGES = Object.freeze({
   labelSize: Object.freeze({ min: 6, max: 96, step: 1 }),
   gridGap: Object.freeze({ min: 4, max: 96, step: 1 }),
   gridColumns: Object.freeze({ min: 1, max: 100, step: 1 }),
-  scatterScale: Object.freeze({ min: 0.5, max: 60, step: 0.5 }),
+  scatterScale: Object.freeze({ min: 0.5, max: 80, step: 0.5 }),
   beamsInterGridGap: Object.freeze({ min: 4, max: 96, step: 1 }),
   beamsWithinGridGap: Object.freeze({ min: 2, max: 96, step: 1 }),
   beamsHeaderGap: Object.freeze({ min: 0, max: 96, step: 1 }),
@@ -115,11 +115,11 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
     '2d-scatter': Object.freeze({
-      thumbnailScale: 0.7,
+      thumbnailScale: 0.6,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,
-      scatterScale: 60,
+      scatterScale: 66,
       beamsInterGridGap: 12,
       beamsWithinGridGap: 2,
       similarityThreshold: 0.8,
@@ -150,11 +150,11 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       similarityDim: 0.65,
     }),
     '2d-scatter': Object.freeze({
-      thumbnailScale: 0.7,
+      thumbnailScale: 0.6,
       labelSize: 56,
       gridGap: 4,
       gridColumns: 15,
-      scatterScale: 60,
+      scatterScale: 66,
       beamsInterGridGap: 12,
       beamsWithinGridGap: 2,
       similarityThreshold: 0.85,
@@ -487,9 +487,13 @@ const previousSizeDefaults = {
   'video-pixel/xy-axis': { thumbnailScale: 0.2, scatterScale: 20 },
 };
 
-export function migrateViewSizeDefaults(stored) {
+export function migrateViewSizeDefaults(stored, fromVersion = 3) {
   const next = migrateStoredViewSettings(stored);
-  for (const [view, defaults] of Object.entries(previousSizeDefaults)) {
+  const defaultsToReplace = fromVersion === 4 ? {
+    'video/2d-scatter': { thumbnailScale: 0.7, scatterScale: 60 },
+    'video-pixel/2d-scatter': { thumbnailScale: 0.7, scatterScale: 60 },
+  } : previousSizeDefaults;
+  for (const [view, defaults] of Object.entries(defaultsToReplace)) {
     if (!next[view] || typeof next[view] !== 'object') continue;
     const settings = { ...next[view] };
     for (const [name, oldValue] of Object.entries(defaults)) {
@@ -523,7 +527,18 @@ export function responsiveGridGap(width, gap) {
 
 export function embeddingThumbnailHoverScale(representation, layout) {
   return (representation === 'video' || representation === 'video-pixel')
-    && (layout === '3d' || layout === '2d-grid') ? 1.4 : null;
+    && (layout === '3d' || layout === '2d-grid' || layout === '2d-scatter') ? 2.5 : null;
+}
+
+export function responsiveSimilarityDensity(width, scale) {
+  const narrow = Math.min(1, Math.max(0, (900 - width) / (900 - 320)));
+  const spread = 1 + .35 * narrow;
+  return {
+    scale: scale * spread,
+    // Fit zooms back out as the cloud grows. Keep the extra room between
+    // thumbnails by applying the inverse density change to their screen size.
+    thumbnailFactor: Math.min(1.6, VIEW_SETTING_DEFAULTS.video['2d-scatter'].scatterScale / scale) / spread,
+  };
 }
 
 export function createViewState(options = {}) {

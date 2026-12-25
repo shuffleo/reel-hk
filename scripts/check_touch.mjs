@@ -141,6 +141,14 @@ try {
     });
   }
   if (process.argv[2]) await p.waitForSelector('.machine');
+  await p.goto('http://127.0.0.1:4314/#/video/record--gai0003');
+  const similar = p.locator('.match-video').first();
+  await similar.waitFor();
+  assert.ok(await similar.evaluate(row => {
+    const thumb = row.querySelector('img').getBoundingClientRect();
+    const bar = row.querySelector('.similarity-rank').getBoundingClientRect();
+    return bar.left - thumb.right <= 11;
+  }), 'the similarity bar sits directly beside the thumbnail');
   assert.equal(await p.locator('.fatal').count(), 0);
   assert.deepEqual(errors, []);
   console.log(

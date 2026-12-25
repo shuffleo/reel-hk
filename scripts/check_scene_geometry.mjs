@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { MOTION } from '../site/assets/js/visualization-utils.js';
 
 const root = process.argv[2] ?? 'http://127.0.0.1:4173/';
 const browser = await chromium.launch({
@@ -68,6 +69,7 @@ const button = (page, name) => page.getByRole('button', { name, exact: true });
 async function verifyHover(page, space, layout) {
   await page.waitForFunction(({ space, layout }) =>
     window.sceneProbe?.space === space && window.sceneProbe.layout === layout, { space, layout });
+  if (layout !== '3d') await page.waitForTimeout(MOTION.layoutMs);
   const point = await page.evaluate(() => window.sceneProbe.projectTiles().map(tile => ({
     x: (tile.left + tile.right) / 2,
     y: (tile.top + tile.bottom) / 2,
@@ -79,10 +81,37 @@ async function verifyHover(page, space, layout) {
   await page.mouse.move(point.x, point.y);
   await page.waitForFunction(() => window.sceneProbe.scene.children.some(mesh =>
     mesh.userData.kind === 'video' && mesh.userData.hoverBounce &&
-    !mesh.userData.hoverBounce.isActive() && Math.abs(mesh.scale.y / mesh.userData.baseScale.y - 1.4) < 1e-4,
+    !mesh.userData.hoverBounce.isActive() && Math.abs(mesh.scale.y / mesh.userData.baseScale.y - 2.5) < 1e-4,
   ), null, { timeout: 5000 });
-  console.log(`${space} ${layout}: animated hover settles at 140%`);
+  console.log(`${space} ${layout}: animated hover settles at 250%`);
   await page.mouse.move(2, 2);
+}
+
+async function checkSimilarityDensity(page, space) {
+  const measure = () => page.evaluate(() => {
+    const probe = window.sceneProbe;
+    const xs = probe.scene.children.filter(node => node.visible && node.userData.kind === 'video')
+      .map(node => node.position.x);
+    const heights = probe.projectTiles().map(tile => tile.bottom - tile.top).sort((a, b) => a - b);
+    return { span: Math.max(...xs) - Math.min(...xs), height: heights[Math.floor(heights.length / 2)] };
+  });
+  const wide = await measure();
+  for (const width of [700, 390]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.waitForFunction(({ width, span }) => {
+      const { scene, width: renderedWidth } = window.sceneProbe;
+      const xs = scene.children.filter(node => node.visible && node.userData.kind === 'video')
+        .map(node => node.position.x);
+      return renderedWidth === width && Math.max(...xs) - Math.min(...xs) > span;
+    }, { width, span: wide.span });
+    const narrow = await measure();
+    assert.ok(narrow.height < wide.height, `${space} thumbnails leave room in the narrower fitted scatter`);
+    if (width === 390) {
+      assert.ok(narrow.span > wide.span * 1.25);
+      console.log(`${space} Similarity: ${wide.height.toFixed(1)}px desktop vs ${narrow.height.toFixed(1)}px phone`);
+    }
+  }
+  await page.setViewportSize({ width: 1366, height: 850 });
 }
 
 try {
@@ -107,8 +136,14 @@ try {
     window.sceneProbe.scene.children.filter(mesh => mesh.userData.kind === 'video')
       .every(mesh => Math.abs(mesh.position.z) < 1e-6));
   await verifyHover(desktop, 'video', '2d-grid');
+  await desktop.getByRole('radio', { name: 'Similarity', exact: true }).click();
+  await verifyHover(desktop, 'video', '2d-scatter');
+  await checkSimilarityDensity(desktop, 'video');
   await button(desktop, 'Content type').click();
   await button(desktop, 'Colour data').click();
+  await verifyHover(desktop, 'video-pixel', '2d-scatter');
+  await checkSimilarityDensity(desktop, 'video-pixel');
+  await desktop.getByRole('radio', { name: 'Grid', exact: true }).click();
   await verifyHover(desktop, 'video-pixel', '2d-grid');
   await desktop.getByRole('radio', { name: 'Globe', exact: true }).click();
   await desktop.waitForFunction(() => window.sceneProbe?.layout === '3d' &&

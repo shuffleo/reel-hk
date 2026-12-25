@@ -33,6 +33,7 @@ import {
   responsiveGridColumns,
   responsiveGridGap,
   embeddingThumbnailHoverScale,
+  responsiveSimilarityDensity,
   migrateViewSizeDefaults,
   getControlPolicy,
   isLayoutCompatibleWithRepresentation,
@@ -237,15 +238,39 @@ test('public planar grid fits the same mixed-aspect extents it uses for packing'
   }
 });
 
-test('only video and Colour Data globe and grid enlarge hover to 140%', () => {
+test('Video and Colour Data use XY-sized hover in Globe, Grid, and Similarity', () => {
   for (const space of ['video', 'video-pixel']) {
-    assert.equal(embeddingThumbnailHoverScale(space, '3d'), 1.4);
-    assert.equal(embeddingThumbnailHoverScale(space, '2d-grid'), 1.4);
-    assert.equal(embeddingThumbnailHoverScale(space, '2d-scatter'), null);
+    assert.equal(embeddingThumbnailHoverScale(space, '3d'), 2.5);
+    assert.equal(embeddingThumbnailHoverScale(space, '2d-grid'), 2.5);
+    assert.equal(embeddingThumbnailHoverScale(space, '2d-scatter'), 2.5);
     assert.equal(embeddingThumbnailHoverScale(space, 'xy-axis'), null);
   }
   assert.equal(embeddingThumbnailHoverScale('label', '3d'), null);
   assert.equal(embeddingThumbnailHoverScale('beams', 'video'), null);
+});
+
+test('Similarity gets progressively more room on narrow viewports after Fit', () => {
+  const desktop = responsiveSimilarityDensity(1440, 66);
+  const tablet = responsiveSimilarityDensity(700, 66);
+  const phone = responsiveSimilarityDensity(390, 66);
+  assert.deepEqual(desktop, { scale: 66, thumbnailFactor: 1 });
+  assert.ok(desktop.scale < tablet.scale && tablet.scale < phone.scale);
+  assert.ok(desktop.thumbnailFactor > tablet.thumbnailFactor && tablet.thumbnailFactor > phone.thumbnailFactor);
+  assert.ok(responsiveSimilarityDensity(390, 80).thumbnailFactor < phone.thumbnailFactor);
+  assert.ok(responsiveSimilarityDensity(390, 0.5).thumbnailFactor <= 1.6);
+});
+
+test('v4 migration updates only the old Similarity defaults and preserves custom values', () => {
+  const stored = {
+    'video/2d-scatter': { thumbnailScale: 0.7, scatterScale: 52 },
+    'video-pixel/2d-scatter': { thumbnailScale: 0.85, scatterScale: 60 },
+    'video/2d-grid': { gridGap: 4 },
+  };
+  assert.deepEqual(migrateViewSizeDefaults(stored, 4), {
+    'video/2d-scatter': { scatterScale: 52 },
+    'video-pixel/2d-scatter': { thumbnailScale: 0.85 },
+    'video/2d-grid': { gridGap: 4 },
+  });
 });
 
 test('v3 migration updates old defaults without losing custom view settings', () => {
@@ -264,19 +289,19 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.equal(VIEW_SETTING_RANGES.thumbnailScale.max, 2.5);
   assert.equal(VIEW_SETTING_RANGES.thumbnailScale.step, 0.05);
   assert.equal(VIEW_SETTING_RANGES.gridGap.min, 4);
-  assert.equal(VIEW_SETTING_RANGES.scatterScale.max, 60);
+  assert.equal(VIEW_SETTING_RANGES.scatterScale.max, 80);
   assert.equal(VIEW_SETTING_RANGES.beamsTitleSize.min, 12);
   assert.equal(VIEW_SETTING_RANGES.beamsTitleSize.max, 64);
   assert.equal(VIEW_SETTING_DEFAULTS.video['3d'].thumbnailScale, 0.7);
   assert.equal(VIEW_SETTING_DEFAULTS.video['2d-grid'].thumbnailScale, 0.7);
-  assert.equal(VIEW_SETTING_DEFAULTS.video['2d-scatter'].thumbnailScale, 0.7);
-  assert.equal(VIEW_SETTING_DEFAULTS.video['2d-scatter'].scatterScale, 60);
+  assert.equal(VIEW_SETTING_DEFAULTS.video['2d-scatter'].thumbnailScale, 0.6);
+  assert.equal(VIEW_SETTING_DEFAULTS.video['2d-scatter'].scatterScale, 66);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['3d'].thumbnailScale, 0.7);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].thumbnailScale, 0.7);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].gridGap, 10);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].gridColumns, 20);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale, 0.7);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].scatterScale, 60);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale, 0.6);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].scatterScale, 66);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.35);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 0.5);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel'].analysis.thumbnailScale, 1);

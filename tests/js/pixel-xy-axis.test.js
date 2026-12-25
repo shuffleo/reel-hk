@@ -192,7 +192,7 @@ test('xy-axis is Pixel-only and has its own thumbnail and scatter settings', () 
   assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'video'), false);
   assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'label'), false);
   assert.equal(isLayoutCompatibleWithRepresentation('xy-axis', 'beams'), false);
-  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale, 0.7);
+  assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['2d-scatter'].thumbnailScale, 0.6);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].thumbnailScale, 0.35);
   assert.equal(VIEW_SETTING_DEFAULTS['video-pixel']['xy-axis'].scatterScale, 0.5);
 });
