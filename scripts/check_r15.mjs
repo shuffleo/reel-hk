@@ -14,7 +14,7 @@ async function setup(page) {
     path: "site/assets/experiments/clips/gai0001.webm", contentType: "video/webm",
   }));
   await page.addInitScript(() => {
-    localStorage.setItem("reel.settings.v4", JSON.stringify({ showBeams: true }));
+    localStorage.setItem("reel.settings.v4", JSON.stringify({ showBeamsView: true }));
     Object.defineProperty(window, "THREE", {
       configurable: true,
       set(value) {

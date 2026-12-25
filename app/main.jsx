@@ -126,7 +126,7 @@ const defaults = {
   labelColors: true,
   gooEnabled: true,
   gooAmount: 1,
-  showBeams: false,
+  showBeamsView: false,
   fieldDetail: 36,
   fieldStyle: "etch",
   fieldDrift: 0.48,
@@ -161,7 +161,11 @@ function read(key, fallback) {
 }
 function readAppearance(defaults) {
   const current = read("reel.settings.v4", null);
-  if (current && typeof current === "object") return { ...defaults, ...current };
+  if (current && typeof current === "object") {
+    // Hide BEAMS on upgrade; only a new Tweakpane opt-in enables it again.
+    delete current.showBeams;
+    return { ...defaults, ...current, showBeamsView: current.showBeamsView === true };
+  }
   const previous = {
     ...read("reel.settings.v2", {}),
     ...read("reel.settings.v3", {
@@ -178,7 +182,7 @@ function readAppearance(defaults) {
     inkEnergy: defaults.inkEnergy,
     pinStyle: defaults.pinStyle,
     floaters: defaults.floaters,
-    showBeams: defaults.showBeams,
+    showBeamsView: defaults.showBeamsView,
     gooAmount: Number.isFinite(previous.gooAmount)
       ? previous.gooAmount
       : defaults.gooAmount,
@@ -267,10 +271,10 @@ function App() {
     }),
     [warning, warn] = useState(""),
     [settings, setSettings] = useState(() => readAppearance(defaults));
-  const modes = visibleModes(type, settings.showBeams);
+  const modes = visibleModes(type, settings.showBeamsView);
   useEffect(() => {
-    if (mode === "beams" && !settings.showBeams) patch({ mode: "globe" });
-  }, [mode, settings.showBeams, patch]);
+    if (mode === "beams" && !settings.showBeamsView) patch({ mode: "globe" });
+  }, [mode, settings.showBeamsView, patch]);
   const icons = useMemo(() => resolveIcons(settings), [settings]);
   // Notes stays implemented; hide the toolbar entry until more notes exist (README todo).
   const panels = ["Filter","About"].map(key => [key,key,icons[key]]);
@@ -804,6 +808,7 @@ function App() {
           toolbar
           side="right"
           label={t("action.more")}
+          triggerIcon={icons.more}
           items={[
             ...mobileMenuActions,
             ...(db?.local ? [["archive", t("lab.returnArchive"), Library]] : []),
@@ -812,9 +817,7 @@ function App() {
               .map(([id, name, Icon]) => [id, t("panel." + name), Icon]),
           ]}
           onChange={selectMobileAction}
-        >
-          <icons.more size={20} />
-        </Selector>
+        />
       )}
     </ToolStrip>
   );

@@ -45,7 +45,7 @@ try {
         errors.push(message.text());
     });
     await page.addInitScript(() => {
-      localStorage.setItem("reel.settings.v4", JSON.stringify({ showBeams: true }));
+      localStorage.setItem("reel.settings.v4", JSON.stringify({ showBeamsView: true }));
       Object.defineProperty(window, "THREE", {
         configurable: true,
         set(namespace) {

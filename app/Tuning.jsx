@@ -42,7 +42,7 @@ export default function Tuning({
     setIconHost(picker.element.lastElementChild);
     let refreshZoom;
     const limits = folder("zoomLimits");
-    add(limits, "showBeams");
+    add(limits, "showBeamsView");
     for (const [type, modes] of Object.entries(layouts)) {
       const group = limits.addFolder({ title: t("type."+type), expanded: type === view.type });
       for (const mode of modes) {

@@ -21,6 +21,7 @@ try {
   p.setDefaultTimeout(18000);
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
+  await p.addInitScript(() => localStorage.setItem('reel.settings.v4', JSON.stringify({ showBeams: true })));
   await p.route('https://*.r2.dev/**', (r) =>
     r.request().url().includes('/ai/gai0001')
       ? r.fulfill({
@@ -65,11 +66,19 @@ try {
     assert.equal(Math.round(left.height), 54);
     assert.equal(Math.round(right.height), 54);
     assert(left.x + left.width <= right.x);
+    const buttons = await Promise.all(['Filter', 'Search videos', 'More'].map(name =>
+      archiveTools.getByRole('button', { name, exact: true }).locator('svg').boundingBox()));
+    const centers = buttons.map(({ x, width }) => x + width / 2);
+    assert.ok(Math.abs((centers[2] - centers[1]) - (centers[1] - centers[0])) < 1,
+      `Filter, Search and More icons are evenly spaced (${centers.join(', ')})`);
     await checkBottomRow();
   }
   await tap('Content type');
-  await tap('Content type');
+  await tap('Labels');
   await p.locator('.menu').waitFor({ state: 'detached' });
+  assert.equal(await p.getByRole('radio', { name: 'BEAMS', exact: true }).count(), 0);
+  await tap('Content type');
+  await tap('Video embeddings');
   await tap('Search videos');
   await p.waitForFunction(() => {
     const sheet = document.querySelector('[data-mobile-sheet]');

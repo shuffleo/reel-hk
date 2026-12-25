@@ -14,10 +14,7 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.addInitScript(() => {
-    localStorage.setItem('reel.settings.v4', JSON.stringify({ showBeams: true }));
-  });
-  await page.goto(url);
+  await page.goto(url + '?devmode=true');
   await page.locator('.cartography .map').waitFor();
   assert.equal(await page.locator('[data-route-beat]').count(), 11);
   assert.ok(await page.locator('.cartography .map').evaluate((img) => img.complete && img.naturalWidth > 0));
@@ -33,6 +30,12 @@ try {
   await page.locator('canvas[data-nodes="200"]').waitFor();
   await page.getByRole('button', { name: 'Content type' }).click();
   await page.getByRole('button', { name: 'Labels', exact:true }).click();
+  assert.equal(await page.getByRole('radio', { name: 'BEAMS' }).count(), 0);
+  const tune = page.getByRole('button', { name: 'Tune', exact: true });
+  await tune.click();
+  await page.getByText('Zoom limits by view', { exact: true }).click();
+  await page.locator('.tp-lblv').filter({ hasText: 'Show BEAMS view' }).locator('.tp-ckbv_l').click();
+  await tune.click();
   await page.getByRole('radio', { name: 'BEAMS' }).click();
   await page.locator('canvas[data-piles]').waitFor();
 
