@@ -4,13 +4,13 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 
-const server = spawn('python3', ['-m', 'http.server', '4418', '-b', '127.0.0.1', '-d',
-  process.env.REEL_STATIC_DIR || 'dist'], { stdio: 'ignore' });
 const home = 'http://127.0.0.1:4418/#/explore';
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
   args: ['--enable-unsafe-swiftshader', '--no-sandbox'],
 });
+const server = spawn(process.env.PYTHON || 'python3', ['-m', 'http.server', '4418', '-b', '127.0.0.1', '-d',
+  process.env.REEL_STATIC_DIR || 'dist'], { stdio: 'ignore' });
 const screenshots = process.env.REEL_SCREENSHOTS;
 const errors = [];
 
@@ -154,6 +154,8 @@ try {
   await nav.getByRole('button', { name: 'E', exact: true }).click();
   await desktop.waitForFunction(() => document.querySelector('.panel-search .beams-index-body').scrollTop > 100);
   const input = panel.getByRole('searchbox');
+  await input.fill('ＳＣＵＬＰＴＵＲＥ');
+  await panel.locator('[data-beams-video="gai0001"]').first().waitFor();
   await input.fill('雕塑');
   await panel.locator('.beams-index-row a[data-beams-label]').filter({ hasText: /^雕塑$/ }).first().waitFor();
   const clip = panel.locator('.beams-index-row').filter({ has: desktop.locator('a[data-beams-label]').filter({ hasText: /^雕塑$/ }) })
@@ -186,16 +188,19 @@ try {
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 },
     hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   mobile.on('pageerror', error => errors.push(error.message));
+  await mobile.addInitScript(() => localStorage.setItem('reel.language', JSON.stringify('zh-Hant')));
   await mobile.goto(home);
   await mobile.locator('canvas[data-nodes="200"]').waitFor();
-  await mobile.getByRole('button', { name: 'Search videos', exact: true }).tap();
-  const sheet = mobile.getByRole('dialog', { name: 'Search videos', exact: true });
+  await mobile.getByRole('button', { name: '搜尋短片', exact: true }).tap();
+  const sheet = mobile.getByRole('dialog', { name: '搜尋短片', exact: true });
   await sheet.waitFor();
   await sheet.getByRole('button', { name: 'M', exact: true }).tap();
   await mobile.waitForFunction(() => document.querySelector('.archive-search .beams-index-body')?.scrollTop > 100);
+  await sheet.getByRole('searchbox').fill('scultpure');
+  await sheet.locator('[data-beams-video="gai0001"]').first().waitFor();
   await sheet.getByRole('searchbox').fill('no such label exists');
-  await sheet.getByText('No matches', { exact: true }).waitFor();
-  await sheet.getByRole('button', { name: 'Close panel' }).tap();
+  await sheet.getByText('找不到相符結果', { exact: true }).waitFor();
+  await sheet.getByRole('button', { name: '關閉面板' }).tap();
   await sheet.waitFor({ state: 'hidden' });
   assert.deepEqual(errors, []);
   console.log('Archive search, clip HUD, single wordmark layer, matching controls, and stage/detail goo passed.');

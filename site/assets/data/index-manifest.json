@@ -12,7 +12,7 @@
     },
     "label": {
       "path": "assets/data/label-index.v1.json",
-      "sha256": "ffc33e94660d338f401139a352f735594d7adb9abbab9c2bc9c0e2229a515a6b"
+      "sha256": "78d0e83ef6c27cd0d471319ea4d502ec7ee1901701b26c249934b7fce67b1d0d"
     },
     "labelEdges": {
       "path": "assets/data/label-similarity-edges.v1.json",

@@ -52,12 +52,21 @@ participant vocabulary remains private for provenance and audit.
 
 - `data/beams-taxonomy.json`: canonical BEAM(S) categories and 35 official labels
 - `data/beams-tag-mappings.json`: asset-keyed approved mapping index
+- `data/archive-label-translations.en.json`: English translations for all public
+  tags (official and participant-added), keyed by their original indexed text
 - `data/manifests/conversion.json`: one record per asset with source hash,
   source/output paths, encoder settings, duration, status, and FFprobe output
 - `data/manifests/delivery-summary.json`: current source-versus-WebM size
   comparison
 - `data/manifests/`: old-to-new path, conversion, delivery, and validation
   evidence
+
+The label builder publishes the English value as `textEn` on each record in
+`site/assets/data/label-index.v1.json`. The original `text` still determines the
+label ID. To publish translation-only edits, run
+`npm run build:label-index -- --publish-translations-only`. This updates the
+label artifact and its runtime manifest hash without regenerating vectors,
+projections, or edges.
 
 ## Vector spaces and projections
 
