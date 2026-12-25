@@ -1550,8 +1550,10 @@ dt {
 }
 @media (max-width: 720px) {
   #root .view-content [data-lenso-slot='segmented-control-item'] {
-    flex-basis: 84px !important;
-    min-width: 84px !important;
+    --item-width: min(84px, (100vw - 2 * var(--edge) - 114px) / var(--mode-count, 3));
+    flex-basis: var(--item-width) !important;
+    min-width: var(--item-width) !important;
+    padding-inline: 3px;
   }
 }
 #root .selector-plain > button {
@@ -1672,11 +1674,6 @@ dt {
   line-height: 1.3;
   color: #cccdd2;
   white-space: normal;
-}
-.axis-controls .axis-note {
-  font-size: 12px;
-  margin: 8px 0 0;
-  line-height: 1.35;
 }
 .saved-view-fade {
   position: absolute;
@@ -1998,8 +1995,44 @@ dt {
 }
 .landing .start {
   z-index: 3;
+  left: auto;
   align-items: flex-start;
   justify-content: flex-start;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s ease, visibility .2s;
+}
+.landing .start[data-visible='true'] { opacity: 1; visibility: visible; }
+.landing .cartography { touch-action: pan-x pinch-zoom; }
+.title p a, .archive-about :is(header .micro, .about-credits small) a {
+  display: inline;
+  color: inherit;
+  text-decoration: underline;
+}
+#root .landing .dataset-caption {
+  position: relative;
+  display: block;
+  width: var(--cta-caption, max-content);
+  white-space: nowrap;
+}
+.dataset-caption > span { display: block; width: max-content; }
+.dataset-caption > span:first-child { opacity: calc(1 - var(--cta-label, 0)); }
+.dataset-caption > span:nth-child(2) {
+  position: absolute;
+  inset: 0 auto auto 0;
+  opacity: var(--cta-label, 0);
+  clip-path: inset(0 calc((1 - var(--cta-label, 0)) * 100%) 0 0);
+}
+#root .landing .start .dataset-arrow {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+@media (max-width: 720px) {
+  .landing .start { right: var(--pad); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .start { transition: none; }
 }
 #root .landing .start button {
   flex: none;
@@ -2374,7 +2407,11 @@ dt {
 }
 
 .chapter .walk-photo img { transition: filter .42s ease-out; }
-.chapter .walk-photo img:hover { filter: none; }
+.chapter .walk-photo:is(:hover, [data-in-color]) img { filter: none; }
+.match-video i { margin-inline-start: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .chapter .walk-photo img { transition: none; }
+}
 #root .snapshot:hover:not(:focus-visible) { outline: none; }
 .map-recaps {
   position: absolute; z-index: 5; left: 50%; translate: -50% 0;
@@ -2446,11 +2483,11 @@ dt {
   display: flex; align-items: center; gap: 10px; border-top: 1px solid #ffffff21;
   padding-top: 14px; font-size: .84rem; color: #ccc;
 }
-.archive-about .about-credits a {
+.archive-about .about-credits > a {
   display: grid; place-items: center; flex: 0 0 36px; height: 36px;
   border: 1px solid #ffffff30; border-radius: 50%;
 }
-.archive-about .about-credits a:hover { background: #ffffff19; }
+.archive-about .about-credits > a:hover { background: #ffffff19; }
 .readout.hud-record { pointer-events: auto; }
 #root .hud [data-metric-term] { width: auto; height: auto; }
 
@@ -2600,7 +2637,12 @@ dt {
 .brand span { margin-inline-start: .22em; }
 
 @media (max-width: 720px) {
-  #root .shell { --mobile-hud-height: 54px; --mobile-detail-action-size: 46px; }
+  #root .shell { --mobile-hud-height: 54px; --mobile-detail-action-size: 46px; --mobile-stage-row: 54px; }
+  .shell .bottom.left:has(.view-picker), .shell .stage-controls {
+    display: flex;
+    align-items: center;
+    min-height: var(--mobile-stage-row);
+  }
   .stage-controls { bottom: var(--bottom); }
   .beam-open-record { gap: 5px; align-items: center; }
   .beam-open-record > button { pointer-events: auto; }
@@ -2647,9 +2689,6 @@ dt {
     display: none;
   }
   .facts h2.label-sentence { font-size: clamp(21px, 4.9vw, 30px); }
-}
-@media (max-width: 540px) {
-  .stage-controls[data-wide-picker] { bottom: calc(var(--bottom) + 64px); }
 }
 .content-type-caption { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 365px) {

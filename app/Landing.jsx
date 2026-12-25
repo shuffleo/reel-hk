@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUpRight, Footprints, Globe } from "lucide-react";
 import { GlassButton, ProgressCircle, Tooltip } from "@lenso/ui";
 import map from "./map.webp";
 import { Recordings } from "./About";
+import OrganiserLinks from "./OrganiserLinks";
 import journey from "./journey.json";
 import pins from "./map-stops.json";
 import journeyZh from "./locales/journey.zh-Hant.json";
@@ -66,6 +67,38 @@ export default function Landing({
   const [preview, setPreview] = useState(null);
   const [failed, setFailed] = useState(null);
   const pinStyle = settings.pinStyle || "glow";
+  useLayoutEffect(() => {
+    const read = root.current.querySelector(".story");
+    const mapRegion = root.current.querySelector(".cartography");
+    let touch, dragging;
+    function wheelStory(event) {
+      if (event.ctrlKey || !event.deltaY) return;
+      event.preventDefault();
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? read.clientHeight : 1;
+      read.scrollTop += event.deltaY * unit;
+    }
+    function startTouch(event) {
+      dragging = false;
+      touch = event.touches.length === 1 ? event.touches[0].clientY : undefined;
+    }
+    function moveTouch(event) {
+      if (touch === undefined || event.touches.length !== 1) return;
+      const next = event.touches[0].clientY;
+      if (!dragging && Math.abs(next - touch) < 6) return;
+      dragging = true;
+      event.preventDefault();
+      read.scrollTop += touch - next;
+      touch = next;
+    }
+    mapRegion.addEventListener("wheel", wheelStory, { passive: false });
+    mapRegion.addEventListener("touchstart", startTouch, { passive: true });
+    mapRegion.addEventListener("touchmove", moveTouch, { passive: false });
+    return () => {
+      mapRegion.removeEventListener("wheel", wheelStory);
+      mapRegion.removeEventListener("touchstart", startTouch);
+      mapRegion.removeEventListener("touchmove", moveTouch);
+    };
+  }, []);
   useLayoutEffect(() => {
     const scope = gsap.context(() => {
 
@@ -130,12 +163,19 @@ export default function Landing({
       const prints = [...root.current.querySelectorAll(".footstep")];
       const gait = root.current.querySelector(".footsteps");
       const read = root.current.querySelector(".story");
+      const cue = read.querySelector(".route-heading");
       const chapters = [...read.querySelectorAll("[data-route-beat]")];
+      const photos = chapters.flatMap(chapter => [...chapter.querySelectorAll(".walk-photo")]);
       const startControl = root.current.querySelector(".start");
       const startButton = startControl.querySelector("button");
       const ctaSlot = read.querySelector(".closing-cta-slot");
+      const caption = startButton.querySelector(".dataset-caption");
       const cta = { progress: 0 };
-      let startBox, endBox;
+      const compactLabel = t("landing.dataset");
+      const expandedLabel = t("landing.exploreDataset");
+      const photoTimers = new Map();
+      let centerPhotos = new Set();
+      let startBox, endBox, captionWidths;
       function renderCTA() {
         const p = cta.progress;
         const mix = (a, b) => gsap.utils.interpolate(a, b, p);
@@ -145,6 +185,9 @@ export default function Landing({
         startControl.style.setProperty("--cta-width", `${mix(startBox.width, endBox.width)}px`);
         startControl.style.setProperty("--cta-height", `${mix(startBox.height, endBox.height)}px`);
         startControl.style.setProperty("--cta-size", `${mix(startBox.fontSize, endBox.fontSize)}px`);
+        startControl.style.setProperty("--cta-label", smoothStep(.52, .78, p));
+        if (captionWidths) startControl.style.setProperty("--cta-caption", `${gsap.utils.interpolate(...captionWidths, smoothStep(.25, .78, p))}em`);
+        if (!busy) startButton.setAttribute("aria-label", p >= .65 ? expandedLabel : compactLabel);
       }
       const updateCTA = gsap.quickTo(cta, "progress", {
         duration: 0.65,
@@ -273,8 +316,15 @@ export default function Landing({
         onUpdate: render,
       });
       let offsets = [];
+      let revealAt = 0;
+      let photoBands = [];
       function measure() {
         const top = read.getBoundingClientRect().top;
+        revealAt = cue.getBoundingClientRect().bottom - top + read.scrollTop;
+        photoBands = photos.map(photo => {
+          const box = photo.getBoundingClientRect();
+          return [photo, box.top + box.height * .5 - top + read.scrollTop];
+        });
         const anchors = new Map(chapters.map((chapter) => [
           chapter.dataset.routeBeat,
           chapter.getBoundingClientRect().top - top + read.scrollTop - read.clientHeight * 0.4,
@@ -291,13 +341,15 @@ export default function Landing({
           const fraction = span > 0 ? (marks[i - 1] - previousDistance) / span : 0;
           offsets[i] = gsap.utils.interpolate(offsets[i - 1], nextOffset, fraction);
         }
-        gsap.set(startControl, { clearProps: "transform,width,height,--cta-width,--cta-height,--cta-size" });
+        gsap.set(startControl, { clearProps: "transform,width,height,--cta-width,--cta-height,--cta-size,--cta-caption" });
         const rect = startButton.getBoundingClientRect();
         const slot = ctaSlot.getBoundingClientRect();
         startBox = {
           left: rect.left, top: rect.top, width: rect.width, height: rect.height,
           fontSize: parseFloat(getComputedStyle(startButton).fontSize),
         };
+        captionWidths = busy ? null : [...caption.children].map(node =>
+          node.getBoundingClientRect().width / startBox.fontSize);
         endBox = {
           left: slot.left,
           top: slot.top + read.scrollTop - (read.scrollHeight - read.clientHeight),
@@ -310,6 +362,23 @@ export default function Landing({
       function move() {
         if (!offsets.length) measure();
         const y = read.scrollTop;
+        const reveal = y >= revealAt;
+        startControl.inert = !reveal;
+        startControl.dataset.visible = String(reveal);
+        const center = y + read.clientHeight * .5;
+        const nextPhotos = new Set();
+        for (const [photo, position] of photoBands) {
+          if (Math.abs(position - center) > read.clientHeight * .18) continue;
+          nextPhotos.add(photo);
+          if (centerPhotos.has(photo)) continue;
+          clearTimeout(photoTimers.get(photo));
+          photo.dataset.inColor = "";
+          photoTimers.set(photo, setTimeout(() => {
+            delete photo.dataset.inColor;
+            photoTimers.delete(photo);
+          }, 1200));
+        }
+        centerPhotos = nextPhotos;
         const remaining = read.scrollHeight - read.clientHeight - y;
         const enlargement = 1 - smoothStep(0, read.clientHeight * 0.65, remaining);
         if (reduced) {
@@ -338,6 +407,7 @@ export default function Landing({
       resize.observe(layer.parentElement);
       chapters.forEach((chapter) => resize.observe(chapter));
       render();
+      move();
       read.addEventListener("scroll", move, { passive: true });
       return () => {
         clean.forEach(remove => remove());
@@ -350,7 +420,11 @@ export default function Landing({
           el.style.removeProperty("opacity");
         });
         read.removeEventListener("scroll", move);
-        gsap.set(startControl, { clearProps: "transform,width,height,--cta-width,--cta-height,--cta-size" });
+        photoTimers.forEach((timer, photo) => {
+          clearTimeout(timer);
+          delete photo.dataset.inColor;
+        });
+        gsap.set(startControl, { clearProps: "transform,width,height,--cta-width,--cta-height,--cta-size,--cta-label,--cta-caption" });
         clearTimeout(gaitTimer);
       };
     }, root);
@@ -386,7 +460,7 @@ export default function Landing({
               {t("brand.name")}<span lang="zh-Hant">{t("brand.region")}</span>
             </h1>
             <p>{t("landing.subtitle")}</p>
-            <p>{t("landing.intro")}</p>
+            <p><OrganiserLinks text={t("landing.intro")} /></p>
             <a className="landing-event" href="https://luma.com/27f132bt">
               <Globe size={16} aria-hidden="true" /> {t("landing.eventPage")}
             </a>
@@ -507,14 +581,17 @@ export default function Landing({
         </div>
         {showRecaps && <div className="map-recaps"><Recordings /></div>}
       </div>
-      <div className="start">
+      <div className="start" data-visible="false" inert>
         <Tooltip.Root toggleable disabled={!busy} delay={180}>
           <Tooltip.Trigger
             render={<GlassButton size="md" variant="default" />}
-            aria-label={t("landing.start")}
+            aria-label={t(busy ? "landing.preparing" : "landing.dataset")}
             onClick={() => { if (!busy) start(); }}
           >
-            {t(busy ? "landing.preparing" : "landing.start")}
+            <span className="dataset-caption" aria-hidden="true">
+              <span>{t(busy ? "landing.preparing" : "landing.dataset")}</span>
+              {!busy && <span>{t("landing.exploreDataset")}</span>}
+            </span>
             {busy ? (
               <ProgressCircle.Root value={progress} aria-label={t("landing.preparing")} size="sm">
                 <ProgressCircle.Track>
@@ -522,7 +599,7 @@ export default function Landing({
                   <ProgressCircle.FillCircle />
                 </ProgressCircle.Track>
               </ProgressCircle.Root>
-            ) : <ArrowUpRight size={22} />}
+            ) : <ArrowUpRight className="dataset-arrow" aria-hidden="true" />}
           </Tooltip.Trigger>
           <Tooltip.Content side="top" sideOffset={12} className="landing-progress-tip">
             <strong>{progress}%</strong> {t("landing.progressHelp")}

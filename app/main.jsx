@@ -728,7 +728,8 @@ function App() {
     />
   );
   const views = stage && (
-    <div className={"view-picker " + (compactModes ? "compact" : "")}>
+    <div className={"view-picker " + (compactModes ? "compact" : "")}
+      style={{ "--mode-count": modes.length }}>
       <GlassMorph id="view-glass" />
       <motion.div
         key={compactModes ? "compact" : "wide"}
@@ -964,8 +965,7 @@ function App() {
                     </div>
                   )}
                   {(!panel || (!mobile && panel === "Filter")) && (
-                    <div className="edge bottom controls stage-controls"
-                      data-wide-picker={mobile && !compactModes && modes.length > 3 || undefined}>
+                    <div className="edge bottom controls stage-controls">
                       {orbitButton}
                       {dirty && !alternate && (
                         <Action

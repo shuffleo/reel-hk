@@ -61,7 +61,8 @@ try {
     );
     await fit();
     await page.locator('.start [role=progressbar]').waitFor({state:'detached'});
-    await click('Start explore');
+    await page.locator('.story').evaluate(el=>el.scrollTop=el.scrollHeight);
+    await click('Explore Dataset');
     const stage = page.locator('#canvas-container canvas');
     await stage.waitFor({ timeout: 15000 });
     assert.equal(await page.evaluate(() => window.THREE.REVISION), '187');

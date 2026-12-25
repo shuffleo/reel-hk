@@ -204,6 +204,7 @@ export function Panel({ compact, name, close, closeLabel, children, fromToolbar,
           if (!open) close();
         }}
         edgeAttachedSnapPoints={chart ? [0.53, 0.9] : [0.76, 1]}
+        defaultSnapPoint={search ? 1 : undefined}
       >
         <Sheet.Backdrop />
         <Sheet.Content data-mobile-sheet="" style={{ zIndex: 45 }}>

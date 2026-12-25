@@ -504,7 +504,8 @@ export default function Detail({
           </h2>
         )}
         <dl>
-          {detail.lines.filter(line => !word || !line.startsWith("Matching videos:")).map((line) => {
+          {detail.lines.filter(line => !line.startsWith("ID:") &&
+            (!word || !line.startsWith("Matching videos:"))).map((line) => {
             const [name, value] = localizeMetadata(line, t);
             return (
               <div key={line}>
@@ -544,9 +545,11 @@ export default function Detail({
             entry.sourceId === id ? entry.targetId : entry.sourceId,
           );
           return (
-            <a key={r.id} className="match" href={link(kind, r)} onClick={(event) => onOpen(event, kind, r)}>
+            <a key={r.id} className={word ? "match" : "match match-video"} href={link(kind, r)}
+              aria-label={word ? undefined : r.title || r.id}
+              onClick={(event) => onOpen(event, kind, r)}>
               {!word && <img src={r.thumbnailPath} alt="" />}
-              {word ? <LiveWord word={r.text} code={r.categoryCode} language={r.language} settings={settings} /> : <span>{r.title}</span>}
+              {word && <LiveWord word={r.text} code={r.categoryCode} language={r.language} settings={settings} />}
               <i className="similarity-rank" aria-hidden="true">
                 <b style={{left: `${(entry.similarity + 1) * 50}%`}} />
               </i>

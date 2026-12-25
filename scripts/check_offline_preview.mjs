@@ -28,7 +28,8 @@ try {
   await page.getByRole('button', { name: 'About', exact: true }).click();
   await page.getByRole('heading', { name: 'Workshop recordings' }).waitFor();
   await page.getByRole('button', { name: 'Close panel' }).click();
-  await page.getByRole('button', { name: 'Start explore' }).click();
+  await page.locator('.story').evaluate(el=>el.scrollTop=el.scrollHeight);
+  await page.getByRole('button', { name: 'Explore Dataset', exact: true }).click();
   await page.locator('canvas[data-nodes="200"]').waitFor();
   await page.getByRole('button', { name: 'Content type' }).click();
   await page.getByRole('button', { name: 'Labels', exact:true }).click();

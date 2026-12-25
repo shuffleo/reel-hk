@@ -59,7 +59,7 @@
   },
   {
     "id": "portland",
-    "time": "16:45–16:55",
+    "time": "16:50",
     "stop": 3,
     "title": "Portland Street · Man Ming Lane Rest Garden",
     "address": "1–5 Portland Street / Man Ming Lane",
@@ -121,7 +121,7 @@
   },
   {
     "id": "mido",
-    "time": "17:10–17:25",
+    "time": "17:18",
     "stop": 7,
     "title": "Mido Café",
     "address": "63 Temple Street",
@@ -306,7 +306,7 @@
   },
   {
     "id": "garden",
-    "time": "17:35–17:55",
+    "time": "17:45",
     "stop": 6,
     "title": "Prosperous Garden",
     "address": "3 Public Square Street",
@@ -387,7 +387,7 @@
   {
     "id": "cinema",
     "mapOnly": true,
-    "time": "17:35–17:55",
+    "time": "17:45",
     "stop": 5,
     "title": "Broadway Cinematheque",
     "paragraphs": [
@@ -520,7 +520,7 @@
   },
   {
     "id": "market",
-    "time": "18:00–18:15",
+    "time": "18:08",
     "stop": 1,
     "title": "Fruit Market",
     "address": "Waterloo Road / Reclamation Street",
@@ -580,7 +580,7 @@
   },
   {
     "id": "return",
-    "time": "18:20–19:10",
+    "time": "18:45",
     "stop": 0,
     "title": "Back at LOKDAY",
     "address": "38 Portland Street",

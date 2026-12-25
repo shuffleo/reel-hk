@@ -9,8 +9,10 @@ try {
   const sample = await readFile('site/assets/experiments/clips/gai0001.webm');
   for (const [width,height,reducedMotion] of [[1440,900,'reduce'],[1440,900,'no-preference'],[390,844,'no-preference'],[390,844,'reduce'],[800,1000,'no-preference']]) {
     const page = await browser.newPage({viewport:{width,height},reducedMotion,hasTouch:width===390});
+    page.setDefaultTimeout(10000);
     await page.addInitScript(() => localStorage.setItem('reel.settings.v4', JSON.stringify({floaters:true})));
     await page.route('**/*.webm',route=>route.fulfill({body:sample,contentType:'video/webm'}));
+    await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ body: '', contentType: 'text/html' }));
     await page.goto('http://127.0.0.1:4395/');
     await page.locator('.pin').first().waitFor();
     await page.waitForTimeout(500);
@@ -28,8 +30,10 @@ try {
     assert.equal(await page.locator('[data-route-beat="cinema"]').count(),0);
     await page.getByText('Broadway Cinematheque', {exact:true}).waitFor();
     assert.equal(await page.getByRole('link',{name:'Event page'}).getAttribute('href'),'https://luma.com/27f132bt');
+    assert.equal(await page.getByRole('link',{name:'Mixed Initiative',exact:true}).getAttribute('href'),'https://mixedinitiative.com/');
+    assert.equal(await page.getByRole('link',{name:'Kongcept',exact:true}).getAttribute('href'),'https://www.kongcept852.com/');
     const startButton = page.locator('.start button');
-    const startWidth = (await startButton.boundingBox()).width;
+    await startButton.waitFor({state:'hidden'});
     const snapshot = page.locator('.snapshot').first();
     assert.equal(await snapshot.getAttribute('data-near'), 'true');
     assert.equal(await page.locator('.snapshot[data-near="true"]').count(), 1);
@@ -46,6 +50,25 @@ try {
     await page.waitForFunction(()=>getComputedStyle(document.querySelector('.snapshot img')).filter==='none');
     assert.equal(await snapshot.evaluate(el=>getComputedStyle(el).borderWidth),'0px');
     await page.mouse.move(1,1);
+    const scrollToCue = await page.locator('.route-heading').evaluate(node =>
+      node.getBoundingClientRect().bottom - node.closest('.story').getBoundingClientRect().top + 20);
+    const map = await page.locator('.cartography').boundingBox();
+    await page.mouse.move(map.x + map.width / 2, map.y + map.height / 2);
+    await page.mouse.wheel(0, scrollToCue);
+    await page.getByRole('button',{name:'Dataset',exact:true}).waitFor();
+    const compact = await startButton.boundingBox();
+    const compactArrow = await startButton.locator('.dataset-arrow').boundingBox();
+    const story = await page.locator('.story').boundingBox();
+    const padding = await page.locator('.opening').evaluate(el=>parseFloat(getComputedStyle(el).paddingRight));
+    assert.ok(Math.abs(compact.x + compact.width - (story.x + story.width - padding)) < 2);
+    const firstPhoto = page.locator('.walk-photo').first();
+    await firstPhoto.evaluate(node=>{
+      const story = node.closest('.story');
+      const box = node.getBoundingClientRect();
+      story.scrollTop += box.top + box.height / 2 - story.getBoundingClientRect().top - story.clientHeight / 2;
+    });
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.walk-photo img')).filter==='none');
+    await page.waitForFunction(()=>!document.querySelector('.walk-photo').hasAttribute('data-in-color'));
     if (width===1440 && reducedMotion==='reduce') {
       const beats=JSON.parse(await readFile('app/journey.json','utf8')).filter(beat=>!beat.mapOnly);
       for (const beat of [...beats,...beats.slice().reverse()]) {
@@ -96,7 +119,9 @@ try {
       return Math.abs(button.left-slot.left)<2 && Math.abs(button.top-slot.top)<2 &&
         Math.abs(button.width-slot.width)<2 && Math.abs(button.height-slot.height)<2;
     });
-    assert.ok((await startButton.boundingBox()).width > startWidth);
+    await page.getByRole('button',{name:'Explore Dataset',exact:true}).waitFor();
+    assert.ok((await startButton.boundingBox()).width > compact.width);
+    assert.ok((await startButton.locator('.dataset-arrow').boundingBox()).width > compactArrow.width);
     await page.locator('.map-recaps img').evaluateAll(images=>Promise.all(images.map(img=>img.decode().catch(()=>{}))));
     await page.waitForFunction(()=>[...document.querySelectorAll('.map-recaps img')].every(img=>img.naturalWidth>0),null,{timeout:5000});
     if(process.env.REEL_SNAP) await page.screenshot({path:'/tmp/end-'+width+'.jpg'});

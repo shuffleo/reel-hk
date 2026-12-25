@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 const root = process.argv[2] || 'dist';
 const server = spawn(
-  'python3',
+  process.env.PYTHON || 'python3',
   ['-m', 'http.server', '4314', '-b', '127.0.0.1', '-d', root],
   { stdio: 'ignore' },
 );
@@ -31,18 +31,33 @@ try {
       : r.abort(),
   );
   await p.goto('http://127.0.0.1:4314/');
+  await p.locator('.cartography').waitFor();
   const tap = (name) => p.getByRole('button', { name, exact: true }).tap();
+  const session = await p.context().newCDPSession(p);
+  const touch = (type, y) =>
+    session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x: 188, y }],
+    });
+  await touch('touchStart', 260);
+  for (let y = 235; y >= 105; y -= 25) await touch('touchMove', y);
+  await touch('touchEnd', 0);
+  await p.waitForFunction(() => document.querySelector('.story').scrollTop > 80);
   await p.locator('.story').evaluate((el) => (el.scrollTop = el.scrollHeight));
   await p.waitForFunction(
     () => getComputedStyle(document.querySelector('.walker')).opacity > 0.8,
   );
-  await p.getByRole('button', { name: 'Start explore', exact: true })
-    .filter({ hasText: 'Start explore' })
-    .tap();
+  await tap('Explore Dataset');
   await p.waitForURL('**/#/explore');
   await p.waitForSelector('[data-nodes="200"]');
   const contentType = p.getByRole('button', { name: 'Content type', exact: true });
   const archiveTools = p.locator('.tool-anchor .toolstrip');
+  const checkBottomRow = () => p.waitForFunction(() => {
+    const views = document.querySelector('.bottom.left .view-picker')?.getBoundingClientRect();
+    const actions = document.querySelector('.stage-controls')?.getBoundingClientRect();
+    return views && actions && actions.width > 0 && views.right < actions.left &&
+      Math.abs(views.y + views.height / 2 - (actions.y + actions.height / 2)) < 2;
+  });
   for (const width of [320, 375]) {
     await p.setViewportSize({ width, height: 812 });
     const left = await contentType.boundingBox();
@@ -50,10 +65,17 @@ try {
     assert.equal(Math.round(left.height), 54);
     assert.equal(Math.round(right.height), 54);
     assert(left.x + left.width <= right.x);
+    await checkBottomRow();
   }
   await tap('Content type');
   await tap('Content type');
   await p.locator('.menu').waitFor({ state: 'detached' });
+  await tap('Search videos');
+  await p.waitForFunction(() => {
+    const sheet = document.querySelector('[data-mobile-sheet]');
+    return sheet && sheet.getBoundingClientRect().top < innerHeight * .12;
+  });
+  await tap('Close panel');
   await tap('Filter');
   await p.waitForSelector('[role="dialog"]');
   const sheet = p.locator('[data-mobile-sheet] [data-lenso-slot="sheet-surface"]');
@@ -62,12 +84,6 @@ try {
   const rect = await p
     .getByRole('button', { name: 'Resize sheet' })
     .boundingBox();
-  const session = await p.context().newCDPSession(p);
-  const touch = (type, y) =>
-    session.send('Input.dispatchTouchEvent', {
-      type,
-      touchPoints: type === 'touchEnd' ? [] : [{ x: 188, y }],
-    });
   await touch('touchStart', rect.y + rect.height / 2);
   for (let y = rect.y + 24; y < 800; y += 26) {
     await touch('touchMove', y);
@@ -78,6 +94,7 @@ try {
     .waitFor({ state: 'detached', timeout: 4500 });
   await tap('Content type');
   await tap('Colour data');
+  await checkBottomRow();
   await p.getByRole('radio', { name: 'XY axis', exact: true }).tap();
   const axis = p.getByRole('combobox').first();
   const previousAxis = await axis.textContent();
@@ -98,6 +115,8 @@ try {
   await p.goto('http://127.0.0.1:4314/#/video/sculpture--gai0001');
   const video = p.locator('.hero video');
   await video.waitFor();
+  assert.equal(await p.locator('.facts dt').filter({ hasText: /^ID$/ }).count(), 0);
+  assert.equal(await p.locator('.match-video > span').count(), 0);
   const close = p.getByRole('button', { name: 'Close detail', exact: true });
   const more = p.getByRole('button', { name: 'More', exact: true });
   for (const button of [close, more]) {

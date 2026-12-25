@@ -1,25 +1,25 @@
 # Edit the Yau Ma Tei route
 
-The production route follows the supplied workshop itinerary from Lok Dei Culture, through Shanghai Street and the temple, to the Fruit Market and back. The organiser call at Yau Ma Tei Station Exit C appears in the first passage. The map artwork does not mark Exit C or the Ferry Street footbridge, so the UI does not add fabricated pins at those locations.
+The production route follows the supplied workshop itinerary from LOKDAY (樂地文化), through Shanghai Street and the temple, to the Fruit Market and back. The map artwork does not mark Exit C or the Ferry Street footbridge, so the UI does not add pins there.
 
 | Time | Passage ID | Map focus |
 | --- | --- | --- |
 | 16:30 | `start` | LOKDAY · 38 Portland Street |
 | 16:45 | `red-brick` | Red Brick Building |
-| 16:45–16:55 | `portland` | Portland Street · Man Ming Lane Rest Garden |
+| 16:50 | `portland` | Portland Street · Man Ming Lane Rest Garden |
 | 16:55 | `shop` | Sze Cheung Ho · conversation with the owner |
-| 17:10–17:25 | `mido` | Mido Café |
+| 17:18 | `mido` | Mido Café |
 | 17:25 | `temple` | Tin Hau Temple |
-| 17:35–17:55 | `garden` | Prosperous Garden |
-| 17:35–17:55 | `cinema` | Broadway Cinematheque (map only) |
+| 17:45 | `garden` | Prosperous Garden |
+| 17:45 | `cinema` | Broadway Cinematheque (map only) |
 | 17:55 | `bridge` | Ferry Street footbridge |
-| 18:00–18:15 | `market` | Fruit Market |
-| 18:20–19:10 | `return` | Back at LOKDAY |
+| 18:08 | `market` | Fruit Market |
+| 18:45 | `return` | Back at LOKDAY |
 | after | `archive` | After the event |
 
 The line follows the workshop sketch and the dark streets of the supplied artwork. It is a hand trace, without GPS measurements. The hand-drawn crossings take precedence over the street shading. Keep the loop inside Tin Hau Temple, the path through Prosperous Garden to Broadway Cinematheque and the crossing inside the Fruit Market. The temple hold of 0.20 keeps the walker in place for the first fifth of the following scroll interval. The outbound path resumes on the west side of the loop.
 
-Each passage references a zero-based `stop` in map-stops.json. The ring identifies a place, while the moving dot follows the route. Portland Street and Mido are nearby references. The bridge has no supplied marker and uses null. Shared times indicate filming windows. The photos document the workshop and are not geotagged to the stops.
+Each passage references a zero-based `stop` in map-stops.json. The ring identifies a place, while the moving dot follows the route. Portland Street and Mido are nearby references. The bridge has no supplied marker and uses null. Times shown for filming windows are their midpoints rounded to the nearest minute. The photos document the workshop and are not geotagged to the stops.
 
 ## Content and map editing
 

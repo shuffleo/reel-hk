@@ -9,6 +9,10 @@ test('The bilingual story has local photos and addresses; Broadway remains on th
   assert.deepEqual(walk.at(-1).point,walk[0].point);
   assert.equal(walk.at(-1).id,'archive');
   assert.equal(walk.at(-1).photo,null);
+  assert.equal(walk[0].title, 'LOKDAY');
+  assert.equal(zh.start.title, '樂地文化');
+  assert.equal(pins[0].en, 'LOKDAY');
+  assert.equal(pins[0].zh, '樂地文化');
   assert.deepEqual(walk.filter(beat=>beat.mapOnly).map(beat=>beat.id),['cinema']);
   assert.match(pins[walk.find(beat=>beat.id==='cinema').stop].en,/Broadway/);
   for(const beat of walk){
@@ -16,6 +20,7 @@ test('The bilingual story has local photos and addresses; Broadway remains on th
     assert.equal(geo.length, 2);
     assert.ok(geo[0] > 22.30 && geo[0] < 22.32);
     assert.ok(geo[1] > 114.16 && geo[1] < 114.18);
+    if (id !== 'archive') assert.match(beat.time, /^\d{2}:\d{2}$/);
     if (beat.mapOnly) continue;
     assert.ok(zh[id].title && zh[id].paragraphs.length);
     if (id !== 'archive') assert.ok(beat.address && zh[id].address, id);

@@ -5,6 +5,7 @@ import briefing from "../site/assets/images/workshop/start.jpg?inline";
 import discussion from "../site/assets/images/workshop/return.jpg?inline";
 import archiveCopy from "./locales/archive.json";
 import { useI18n } from "./i18n";
+import OrganiserLinks from "./OrganiserLinks";
 
 const recaps = ["sWVHOj37WVY", "DZWtmCuVL5Y"];
 
@@ -71,7 +72,7 @@ export default function About({ landing = false }) {
   return (
     <div className="about archive-about">
       <header>
-        <p className="micro">20.07.2025 · Mixed Initiative</p>
+        <p className="micro">20.07.2025 · <OrganiserLinks text="Mixed Initiative · Kongcept" /></p>
         <h2>
           {t("brand.name")}<span>{t("brand.region")}</span>
         </h2>
@@ -146,7 +147,7 @@ export default function About({ landing = false }) {
         <a href="https://github.com/shuffleo/reel-hk" target="_blank" rel="noreferrer" aria-label={t("about.sourceCode")} title={t("about.sourceCode")}>
           <GitFork size={19} aria-hidden="true" />
         </a>
-        <small>{t("about.credits")}</small>
+        <small><OrganiserLinks text={t("about.credits")} /></small>
       </div>
     </div>
   );
