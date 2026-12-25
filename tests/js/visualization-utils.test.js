@@ -272,6 +272,14 @@ test('Globe thumbnails leave progressively more space as the viewport narrows', 
   assert.equal(factors.at(-1), factors.at(-2));
 });
 
+test('v5 migration adopts the Colour Data cap for Video Embeddings and preserves custom values', () => {
+  const key = 'video/2d-grid';
+  assert.equal(VIEW_SETTING_DEFAULTS.video['2d-grid'].gridColumns,
+    VIEW_SETTING_DEFAULTS['video-pixel']['2d-grid'].gridColumns);
+  assert.deepEqual(migrateViewSizeDefaults({ [key]: { gridColumns: 15, gridGap: 12 } }, 5)[key], { gridGap: 12 });
+  assert.equal(migrateViewSizeDefaults({ [key]: { gridColumns: 17 } }, 5)[key].gridColumns, 17);
+});
+
 test('v4 migration updates only the old Similarity defaults and preserves custom values', () => {
   const stored = {
     'video/2d-scatter': { thumbnailScale: 0.7, scatterScale: 52 },
@@ -341,7 +349,7 @@ test('view settings keep explicit per-space and per-layout defaults', () => {
   assert.deepEqual(viewSettingsFor('video', '2d-grid'), {
     thumbnailScale: 0.7,
     gridGap: 10,
-    gridColumns: 15,
+    gridColumns: 20,
     scatterScale: 45,
     beamsInterGridGap: 12,
     beamsWithinGridGap: 2,

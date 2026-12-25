@@ -222,7 +222,7 @@ export function mountExplorer(shell = null) {
     let cameraPositionTween = null;
     let targetTween = null;
     // Per-view sliders. v3 after BEAMS polish — see planning/explorer-design-defaults.md
-    const VIEW_SETTINGS_STORAGE_KEY = 'ui.viewSettings.v5';
+    const VIEW_SETTINGS_STORAGE_KEY = shell ? 'ui.viewSettings.v6' : 'ui.viewSettings.v5';
     let viewSettingsByKey = {};
     const navigationSettings = {
         fitDistance: null,
@@ -484,6 +484,9 @@ export function mountExplorer(shell = null) {
 
     function initialViewSettings(representation, layout) {
         const settings = viewSettingsFor(representation, layout);
+        if (!shell && representation === 'video' && layout === '2d-grid') {
+            return { ...settings, gridColumns: 15 };
+        }
         // The standalone XY plot uses raw coordinate units, unlike the shell's framed plot.
         if (!shell && isXyAxisLayout(layout)) {
             return { ...settings, scatterScale: 20, thumbnailScale: 0.2 };
@@ -491,7 +494,7 @@ export function mountExplorer(shell = null) {
         return settings;
     }
 
-    function initializeViewSettings() {
+    function initializeViewSettings(reset = false) {
         const defaults = {};
         REPRESENTATIONS.forEach((representation) => {
             LAYOUTS.forEach((layout) => {
@@ -502,15 +505,16 @@ export function mountExplorer(shell = null) {
                 );
             });
         });
-        const storage = getBrowserStorage();
+        const storage = reset ? null : getBrowserStorage();
         let stored = {};
         try {
             const current = storage?.getItem(VIEW_SETTINGS_STORAGE_KEY);
-            const v4 = current == null ? storage?.getItem('ui.viewSettings.v4') : null;
-            const raw = JSON.parse(current ?? v4 ?? storage?.getItem('ui.viewSettings.v3') ?? '{}');
+            const v5 = shell && current == null ? storage?.getItem('ui.viewSettings.v5') : null;
+            const v4 = current == null && v5 == null ? storage?.getItem('ui.viewSettings.v4') : null;
+            const raw = JSON.parse(current ?? v5 ?? v4 ?? storage?.getItem('ui.viewSettings.v3') ?? '{}');
             stored = current != null
                 ? migrateStoredViewSettings(raw)
-                : migrateViewSizeDefaults(raw, v4 != null ? 4 : 3);
+                : migrateViewSizeDefaults(raw, v5 != null ? 5 : v4 != null ? 4 : 3);
             if (!shell) {
                 const xyKey = viewSettingsKey('video-pixel', 'xy-axis');
                 stored[xyKey] = migrateStoredViewSettings(raw)[xyKey];
@@ -5162,7 +5166,7 @@ export function mountExplorer(shell = null) {
         }
         if (layout === '2d-grid') {
             options.planarGrid = Boolean(shell);
-            options.uniformGrid = Boolean(shell && viewState.representation === 'video-pixel');
+            options.uniformGrid = Boolean(shell && ['video', 'video-pixel'].includes(viewState.representation));
             const gap = shell ? responsiveGridGap(innerWidth, settings.gridGap) : settings.gridGap;
             options.horizontalSpacing = gap;
             options.verticalSpacing = gap;
@@ -6646,10 +6650,10 @@ export function mountExplorer(shell = null) {
                 resetKnobs() {
                     const store = getBrowserStorage();
                     try {
-                        store?.removeItem(VIEW_SETTINGS_STORAGE_KEY);
                         (localAxisStorage ?? store)?.removeItem('ui.pixelXyAxes');
                     } catch {}
-                    initializeViewSettings();
+                    initializeViewSettings(true);
+                    persistViewSettings();
                     panStepInput.value = panStepInput.defaultValue;
                     setCrosshairPreference(store,false);
                     setCrosshairEnabled(false);

@@ -107,7 +107,7 @@ export const VIEW_SETTING_DEFAULTS = Object.freeze({
       thumbnailScale: 0.7,
       labelSize: 56,
       gridGap: 10,
-      gridColumns: 15,
+      gridColumns: 20,
       scatterScale: 45,
       beamsInterGridGap: 12,
       beamsWithinGridGap: 2,
@@ -489,7 +489,7 @@ const previousSizeDefaults = {
 
 export function migrateViewSizeDefaults(stored, fromVersion = 3) {
   const next = migrateStoredViewSettings(stored);
-  const defaultsToReplace = fromVersion === 4 ? {
+  const defaultsToReplace = fromVersion >= 5 ? {} : fromVersion === 4 ? {
     'video/2d-scatter': { thumbnailScale: 0.7, scatterScale: 60 },
     'video-pixel/2d-scatter': { thumbnailScale: 0.7, scatterScale: 60 },
   } : previousSizeDefaults;
@@ -500,6 +500,9 @@ export function migrateViewSizeDefaults(stored, fromVersion = 3) {
       if (settings[name] === oldValue) delete settings[name];
     }
     next[view] = settings;
+  }
+  if (next['video/2d-grid']?.gridColumns === 15) {
+    delete next['video/2d-grid'].gridColumns;
   }
   return next;
 }

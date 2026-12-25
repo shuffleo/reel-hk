@@ -206,5 +206,5 @@ test('legacy guide, runbook and boot contracts cover A–H invariants', () => {
   assert.match(bootContracts, /never `#555555`/);
   assert.match(html, /Pixel Information also has XY Axis/);
   assert.match(main, /planning\/explorer-design-defaults\.md/);
-  assert.match(main, /VIEW_SETTINGS_STORAGE_KEY = 'ui\.viewSettings\.v5'/);
+  assert.match(main, /VIEW_SETTINGS_STORAGE_KEY = shell \? 'ui\.viewSettings\.v6' : 'ui\.viewSettings\.v5'/);
 });

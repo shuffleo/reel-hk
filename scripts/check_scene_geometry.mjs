@@ -194,6 +194,7 @@ try {
       }
       const columns = Math.max(...rows.values());
       widestColumns ??= columns;
+      if (width === 600) assert.ok(columns < widestColumns, `${space} must reflow before phone width`);
       const span = Math.max(...tiles.map(tile => tile.right)) - Math.min(...tiles.map(tile => tile.left));
       const overlaps = tiles.flatMap((tile, index) => tiles.slice(index + 1).filter(other =>
         Math.min(tile.right, other.right) - Math.max(tile.left, other.left) > 0.1 &&
@@ -201,7 +202,7 @@ try {
       )).length;
       console.log(`${space}, ${width}px: ${columns} columns, ${(span / width).toFixed(2)} span, ${overlaps} overlaps`);
       assert.equal(overlaps, 0, `${space} grid has no intersecting settled thumbnails at ${width}px`);
-      if (width <= 600) assert.ok(span / width > .6, `${space} grid uses the available width at ${width}px`);
+      assert.ok(span / width > .6, `${space} grid uses the available width at ${width}px`);
       assert.ok(columns >= 10 && columns <= previousColumns, `${space} columns reduce progressively`);
       previousColumns = columns;
     }
