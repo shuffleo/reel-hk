@@ -589,8 +589,7 @@ dt,
   bottom: 25px;
   left: 20px;
 }
-.fatal button,
-.about a {
+.fatal button {
   display: block;
   text-decoration: underline;
   margin-top: 25px;
@@ -1808,7 +1807,6 @@ dt {
 .pin[data-stop='7'] .map-label { transform: translateY(-80%); }
 .pin[data-stop='8'] .map-label { transform: translateY(-16%); }
 .archive-about h2 { margin: .35em 0 .5em; line-height: 1.07; font-weight: 500; }
-.archive-about h2 span { display: block; }
 .archive-about > * + * { margin-top: 22px; }
 .archive-about h3 { font-size: 16px; margin: 0 0 9px; }
 .archive-about blockquote { margin: 16px 0 0; border-left: 2px solid #aaa; padding: 8px 12px; color: #eee; }
@@ -1935,14 +1933,14 @@ dt {
 .archive-about > section { padding-top: 1.3rem; border-top: 1px solid #ffffff21; }
 .archive-about > header { padding: .45rem 0 .15rem; }
 .archive-about > header > p { font-size: 1rem; color: #e5e5e5; }
-.archive-about h2 { font-family: var(--display); font-size: clamp(2.35rem, 4vw, 3.35rem); line-height: 1; margin: .7rem 0 .9rem; }
-.archive-about h2 span { font: 500 .47em/1.25 var(--font); margin-top: .45rem; letter-spacing: -.015em; }
+.archive-about h2 { font-family: var(--display); font-size: clamp(1.45rem, 4vw, 3.35rem); line-height: 1.15; margin: .7rem 0 .9rem; white-space: nowrap; }
+.archive-about h2 span { font: 500 .47em/1.25 var(--font); letter-spacing: -.015em; }
 .archive-about h3 { font-size: 1.19rem; line-height: 1.25; margin: 0 0 .9rem; letter-spacing: -.025em; }
 .archive-about :is(p,li,[data-lenso-slot='accordion-body']) { font-size: .9rem; line-height: 1.65; }
 .archive-about p { margin: 0 0 .8rem; }
 .archive-about :is(p, li, blockquote, [data-lenso-slot='accordion-body']),
 .landing :is(.title p, .chapter p) { text-wrap: wrap; word-break: normal; overflow-wrap: break-word; }
-.archive-about a { margin-top: 0; text-underline-offset: .2em; }
+.archive-about a { text-decoration: underline; text-underline-offset: .2em; }
 .archive-about blockquote { color: #eee; margin-top: 1.15rem; font-size: .98rem; line-height: 1.6; }
 .archive-about .archive-counts { margin: .4rem 0 1.05rem; }
 .archive-counts dt { font-variant-numeric: tabular-nums; }
