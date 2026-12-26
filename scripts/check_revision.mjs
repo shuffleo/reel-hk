@@ -115,6 +115,13 @@ try {
   await page.mouse.move(clip.x, clip.y);
   const hud = page.locator('#stage-readout[data-node-id="gai0001"]');
   await hud.waitFor();
+  const hudBox = await hud.boundingBox();
+  const controls = await page.locator('.stage-controls').boundingBox();
+  assert.ok(hudBox.x < 80, 'Hover HUD sits in the bottom-left corner');
+  assert.ok(
+    hudBox.x + hudBox.width < controls.x,
+    'Hover HUD does not cover the stage controls',
+  );
   const source = hud.locator('dl > div').filter({
     has: page.getByText('Source', { exact: true }),
   });

@@ -59,8 +59,13 @@ try {
   const checkBottomRow = () => p.waitForFunction(() => {
     const views = document.querySelector('.bottom.left .view-picker')?.getBoundingClientRect();
     const actions = document.querySelector('.stage-controls')?.getBoundingClientRect();
-    return views && actions && actions.width > 0 && views.right < actions.left &&
-      Math.abs(views.y + views.height / 2 - (actions.y + actions.height / 2)) < 2;
+    const radios = [...document.querySelectorAll('.bottom.left .view-picker [role="radio"]')]
+      .map((el) => el.getBoundingClientRect());
+    const gap = 4;
+    return views && actions && actions.width > 0
+      && views.right < actions.left - gap
+      && radios.every((radio) => radio.width > 0 && radio.right < actions.left - gap)
+      && Math.abs(views.y + views.height / 2 - (actions.y + actions.height / 2)) < 2;
   });
   for (const width of [320, 375]) {
     await p.setViewportSize({ width, height: 812 });
@@ -107,6 +112,21 @@ try {
   await tap('Content type');
   await tap('Colour data');
   await checkBottomRow();
+  await p.setViewportSize({ width: 390, height: 844 });
+  await tap('More');
+  await tap('繁體中文');
+  await checkBottomRow();
+  const xy = p.getByRole('radio', { name: 'XY 座標', exact: true });
+  assert.ok(await xy.evaluate((el) => {
+    const caption = el.querySelector('.segment-caption');
+    const item = el.getBoundingClientRect();
+    const text = caption?.getBoundingClientRect();
+    return caption && item.width >= 48 && text.width <= item.width + 1
+      && caption.scrollWidth <= caption.clientWidth + 2;
+  }), 'XY 座標 stays fully visible inside its control');
+  await p.getByRole('button', { name: '更多', exact: true }).tap();
+  await tap('English');
+  await p.setViewportSize({ width: 375, height: 812 });
   await p.getByRole('radio', { name: 'XY axis', exact: true }).tap();
   const axis = p.getByRole('combobox').first();
   const previousAxis = await axis.textContent();
