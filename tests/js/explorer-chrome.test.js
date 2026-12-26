@@ -9,6 +9,7 @@ const css = readFileSync(join(root, 'app/styles.css'), 'utf8');
 const main = readFileSync(join(root, 'app/main.jsx'), 'utf8');
 const touch = readFileSync(join(root, 'scripts/check_touch.mjs'), 'utf8');
 const revision = readFileSync(join(root, 'scripts/check_revision.mjs'), 'utf8');
+const archiveSearch = readFileSync(join(root, 'scripts/check_archive_search.mjs'), 'utf8');
 
 test('desktop hover HUD sits in the bottom-left corner', () => {
   const hoverHudStart = css.indexOf('.hover-hud {');
@@ -20,6 +21,8 @@ test('desktop hover HUD sits in the bottom-left corner', () => {
   assert.match(main, /className="hover-hud"/);
   assert.match(revision, /Hover HUD sits in the bottom-left corner/);
   assert.match(revision, /Hover HUD does not cover the stage controls/);
+  assert.match(archiveSearch, /Hover title and specs sit on the left/);
+  assert.doesNotMatch(archiveSearch, /sit on the right/);
 });
 
 test('mobile view picker leaves a gap for the stage action', () => {
