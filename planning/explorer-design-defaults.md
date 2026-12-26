@@ -102,7 +102,7 @@ and adjust tile size relative to the fitted scene to keep the extra spacing visi
 | Space | Layout | thumbnailScale | labelSize | gridGap | gridColumns | scatterScale | beamsInter | beamsWithin | beamsTitle | simThresh | simDim |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | video | 3d | 0.7 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
-| video | 2d-grid | 0.7 | 56 | 10 | 15 | 45 | 12 | 2 | — | 0.80 | 0.65 |
+| video | 2d-grid | 0.7 | 56 | 10 | 20 | 45 | 12 | 2 | — | 0.80 | 0.65 |
 | video | 2d-scatter | 0.6 | 56 | 4 | 15 | 66 | 12 | 2 | — | 0.80 | 0.65 |
 | video-pixel | 3d | 0.7 | 56 | 4 | 15 | 45 | 12 | 2 | — | 0.85 | 0.65 |
 | video-pixel | 2d-grid | 0.7 | 56 | 10 | 20 | 45 | 12 | 2 | — | 0.85 | 0.65 |

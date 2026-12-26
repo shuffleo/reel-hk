@@ -175,7 +175,8 @@ try {
       await button(mobile, 'Colour data').click();
     }
     let previousColumns = Infinity;
-    for (const width of [600, 480, 390, 320]) {
+    let widestColumns;
+    for (const width of [1440, 1024, 600, 480, 390, 320]) {
       await mobile.setViewportSize({ width, height: 844 });
       await mobile.waitForFunction(({ width, space }) => {
         const probe = window.sceneProbe;
@@ -192,6 +193,8 @@ try {
           `${tile.id} retains its image aspect`);
       }
       const columns = Math.max(...rows.values());
+      widestColumns ??= columns;
+      if (width === 600) assert.ok(columns < widestColumns, `${space} must reflow before phone width`);
       const span = Math.max(...tiles.map(tile => tile.right)) - Math.min(...tiles.map(tile => tile.left));
       const overlaps = tiles.flatMap((tile, index) => tiles.slice(index + 1).filter(other =>
         Math.min(tile.right, other.right) - Math.max(tile.left, other.left) > 0.1 &&
@@ -203,7 +206,29 @@ try {
       assert.ok(columns >= 10 && columns <= previousColumns, `${space} columns reduce progressively`);
       previousColumns = columns;
     }
+    assert.ok(previousColumns < widestColumns, `${space} must actually drop columns when narrowed`);
   }
+  await button(mobile, 'Content type').click();
+  await button(mobile, 'Labels').click();
+  const labelColumns = [];
+  for (const [width, height] of [[1440, 900], [820, 1180], [390, 844], [320, 844]]) {
+    await mobile.setViewportSize({ width, height });
+    await mobile.waitForFunction(width => {
+      const probe = window.sceneProbe;
+      return probe?.width === width && probe.space === 'label' && probe.layout === '2d-grid';
+    }, width);
+    labelColumns.push(await mobile.evaluate(() => {
+      const rows = new Map();
+      const labels = window.sceneProbe.scene.children.filter(node => node.visible && node.userData.kind === 'label');
+      for (const node of labels) {
+        const row = node.position.y.toFixed(5);
+        rows.set(row, (rows.get(row) ?? 0) + 1);
+      }
+      return Math.max(...rows.values());
+    }));
+  }
+  assert.ok(labelColumns.every((count, i) => count > 1 && (!i || count <= labelColumns[i - 1])));
+  assert.ok(labelColumns.at(-1) < labelColumns[0], `Labels must reflow: ${labelColumns.join(', ')}`);
 } finally {
   await browser.close();
 }

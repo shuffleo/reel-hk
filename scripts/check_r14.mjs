@@ -66,13 +66,25 @@ try {
   const prose = await about.locator('header > p').last().boundingBox();
   const video = await about.locator('.recap-frame').first().boundingBox();
   assert.ok(prose.width > 450 && video.width <= 352);
-  assert.equal(await about.getByRole('link', {name:'shuffleo@gmail.com'}).getAttribute('href'), 'mailto:shuffleo@gmail.com');
+  assert.equal(await about.getByRole('link', {name:'Contact Leo Lau', exact:true}).getAttribute('href'), 'mailto:shuffleo@gmail.com');
+  assert.equal(await about.getByText('shuffleo@gmail.com', {exact:true}).count(), 0);
   await about.getByRole('link', {name:'Return to the walk'}).locator('svg.lucide-footprints').waitFor();
   await button('Close panel').click();
   await page.setViewportSize({width: 390, height: 844});
   await button('More').click();
   await button('About').click();
   await about.locator('header > p').waitFor();
+  for (const selector of ['header > p a', 'a[href="https://haveibeentrained.com/"]', '.archive-reading li a']) {
+    const links = await about.locator(selector).evaluateAll(nodes => nodes.map(node => getComputedStyle(node).display));
+    assert.ok(links.length && links.every(display => display === 'inline'), `${selector} must flow inline`);
+  }
+  assert.ok(await about.locator('h2').evaluate(title => {
+    const region = title.querySelector('span').getBoundingClientRect();
+    const name = document.createRange();
+    name.selectNode(title.firstChild);
+    const first = name.getBoundingClientRect();
+    return region.left >= first.right - 1 && region.right <= title.getBoundingClientRect().right;
+  }), 'Brand and region must fit side by side');
   assert.ok(await about.locator('header > p').evaluate(p =>
     p.clientWidth === p.parentElement.clientWidth && getComputedStyle(p).textWrap === 'wrap'));
   assert.ok(await about.locator('.external-link-tail').evaluateAll(tails =>

@@ -83,12 +83,12 @@ export default function About({ landing = false }) {
     <div className="about archive-about">
       <header>
         <h2>
-          {t("brand.name")}<span>{t("brand.region")}</span>
+          {t("brand.name")}<span lang="zh-Hant"> {t("brand.region")}</span>
         </h2>
         <aside className="about-beta" aria-label={t("about.beta")}>
           <strong>{t("about.beta")}</strong>
           <p>{t("about.betaBody")}</p>
-          <p>{t("about.contact")} <a href="mailto:shuffleo@gmail.com">shuffleo@gmail.com</a></p>
+          <p><a href="mailto:shuffleo@gmail.com">{t("about.contact")}</a></p>
         </aside>
         <p>{copy.description} {intro}<a href="#about-beam-faq" onClick={showBeam}>BEAM(S)</a>{activityEnd}</p>
         <blockquote>{copy.question}</blockquote>

@@ -354,7 +354,7 @@
   "metric.localContrast": "相鄰像素的亮度變化。計算水平和垂直相鄰像素的亮度差的絕對值，再把這些差值取平均。",
   "about.beta": "v.01・測試版",
   "about.betaBody": "這個數據計劃仍在起步階段。歡迎研究者、藝術家和所有香港朋友補充數據，或運用這個工具開展自己的項目。",
-  "about.contact": "有興趣合作？歡迎聯絡 Leo Lau。",
+  "about.contact": "聯絡 Leo Lau",
   "about.credits": "Mixed Initiative X Kongcept 項目，由 Leo Lau 策劃，並由工作坊參加者共同貢獻。",
   "about.sourceCode": "GitHub 程式碼庫",
   "brand.lockup": "{name} {region}",
