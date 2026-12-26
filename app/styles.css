@@ -993,6 +993,7 @@ dt {
 @media (max-width: 720px) {
   :root {
     --edge: 12px;
+    --mobile-stage-fab: 54px;
   }
   .landing {
     display: flex;
@@ -1081,14 +1082,16 @@ dt {
     height: 40px;
     padding: 0;
   }
-  .shell .view-picker .segment-caption {
-    font-size: 12px;
+  #root .view-picker .segment-caption {
+    font-size: 11px;
     padding: 0;
     flex-direction: column;
     gap: 2px;
+    min-width: 0;
+    max-width: 100%;
   }
   .view-picker {
-    max-width: calc(100vw - 2 * var(--edge));
+    max-width: calc(100vw - 2 * var(--edge) - var(--mobile-stage-fab) - 8px);
   }
   .view-picker button {
     height: 48px;
@@ -1312,6 +1315,17 @@ dt {
 .view-content [role='radio'] {
   min-width: max-content;
 }
+@media (max-width: 720px) {
+  #root .view-picker [data-lenso-slot='segmented-control'],
+  #root .view-content [role='radiogroup'] {
+    max-width: 100% !important;
+    width: 100% !important;
+    gap: 0;
+  }
+  .view-content [role='radio'] {
+    min-width: 0;
+  }
+}
 .view-content [role='radio'] svg {
   flex: 0 0 15px;
   width: 15px;
@@ -1439,7 +1453,7 @@ dt {
     gap: 3px;
   }
   .view-content [role='radio'] {
-    padding-inline: 8px;
+    padding-inline: 2px;
   }
   .video-scopes {
     position: relative;
@@ -1537,8 +1551,11 @@ dt {
 }
 @media (max-width: 720px) {
   .view-content [data-lenso-slot='segmented-control-item'] {
-    min-inline-size: 82px;
-    padding-inline: 6px;
+    min-inline-size: 0;
+    padding-inline: 2px;
+  }
+  .view-content [data-lenso-slot='segmented-control-label'] {
+    min-width: 0;
   }
 }
 /* Lenso's initial per-item width comes from the label without its inner icon.
@@ -1550,10 +1567,16 @@ dt {
 }
 @media (max-width: 720px) {
   #root .view-content [data-lenso-slot='segmented-control-item'] {
-    --item-width: min(84px, (100vw - 2 * var(--edge) - 114px) / var(--mode-count, 3));
-    flex-basis: var(--item-width) !important;
-    min-width: var(--item-width) !important;
-    padding-inline: 3px;
+    flex: 1 1 0% !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-inline-size: 0 !important;
+    max-width: none !important;
+    padding-inline: 1px;
+  }
+  .view-content [data-lenso-slot='segmented-control-label'] {
+    overflow: visible;
+    text-overflow: clip;
   }
 }
 #root .selector-plain > button {
@@ -1698,7 +1721,9 @@ dt {
   pointer-events: none;
 }
 @media (max-width: 720px) {
-  #root .view-content .segment-caption,
+  #root .view-content .segment-caption {
+    font-size: 11px !important;
+  }
   #root .header .selector > button,
   #root .view-content .selector > button {
     font-size: 12px !important;
@@ -2524,7 +2549,7 @@ dt {
   min-height: min(225px, 34dvh);
   display: flex;
   align-items: flex-end;
-  justify-content: flex-end;
+  justify-content: flex-start;
   padding: 58px var(--edge) calc(var(--bottom) + 62px);
   background: linear-gradient(to top, rgb(0 0 0 / .6), rgb(0 0 0 / .29) 42%, transparent);
   opacity: 0;
@@ -2653,6 +2678,19 @@ dt {
     display: flex;
     align-items: center;
     min-height: var(--mobile-stage-row);
+  }
+  .shell .bottom.left:has(.view-picker:not(.compact)) {
+    right: calc(var(--edge) + var(--mobile-stage-row) + 8px);
+    min-width: 0;
+  }
+  .shell .bottom.left .view-picker:not(.compact) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .shell .bottom.left .view-picker:not(.compact) .view-content {
+    width: 100%;
+    min-width: 0;
   }
   .stage-controls { bottom: var(--bottom); }
   .beam-open-record { gap: 5px; align-items: center; }

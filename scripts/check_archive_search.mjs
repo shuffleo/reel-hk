@@ -142,7 +142,7 @@ try {
   assert.match(shownTitle, /^最油麻地的.+。$/);
   assert.doesNotMatch(shownTitle, /(?:gai|pev)\d+/i);
   assert.equal(await hud.locator('dl div').count(), 2);
-  assert.ok((await hud.boundingBox()).x > 700, 'Hover title and specs sit on the right');
+  assert.ok((await hud.boundingBox()).x < 80, 'Hover title and specs sit on the left');
 
   await search.click();
   const panel = desktop.getByRole('complementary', { name: 'Search videos', exact: true });
